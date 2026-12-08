@@ -5,6 +5,8 @@ voice go in, one MP4 comes out. Spends no credits.
     python3 smoke_test.py [seconds=20] [visual_style=cinematic_35mm] [code_dir]
 
 Prints time, CPU, memory, file size and loudness. KEEP=1 keeps the temp folder.
+Env: QUALITY=high|balanced|light (default: the project default), STILLS=n shows
+n stills across the 8 shots (default 8; fewer = the reused-still path).
 """
 import glob
 import itertools
@@ -30,12 +32,12 @@ SENTENCES = ["The corridor was empty and the lights hummed.",
              "There was one more than before."]
 
 
-def make_inputs(root, seconds, shots=8):
+def make_inputs(root, seconds, stills=8):
     d = os.path.join(root, "assets", "smoke")
     os.makedirs(d)
     os.makedirs(os.path.join(root, "briefs"))
     rng = np.random.default_rng(1)
-    for i in range(shots):                      # 1536x2736 = a 9:16 "2K" still
+    for i in range(stills):                     # 1536x2736 = a 9:16 "2K" still
         field = Image.fromarray((rng.random((17, 9, 3)) * 255).astype(np.uint8))
         arr = np.asarray(field.resize((1536, 2736), Image.BICUBIC), np.float32)
         arr = arr * 0.45 + rng.normal(0, 6, arr.shape)
@@ -75,10 +77,14 @@ def main():
         for f in glob.glob(os.path.join(code, "*.py")):
             if not os.path.basename(f).startswith(("smoke_test", "test_")):
                 shutil.copy(f, root)
-        vo_len = make_inputs(root, seconds)
-        json.dump({"id": "smoke", "criteria": {"visual_style": style},
+        stills = int(os.environ.get("STILLS", 8))
+        vo_len = make_inputs(root, seconds, stills)
+        crit = {"visual_style": style}
+        if os.environ.get("QUALITY"):
+            crit["quality"] = os.environ["QUALITY"]
+        json.dump({"id": "smoke", "criteria": crit,
                    "vo_file": "assets/smoke/vo.mp3", "words_file": "assets/smoke/words.json",
-                   "images": [f"assets/smoke/shot{i + 1:02d}.png" for i in range(8)],
+                   "images": [f"assets/smoke/shot{i % stills + 1:02d}.png" for i in range(8)],
                    "hook_words": 12, "tail_sec": 1.8},
                   open(os.path.join(root, "briefs", "smoke.json"), "w"))
 

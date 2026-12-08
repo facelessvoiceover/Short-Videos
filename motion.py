@@ -59,6 +59,15 @@ MOVE_CYCLE = ["push_in", "drift_right", "rise", "push_in_hard", "drift_left",
               "pull_out", "vertigo", "fall", "tilt_creep", "push_in"]
 
 
+# Showing one still twice saves a paid image. The second time it is cropped
+# tighter and off-centre, with a gentle move. shortcut: 1.25x means the crop is
+# upscaled up to ~1.3x (slightly soft, hidden by grain); more than 2 uses of one
+# still would repeat these three framings.
+REFRAME_ZOOM = 1.25
+REFRAME_MOVES = ["push_in", "pull_out", "vertigo"]
+REFRAME_FOCUS = [(-0.10, -0.08), (0.10, 0.10), (-0.08, 0.12)]
+
+
 @dataclass
 class Shot:
     image: str                  # path to the still
@@ -68,6 +77,8 @@ class Shot:
     move_scale: float = 1.0     # from the pacing preset
     handheld: float = 0.35      # 0 = locked off, 1 = very loose
     trans_in: float = 0.0       # dissolve length coming in
+    zoom_boost: float = 1.0     # >1 = tighter crop; used when a still is shown again
+    focus: tuple = (0.0, 0.0)   # crop centre shift (x, y), fraction of the window
 
     @property
     def end(self) -> float:
@@ -135,20 +146,24 @@ def _frame(src: _Source, shot: Shot, p: float, out_w: int, out_h: int,
         dy += hy * 0.006 * k
         roll += hr * 0.18 * k
 
-    zoom = max(1.0, zoom)
+    zoom = max(1.0, zoom) * shot.zoom_boost
     # visible window in source pixels
     win_w = src.w / (1.12 * zoom)
     win_h = src.h / (1.12 * zoom)
-    cx = src.w / 2.0 + dx * win_w
-    cy = src.h / 2.0 + dy * win_h
-    # keep the window inside the source
-    cx = min(max(cx, win_w / 2), src.w - win_w / 2)
-    cy = min(max(cy, win_h / 2), src.h - win_h / 2)
+    cx = src.w / 2.0 + (dx + shot.focus[0]) * win_w
+    cy = src.h / 2.0 + (dy + shot.focus[1]) * win_h
+    th = math.radians(roll)
+    cos_t, sin_t = math.cos(th), math.sin(th)
+    # keep the whole rotated window inside the source (its bounding box, +1 px
+    # for the filter). Without the roll term a window pressed against an edge
+    # showed a black corner sliver, e.g. the end of "rise" with rapid pacing.
+    hx = (win_w * abs(cos_t) + win_h * abs(sin_t)) / 2 + 1
+    hy = (win_w * abs(sin_t) + win_h * abs(cos_t)) / 2 + 1
+    cx = min(max(cx, hx), src.w - hx)
+    cy = min(max(cy, hy), src.h - hy)
 
     sx = win_w / out_w          # source px per output px
     sy = win_h / out_h
-    th = math.radians(roll)
-    cos_t, sin_t = math.cos(th), math.sin(th)
 
     a = cos_t * sx
     b = -sin_t * sy
@@ -179,17 +194,23 @@ def plan_shots(images: list[str], total: float, pacing: dict,
         bounds = [i * step for i in range(n)] + [total]
 
     shots: list[Shot] = []
+    seen: set[str] = set()
     for i, path in enumerate(images):
         start = bounds[i]
         end = bounds[i + 1]
         # each shot runs to the next cut, plus the overlap it dissolves across
         dur = (end - start) + (trans if i < n - 1 else 0.0)
+        move, boost, focus = MOVE_CYCLE[i % len(MOVE_CYCLE)], 1.0, (0.0, 0.0)
+        if path in seen:   # a still shown again: tighter, off-centre, so it reads as a new shot
+            move, boost, focus = REFRAME_MOVES[i % 3], REFRAME_ZOOM, REFRAME_FOCUS[i % 3]
+        seen.add(path)
         shots.append(Shot(
             image=path, start=start, dur=max(dur, 0.6),
-            move=MOVE_CYCLE[i % len(MOVE_CYCLE)],
+            move=move,
             move_scale=pacing["move_scale"],
             handheld=0.35,
             trans_in=trans if i > 0 else 0.0,
+            zoom_boost=boost, focus=focus,
         ))
     return shots
 

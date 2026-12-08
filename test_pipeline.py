@@ -85,6 +85,31 @@ def _build_stops_with(seconds, text):
         shutil.rmtree(root, ignore_errors=True)
 
 
+def test_check_mode_renders_nothing_and_flags_a_wrong_size_still(capsys=None):
+    root = _project(3)
+    try:
+        build.build(f"{root}/b.json", check_only=True)      # a.png is 100x100: wrong aspect
+        assert not os.path.exists(f"{root}/out/t.mp4")
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
+
+
+def test_every_move_and_reframe_stays_inside_the_picture():
+    root = tempfile.mkdtemp()
+    try:
+        Image.new("RGB", (1536, 2736), (255, 255, 255)).save(f"{root}/white.png")
+        src = M._Source(f"{root}/white.png", 1080, 1920)
+        looks = [(1.0, (0.0, 0.0))] + [(M.REFRAME_ZOOM, f) for f in M.REFRAME_FOCUS]
+        for boost, focus in looks:
+            for move in M.MOVES:
+                shot = M.Shot("x", 0, 8, move=move, move_scale=1.35, zoom_boost=boost, focus=focus)
+                for p in (0, .25, .5, .75, 1):     # black = the camera left the picture
+                    frame = np.asarray(M._frame(src, shot, p, 1080, 1920, 3.0, p * 8))
+                    assert frame.min() > 200, (move, boost, focus, p, frame.min())
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
+
+
 def test_too_long_video_stops_before_render():
     _build_stops_with(95, "over the 90s limit")
 

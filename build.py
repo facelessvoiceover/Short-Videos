@@ -26,6 +26,7 @@ import time
 import wave
 
 import numpy as np
+from PIL import Image
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import audio as A              # noqa: E402
@@ -112,10 +113,28 @@ def video_filters(style: dict, ass_path: str | None, w: int, h: int) -> str:
     return ",".join(f)
 
 
+def check_stills(images: list[str], W: int, H: int) -> None:
+    """Warn before the slow render about stills that will come out soft or lose
+    most of their picture, e.g. generated at the wrong size (README gotcha 3)."""
+    for path in dict.fromkeys(images):
+        w, h = Image.open(path).size
+        a, tgt = w / h, W / H
+        kept = min(a / tgt, tgt / a)                    # share of the picture left after the crop
+        up = W * 1.12 / (h * tgt if a > tgt else w)     # > 1: the crop is enlarged, so it is soft
+        notes = []
+        if kept < 0.9:
+            notes.append(f"{(1 - kept) * 100:.0f}% of the picture is cropped away")
+        if up > 1.0:
+            notes.append(f"enlarged {up:.1f}x (soft)")
+        if notes:
+            log(f"      !! {os.path.basename(path)} is {w}x{h}: {', '.join(notes)}. "
+                f"Generated at the wrong size? (README gotcha 3)")
+
+
 # ---------------------------------------------------------------------------
 # main
 # ---------------------------------------------------------------------------
-def build(brief_path: str) -> str:
+def build(brief_path: str, check_only: bool = False) -> str:
     t_start = time.time()
     with open(brief_path) as fh:
         brief = json.load(fh)
@@ -171,6 +190,7 @@ def build(brief_path: str) -> str:
     beats = C.beat_times(words, len(images)) if words else []
     shots = M.plan_shots(images, total, pacing, beats or None)
     cut_marks = [s.start for s in shots[1:]]
+    check_stills(images, W, H)
     log("[2/6] shot plan")
     for i, s in enumerate(shots):
         log(f"      {i + 1:02d} {s.start:6.2f}s +{s.dur:5.2f}s  {s.move:<13} "
@@ -198,6 +218,10 @@ def build(brief_path: str) -> str:
         raise SystemExit(f"caption font '{font}' is not installed; ffmpeg would "
                          f"silently use another font. Install it or pick another "
                          f"caption style.")
+
+    if check_only:
+        log("check done, nothing rendered. Fix any '!!' lines above before a real build.")
+        return ""
 
     # --- audio --------------------------------------------------------------
     final_beat = shots[-1].start if len(shots) > 1 else None
@@ -275,6 +299,8 @@ def build(brief_path: str) -> str:
 
 
 if __name__ == "__main__":
-    if len(sys.argv) < 2:
-        raise SystemExit("usage: build.py briefs/<brief>.json")
-    build(sys.argv[1])
+    args = [a for a in sys.argv[1:] if a != "--check"]
+    if not args:
+        raise SystemExit("usage: build.py briefs/<brief>.json [--check]   "
+                         "(--check tests the inputs in seconds and renders nothing)")
+    build(args[0], check_only="--check" in sys.argv)
