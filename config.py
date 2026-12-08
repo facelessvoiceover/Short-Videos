@@ -324,6 +324,16 @@ QUALITY = {
                  "crf": 23, "maxrate": "4M", "bufsize": "8M", "preset": "faster"},
 }
 
+# ----------------------------------------------------------------------------
+# CREDIT PRICES — measured on this account at 9:16 / 2K (README "Cost model").
+# 1 credit = $0.0002. Voice: ~930 credits for ~900 characters (tags included).
+# krea-3 and gemini-3.1-flash are priced but not yet judged for looks.
+# ----------------------------------------------------------------------------
+IMAGE_CREDITS = {"seedream-5-lite": 212, "krea-3": 604,
+                 "gemini-3.1-flash": 612, "flux-3-image": 1454}
+VOICE_CREDITS_PER_CHAR = 1.03
+USD_PER_CREDIT = 0.0002
+
 DEFAULTS = {
     "platform": "all_platforms",
     "genre": "nosleep_liminal",
@@ -332,7 +342,9 @@ DEFAULTS = {
     "pacing": "standard",
     "sound_bed": "sub_drone",
     "voice": "james",
-    "image_model": "flux-3-image",
+    # settled decision: the opening still is the expensive one, the rest cheap
+    "opener_model": "flux-3-image",
+    "image_model": "seedream-5-lite",
     "quality": "balanced",   # the menu marks balanced [DEFAULT]; high is ~50% bigger files
 }
 
