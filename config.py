@@ -333,7 +333,7 @@ DEFAULTS = {
     "voice": "james",
     "target_sec": 75,
     "image_model": "flux-3-image",
-    "quality": "high",
+    "quality": "balanced",   # the menu marks balanced [DEFAULT]; high is ~50% bigger files
 }
 
 
