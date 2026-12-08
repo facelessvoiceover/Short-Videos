@@ -312,13 +312,16 @@ VOICES = {
 # file size. All three look the same after a platform re-encode; pick by how
 # much you want to upload from a phone.
 # ----------------------------------------------------------------------------
+# preset "faster" (was "medium"): measured on grainy test footage it encodes
+# 27-52% faster at the same file size, and scores equal or slightly higher on
+# PSNR/SSIM (the bitrate cap, not the preset, decides quality on grain).
 QUALITY = {
     "high":     {"label": "High (~9 Mbps, ~75 MB/min) — archival master",
-                 "crf": 21, "maxrate": "9M", "bufsize": "18M", "preset": "medium"},
+                 "crf": 21, "maxrate": "9M", "bufsize": "18M", "preset": "faster"},
     "balanced": {"label": "Balanced (~6 Mbps, ~50 MB/min) [DEFAULT]",
-                 "crf": 22, "maxrate": "6M", "bufsize": "12M", "preset": "medium"},
+                 "crf": 22, "maxrate": "6M", "bufsize": "12M", "preset": "faster"},
     "light":    {"label": "Light (~4 Mbps, ~33 MB/min) — fast mobile upload",
-                 "crf": 23, "maxrate": "4M", "bufsize": "8M", "preset": "medium"},
+                 "crf": 23, "maxrate": "4M", "bufsize": "8M", "preset": "faster"},
 }
 
 DEFAULTS = {
