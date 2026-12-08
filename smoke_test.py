@@ -5,7 +5,7 @@ voice go in, one MP4 comes out. Spends no credits.
     python3 smoke_test.py [seconds=20] [visual_style=cinematic_35mm] [code_dir]
 
 Prints time, CPU, memory, file size and loudness. KEEP=1 keeps the temp folder.
-Env: QUALITY=high|balanced|light (default: the project default), STILLS=n shows
+Env: QUALITY=high|balanced|light and PLATFORM=name (default: the project's), STILLS=n shows
 n stills across the 8 shots (default 8; fewer = the reused-still path).
 """
 import glob
@@ -80,8 +80,9 @@ def main():
         stills = int(os.environ.get("STILLS", 8))
         vo_len = make_inputs(root, seconds, stills)
         crit = {"visual_style": style}
-        if os.environ.get("QUALITY"):
-            crit["quality"] = os.environ["QUALITY"]
+        for key in ("quality", "platform"):
+            if os.environ.get(key.upper()):
+                crit[key] = os.environ[key.upper()]
         json.dump({"id": "smoke", "criteria": crit,
                    "vo_file": "assets/smoke/vo.mp3", "words_file": "assets/smoke/words.json",
                    "images": [f"assets/smoke/shot{i % stills + 1:02d}.png" for i in range(8)],
