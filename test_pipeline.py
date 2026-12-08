@@ -11,10 +11,12 @@ import wave
 from PIL import Image
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import audio as A   # noqa: E402
 import build        # noqa: E402
 import captions as C  # noqa: E402
 import config as CFG  # noqa: E402
 import motion as M    # noqa: E402
+import numpy as np    # noqa: E402
 
 
 def _words(n=40):
@@ -46,6 +48,14 @@ def test_cuts_are_ordered_and_cover_the_video():
     assert all(s.dur > 0 for s in shots)
     assert all(x.start < y.start for x, y in zip(shots, shots[1:]))
     assert abs(shots[-1].end - total) < 1e-6
+
+
+def test_smooth_is_the_same_as_convolve_but_fast():
+    x = np.random.default_rng(0).random(20000)
+    for win_s in (0.12, 0.04, 0.0001):   # even, odd and 1-sample windows at 48 kHz
+        w = max(1, int(win_s * A.SR))
+        want = np.convolve(x, np.ones(w) / w, mode="same")
+        assert np.allclose(A._smooth(x, win_s), want, atol=1e-9), win_s
 
 
 def _project(seconds):
