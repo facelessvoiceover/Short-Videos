@@ -85,13 +85,27 @@ def _build_stops_with(seconds, text):
         shutil.rmtree(root, ignore_errors=True)
 
 
-def test_check_mode_renders_nothing_and_flags_a_wrong_size_still(capsys=None):
+def test_check_mode_renders_nothing_and_flags_a_wrong_size_still():
     root = _project(3)
     try:
         build.build(f"{root}/b.json", check_only=True)      # a.png is 100x100: wrong aspect
         assert not os.path.exists(f"{root}/out/t.mp4")
     finally:
         shutil.rmtree(root, ignore_errors=True)
+
+
+def test_a_reused_still_gets_a_different_framing_each_time():
+    import plan
+    for stills in (2, 3, 4, 5):      # 8 shots from n stills; 3 used to repeat a framing
+        names = [f"s{i % stills}.png" for i in range(8)]
+        shots = M.plan_shots(names, 30.0, CFG.PACING["standard"], None)
+        for name in set(names):
+            looks = [(s.move, s.zoom_boost, s.focus) for s in shots if s.image == name]
+            assert looks[0][1] == 1.0 and len(set(looks)) == len(looks), (stills, name, looks)
+    # credits: 8 shots, 900 characters, FLUX opener + 7 Seedream, then 2 shots re-framed
+    assert plan.estimate(900, 8, "flux-3-image", "seedream-5-lite") == (927, 1454 + 7 * 212)
+    assert sum(plan.estimate(900, 6, "flux-3-image", "seedream-5-lite")) == \
+        sum(plan.estimate(900, 8, "flux-3-image", "seedream-5-lite")) - 2 * 212
 
 
 def test_every_move_and_reframe_stays_inside_the_picture():

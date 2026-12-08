@@ -56,7 +56,7 @@ def cost_report(chars: int, shots: int, stills: int, opener: str, model: str,
     ideas = []
     if stills > 2:
         s2 = max(2, stills - 2)
-        ideas.append((f"--stills {s2}   (2 shots re-frame a still)", sum(estimate(chars, s2, opener, model))))
+        ideas.append((f"--stills {s2}   ({stills - s2} shot(s) re-frame a still)", sum(estimate(chars, s2, opener, model))))
     if opener != model:
         ideas.append((f"--opener-model {model}   (cheap opening still too)",
                       sum(estimate(chars, stills, model, model))))

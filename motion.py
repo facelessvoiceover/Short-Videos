@@ -61,8 +61,8 @@ MOVE_CYCLE = ["push_in", "drift_right", "rise", "push_in_hard", "drift_left",
 
 # Showing one still twice saves a paid image. The second time it is cropped
 # tighter and off-centre, with a gentle move. shortcut: 1.25x means the crop is
-# upscaled up to ~1.3x (slightly soft, hidden by grain); more than 2 uses of one
-# still would repeat these three framings.
+# upscaled up to ~1.3x (slightly soft, hidden by grain); a still shown more than
+# 4 times would repeat a framing.
 REFRAME_ZOOM = 1.25
 REFRAME_MOVES = ["push_in", "pull_out", "vertigo"]
 REFRAME_FOCUS = [(-0.10, -0.08), (0.10, 0.10), (-0.08, 0.12)]
@@ -194,16 +194,17 @@ def plan_shots(images: list[str], total: float, pacing: dict,
         bounds = [i * step for i in range(n)] + [total]
 
     shots: list[Shot] = []
-    seen: set[str] = set()
+    uses: dict[str, int] = {}
     for i, path in enumerate(images):
         start = bounds[i]
         end = bounds[i + 1]
         # each shot runs to the next cut, plus the overlap it dissolves across
         dur = (end - start) + (trans if i < n - 1 else 0.0)
+        uses[path] = uses.get(path, 0) + 1          # 1 = first time this still is shown
         move, boost, focus = MOVE_CYCLE[i % len(MOVE_CYCLE)], 1.0, (0.0, 0.0)
-        if path in seen:   # a still shown again: tighter, off-centre, so it reads as a new shot
-            move, boost, focus = REFRAME_MOVES[i % 3], REFRAME_ZOOM, REFRAME_FOCUS[i % 3]
-        seen.add(path)
+        if uses[path] > 1:   # shown again: tighter and off-centre, so it reads as a new shot
+            r = (uses[path] - 2) % len(REFRAME_FOCUS)
+            move, boost, focus = REFRAME_MOVES[r], REFRAME_ZOOM, REFRAME_FOCUS[r]
         shots.append(Shot(
             image=path, start=start, dur=max(dur, 0.6),
             move=move,

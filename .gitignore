@@ -1,5 +1,8 @@
-# renders, inputs and caches: large, and recreated by the pipeline
+# renders, voice and picture files (large; the paid ones can be re-downloaded from the
+# ElevenLabs flows): keep out of git. Small files (words.json, briefs/) stay in.
 out/
 work/
-assets/
+assets/*/*.png
+assets/*/*.mp3
+assets/*/*.wav
 __pycache__/
