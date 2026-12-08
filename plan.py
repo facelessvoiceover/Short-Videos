@@ -74,7 +74,6 @@ def main() -> None:
     sub = ap.add_subparsers(dest="cmd", required=True)
 
     pp = sub.add_parser("prompts", help="style-ify shot descriptions")
-    pp.add_parser = None
     pp.add_argument("style", choices=sorted(CFG.VISUAL_STYLES))
     pp.add_argument("beats", nargs="+")
 

@@ -18,7 +18,7 @@ from __future__ import annotations
 
 import math
 import sys
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 
 import numpy as np
 from PIL import Image
@@ -33,18 +33,6 @@ def ease_in_out(t: float) -> float:
     """Smootherstep. Camera accelerates and settles instead of starting hard."""
     t = min(1.0, max(0.0, t))
     return t * t * t * (t * (t * 6.0 - 15.0) + 10.0)
-
-
-def ease_out(t: float) -> float:
-    t = min(1.0, max(0.0, t))
-    return 1.0 - (1.0 - t) ** 3
-
-
-def linear(t: float) -> float:
-    return min(1.0, max(0.0, t))
-
-
-EASES = {"in_out": ease_in_out, "out": ease_out, "linear": linear}
 
 
 # ---------------------------------------------------------------------------
@@ -64,7 +52,6 @@ MOVES = {
     # unease: zoom plus a touch of roll — reads as "something is wrong"
     "vertigo":      dict(z0=1.02, z1=1.26, dx0=0, dx1=0,     dy0=0,     dy1=0,     r0=-0.8, r1=0.9),
     "tilt_creep":   dict(z0=1.10, z1=1.22, dx0=-0.04, dx1=0.03, dy0=0.03, dy1=-0.03, r0=0.6, r1=-0.5),
-    "hold":         dict(z0=1.06, z1=1.09, dx0=0, dx1=0,     dy0=0,     dy1=0,     r0=0,    r1=0),
 }
 
 # A default move order that keeps a sequence from feeling repetitive.
@@ -78,11 +65,9 @@ class Shot:
     start: float                # seconds on the master timeline
     dur: float                  # seconds, including its outgoing transition
     move: str = "push_in"
-    ease: str = "in_out"
     move_scale: float = 1.0     # from the pacing preset
     handheld: float = 0.35      # 0 = locked off, 1 = very loose
     trans_in: float = 0.0       # dissolve length coming in
-    _img: Image.Image | None = field(default=None, repr=False)
 
     @property
     def end(self) -> float:
@@ -106,7 +91,7 @@ class _Source:
     to exactly the resolution the widest camera move needs — no more, so the
     affine transform stays fast."""
 
-    def __init__(self, path: str, out_w: int, out_h: int, max_zoom: float):
+    def __init__(self, path: str, out_w: int, out_h: int):
         img = Image.open(path).convert("RGB")
         # cover-crop to target aspect
         tgt = out_w / out_h
@@ -133,7 +118,7 @@ def _frame(src: _Source, shot: Shot, p: float, out_w: int, out_h: int,
            seed: float, t_abs: float) -> Image.Image:
     """Render one frame of one shot at progress p in [0,1]."""
     m = MOVES.get(shot.move, MOVES["push_in"])
-    e = EASES.get(shot.ease, ease_in_out)(p)
+    e = ease_in_out(p)
     s = shot.move_scale
 
     # interpolate the move, scaled around its start so pacing changes the
@@ -212,11 +197,10 @@ def plan_shots(images: list[str], total: float, pacing: dict,
 def render(shots: list[Shot], out_w: int, out_h: int, fps: int,
            total: float, out_pipe, log=lambda *_: None) -> int:
     """Render the whole timeline as raw RGB24 frames into out_pipe."""
-    max_zoom = max(max(MOVES[s.move]["z0"], MOVES[s.move]["z1"]) for s in shots)
     srcs = {}
     for s in shots:
         if s.image not in srcs:
-            srcs[s.image] = _Source(s.image, out_w, out_h, max_zoom)
+            srcs[s.image] = _Source(s.image, out_w, out_h)
 
     n_frames = int(round(total * fps))
     seeds = {s.image: (i * 7.31) % 10 for i, s in enumerate(shots)}
