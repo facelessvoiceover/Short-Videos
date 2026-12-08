@@ -27,7 +27,7 @@ Run it yourself any time: `python3 smoke_test.py 20 cinematic_35mm`.
   `medium` 8.4 fps, SSIM 0.8479; `faster` 12.8 fps, SSIM 0.8526, same file size.
   On the quiet `restrained` look: 11.8 -> 15.0 fps, SSIM 0.9594 -> 0.9605.
 - Voice smoothing: 3.3 s -> 0.008 s for a 70 s track.
-- Code: 1,518 -> 1,499 lines in the toolkit, with more features. Tests: 0 -> 8
+- Code: 1,518 -> 1,500 lines in the toolkit, with more features. Tests: 0 -> 8
   fast checks plus one end-to-end test (270 lines).
 
 ### Credits per video (8 shots, 900-character script, from the README price table)
