@@ -1,3 +1,7 @@
+> **Later on 8 Dec 2026:** FLUX is no longer used. Every shot is Seedream 5.5 (README
+> settled decision 2), so the FLUX opener below is history. The credit table below is
+> the old FLUX-based one; `python3 plan.py cost` has the current prices.
+
 # What changed on 8 Dec 2026
 
 Goal: spend as few credits as possible for the best quality, fix every problem

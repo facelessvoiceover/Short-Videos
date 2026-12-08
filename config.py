@@ -114,6 +114,7 @@ GENRES = {
 # ----------------------------------------------------------------------------
 # VISUAL STYLES — shape the look, not the story.
 #   prompt_suffix : appended to every image prompt
+#   sheet_suffix  : optional; the same look worded for a character reference sheet
 #   grade         : ffmpeg colour grade
 #   grain / vignette / flicker / bloom : film emulation strength
 # ----------------------------------------------------------------------------
@@ -182,6 +183,26 @@ VISUAL_STYLES = {
         "grain": 26, "vignette": 0.38, "flicker": 0.030, "bloom": 0.12,
         "accent": "&H0040FF40&",
     },
+    "illustrated": {
+        "label": "Illustrated — graphic-novel comic art (no film grain) [TIKTOK STORY FORMAT]",
+        "prompt_suffix": ("graphic novel illustration, bold black ink outlines of varying "
+                          "weight, flat cel shading with hard-edged shadows, limited "
+                          "desaturated slate blue and teal palette with warm amber accents, "
+                          "large expressive eyes with bright white sclera, gritty "
+                          "printed-comic texture, full scene illustration, no panels, "
+                          "no borders, no text, no lettering, no watermark"),
+        # the sheet itself IS panels, so it cannot use the "no panels" wording above
+        "sheet_suffix": ("graphic novel illustration, bold confident black ink outlines of "
+                         "varying weight, flat cel shading with hard-edged shadows, a limited "
+                         "desaturated palette of slate blue, teal and cool grey with warm amber "
+                         "accents, large expressive eyes with bright white sclera and small "
+                         "dark pupils, gritty printed-comic texture"),
+        # Illustration already carries its own palette; film emulation fights it.
+        # Grain in particular makes flat cel shading look like a bad scan.
+        "grade": "eq=saturation=1.03:contrast=1.04",
+        "grain": 0, "vignette": 0.10, "flicker": 0.0, "bloom": 0.06,
+        "accent": "&H002020E0&",   # red, to match the format's one-red-word captions
+    },
     "restrained": {
         "label": "Restrained — natural grade, light grain, no showy effects [LESS FLASHY]",
         "prompt_suffix": ("naturalistic lighting, understated colour, shot on 35mm, "
@@ -225,6 +246,12 @@ CAPTION_STYLES = {
         "base": "&H00FFFFFF&", "active": None,
         "words_per_card": 1, "uppercase": True, "pop": True,
     },
+    "comic_red": {
+        "label": "Comic red — 2 big words, active word in red [TIKTOK STORY FORMAT]",
+        "font": "Montserrat", "bold": -1, "size": 104, "outline": 8, "shadow": 3,
+        "base": "&H00FFFFFF&", "active": "&H002020E0&",
+        "words_per_card": 2, "uppercase": True, "pop": True,
+    },
     "quiet": {
         "label": "Quiet — bold but calm; no colour pop, no bounce [LESS FLASHY]",
         "font": "Poppins", "bold": -1, "size": 78, "outline": 5, "shadow": 2,
@@ -264,7 +291,10 @@ PACING = {
 # SOUND BEDS — procedural, costs nothing
 # ----------------------------------------------------------------------------
 SOUND_BEDS = {
-    "sub_drone":    {"label": "Deep sub drone (default)", "drone": 0.85, "hiss": 0.30,
+    "creepy_music": {"label": "Creepy music - dissonant pad that tightens, drone, heartbeat [DEFAULT]",
+                     "drone": 0.60, "hiss": 0.25, "pulse": 0.40, "music": 0.90,
+                     "riser": True, "stingers": True},
+    "sub_drone":    {"label": "Deep sub drone", "drone": 0.85, "hiss": 0.30,
                      "pulse": 0.35, "riser": True, "stingers": True},
     "room_tone":    {"label": "Room tone only (quiet, documentary)", "drone": 0.30, "hiss": 0.45,
                      "pulse": 0.0, "riser": False, "stingers": False},
@@ -328,23 +358,30 @@ QUALITY = {
 # CREDIT PRICES — measured on this account at 9:16 / 2K (README "Cost model").
 # 1 credit = $0.0002. Voice: ~930 credits for ~900 characters (tags included).
 # krea-3 and gemini-3.1-flash are priced but not yet judged for looks.
+# bytedance-seedream-5.5 is the default for every shot and for new character sheets;
+# gemini-3-pro-image is the proven sheet model and the one for a real close-up.
+# REFERENCE_CREDITS is added to each still that has the character sheet wired in
+# (Seedream 5.5: 98 plain, 127 with the sheet, measured 8 Dec 2026).
 # ----------------------------------------------------------------------------
-IMAGE_CREDITS = {"seedream-5-lite": 212, "krea-3": 604,
-                 "gemini-3.1-flash": 612, "flux-3-image": 1454}
+IMAGE_CREDITS = {"bytedance-seedream-5.5": 98, "seedream-5-lite": 212, "krea-3": 604,
+                 "gemini-3.1-flash": 612, "gemini-3-pro-image": 1218}
+REFERENCE_CREDITS = 29
 VOICE_CREDITS_PER_CHAR = 1.03
 USD_PER_CREDIT = 0.0002
 
 DEFAULTS = {
     "platform": "all_platforms",
     "genre": "nosleep_liminal",
-    "visual_style": "cinematic_35mm",
-    "caption_style": "tiktok_punch",
+    "visual_style": "illustrated",
+    "caption_style": "comic_red",
     "pacing": "standard",
-    "sound_bed": "sub_drone",
+    "sound_bed": "creepy_music",
     "voice": "james",
-    # settled decision: the opening still is the expensive one, the rest cheap
-    "opener_model": "flux-3-image",
-    "image_model": "seedream-5-lite",
+    "shots": 14,
+    # settled decision (8 Dec 2026): one model for every shot, FLUX is dropped
+    "opener_model": "bytedance-seedream-5.5",
+    "image_model": "bytedance-seedream-5.5",
+    "character_sheet_model": "bytedance-seedream-5.5",  # proven alternative: gemini-3-pro-image
     "quality": "balanced",   # the menu marks balanced [DEFAULT]; high is ~50% bigger files
 }
 

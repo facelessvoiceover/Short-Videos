@@ -1,0 +1,24 @@
+{
+  "id": "peterhead_cook",
+  "name": "Peterhead trawler cook (Every Man Aboard)",
+  "look": "a man in his early thirties, dark brown skin, short cropped black hair, a thin moustache, a narrow face with high cheekbones and a small scar through the left eyebrow; plain white short-sleeved work shirt with the sleeves rolled to the elbow, dark navy apron tied at the waist, navy work trousers, black rubber boots",
+  "sheet": {
+    "model": "gemini-3-pro-image",
+    "flow_id": "AS2lvVn5glvPwUsAmqXa",
+    "node_id": "Fw0chrg7Cus0YaCp3XSt",
+    "generation_id": "SzAcf11dK52HnHH5XkmD",
+    "file": "characters/peterhead_cook/sheet.png"
+  },
+  "videos": [
+    {
+      "story": "Every Man Aboard",
+      "part": 1,
+      "video": "p1_every_man_aboard"
+    },
+    {
+      "story": "Every Man Aboard",
+      "part": 2,
+      "video": "p2_every_man_aboard"
+    }
+  ]
+}

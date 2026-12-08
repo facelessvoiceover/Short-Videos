@@ -102,10 +102,11 @@ def test_a_reused_still_gets_a_different_framing_each_time():
         for name in set(names):
             looks = [(s.move, s.zoom_boost, s.focus) for s in shots if s.image == name]
             assert looks[0][1] == 1.0 and len(set(looks)) == len(looks), (stills, name, looks)
-    # credits: 8 shots, 900 characters, FLUX opener + 7 Seedream, then 2 shots re-framed
-    assert plan.estimate(900, 8, "flux-3-image", "seedream-5-lite") == (927, 1454 + 7 * 212)
-    assert sum(plan.estimate(900, 6, "flux-3-image", "seedream-5-lite")) == \
-        sum(plan.estimate(900, 8, "flux-3-image", "seedream-5-lite")) - 2 * 212
+    # credits: 8 shots, 900 characters, Seedream 5.5 for every still, then 2 shots re-framed
+    m = "bytedance-seedream-5.5"
+    assert plan.estimate(900, 8, m, m) == (927, 8 * 98)
+    assert sum(plan.estimate(900, 6, m, m)) == sum(plan.estimate(900, 8, m, m)) - 2 * 98
+    assert "flux-3-image" not in CFG.IMAGE_CREDITS
 
 
 def test_every_move_and_reframe_stays_inside_the_picture():
@@ -132,12 +133,82 @@ def test_missing_caption_font_stops_before_render():
     if not shutil.which("fc-list"):
         print("  (skipped: no fc-list on this machine)")
         return
-    saved = CFG.CAPTION_STYLES["tiktok_punch"]
-    CFG.CAPTION_STYLES["tiktok_punch"] = dict(saved, font="NoSuchFontXYZ")
+    name = CFG.DEFAULTS["caption_style"]       # the test brief names none, so the default is used
+    saved = CFG.CAPTION_STYLES[name]
+    CFG.CAPTION_STYLES[name] = dict(saved, font="NoSuchFontXYZ")
     try:
         _build_stops_with(3, "not installed")
     finally:
-        CFG.CAPTION_STYLES["tiktok_punch"] = saved
+        CFG.CAPTION_STYLES[name] = saved
+
+
+def test_cost_model_matches_the_credits_measured_for_every_man_aboard():
+    import plan
+    m, ref = CFG.DEFAULTS["image_model"], CFG.REFERENCE_CREDITS
+    # parts 1+2 cost 6,512: Gemini sheet 1,218 + 28 stills at 127 + two voices of 869
+    one = sum(plan.estimate(844, 14, m, m, ref))
+    assert one == 2647 and 2 * one + CFG.IMAGE_CREDITS["gemini-3-pro-image"] == 6512
+    text = plan.cost_report(844, 14, 14, m, m, left=100, ref=ref)
+    assert "NOT ENOUGH" in text and "2,647" in text
+    assert "3,865" in plan.cost_report(844, 14, 14, m, m, ref=ref, new_sheet="gemini-3-pro-image")
+
+
+def test_story_endings_part_one_is_always_a_cliffhanger_and_the_last_is_drawn_per_story():
+    import plan
+    ends = set()
+    for i in range(200):
+        title = f"Story {i}"
+        for parts in (2, 3):
+            arcs = [plan.story_arc(n, parts, title) for n in range(1, parts + 1)]
+            assert arcs[0]["ending"] == "cliffhanger"
+            assert arcs[-1]["ending"] in ("resolved", "open")
+            assert all(a["ending"] == "turn" for a in arcs[1:-1])
+            assert arcs[-1]["ending"] == plan.story_ending(title)      # every part agrees
+            ends.add(arcs[-1]["ending"])
+    assert ends == {"resolved", "open"}                                # both really happen
+    assert plan.story_ending("Every Man Aboard") == plan.story_ending(" every man aboard ")
+    assert {plan.story_ending("Every Man Aboard", s) for s in range(30)} == {"resolved", "open"}
+
+
+def test_brief_with_a_character_keeps_the_sheet_the_part_and_the_arc():
+    import types
+    import characters
+    import plan
+    real, characters.LIB = characters.LIB, tempfile.mkdtemp()
+    try:
+        characters.new("t", "Test", "a tall man in a red coat")
+        characters.set_sheet("t", "m", "F", "N", "G")
+        d = CFG.DEFAULTS
+        a = types.SimpleNamespace(
+            title=None, platform=d["platform"], genre=d["genre"], style=d["visual_style"],
+            captions=d["caption_style"], pacing=d["pacing"], bed=d["sound_bed"], voice=d["voice"],
+            quality=d["quality"], hook_words=12, shots=14, stills=12, opener_model=d["opener_model"],
+            image_model=d["image_model"], character="t", story="S", part=1, parts=2, arc_seed=0)
+        b = plan.make_brief("v1", a)
+        assert b["character"] == {"id": "t", "story": "S", "part": 1}
+        assert b["source"]["character_sheet"]["node_id"] == "N"
+        assert b["arc"]["ending"] == "cliffhanger" and b["arc"]["story"] == "S"
+        assert len(b["images"]) == 14 and len(set(b["images"])) == 12     # 2 shots re-use a still
+        assert characters.load("t")["videos"] == [{"story": "S", "part": 1, "video": "v1"}]
+        a.character = None                                                 # no character: no arc
+        assert "arc" not in plan.make_brief("v2", a)
+    finally:
+        shutil.rmtree(characters.LIB, ignore_errors=True)
+        characters.LIB = real
+
+
+def test_creepy_music_bed_is_audible_never_clips_and_builds():
+    bed = A.build_bed(12.0, CFG.SOUND_BEDS[CFG.DEFAULTS["sound_bed"]], [3.0, 6.0], 11.0)
+    assert bed.shape == (12 * A.SR, 2) and np.isfinite(bed).all() and np.abs(bed).max() <= 1.0
+    assert np.sqrt((bed ** 2).mean()) > 0.02
+    p = A.pad(12.0, 1.0, np.random.default_rng(7))
+    third = len(p) // 3
+    assert np.sqrt((p[-third:] ** 2).mean()) > 1.3 * np.sqrt((p[:third] ** 2).mean())   # tension builds
+
+
+def test_character_library():
+    import characters
+    characters.selftest()
 
 
 if __name__ == "__main__":

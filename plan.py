@@ -12,68 +12,167 @@ Two jobs, both done before any paid generation happens:
     python3 plan.py prompts cold_clinical "empty corridor" "door ajar" ...
     python3 plan.py brief demo02 --genre haunted_place --style moonlit_woods \\
                     --captions blood --pacing slow_burn --shots 8
+    python3 plan.py brief demo03 --character peterhead_cook \\
+                    --story "Every Man Aboard" --part 2
+    python3 plan.py prompts illustrated --character peterhead_cook \\
+                    "@ he grips the wheel" "an empty galley"
+    python3 plan.py story --story "Every Man Aboard" --parts 2   # how each part ends, then write the script
+    python3 plan.py cost --script script.txt --credits-left N   # price BEFORE generating
 """
 from __future__ import annotations
 
 import argparse
 import json
 import os
+import random
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import characters as CH  # noqa: E402
 import config as CFG  # noqa: E402
 
 # Appended to every prompt regardless of style: these are the constraints that
 # keep a horror short cheap and consistent. "Nobody present" is the big one —
 # no people means no face/hand artefacts and no character-continuity problem
 # across shots, which is what usually betrays an AI-made video.
-HARD_RULES = ("nobody present, no people, no readable text, no lettering, "
-              "no watermark, no logo, no signature")
+TEXT_RULES = "no readable text, no lettering, no watermark, no logo, no signature"
+HARD_RULES = f"nobody present, no people, {TEXT_RULES}"
+# A beat that shows the saved character swaps "nobody present" for this. Extreme
+# close-ups drift away from the sheet, so the prompt keeps shoulders and clothing in frame.
+CHAR_RULES = f"keep head, shoulders and clothing in frame, {TEXT_RULES}"
 
 
-def make_prompts(style_key: str, beats: list[str]) -> list[str]:
+def make_prompts(style_key: str, beats: list[str],
+                 character: dict | None = None) -> list[str]:
+    """Finished image prompts, one per beat, all in the chosen look.
+
+    With a saved character (characters.load) every shot is wired to its sheet: a
+    beat starting with "@" shows the character, any other beat is an empty scene.
+    """
     style = CFG.VISUAL_STYLES[style_key]
-    return [f"{b.rstrip('.')}. {style['prompt_suffix']}, {HARD_RULES}."
-            for b in beats]
+    if not character:
+        return [f"{b.rstrip('.')}. {style['prompt_suffix']}, {HARD_RULES}."
+                for b in beats]
+    out = []
+    for b in beats:
+        if b.startswith("@"):
+            out.append("Use the character from the reference sheet exactly: same face, same "
+                       f"hair, same clothes ({character['look']}). Scene: "
+                       f"{b[1:].strip().rstrip('.')}. {style['prompt_suffix']}, {CHAR_RULES}.")
+        else:
+            out.append("Match the art style of the reference sheet exactly. Scene: "
+                       f"{b.rstrip('.')}. {style['prompt_suffix']}, {HARD_RULES}.")
+    return out
 
 
-def estimate(chars: int, stills: int, opener: str, model: str) -> tuple[int, int]:
-    """Credits for one video as (voice, pictures). The first still is the opener."""
+def estimate(chars: int, stills: int, opener: str, model: str, ref: int = 0) -> tuple[int, int]:
+    """Credits for one video as (voice, pictures). The first still is the opener.
+
+    ref is added to every still that has the character sheet wired in
+    (config.REFERENCE_CREDITS: Seedream 5.5 is 98 plain, 127 with the sheet).
+    Voice is config.VOICE_CREDITS_PER_CHAR per script character, tags included.
+    """
     return (round(chars * CFG.VOICE_CREDITS_PER_CHAR),
-            CFG.IMAGE_CREDITS[opener] + (stills - 1) * CFG.IMAGE_CREDITS[model])
+            CFG.IMAGE_CREDITS[opener] + (stills - 1) * CFG.IMAGE_CREDITS[model] + stills * ref)
 
 
 def cost_report(chars: int, shots: int, stills: int, opener: str, model: str,
-                left: int | None = None) -> str:
+                left: int | None = None, ref: int = 0, new_sheet: str | None = None) -> str:
+    """The price of one video before anything is generated, and ways to spend less.
+
+    new_sheet is the model that makes the sheet of a NEW character (once per character;
+    the other parts of the story reuse it). left is character_limit - character_count
+    from ElevenLabs account_get_usage.
+    """
     price = CFG.IMAGE_CREDITS
-    voice, pics = estimate(chars, stills, opener, model)
+    voice, pics = estimate(chars, stills, opener, model, ref)
+    sheet = price[new_sheet] if new_sheet else 0
     base = voice + pics
+    total = base + sheet
     out = [f"Voice          {chars:,} characters{'':<20}{voice:>7,}",
            f"Opening still  {opener} x1{'':<20}{price[opener]:>7,}",
-           f"Other stills   {model} x{stills - 1}{'':<14}{(stills - 1) * price[model]:>7,}",
-           f"TOTAL          {shots} shots from {stills} stills: {base:,} credits "
-           f"(~${base * CFG.USD_PER_CREDIT:.2f})"]
+           f"Other stills   {model} x{stills - 1}{'':<14}{(stills - 1) * price[model]:>7,}"]
+    if ref:
+        out.append(f"Sheet wired in +{ref} x{stills}{'':<19}{stills * ref:>7,}")
+    if sheet:
+        out.append(f"New character sheet {new_sheet}{'':<8}{sheet:>7,}")
+    out.append(f"TOTAL          {shots} shots from {stills} stills: {total:,} credits "
+               f"(~${total * CFG.USD_PER_CREDIT:.2f})")
     ideas = []
     if stills > 2:
         s2 = max(2, stills - 2)
-        ideas.append((f"--stills {s2}   ({stills - s2} shot(s) re-frame a still)", sum(estimate(chars, s2, opener, model))))
+        ideas.append((f"--stills {s2}   ({stills - s2} shot(s) re-frame a still)",
+                      sum(estimate(chars, s2, opener, model, ref)) + sheet))
     if opener != model:
         ideas.append((f"--opener-model {model}   (cheap opening still too)",
-                      sum(estimate(chars, stills, model, model))))
+                      sum(estimate(chars, stills, model, model, ref)) + sheet))
     if len(ideas) == 2:
-        ideas.append(("both", sum(estimate(chars, max(2, stills - 2), model, model))))
+        ideas.append(("both", sum(estimate(chars, max(2, stills - 2), model, model, ref)) + sheet))
+    if new_sheet and new_sheet != "bytedance-seedream-5.5":
+        ideas.append(("--new-sheet bytedance-seedream-5.5   (cheaper sheet, untested)",
+                      total - sheet + price["bytedance-seedream-5.5"]))
     if ideas:
         out.append("Ways to spend less (same script):")
-        out += [f"  {label:<52}{t:>7,}  saves {base - t:,}" for label, t in ideas]
+        out += [f"  {label:<52}{t:>7,}  saves {total - t:,}" for label, t in ideas]
     out.append(f"Every 100 characters of script is ~{round(100 * CFG.VOICE_CREDITS_PER_CHAR)} credits.")
     if left is not None:
-        out.append(f"Credits left {left:,}: {left // base} video(s) like this before the reset.")
+        if left < total:
+            out.append(f"Credits left {left:,}: NOT ENOUGH, short by {total - left:,}.")
+        else:
+            out.append(f"Credits left {left:,}: {left - total:,} after this video, "
+                       f"then {(left - total) // base} more like it before the reset.")
+    return "\n".join(out)
+
+
+def story_ending(story: str, seed: int = 0) -> str:
+    """How the LAST part of a story ends, drawn at random once per story: "resolved" (the
+    mystery is solved) or "open" (the central riddle stays unanswered on purpose).
+
+    The draw uses the story title and the seed, so every part of the same story gets the
+    same answer without anything being stored. --arc-seed N draws again.
+    """
+    return random.Random(f"{story.strip().lower()}-{seed}").choice(["resolved", "open"])
+
+
+def story_arc(part: int, parts: int, story: str, seed: int = 0) -> dict:
+    """What the last shot of one part of a 2-3 part story must do.
+
+      part 1       cliffhanger  always: a threat or an open question, nothing answered
+      middle part  turn         one answer, then a bigger question
+      last part    resolved or open, drawn per story by story_ending
+
+    In every part the viewer understands what happens on screen and is never lost:
+    only the cause may stay hidden, and only in part 1, in a middle part, or in an "open" ending.
+    """
+    if not 2 <= parts <= 3 or not 1 <= part <= parts:
+        raise SystemExit("stories have 2-3 parts and the part is 1..parts")
+    rules = {"cliffhanger": "End on a threat or an open question. This part answers nothing about it.",
+             "turn": "Answer one question, then raise a bigger one in the last shot.",
+             "resolved": "Solve the mystery: answer every question any part raised (what happened, "
+                         "who, why). The last shot closes the loop. No new mystery.",
+             "open": "Answer every small question, but leave ONE central riddle open on purpose "
+                     "(what it really is, or why). The viewer understands everything that happened; "
+                     "the last shot ends on that riddle."}
+    ending = ("cliffhanger" if part == 1 else
+              "turn" if part < parts else story_ending(story, seed))
+    return {"part": part, "of": parts, "story": story, "seed": seed,
+            "ending": ending, "rule": rules[ending]}
+
+
+def story_text(parts: int, story: str, seed: int = 0) -> str:
+    """The ending every part of the story must have, ready to write the scripts against."""
+    out = [f"STORY {story!r}, {parts} parts"]
+    for n in range(1, parts + 1):
+        a = story_arc(n, parts, story, seed)
+        out.append(f"  PART {n}: {a['ending'].upper()}. {a['rule']}")
+    out.append(f"The last part's ending was drawn at random for this story (seed {seed}); "
+               f"draw again with --arc-seed {seed + 1}.")
     return "\n".join(out)
 
 
 def make_brief(vid: str, args) -> dict:
     n = args.shots
-    return {
+    brief = {
         "id": vid,
         "title": args.title or vid.replace("_", " ").title(),
         "criteria": {
@@ -102,6 +201,16 @@ def make_brief(vid: str, args) -> dict:
             "image_params": {"aspect_ratio": "9:16", "resolution": "2K"},
         },
     }
+    if args.character:
+        c = CH.load(args.character)
+        if not c["sheet"]:
+            raise SystemExit(f"character {c['id']!r} has no sheet yet: generate it, "
+                             "then run characters.py sheet")
+        brief["character"] = {"id": c["id"], "story": args.story, "part": args.part}
+        brief["arc"] = story_arc(args.part, args.parts, args.story, args.arc_seed)
+        brief["source"]["character_sheet"] = c["sheet"]
+        CH.link(c["id"], vid, args.story, args.part)
+    return brief
 
 
 def main() -> None:
@@ -112,6 +221,8 @@ def main() -> None:
     pp = sub.add_parser("prompts", help="style-ify shot descriptions")
     pp.add_argument("style", choices=sorted(CFG.VISUAL_STYLES))
     pp.add_argument("beats", nargs="+")
+    pp.add_argument("--character", default=None,
+                    help="saved character id; beats starting with @ show the character")
 
     bp = sub.add_parser("brief", help="scaffold a brief.json")
     bp.add_argument("id")
@@ -126,33 +237,57 @@ def main() -> None:
     bp.add_argument("--quality", default=CFG.DEFAULTS["quality"], choices=sorted(CFG.QUALITY))
     bp.add_argument("--image-model", default=CFG.DEFAULTS["image_model"], choices=sorted(CFG.IMAGE_CREDITS))
     bp.add_argument("--opener-model", default=CFG.DEFAULTS["opener_model"], choices=sorted(CFG.IMAGE_CREDITS))
-    bp.add_argument("--shots", type=int, default=8)
+    bp.add_argument("--shots", type=int, default=CFG.DEFAULTS["shots"])
     bp.add_argument("--stills", type=int, help="stills to pay for (default: one per shot, 2 minimum)")
     bp.add_argument("--hook-words", type=int, default=12)
+    bp.add_argument("--character", default=None,
+                    help="saved character id (python3 characters.py list)")
+    bp.add_argument("--story", default="", help="story title, with --character")
+    bp.add_argument("--part", type=int, default=0, help="part number, with --character")
+    bp.add_argument("--parts", type=int, default=2, choices=(2, 3), help="parts in the story")
+    bp.add_argument("--arc-seed", type=int, default=0, help="draw the last part's ending again")
 
     cp = sub.add_parser("cost", help="credits one video costs, and ways to spend less")
     cp.add_argument("--script", help="text file with the script (tags included)")
     cp.add_argument("--chars", type=int, default=900, help="script length if no --script")
-    cp.add_argument("--shots", type=int, default=8)
+    cp.add_argument("--shots", type=int, default=CFG.DEFAULTS["shots"])
     cp.add_argument("--stills", type=int, help="default: one per shot")
     cp.add_argument("--opener-model", default=CFG.DEFAULTS["opener_model"], choices=sorted(CFG.IMAGE_CREDITS))
     cp.add_argument("--image-model", default=CFG.DEFAULTS["image_model"], choices=sorted(CFG.IMAGE_CREDITS))
     cp.add_argument("--credits-left", type=int, help="from your ElevenLabs account")
+    cp.add_argument("--no-sheet", action="store_true", help="price the stills without a character sheet")
+    cp.add_argument("--new-sheet", choices=sorted(CFG.IMAGE_CREDITS),
+                    help="model that makes the sheet of a NEW character (once per character)")
+
+    st = sub.add_parser("story", help="how every part of a story ends (last part drawn at random)")
+    st.add_argument("--story", required=True, help="story title: the draw depends on it")
+    st.add_argument("--parts", type=int, default=2, choices=(2, 3))
+    st.add_argument("--arc-seed", type=int, default=0, help="draw the last part's ending again")
 
     sub.add_parser("menu", help="print every available choice")
 
     a = ap.parse_args()
+    if a.cmd == "brief" and a.character and not (a.story and a.part):
+        ap.error("--character needs --story and --part")
+    if a.cmd == "brief" and a.character and a.part > a.parts:
+        ap.error(f"--part {a.part} is more than --parts {a.parts}: add --parts {a.part}")
     if a.cmd in ("brief", "cost"):
         a.stills = a.stills or a.shots
         if not 2 <= a.stills <= a.shots:
             ap.error(f"--stills must be between 2 and --shots ({a.shots})")
     if a.cmd == "menu":
         print(CFG.menu())
+        print("\n" + CH.listing())
+    elif a.cmd == "story":
+        print(story_text(a.parts, a.story, a.arc_seed))
     elif a.cmd == "cost":
         chars = len(open(a.script).read().strip()) if a.script else a.chars
-        print(cost_report(chars, a.shots, a.stills, a.opener_model, a.image_model, a.credits_left))
+        ref = 0 if a.no_sheet else CFG.REFERENCE_CREDITS
+        print(cost_report(chars, a.shots, a.stills, a.opener_model, a.image_model,
+                          a.credits_left, ref, a.new_sheet))
     elif a.cmd == "prompts":
-        for i, p in enumerate(make_prompts(a.style, a.beats), 1):
+        char = CH.load(a.character) if a.character else None
+        for i, p in enumerate(make_prompts(a.style, a.beats, char), 1):
             print(f"--- SHOT {i:02d} ---\n{p}\n")
     else:
         b = make_brief(a.id, a)
@@ -162,9 +297,13 @@ def main() -> None:
             json.dump(b, fh, indent=2)
         print(f"wrote {path}")
         print(f"now put {a.stills} stills + vo.mp3 + words.json in assets/{a.id}/")
+        ref = CFG.REFERENCE_CREDITS if a.character else 0
         print(f"estimate for a 900-character script: "
-              f"{sum(estimate(900, a.stills, a.opener_model, a.image_model)):,} credits "
+              f"{sum(estimate(900, a.stills, a.opener_model, a.image_model, ref)):,} credits "
               f"- run `python3 plan.py cost` before generating anything")
+        if a.character:
+            arc = b["arc"]
+            print(f"part {arc['part']} of {arc['of']} ends {arc['ending'].upper()}: {arc['rule']}")
 
 
 if __name__ == "__main__":

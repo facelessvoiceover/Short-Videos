@@ -1,0 +1,73 @@
+# ShortFactory
+
+60-90 s vertical horror shorts (YouTube Shorts / TikTok / Reels): comic-style, 2-3 part
+stories with one recurring character, one upload-ready MP4 per part. Everything is posted
+on TikTok.
+`README.md` is the long-form handover; this file says what to do first.
+
+Priority on every video: **as few credits as possible, same quality.** Everything below
+exists to find and use what is already built instead of rebuilding or re-paying for it.
+Talk to the user in German; the videos, scripts and post texts are in English.
+
+## Start of every new video (in this order, none skipped)
+
+1. Remind the user to upload the ShortFactory files first. It is their standing request, every time.
+2. ElevenLabs credits: call `account_get_usage` (`character_limit` minus `character_count`)
+   and tell the user the credits left. README numbers are a dated snapshot, never trust them.
+3. Run `python3 playbook.py`. It prints the live defaults and prices, the saved characters,
+   the settled decisions, story rules, post text rules, credit levers, runbook and gotchas.
+   No need to read all of README.md or config.py.
+4. Sheet, title, part: **before every video, every part**, ask the user (AskUserQuestion):
+   use an existing character sheet or create a new one? One option per saved character from
+   step 3 (at most 3, newest first; for part 2 or 3 the first option is "same character as
+   part 1") plus "New character / new sheet". Also ask for the story title, the part number
+   and the number of parts (2 or 3). A new character needs its sheet first:
+   `python3 characters.py new ...` prints the prompt, `characters.py sheet` saves the result.
+5. Story plan: `python3 plan.py story --story "<title>" --parts N`. Write the script
+   (165-200 words) against it and save it as `script.txt`. Story rules, always:
+   - Part 1 **always ends on a cliffhanger.**
+   - The last part's ending is **drawn at random once per story** (the plan prints it):
+     *resolved* (the mystery is solved, every question answered) or *open* (one central
+     riddle stays open on purpose). Never redraw it to taste; `--arc-seed` only on request.
+   - A middle part ends on a turn: one answer, then a bigger question.
+   - In every part the viewer understands what is on screen and is never lost; only the
+     cause may stay hidden.
+6. Price and approval: `python3 plan.py cost --script script.txt --credits-left <N>` (add
+   `--new-sheet bytedance-seedream-5.5` for a new character). **Always ask first** (AskUserQuestion):
+   show the price, the credits left after it and how many more videos of the same kind fit,
+   and do not generate anything before the yes. The same goes for a new sheet and for any
+   test that spends credits. Do not generate the voice until the script is final: a second
+   voiceover costs the full price again.
+7. Generate with the runbook (ElevenLabs, below), then
+   `python3 plan.py brief <id> --character <char> --story "<title>" --part N --parts P`,
+   `python3 build.py briefs/<id>.json --check` (free), then the build.
+8. Look and sound: the defaults are the comic story format (`illustrated` + `comic_red`, 14
+   shots, `balanced` quality, `standard` pacing, `creepy_music` bed under the voice, every shot
+   Seedream 5.5, no FLUX). Change them only if the user names something else.
+9. Deliver the MP4 **with its post text** (README "Post text"): a title and a description with
+   3-5 hashtags, in the reply and saved as `posts/<id>.txt`. Then add one row to the README
+   State table and update its credit line with today's date.
+
+## Use all the tools, every video
+
+- **Graphify** (repo `facelessvoiceover/Short-Videos`): to find code, use `graphify_find` /
+  `query_graph` (try `estimate`, `story_arc`, `make_prompts`, `sheet_prompt`) before opening
+  files, and `graphify_impact` before changing a shared function. It indexes `main` only and
+  only functions and docstrings: compare its `commitSha` with `git rev-parse HEAD`, and on an
+  unmerged branch read the files instead. Facts that must be findable belong in docstrings.
+- **ElevenLabs**: `estimate_only: true` before every batch, never repeat a generation call
+  (it charges twice), one flow per story, the character sheet wired into every still with
+  `connect_from`, stills built with `creative_add_flow_node` (9:16, 2K), speech with the
+  James `voice_id` from config and `generations_count: 1`, Scribe with `include_timestamps`
+  set before it runs. Transcription is free. README "Runbook" has the details.
+- **Ponytail**: any change to code or config starts with the `ponytail` skill (smallest
+  complete change), and `ponytail-review` runs before a commit. Making a video needs no code
+  change; do not edit code just to make a video. Defaults live in `config.py`.
+- **Free checks first**: `build.py ... --check`, `python3 test_pipeline.py`, `python3
+  smoke_test.py` spend no credits. Run the tests after any code change.
+- **Credit levers** (README "Spending fewer credits"): finish the script before the voice,
+  reuse the character sheet, `--stills N` is an option to offer, never a silent default.
+  Ask before spending credits to test an unproven model.
+
+`python3 characters.py selftest` checks the character library. When a model's credit price
+changes, edit `IMAGE_CREDITS` in `config.py`; the tests will tell you what else moves.
