@@ -206,6 +206,41 @@ def test_creepy_music_bed_is_audible_never_clips_and_builds():
     assert np.sqrt((p[-third:] ** 2).mean()) > 1.3 * np.sqrt((p[:third] ** 2).mean())   # tension builds
 
 
+def _speech_like(seconds, level_db):
+    """Speech-shaped noise (100-4000 Hz, 4 Hz syllables, 3 s sentence + 1 s pause) and its speaking mask."""
+    rng = np.random.default_rng(3)
+    n = int(seconds * A.SR)
+    t = np.arange(n) / A.SR
+    phrase = A._smooth(((t % 4.0) < 3.0).astype(float), 0.05)
+    v = A._fft_filter(rng.standard_normal(n), 100.0, 4000.0) * np.clip(np.sin(2 * np.pi * 4 * t) + 0.3, 0, None) * phrase
+    on = phrase > 0.9
+    return v * 10 ** (level_db / 20) / np.sqrt((v[on] ** 2).mean()), on
+
+
+def test_music_is_heard_but_always_clearly_under_the_narrator():
+    db = lambda x: 20 * np.log10(float(x))
+    for level in (-20, -26):                      # a louder and a quieter voiceover take
+        vo, on = _speech_like(32.0, level)
+        bed = A.build_bed(32.0, CFG.SOUND_BEDS[CFG.DEFAULTS["sound_bed"]], [4.0, 12.0, 20.0], 29.0)
+        out = A.duck_and_mix(np.stack([vo, vo], 1), bed)
+        music = out.mean(axis=1) - vo[:len(out)]
+        rms = lambda x: np.sqrt((x ** 2).mean())
+        speech_gap = db(rms(vo[on])) - db(rms(music[on[:len(music)]]))
+        pause_gap = db(rms(vo[on])) - db(rms(music[~on[:len(music)]]))
+        assert 15 <= speech_gap <= 22, (level, speech_gap)     # every word stays clear
+        assert 8 <= pause_gap <= 14, (level, pause_gap)        # and the music is really there
+
+
+def test_script_report_flags_a_flat_read_and_action_tags():
+    import plan
+    flat = "word " * 180
+    good = "[cautiously] " + "word " * 80 + "[nervous] " + "word " * 60 + "[trembling voice] " + "word " * 40 + "[whispers] end"
+    assert "no audio tags" in plan.script_report(flat)
+    assert "! " not in plan.script_report(good) and "4 audio tags" in plan.script_report(good)
+    assert "not performed" in plan.script_report("[walking] " + "word " * 180)
+    assert "first word" in plan.script_report("word " * 5 + "[nervous] " + "word " * 175)
+
+
 def test_character_library():
     import characters
     characters.selftest()

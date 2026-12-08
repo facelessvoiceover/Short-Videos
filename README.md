@@ -201,9 +201,9 @@ the face and the art style the same (consistency test: three scenes, one man).
    rules") and the genre's `structure`, 165–200 words for 60–90 s. The first sentence
    is the hook and gets oversized captions. Save it as `script.txt`, then price it
    with `plan.py cost --script script.txt`; no credit is spent before that.
-2. **Voiceover** — `creative_create_flow` first, then
-   `creative_generate_speech` on that flow with the James `voice_id` and
-   `generations_count: 1`.
+2. **Voiceover** — the script with its audio tags ("Voice direction"), `plan.py cost
+   --script` first. Then `creative_create_flow`, then `creative_generate_speech` on that
+   flow with the James `voice_id`, `generations_count: 1`, no `voice_settings`.
 3. **Timings** — add the speech node as the source of a `speech-to-text` node,
    set `include_timestamps: true` **before running it**, then run.
    *The default is `false` and silently gives you a transcript with no times.*
@@ -307,6 +307,40 @@ safe area of the three, so one file is safe to post everywhere.
 
 ~14 videos/month on the current 40,000 allowance (more when a sheet is shared).
 Creator ($22, 121,000 credits) would give ~44/month. `python3 playbook.py cost` does the sums.
+
+## Voice direction and sound
+
+**The narrator** has to sound tense and, in parts, afraid, and follow the story. On
+`eleven_v4` that comes from **audio tags** in the script, not from voice settings (the
+model guide says to leave `voice_settings` out of a new voiceover).
+
+- Tags are free words in square brackets right before the words they color. A tag holds
+  until the next one, so change it where the delivery changes, not every sentence. They
+  describe how a line is spoken, not what he does: `[walking]` or `[music]` are not performed.
+- Vocabulary for horror: `[cautiously]` `[nervous]` `[softly]` `[whispers]`
+  `[trembling voice]` `[breathless]` `[gasps]` `[exhales]` `[slowly]` `[short pause]`
+  `[pause]` `[long pause]`. Two can be stacked: `[nervous] [whispers]`.
+- Let the fear build with the story: the hook is calm but uneasy (`[cautiously]`,
+  `[softly]`), the middle rises (`[nervous]`, then `[trembling voice]`), the peak is
+  breathless (`[breathless]`, `[gasps]`). A cliffhanger ends on `[whispers]` and a
+  `[long pause]`. A *resolved* ending lets the fear drain (`[exhales]`, `[slowly]`); an
+  *open* ending stays unsettled (`[softly]`, `[cautiously]`).
+- Punctuation directs too: an ellipsis is a long pause, an em-dash a short beat, a
+  CAPITALIZED key word sparingly for emphasis.
+- Budget: about 6-12 tags per script. Tags are characters you pay for (~1.03 credits each),
+  `plan.py cost --script` counts them and warns about a flat read (no tags), a single tag
+  all the way, action tags and the word count.
+- Not yet judged by ear: how strongly `[trembling voice]` plays with James. A second take
+  costs the full price, so listen to the first one and ask before regenerating.
+
+**The music** is the `creepy_music` bed: a dissonant pad that tightens over the video, with
+drone, heartbeat, cut stingers and a riser into the last shot. It is part of the video, mixed
+relative to the voice (`audio.duck_and_mix`): ~18 dB under the narrator while he speaks and
+~11 dB under him in the pauses, so the music is felt and every word stays clear. Measured
+with speech-like test audio and guarded by `test_pipeline.py`, for a louder and a quieter
+voiceover. Before 8 Dec the bed sat ~26 dB under the voice and was hardly audible, and old
+briefs with `bed_db: -19` are now relative too (quiet). If you want more music,
+raise `bed_db` in the brief (`-4` is the default; `-2` is louder).
 
 ## Post text (TikTok)
 

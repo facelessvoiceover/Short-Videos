@@ -27,7 +27,7 @@ import characters as CH  # noqa: E402
 import config as CFG  # noqa: E402
 import plan as PL  # noqa: E402
 
-README_SECTIONS = ("Output spec", "Settled decisions", "Characters", "Post text",
+README_SECTIONS = ("Output spec", "Settled decisions", "Characters", "Voice direction", "Post text",
                    "Spending fewer credits", "Runbook", "Gotchas")
 
 

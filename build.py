@@ -230,7 +230,7 @@ def build(brief_path: str, check_only: bool = False) -> str:
     vo_pad = np.zeros((int(total * A.SR), 2), dtype=np.float32)
     vo_pad[:len(vo)] = vo
     mix = A.duck_and_mix(vo_pad, bed_buf,
-                         bed_db=float(brief.get("bed_db", -19.0)))
+                         bed_db=float(brief.get("bed_db", -4.0)))
     mix_path = os.path.join(work, "mix.wav")
     write_wav(mix_path, mix)
     log(f"[4/6] audio: bed={crit['sound_bed']}, {len(cut_marks)} stingers, "

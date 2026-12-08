@@ -25,6 +25,7 @@ import argparse
 import json
 import os
 import random
+import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -124,6 +125,36 @@ def cost_report(chars: int, shots: int, stills: int, opener: str, model: str,
     return "\n".join(out)
 
 
+def script_report(text: str) -> str:
+    """Check a script BEFORE its voice is paid for (a second voiceover costs the full price).
+
+    eleven_v4 plays [audio tags] as delivery ([nervous], [trembling voice], [whispers],
+    [gasps], [long pause]) and the narrator has to sound tense and partly afraid, matching
+    the story. Tags cost credits like any character. Reports the word count (165-200 words is
+    60-90 s), the tags and their credits, and what would give a flat or wrong read.
+    """
+    tags = re.findall(r"\[[^\]]+\]", text)
+    words = len(re.sub(r"\[[^\]]+\]", " ", text).split())
+    notes = []
+    if not 165 <= words <= 200:
+        notes.append(f"{words} words: 165-200 words give 60-90 s")
+    if not tags:
+        notes.append("no audio tags: the read will be flat; direct the fear with tags (README 'Voice direction')")
+    else:
+        if not text.lstrip().startswith("["):
+            notes.append("no tag before the first word: the hook needs a delivery too")
+        if len(tags) > max(1, words // 10):
+            notes.append(f"{len(tags)} tags is a lot: a tag holds until the next one, change it only where the delivery changes")
+        if len(set(tags)) == 1:
+            notes.append("one single tag all the way: the fear should build, so the delivery has to change")
+    acts = [t for t in tags if re.search(r"music|pacing|walking|standing|grinning|looks|turns", t, re.I)]
+    if acts:
+        notes.append(f"{', '.join(acts)} describe actions, not how the line is spoken, and are not performed")
+    tag_credits = round(sum(map(len, tags)) * CFG.VOICE_CREDITS_PER_CHAR)
+    return "\n".join([f"Script         {words} words, {len(tags)} audio tags (~{tag_credits} credits of the voice are tags)"]
+                      + [f"  ! {n}" for n in notes])
+
+
 def story_ending(story: str, seed: int = 0) -> str:
     """How the LAST part of a story ends, drawn at random once per story: "resolved" (the
     mystery is solved) or "open" (the central riddle stays unanswered on purpose).
@@ -191,7 +222,7 @@ def make_brief(vid: str, args) -> dict:
         "images": [f"assets/{vid}/shot{i % args.stills + 1:02d}.png" for i in range(n)],
         "hook_words": args.hook_words,
         "tail_sec": 1.8,
-        "bed_db": -19.0,
+        "bed_db": -4.0,       # whole bed vs the voice, dB (audio.duck_and_mix)
         "seed": 7,
         "source": {
             "voice_id": CFG.VOICES[args.voice]["voice_id"],
@@ -281,7 +312,10 @@ def main() -> None:
     elif a.cmd == "story":
         print(story_text(a.parts, a.story, a.arc_seed))
     elif a.cmd == "cost":
-        chars = len(open(a.script).read().strip()) if a.script else a.chars
+        text = open(a.script).read().strip() if a.script else None
+        chars = len(text) if text else a.chars
+        if text:
+            print(script_report(text) + "\n")
         ref = 0 if a.no_sheet else CFG.REFERENCE_CREDITS
         print(cost_report(chars, a.shots, a.stills, a.opener_model, a.image_model,
                           a.credits_left, ref, a.new_sheet))

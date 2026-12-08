@@ -32,6 +32,10 @@ Talk to the user in German; the videos, scripts and post texts are in English.
    - A middle part ends on a turn: one answer, then a bigger question.
    - In every part the viewer understands what is on screen and is never lost; only the
      cause may stay hidden.
+   - **Direct the narrator with audio tags** (README "Voice direction"): tense, partly afraid,
+     following the story (calm hook, rising fear, breathless peak; a whisper and a long pause
+     on the cliffhanger). 6-12 tags, a tag before the first word, none for actions. `plan.py
+     cost --script` checks it before anything is paid.
 6. Price and approval: `python3 plan.py cost --script script.txt --credits-left <N>` (add
    `--new-sheet bytedance-seedream-5.5` for a new character). **Always ask first** (AskUserQuestion):
    show the price, the credits left after it and how many more videos of the same kind fit,
@@ -42,8 +46,10 @@ Talk to the user in German; the videos, scripts and post texts are in English.
    `python3 plan.py brief <id> --character <char> --story "<title>" --part N --parts P`,
    `python3 build.py briefs/<id>.json --check` (free), then the build.
 8. Look and sound: the defaults are the comic story format (`illustrated` + `comic_red`, 14
-   shots, `balanced` quality, `standard` pacing, `creepy_music` bed under the voice, every shot
-   Seedream 5.5, no FLUX). Change them only if the user names something else.
+   shots, `balanced` quality, `standard` pacing, every shot Seedream 5.5, no FLUX) with the
+   `creepy_music` bed built into the video, ~18 dB under the narrator while he speaks and
+   ~11 dB in the pauses (set by `audio.duck_and_mix`, guarded by a test). Change these only if
+   the user names something else.
 9. Deliver the MP4 **with its post text** (README "Post text"): a title and a description with
    3-5 hashtags, in the reply and saved as `posts/<id>.txt`. Then add one row to the README
    State table and update its credit line with today's date.
