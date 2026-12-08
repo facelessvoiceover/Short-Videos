@@ -305,7 +305,14 @@ def main() -> None:
     elif a.cmd == "story":
         print(story_text(a.parts, a.story, a.arc_seed))
     elif a.cmd == "cost":
-        text = open(a.script).read().strip() if a.script else None
+        text = None
+        if a.script:
+            try:
+                text = open(a.script).read().strip()
+            except OSError as e:
+                ap.error(f"cannot read --script: {e}")
+            if not text:  # an empty file would silently be priced as a 900-character script
+                ap.error(f"--script {a.script} is empty")
         chars = len(text) if text else a.chars
         if text:
             print(script_report(text) + "\n")

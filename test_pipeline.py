@@ -246,6 +246,18 @@ def test_character_library():
     characters.selftest()
 
 
+def test_cost_refuses_an_empty_or_missing_script():
+    import subprocess
+    here = os.path.dirname(os.path.abspath(__file__))
+    with tempfile.TemporaryDirectory() as d:
+        empty = os.path.join(d, "empty.txt")
+        open(empty, "w").close()
+        for path in (empty, os.path.join(d, "missing.txt")):
+            r = subprocess.run([sys.executable, os.path.join(here, "plan.py"), "cost", "--script", path],
+                               capture_output=True, text=True)
+            assert r.returncode == 2 and "Traceback" not in r.stderr, r.stderr
+
+
 if __name__ == "__main__":
     tests = [(k, v) for k, v in sorted(globals().items()) if k.startswith("test_")]
     for name, fn in tests:

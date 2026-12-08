@@ -17,7 +17,6 @@ Public entry point: render(shots, spec, out_pipe)
 from __future__ import annotations
 
 import math
-import sys
 from dataclasses import dataclass
 
 import numpy as np

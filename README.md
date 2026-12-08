@@ -25,7 +25,7 @@
 | `p2_every_man_aboard` | Every Man Aboard, part 2 of 2 | n/a | illustrated + comic_red | ~2,650 |
 
 **ElevenLabs account** (a snapshot; read the live balance with `account_get_usage`):
-Starter, 40,000 credits/month, **31,281 used on 8 Dec 2026**, resets
+Starter, 40,000 credits/month, **31,579 used on 8 Dec 2026** (incl. a 298-credit voice sample), resets
 **3 Jan 2027, 00:37 Zurich**, no rollover. Images are about two thirds of an
 illustrated video's cost, the voice is ~870-940 credits. Transcription is free.
 The comic format also cost 1,599 for the consistency test (sheet + 3 shots).
