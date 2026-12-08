@@ -145,13 +145,16 @@ def words_from_scribe(payload) -> list[dict]:
         raw = payload
     else:
         raw = payload.get("words") or []
+    in_tag = False  # a multi-word tag ("[long pause]") arrives as "[long", "pause]"
     for w in raw:
         txt = (w.get("text") or "").strip()
         if not txt:
             continue
         if w.get("type") in ("spacing", "audio_event"):
             continue
-        if txt.startswith("[") and txt.endswith("]"):
+        in_tag = in_tag or txt.startswith("[")  # shortcut: a stray "[" with no "]" hides the rest; scripts only use [tags]
+        if in_tag:
+            in_tag = "]" not in txt  # punctuation after the tag ("pause].") must still close it
             continue
         s, e = w.get("start"), w.get("end")
         if s is None or e is None:

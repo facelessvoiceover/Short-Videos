@@ -61,8 +61,10 @@ def make_prompts(style_key: str, beats: list[str],
                        f"hair, same clothes ({character['look']}). Scene: "
                        f"{b[1:].strip().rstrip('.')}. {style['prompt_suffix']}, {CHAR_RULES}.")
         else:
+            # no face to draw: the eyes phrase makes Seedream paint eyes on hands, walls and cars
+            suffix = style['prompt_suffix'].replace("large expressive eyes with bright white sclera, ", "")
             out.append("Match the art style of the reference sheet exactly. Scene: "
-                       f"{b.rstrip('.')}. {style['prompt_suffix']}, {HARD_RULES}.")
+                       f"{b.rstrip('.')}. {suffix}, {HARD_RULES}.")
     return out
 
 
