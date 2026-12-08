@@ -10,6 +10,13 @@
 > gotchas (read from this file and `config.py`); `python3 playbook.py cost` prices a
 > video before anything is generated. `CLAUDE.md` has the first-steps checklist.
 
+> **Update 8 Dec 2026:** the code now lives in the GitHub repo
+> `facelessvoiceover/Short-Videos`, so no zip is needed to resume. `CHANGES.md`
+> lists what was fixed and improved, and how to rewind it. Start with
+> `python3 playbook.py`; before any credits are spent run `python3 plan.py cost`;
+> before a long render run `python3 build.py briefs/<id>.json --check` (seconds,
+> renders nothing). The start sequence is in `CLAUDE.md`.
+
 ## State as of 8 Dec 2026
 
 **6 videos built, all delivered:**
@@ -167,6 +174,17 @@ the face and the art style the same (consistency test: three scenes, one man).
   in `config.py` if Seedream's sheets do not hold up.
 - **Close-ups drift:** an extreme close-up stops matching the sheet. Prompts therefore
   ask to keep head, shoulders and clothing in frame; for a real close-up use Gemini 3 Pro.
+- **Story rules** (`python3 plan.py story --parts N` draws the plan, the brief keeps it):
+  - Part 1 **always ends on a cliffhanger**: the last shot withholds, nothing about it
+    is answered in that part.
+  - The last part **solves the mystery**: every question any part raised is answered,
+    the viewer knows what happened, who and why, and the last shot closes the loop.
+  - A middle part (3-part stories) ends on a turn: one answer, then a bigger question.
+  - In between, shots **alternate at random** between revealing a fact and withholding
+    one (never three of a kind in a row; the plan is drawn from a seed and can be
+    repeated). The viewer always understands what is on screen; only the cause stays hidden.
+  - Write the script against the plan, not before it, and check at the end that no
+    question is left unanswered in the last part.
 - The first sheet carries printed panel titles although its prompt said no text; the
   prompt template now also says "no panel titles, no captions".
 
@@ -178,8 +196,10 @@ the face and the art style the same (consistency test: three scenes, one man).
    the character of part 1. Use one ElevenLabs flow per story: the sheet node has to
    sit on the same flow as the shots that use it (bringing a sheet into another flow
    with `creative_add_flow_asset_node` and its `generation_id` is untested).
-1. **Script** — written to the genre's `structure`, 165–200 words for 60–90 s.
-   The first sentence is the hook and gets oversized captions.
+1. **Script** — write it against `python3 plan.py story --parts N` (see "Story
+   rules") and the genre's `structure`, 165–200 words for 60–90 s. The first sentence
+   is the hook and gets oversized captions. Save it as `script.txt`, then price it
+   with `plan.py cost --script script.txt`; no credit is spent before that.
 2. **Voiceover** — `creative_create_flow` first, then
    `creative_generate_speech` on that flow with the James `voice_id` and
    `generations_count: 1`.
@@ -198,8 +218,15 @@ the face and the art style the same (consistency test: three scenes, one man).
    whole query string including the `response-content-disposition` filename;
    rewriting any part of it returns 403.
 6. **Build** — `python3 plan.py brief <id> --character <char> --story "<title>"
-   --part N`, drop the assets into `assets/<id>/`, then
-   `python3 build.py briefs/<id>.json`. The brief records the video under the character.
+   --part N --parts P`, drop the assets into `assets/<id>/`, run
+   `python3 build.py briefs/<id>.json --check` (stops early on a missing font, a video
+   over the platform limit, or a still made at the wrong size), then
+   `python3 build.py briefs/<id>.json`. The brief records the video under the
+   character and holds the part's reveal/withhold plan.
+
+Before step 2 spends anything: `python3 plan.py cost --script script.txt
+--credits-left <n>` prints the credits for the video and the cheaper options
+(`--new-sheet <model>` for a new character).
 
 Always `estimate_only: true` before a batch. Never re-issue a generation call
 to retry — it charges twice.
@@ -214,9 +241,12 @@ plan.py     style-ifies shot prompts; scaffolds briefs; prints the menu
 motion.py   the virtual camera — affine per-frame transforms, easing, handheld
 captions.py Scribe timings -> ASS; word cards, active-word highlight, pop-in
 audio.py    procedural score: sub drone, air, heartbeat, cut stingers, riser
-build.py    orchestrates everything into the final MP4
+build.py    orchestrates everything into the final MP4 (--check = dry run)
 characters.py  character library: list, new, sheet, link; characters/<id>/ holds the sheets
-playbook.py    new-video checklist, live defaults, credit estimate (python3 playbook.py)
+playbook.py    live defaults, characters and README sections in one command
+test_pipeline.py  fast checks, no credits: python3 test_pipeline.py
+smoke_test.py     free end-to-end build from made-up stills and voice
+CHANGES.md  what changed on 8 Dec 2026, stats, open items, how to rewind
 ```
 
 ## Output spec
@@ -229,6 +259,8 @@ safe area of the three, so one file is safe to post everywhere.
 ## Known limits
 
 - **Render time** ≈ 4–5 min per 65 s video on this 2-core box. CPU bound.
+  After the 8 Dec speed-ups (x264 `faster`): about 25% less for the heavy
+  styles, see `CHANGES.md` for measured numbers.
 - **File size** — film grain is incompressible, the comic look has none. Quality
   caps the bitrate: `balanced` (default) ~6 Mbps ≈ 50 MB/min, `high` ~9 Mbps ≈ 75,
   `light` ~4 Mbps ≈ 33.
@@ -274,6 +306,36 @@ safe area of the three, so one file is safe to post everywhere.
 
 ~14 videos/month on the current 40,000 allowance (more when a sheet is shared).
 Creator ($22, 121,000 credits) would give ~44/month. `python3 playbook.py cost` does the sums.
+
+## Spending fewer credits
+
+Priority: as few credits as possible, same quality. `python3 plan.py cost --script
+script.txt --credits-left N` prices a video before anything is generated. Default
+14 shots, 844-character script (credits, 8 Dec 2026 prices):
+
+| Setup | Credits |
+|---|---|
+| 14 Seedream 5.5 stills with the sheet wired in + voice (default) | 2,647 |
+| `--stills 12`: 2 shots re-use a still, re-framed | 2,393 |
+| plus a new character, sheet by Seedream 5.5 / by Gemini 3 Pro | 2,745 / 3,865 |
+
+What drives the bill, and what to do about it:
+
+- **Voice is ~1.03 credits per script character**, about a third of a video. Every
+  100 characters cut from the script save ~103 credits. Finish and approve the script
+  before the voice is generated: a second voiceover costs the full price again.
+- **One sheet per character, reused by every part.** A new sheet is 98 credits
+  (Seedream, untested) or 1,218 (Gemini 3 Pro, proven); parts 2 and 3 pay nothing.
+- **Stills are the rest** (127 each with the sheet). A re-used still is shown again
+  tighter and off-centre (about 1.25x, so slightly softer). Film grain hid that in the
+  photoreal looks; the comic look has no grain, so it may show more. Judge the first
+  one by eye before relying on it.
+- **Never pay twice:** `estimate_only: true` before every batch, never repeat a
+  generation call, one ElevenLabs flow per story.
+- **Everything else is free:** transcription, motion, captions, score, assembly,
+  `build.py --check`, `test_pipeline.py`, `smoke_test.py`. Run them before a render.
+- **Untested options:** Krea 3 (604) and Gemini 3.1 Flash (612) as shot models, a
+  cheaper voice model. They cost credits to judge, so they need the user's yes.
 
 ## Rebuilding from the zip
 
