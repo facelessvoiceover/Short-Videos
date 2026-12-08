@@ -104,8 +104,8 @@ def test_a_reused_still_gets_a_different_framing_each_time():
             assert looks[0][1] == 1.0 and len(set(looks)) == len(looks), (stills, name, looks)
     # credits: 8 shots, 900 characters, Seedream 5.5 for every still, then 2 shots re-framed
     m = "bytedance-seedream-5.5"
-    assert plan.estimate(900, 8, m, m) == (927, 8 * 98)
-    assert sum(plan.estimate(900, 6, m, m)) == sum(plan.estimate(900, 8, m, m)) - 2 * 98
+    assert plan.estimate(900, 8, m) == (927, 8 * 98)
+    assert sum(plan.estimate(900, 6, m)) == sum(plan.estimate(900, 8, m)) - 2 * 98
     assert "flux-3-image" not in CFG.IMAGE_CREDITS
 
 
@@ -146,11 +146,11 @@ def test_cost_model_matches_the_credits_measured_for_every_man_aboard():
     import plan
     m, ref = CFG.DEFAULTS["image_model"], CFG.REFERENCE_CREDITS
     # parts 1+2 cost 6,512: Gemini sheet 1,218 + 28 stills at 127 + two voices of 869
-    one = sum(plan.estimate(844, 14, m, m, ref))
+    one = sum(plan.estimate(844, 14, m, ref))
     assert one == 2647 and 2 * one + CFG.IMAGE_CREDITS["gemini-3-pro-image"] == 6512
-    text = plan.cost_report(844, 14, 14, m, m, left=100, ref=ref)
+    text = plan.cost_report(844, 14, 14, m, left=100, ref=ref)
     assert "NOT ENOUGH" in text and "2,647" in text
-    assert "3,865" in plan.cost_report(844, 14, 14, m, m, ref=ref, new_sheet="gemini-3-pro-image")
+    assert "3,865" in plan.cost_report(844, 14, 14, m, ref=ref, new_sheet="gemini-3-pro-image")
 
 
 def test_story_endings_part_one_is_always_a_cliffhanger_and_the_last_is_drawn_per_story():
@@ -182,7 +182,7 @@ def test_brief_with_a_character_keeps_the_sheet_the_part_and_the_arc():
         a = types.SimpleNamespace(
             title=None, platform=d["platform"], genre=d["genre"], style=d["visual_style"],
             captions=d["caption_style"], pacing=d["pacing"], bed=d["sound_bed"], voice=d["voice"],
-            quality=d["quality"], hook_words=12, shots=14, stills=12, opener_model=d["opener_model"],
+            quality=d["quality"], hook_words=12, shots=14, stills=12,
             image_model=d["image_model"], character="t", story="S", part=1, parts=2, arc_seed=0)
         b = plan.make_brief("v1", a)
         assert b["character"] == {"id": "t", "story": "S", "part": 1}
@@ -204,6 +204,41 @@ def test_creepy_music_bed_is_audible_never_clips_and_builds():
     p = A.pad(12.0, 1.0, np.random.default_rng(7))
     third = len(p) // 3
     assert np.sqrt((p[-third:] ** 2).mean()) > 1.3 * np.sqrt((p[:third] ** 2).mean())   # tension builds
+
+
+def _speech_like(seconds, level_db):
+    """Speech-shaped noise (100-4000 Hz, 4 Hz syllables, 3 s sentence + 1 s pause) and its speaking mask."""
+    rng = np.random.default_rng(3)
+    n = int(seconds * A.SR)
+    t = np.arange(n) / A.SR
+    phrase = A._smooth(((t % 4.0) < 3.0).astype(float), 0.05)
+    v = A._fft_filter(rng.standard_normal(n), 100.0, 4000.0) * np.clip(np.sin(2 * np.pi * 4 * t) + 0.3, 0, None) * phrase
+    on = phrase > 0.9
+    return v * 10 ** (level_db / 20) / np.sqrt((v[on] ** 2).mean()), on
+
+
+def test_music_is_heard_but_always_clearly_under_the_narrator():
+    db = lambda x: 20 * np.log10(float(x))
+    for level in (-20, -26):                      # a louder and a quieter voiceover take
+        vo, on = _speech_like(32.0, level)
+        bed = A.build_bed(32.0, CFG.SOUND_BEDS[CFG.DEFAULTS["sound_bed"]], [4.0, 12.0, 20.0], 29.0)
+        out = A.duck_and_mix(np.stack([vo, vo], 1), bed)
+        music = out.mean(axis=1) - vo[:len(out)]
+        rms = lambda x: np.sqrt((x ** 2).mean())
+        speech_gap = db(rms(vo[on])) - db(rms(music[on[:len(music)]]))
+        pause_gap = db(rms(vo[on])) - db(rms(music[~on[:len(music)]]))
+        assert 15 <= speech_gap <= 22, (level, speech_gap)     # every word stays clear
+        assert 8 <= pause_gap <= 14, (level, pause_gap)        # and the music is really there
+
+
+def test_script_report_flags_a_flat_read_and_action_tags():
+    import plan
+    flat = "word " * 180
+    good = "[cautiously] " + "word " * 80 + "[nervous] " + "word " * 60 + "[trembling voice] " + "word " * 40 + "[whispers] end"
+    assert "no audio tags" in plan.script_report(flat)
+    assert "! " not in plan.script_report(good) and "4 audio tags" in plan.script_report(good)
+    assert "not performed" in plan.script_report("[walking] " + "word " * 180)
+    assert "first word" in plan.script_report("word " * 5 + "[nervous] " + "word " * 175)
 
 
 def test_character_library():

@@ -357,14 +357,12 @@ QUALITY = {
 # ----------------------------------------------------------------------------
 # CREDIT PRICES — measured on this account at 9:16 / 2K (README "Cost model").
 # 1 credit = $0.0002. Voice: ~930 credits for ~900 characters (tags included).
-# krea-3 and gemini-3.1-flash are priced but not yet judged for looks.
 # bytedance-seedream-5.5 is the default for every shot and for new character sheets;
 # gemini-3-pro-image is the proven sheet model and the one for a real close-up.
 # REFERENCE_CREDITS is added to each still that has the character sheet wired in
 # (Seedream 5.5: 98 plain, 127 with the sheet, measured 8 Dec 2026).
 # ----------------------------------------------------------------------------
-IMAGE_CREDITS = {"bytedance-seedream-5.5": 98, "seedream-5-lite": 212, "krea-3": 604,
-                 "gemini-3.1-flash": 612, "gemini-3-pro-image": 1218}
+IMAGE_CREDITS = {"bytedance-seedream-5.5": 98, "gemini-3-pro-image": 1218}
 REFERENCE_CREDITS = 29
 VOICE_CREDITS_PER_CHAR = 1.03
 USD_PER_CREDIT = 0.0002
@@ -379,7 +377,6 @@ DEFAULTS = {
     "voice": "james",
     "shots": 14,
     # settled decision (8 Dec 2026): one model for every shot, FLUX is dropped
-    "opener_model": "bytedance-seedream-5.5",
     "image_model": "bytedance-seedream-5.5",
     "character_sheet_model": "bytedance-seedream-5.5",  # proven alternative: gemini-3-pro-image
     "quality": "balanced",   # the menu marks balanced [DEFAULT]; high is ~50% bigger files

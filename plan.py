@@ -25,6 +25,7 @@ import argparse
 import json
 import os
 import random
+import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -65,18 +66,18 @@ def make_prompts(style_key: str, beats: list[str],
     return out
 
 
-def estimate(chars: int, stills: int, opener: str, model: str, ref: int = 0) -> tuple[int, int]:
-    """Credits for one video as (voice, pictures). The first still is the opener.
+def estimate(chars: int, stills: int, model: str, ref: int = 0) -> tuple[int, int]:
+    """Credits for one video as (voice, pictures).
 
     ref is added to every still that has the character sheet wired in
     (config.REFERENCE_CREDITS: Seedream 5.5 is 98 plain, 127 with the sheet).
     Voice is config.VOICE_CREDITS_PER_CHAR per script character, tags included.
     """
     return (round(chars * CFG.VOICE_CREDITS_PER_CHAR),
-            CFG.IMAGE_CREDITS[opener] + (stills - 1) * CFG.IMAGE_CREDITS[model] + stills * ref)
+            stills * (CFG.IMAGE_CREDITS[model] + ref))
 
 
-def cost_report(chars: int, shots: int, stills: int, opener: str, model: str,
+def cost_report(chars: int, shots: int, stills: int, model: str,
                 left: int | None = None, ref: int = 0, new_sheet: str | None = None) -> str:
     """The price of one video before anything is generated, and ways to spend less.
 
@@ -85,13 +86,12 @@ def cost_report(chars: int, shots: int, stills: int, opener: str, model: str,
     from ElevenLabs account_get_usage.
     """
     price = CFG.IMAGE_CREDITS
-    voice, pics = estimate(chars, stills, opener, model, ref)
+    voice, pics = estimate(chars, stills, model, ref)
     sheet = price[new_sheet] if new_sheet else 0
     base = voice + pics
     total = base + sheet
     out = [f"Voice          {chars:,} characters{'':<20}{voice:>7,}",
-           f"Opening still  {opener} x1{'':<20}{price[opener]:>7,}",
-           f"Other stills   {model} x{stills - 1}{'':<14}{(stills - 1) * price[model]:>7,}"]
+           f"Stills         {model} x{stills}{'':<14}{stills * price[model]:>7,}"]
     if ref:
         out.append(f"Sheet wired in +{ref} x{stills}{'':<19}{stills * ref:>7,}")
     if sheet:
@@ -102,12 +102,7 @@ def cost_report(chars: int, shots: int, stills: int, opener: str, model: str,
     if stills > 2:
         s2 = max(2, stills - 2)
         ideas.append((f"--stills {s2}   ({stills - s2} shot(s) re-frame a still)",
-                      sum(estimate(chars, s2, opener, model, ref)) + sheet))
-    if opener != model:
-        ideas.append((f"--opener-model {model}   (cheap opening still too)",
-                      sum(estimate(chars, stills, model, model, ref)) + sheet))
-    if len(ideas) == 2:
-        ideas.append(("both", sum(estimate(chars, max(2, stills - 2), model, model, ref)) + sheet))
+                      sum(estimate(chars, s2, model, ref)) + sheet))
     if new_sheet and new_sheet != "bytedance-seedream-5.5":
         ideas.append(("--new-sheet bytedance-seedream-5.5   (cheaper sheet, untested)",
                       total - sheet + price["bytedance-seedream-5.5"]))
@@ -122,6 +117,36 @@ def cost_report(chars: int, shots: int, stills: int, opener: str, model: str,
             out.append(f"Credits left {left:,}: {left - total:,} after this video, "
                        f"then {(left - total) // base} more like it before the reset.")
     return "\n".join(out)
+
+
+def script_report(text: str) -> str:
+    """Check a script BEFORE its voice is paid for (a second voiceover costs the full price).
+
+    eleven_v4 plays [audio tags] as delivery ([nervous], [trembling voice], [whispers],
+    [gasps], [long pause]) and the narrator has to sound tense and partly afraid, matching
+    the story. Tags cost credits like any character. Reports the word count (165-200 words is
+    60-90 s), the tags and their credits, and what would give a flat or wrong read.
+    """
+    tags = re.findall(r"\[[^\]]+\]", text)
+    words = len(re.sub(r"\[[^\]]+\]", " ", text).split())
+    notes = []
+    if not 165 <= words <= 200:
+        notes.append(f"{words} words: 165-200 words give 60-90 s")
+    if not tags:
+        notes.append("no audio tags: the read will be flat; direct the fear with tags (README 'Voice direction')")
+    else:
+        if not text.lstrip().startswith("["):
+            notes.append("no tag before the first word: the hook needs a delivery too")
+        if len(tags) > max(1, words // 10):
+            notes.append(f"{len(tags)} tags is a lot: a tag holds until the next one, change it only where the delivery changes")
+        if len(set(tags)) == 1:
+            notes.append("one single tag all the way: the fear should build, so the delivery has to change")
+    acts = [t for t in tags if re.search(r"music|pacing|walking|standing|grinning|looks|turns", t, re.I)]
+    if acts:
+        notes.append(f"{', '.join(acts)} describe actions, not how the line is spoken, and are not performed")
+    tag_credits = round(sum(map(len, tags)) * CFG.VOICE_CREDITS_PER_CHAR)
+    return "\n".join([f"Script         {words} words, {len(tags)} audio tags (~{tag_credits} credits of the voice are tags)"]
+                      + [f"  ! {n}" for n in notes])
 
 
 def story_ending(story: str, seed: int = 0) -> str:
@@ -191,12 +216,11 @@ def make_brief(vid: str, args) -> dict:
         "images": [f"assets/{vid}/shot{i % args.stills + 1:02d}.png" for i in range(n)],
         "hook_words": args.hook_words,
         "tail_sec": 1.8,
-        "bed_db": -19.0,
+        "bed_db": -4.0,       # whole bed vs the voice, dB (audio.duck_and_mix)
         "seed": 7,
         "source": {
             "voice_id": CFG.VOICES[args.voice]["voice_id"],
             "tts_model": CFG.VOICES[args.voice]["model"],
-            "opener_model": args.opener_model,
             "image_model": args.image_model,
             "image_params": {"aspect_ratio": "9:16", "resolution": "2K"},
         },
@@ -236,7 +260,6 @@ def main() -> None:
     bp.add_argument("--platform", default=CFG.DEFAULTS["platform"], choices=sorted(CFG.PLATFORMS))
     bp.add_argument("--quality", default=CFG.DEFAULTS["quality"], choices=sorted(CFG.QUALITY))
     bp.add_argument("--image-model", default=CFG.DEFAULTS["image_model"], choices=sorted(CFG.IMAGE_CREDITS))
-    bp.add_argument("--opener-model", default=CFG.DEFAULTS["opener_model"], choices=sorted(CFG.IMAGE_CREDITS))
     bp.add_argument("--shots", type=int, default=CFG.DEFAULTS["shots"])
     bp.add_argument("--stills", type=int, help="stills to pay for (default: one per shot, 2 minimum)")
     bp.add_argument("--hook-words", type=int, default=12)
@@ -252,7 +275,6 @@ def main() -> None:
     cp.add_argument("--chars", type=int, default=900, help="script length if no --script")
     cp.add_argument("--shots", type=int, default=CFG.DEFAULTS["shots"])
     cp.add_argument("--stills", type=int, help="default: one per shot")
-    cp.add_argument("--opener-model", default=CFG.DEFAULTS["opener_model"], choices=sorted(CFG.IMAGE_CREDITS))
     cp.add_argument("--image-model", default=CFG.DEFAULTS["image_model"], choices=sorted(CFG.IMAGE_CREDITS))
     cp.add_argument("--credits-left", type=int, help="from your ElevenLabs account")
     cp.add_argument("--no-sheet", action="store_true", help="price the stills without a character sheet")
@@ -281,9 +303,12 @@ def main() -> None:
     elif a.cmd == "story":
         print(story_text(a.parts, a.story, a.arc_seed))
     elif a.cmd == "cost":
-        chars = len(open(a.script).read().strip()) if a.script else a.chars
+        text = open(a.script).read().strip() if a.script else None
+        chars = len(text) if text else a.chars
+        if text:
+            print(script_report(text) + "\n")
         ref = 0 if a.no_sheet else CFG.REFERENCE_CREDITS
-        print(cost_report(chars, a.shots, a.stills, a.opener_model, a.image_model,
+        print(cost_report(chars, a.shots, a.stills, a.image_model,
                           a.credits_left, ref, a.new_sheet))
     elif a.cmd == "prompts":
         char = CH.load(a.character) if a.character else None
@@ -299,7 +324,7 @@ def main() -> None:
         print(f"now put {a.stills} stills + vo.mp3 + words.json in assets/{a.id}/")
         ref = CFG.REFERENCE_CREDITS if a.character else 0
         print(f"estimate for a 900-character script: "
-              f"{sum(estimate(900, a.stills, a.opener_model, a.image_model, ref)):,} credits "
+              f"{sum(estimate(900, a.stills, a.image_model, ref)):,} credits "
               f"- run `python3 plan.py cost` before generating anything")
         if a.character:
             arc = b["arc"]

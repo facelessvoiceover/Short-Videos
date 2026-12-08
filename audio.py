@@ -94,7 +94,7 @@ def pad(dur: float, intensity: float, rng: np.random.Generator) -> np.ndarray:
         voice = (np.sin(ph) + np.sin(1.006 * ph)              # detuned pair: slow beating
                  + (0.2 + 0.5 * k) * np.sin(2 * ph) + 0.45 * k * np.sin(3 * ph))
         out += a * swell * voice
-    out = _fft_filter(out * trem, 90.0, 4200.0)
+    out = _fft_filter(out * trem, 90.0, 3000.0)
     return _norm(out) * intensity * (0.4 + 0.6 * k)
 
 
@@ -203,17 +203,27 @@ def build_bed(dur: float, bed: dict, cut_marks: list[float],
 
 
 def duck_and_mix(vo: np.ndarray, bed: np.ndarray,
-                 bed_db: float = -19.0, duck_db: float = -11.0) -> np.ndarray:
-    """Sidechain-duck the bed under the narration so every word stays clear."""
+                 bed_db: float = -4.0, duck_db: float = -8.0) -> np.ndarray:
+    """Mix the music under the narration: heard in the pauses, clearly under every word.
+
+    Levels are relative to the voice, not to full scale, so a louder or quieter voiceover
+    take cannot drown the speaker or bury the music. bed_db is the level of the whole bed
+    against the narrator's speaking level (both RMS); duck_db is how much further the bed
+    drops while he speaks. Measured with speech-like test audio (test_pipeline.py checks
+    it): the music sits ~18 dB under the voice during speech and ~11 dB under it in pauses.
+    """
     n = min(len(vo), len(bed))
     vo, bed = vo[:n], bed[:n]
     mono_vo = vo.mean(axis=1) if vo.ndim > 1 else vo
     env = _env_rms(mono_vo, 0.040)
-    env = _smooth(env, 0.12)
+    env = _smooth(env, 0.18)     # long enough that the music does not pump between words
     e = float(np.percentile(env, 97)) or 1.0
-    k = np.clip(env / e, 0.0, 1.0)[:, None]
+    k = np.clip(env / (0.35 * e), 0.0, 1.0)[:, None]    # full duck once he speaks at 35% of his peak
+    speaking = env > 0.25 * e
+    voice_rms = float(np.sqrt((mono_vo[speaking] ** 2).mean())) if speaking.any() else 0.0
+    bed_rms = float(np.sqrt((bed ** 2).mean())) or 1.0
 
-    bed_gain = 10 ** (bed_db / 20.0)
+    bed_gain = (voice_rms or 0.1) / bed_rms * 10 ** (bed_db / 20.0)
     duck = 10 ** (duck_db / 20.0)
     g = bed_gain * (duck + (1.0 - duck) * (1.0 - k))
 
