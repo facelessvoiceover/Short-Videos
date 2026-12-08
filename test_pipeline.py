@@ -104,8 +104,8 @@ def test_a_reused_still_gets_a_different_framing_each_time():
             assert looks[0][1] == 1.0 and len(set(looks)) == len(looks), (stills, name, looks)
     # credits: 8 shots, 900 characters, Seedream 5.5 for every still, then 2 shots re-framed
     m = "bytedance-seedream-5.5"
-    assert plan.estimate(900, 8, m, m) == (927, 8 * 98)
-    assert sum(plan.estimate(900, 6, m, m)) == sum(plan.estimate(900, 8, m, m)) - 2 * 98
+    assert plan.estimate(900, 8, m) == (927, 8 * 98)
+    assert sum(plan.estimate(900, 6, m)) == sum(plan.estimate(900, 8, m)) - 2 * 98
     assert "flux-3-image" not in CFG.IMAGE_CREDITS
 
 
@@ -146,11 +146,11 @@ def test_cost_model_matches_the_credits_measured_for_every_man_aboard():
     import plan
     m, ref = CFG.DEFAULTS["image_model"], CFG.REFERENCE_CREDITS
     # parts 1+2 cost 6,512: Gemini sheet 1,218 + 28 stills at 127 + two voices of 869
-    one = sum(plan.estimate(844, 14, m, m, ref))
+    one = sum(plan.estimate(844, 14, m, ref))
     assert one == 2647 and 2 * one + CFG.IMAGE_CREDITS["gemini-3-pro-image"] == 6512
-    text = plan.cost_report(844, 14, 14, m, m, left=100, ref=ref)
+    text = plan.cost_report(844, 14, 14, m, left=100, ref=ref)
     assert "NOT ENOUGH" in text and "2,647" in text
-    assert "3,865" in plan.cost_report(844, 14, 14, m, m, ref=ref, new_sheet="gemini-3-pro-image")
+    assert "3,865" in plan.cost_report(844, 14, 14, m, ref=ref, new_sheet="gemini-3-pro-image")
 
 
 def test_story_endings_part_one_is_always_a_cliffhanger_and_the_last_is_drawn_per_story():
@@ -182,7 +182,7 @@ def test_brief_with_a_character_keeps_the_sheet_the_part_and_the_arc():
         a = types.SimpleNamespace(
             title=None, platform=d["platform"], genre=d["genre"], style=d["visual_style"],
             captions=d["caption_style"], pacing=d["pacing"], bed=d["sound_bed"], voice=d["voice"],
-            quality=d["quality"], hook_words=12, shots=14, stills=12, opener_model=d["opener_model"],
+            quality=d["quality"], hook_words=12, shots=14, stills=12,
             image_model=d["image_model"], character="t", story="S", part=1, parts=2, arc_seed=0)
         b = plan.make_brief("v1", a)
         assert b["character"] == {"id": "t", "story": "S", "part": 1}

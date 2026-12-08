@@ -74,6 +74,8 @@ Talk to the user in German; the videos, scripts and post texts are in English.
 - **Credit levers** (README "Spending fewer credits"): finish the script before the voice,
   reuse the character sheet, `--stills N` is an option to offer, never a silent default.
   Ask before spending credits to test an unproven model.
+- **Branches**: only `main` exists. Graphify and new sessions read `main`, so a change goes in
+  as a short-lived branch plus pull request, merged and deleted at once. No other branch stays.
 
 `python3 characters.py selftest` checks the character library. When a model's credit price
 changes, edit `IMAGE_CREDITS` in `config.py`; the tests will tell you what else moves.

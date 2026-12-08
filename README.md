@@ -56,8 +56,7 @@ earlier photoreal "less flashy" presets (`restrained` + `quiet`) stay available.
 2. **Every shot = Seedream 5.5, nothing else (8 Dec 2026).** FLUX is gone from the
    price table, the defaults and the tests. The comic look needs no photoreal hero shot.
    Measured at 9:16/2K: Seedream 5.5 98 credits, **127 with the character sheet wired
-   in**; Seedream 5 Lite 212 · Krea 3 (fast) 604 · Gemini 3.1 Flash 612 · Gemini 3 Pro
-   1,218 (only for a sheet or a real close-up).
+   in**; Gemini 3 Pro 1,218 (only for a sheet or a real close-up).
 3. **Never ask an image model for readable text.** Use visual equivalents:
    clock *hands* at 4:14, handwriting left illegible, blank buttons.
 4. **"nobody present" in every beat that does not show the character.** Beats
@@ -386,8 +385,7 @@ What drives the bill, and what to do about it:
   generation call, one ElevenLabs flow per story.
 - **Everything else is free:** transcription, motion, captions, score, assembly,
   `build.py --check`, `test_pipeline.py`, `smoke_test.py`. Run them before a render.
-- **Untested options:** Krea 3 (604) and Gemini 3.1 Flash (612) as shot models, a
-  cheaper voice model. They cost credits to judge, so they need the user's yes.
+- **Untested option:** a cheaper voice model. It costs credits to judge, so it needs the user's yes.
 
 ## Rebuilding from the zip
 

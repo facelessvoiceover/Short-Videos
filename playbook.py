@@ -50,7 +50,7 @@ def spec() -> str:
     d = CFG.DEFAULTS
     plat, q, v = CFG.PLATFORMS[d["platform"]], CFG.QUALITY[d["quality"]], CFG.VOICES[d["voice"]]
     m, ref = d["image_model"], CFG.REFERENCE_CREDITS
-    typical = sum(PL.estimate(900, d["shots"], d["opener_model"], m, ref))
+    typical = sum(PL.estimate(900, d["shots"], m, ref))
     return "\n".join([
         f"platform  {d['platform']}: {plat['w']}x{plat['h']} @ {plat['fps']} fps, max {plat['max_sec']} s",
         f"look      genre={d['genre']} style={d['visual_style']} captions={d['caption_style']} "
