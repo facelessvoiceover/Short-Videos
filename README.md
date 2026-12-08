@@ -6,6 +6,12 @@
 > unzip it, and tell Claude "this is my ShortFactory toolkit, read the README".
 > Everything needed to resume is in this file.
 
+> **Update 8 Dec 2026:** the code now lives in the GitHub repo
+> `facelessvoiceover/Short-Videos`, so no zip is needed to resume. `CHANGES.md`
+> lists what was fixed and improved, and how to rewind it. Before any credits
+> are spent run `python3 plan.py cost`; before a long render run
+> `python3 build.py briefs/<id>.json --check` (seconds, renders nothing).
+
 ## State as of 3 Dec 2026
 
 **4 videos built, all delivered:**
@@ -155,7 +161,12 @@ upscaling and go soft).
    whole query string including the `response-content-disposition` filename;
    rewriting any part of it returns 403.
 6. **Build** — `python3 plan.py brief <id> --genre ... --style ...`, drop the
-   assets into `assets/<id>/`, then `python3 build.py briefs/<id>.json`.
+   assets into `assets/<id>/`, run `python3 build.py briefs/<id>.json --check`
+   (stops early on a missing font, a video over the platform limit, or a still
+   made at the wrong size), then `python3 build.py briefs/<id>.json`.
+
+Before step 2 spends anything: `python3 plan.py cost --script script.txt
+--credits-left <n>` prints the credits for the video and the cheaper options.
 
 Always `estimate_only: true` before a batch. Never re-issue a generation call
 to retry — it charges twice.
@@ -170,7 +181,10 @@ plan.py     style-ifies shot prompts; scaffolds briefs; prints the menu
 motion.py   the virtual camera — affine per-frame transforms, easing, handheld
 captions.py Scribe timings -> ASS; word cards, active-word highlight, pop-in
 audio.py    procedural score: sub drone, air, heartbeat, cut stingers, riser
-build.py    orchestrates everything into the final MP4
+build.py    orchestrates everything into the final MP4 (--check = dry run)
+test_pipeline.py  fast checks, no credits: python3 test_pipeline.py
+smoke_test.py     free end-to-end build from made-up stills and voice
+CHANGES.md  what changed on 8 Dec 2026, stats, open items, how to rewind
 ```
 
 ## Output spec
@@ -183,6 +197,8 @@ safe area of the three, so one file is safe to post everywhere.
 ## Known limits
 
 - **Render time** ≈ 4–5 min per 65 s video on this 2-core box. CPU bound.
+  After the 8 Dec speed-ups (x264 `faster`): about 25% less for the heavy
+  styles, see `CHANGES.md` for measured numbers.
 - **File size** — film grain is incompressible. `high` ≈ 75 MB/min. Use
   `balanced` or `light` if uploading from a phone over mobile data.
 - **Text in images** — never ask the image model for readable words. Use
@@ -226,6 +242,22 @@ safe area of the three, so one file is safe to post everywhere.
 
 ~10 videos/month on the current 40,000 allowance. Creator ($22, 121,000
 credits) would give ~31/month.
+
+## Spending fewer credits
+
+`python3 plan.py cost` prices a video before anything is generated. For the
+default 8 shots and a 900-character script (credits, from the table above):
+
+| Setup | Credits |
+|---|---|
+| FLUX opener + 7 Seedream stills (default, 8 stills) | ~3,865 |
+| `--stills 6`: 2 shots re-use a still, re-framed | ~3,441 |
+| `--opener-model seedream-5-lite`: cheap opening still too | ~2,623 |
+| both | ~2,199 |
+
+A re-used still is shown again tighter and off-centre (about 1.25x, so slightly
+softer; grain hides most of it). Judge the first one by eye before relying on
+it. The opening still stays FLUX by default (settled decision 2).
 
 ## Rebuilding from the zip
 
