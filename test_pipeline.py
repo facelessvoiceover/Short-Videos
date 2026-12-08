@@ -153,14 +153,14 @@ def test_cost_model_matches_the_credits_measured_for_every_man_aboard():
     assert "3,865" in plan.cost_report(844, 14, 14, m, ref=ref, new_sheet="gemini-3-pro-image")
 
 
-def test_story_endings_part_one_is_always_a_cliffhanger_and_the_last_is_drawn_per_story():
+def test_story_endings_part_one_of_a_series_is_a_cliffhanger_and_the_last_is_drawn_per_story():
     import plan
     ends = set()
     for i in range(200):
         title = f"Story {i}"
-        for parts in (2, 3):
+        for parts in (1, 2, 3):
             arcs = [plan.story_arc(n, parts, title) for n in range(1, parts + 1)]
-            assert arcs[0]["ending"] == "cliffhanger"
+            assert arcs[0]["ending"] == ("cliffhanger" if parts > 1 else plan.story_ending(title))
             assert arcs[-1]["ending"] in ("resolved", "open")
             assert all(a["ending"] == "turn" for a in arcs[1:-1])
             assert arcs[-1]["ending"] == plan.story_ending(title)      # every part agrees

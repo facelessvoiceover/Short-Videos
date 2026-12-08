@@ -1,20 +1,15 @@
 # ShortFactory
 
 > **HANDOVER — read this first in a new chat.**
-> Claude has no memory between conversations and the working machine is wiped
-> each session. To pick up where this left off: upload `shortfactory.zip`,
-> unzip it, and tell Claude "this is my ShortFactory toolkit, read the README".
-> Everything needed to resume is in this file.
+> Claude has no memory between conversations and the working machine is wiped each
+> session. Everything needed to resume lives in the GitHub repo
+> `facelessvoiceover/Short-Videos` on `main` (code, defaults, prices, character sheets),
+> so **nothing has to be uploaded**; if a chat does not have the repo, Claude attaches it.
 >
 > **Fast start:** `python3 playbook.py` prints the defaults, decisions, runbook and
-> gotchas (read from this file and `config.py`); `python3 playbook.py cost` prices a
-> video before anything is generated. `CLAUDE.md` has the first-steps checklist.
-
-> **Update 8 Dec 2026:** the code now lives in the GitHub repo
-> `facelessvoiceover/Short-Videos`, so no zip is needed to resume. Start with
-> `python3 playbook.py`; before any credits are spent run `python3 plan.py cost`;
-> before a long render run `python3 build.py briefs/<id>.json --check` (seconds,
-> renders nothing). The start sequence is in `CLAUDE.md`.
+> gotchas (read from this file and `config.py`). Before any credits are spent run
+> `python3 plan.py cost`; before a long render run `python3 build.py briefs/<id>.json
+> --check` (seconds, renders nothing). `CLAUDE.md` has the start sequence.
 
 ## State as of 8 Dec 2026
 
@@ -44,7 +39,7 @@ The comic format also cost 1,599 for the consistency test (sheet + 3 shots).
 **The user's standing preferences, as expressed so far:** horror, 60–90s,
 James voice, one finished MP4 per video with nothing left to edit, and being
 told the credit cost before anything is spent. Look: since 8 Dec 2026 the comic
-story format (`illustrated` + `comic_red`, 14 shots, 2-3 part stories with one
+story format (`illustrated` + `comic_red`, 14 shots, 1-3 part stories with one
 recurring character, quality `balanced`, everything through Seedream). The
 earlier photoreal "less flashy" presets (`restrained` + `quiet`) stay available.
 
@@ -76,7 +71,12 @@ already merged. Nothing to edit afterwards.
 
 ## How you order one
 
-Say the criteria in chat. Anything you leave out uses the default.
+**The short way:** one sentence, for example "Erstelle mir ein 3-Part-Video" (1, 2 or 3
+parts; 1 part is one standalone video). Claude invents the story and its title, asks only
+which character sheet to use, then shows title, premise, price and the credits left once
+for the whole order and waits for the yes.
+
+Or say the criteria in chat. Anything you leave out uses the default.
 
 > "Make me one. Genre `sleep_paralysis`, style `analog_vhs`, captions
 > `one_word`, pacing `rapid`, bed `heartbeat`."
@@ -157,7 +157,7 @@ sheet), Gemini 3 Pro 1,218 (proven). `python3 playbook.py cost` does the sums.
 
 ## Characters and multi-part stories
 
-Videos are 2-3 part stories with one recurring character. Each character lives in
+Videos are 1-3 part stories with one recurring character. Each character lives in
 `characters/<id>/`: `character.json` (look text, where its sheet is, which videos
 use it) and `sheet.png`. The sheet is a three-panel reference image in the comic
 style; every shot of every part is generated with it wired in, which is what keeps
@@ -173,17 +173,19 @@ the face and the art style the same (consistency test: three scenes, one man).
   in `config.py` if Seedream's sheets do not hold up.
 - **Close-ups drift:** an extreme close-up stops matching the sheet. Prompts therefore
   ask to keep head, shoulders and clothing in frame; for a real close-up use Gemini 3 Pro.
-- **Story rules** (`python3 plan.py story --parts N` draws the plan, the brief keeps it):
-  - Part 1 **always ends on a cliffhanger**: the last shot withholds, nothing about it
-    is answered in that part.
-  - The last part **solves the mystery**: every question any part raised is answered,
-    the viewer knows what happened, who and why, and the last shot closes the loop.
+- **Story rules** (`python3 plan.py story --story "<title>" --parts N` prints the plan, the
+  brief keeps it as `arc`):
+  - Part 1 of a 2-3 part story **always ends on a cliffhanger**: the last shot withholds,
+    nothing about it is answered in that part.
+  - The last part's ending is **drawn at random once per story**: *resolved* (the mystery is
+    solved, every question answered) or *open* (one central riddle stays open on purpose).
+    The draw uses the story title, so every part agrees; `--arc-seed N` draws again, only on
+    request. A 1-part video stands alone and ends like a last part.
   - A middle part (3-part stories) ends on a turn: one answer, then a bigger question.
-  - In between, shots **alternate at random** between revealing a fact and withholding
-    one (never three of a kind in a row; the plan is drawn from a seed and can be
-    repeated). The viewer always understands what is on screen; only the cause stays hidden.
-  - Write the script against the plan, not before it, and check at the end that no
-    question is left unanswered in the last part.
+  - In every part the viewer understands what is on screen and is never lost; only the
+    cause may stay hidden.
+  - Write the script against the plan, not before it. After a *resolved* ending check that
+    no question any part raised is left unanswered.
 - The first sheet carries printed panel titles although its prompt said no text; the
   prompt template now also says "no panel titles, no captions".
 
@@ -197,8 +199,8 @@ the face and the art style the same (consistency test: three scenes, one man).
    with `creative_add_flow_asset_node` and its `generation_id` is untested).
 1. **Script** — write it against `python3 plan.py story --parts N` (see "Story
    rules") and the genre's `structure`, 165–200 words for 60–90 s. The first sentence
-   is the hook and gets oversized captions. Save it as `script.txt`, then price it
-   with `plan.py cost --script script.txt`; no credit is spent before that.
+   is the hook and gets oversized captions. Save it as `script_p<N>.txt`, then price it
+   with `plan.py cost --script script_p<N>.txt`; no credit is spent before that.
 2. **Voiceover** — the script with its audio tags ("Voice direction"), `plan.py cost
    --script` first. Then `creative_create_flow`, then `creative_generate_speech` on that
    flow with the James `voice_id`, `generations_count: 1`, no `voice_settings`.
@@ -221,9 +223,9 @@ the face and the art style the same (consistency test: three scenes, one man).
    `python3 build.py briefs/<id>.json --check` (stops early on a missing font, a video
    over the platform limit, or a still made at the wrong size), then
    `python3 build.py briefs/<id>.json`. The brief records the video under the
-   character and holds the part's reveal/withhold plan.
+   character and holds the part's ending rule (`arc`).
 
-Before step 2 spends anything: `python3 plan.py cost --script script.txt
+Before step 2 spends anything: `python3 plan.py cost --script script_p<N>.txt
 --credits-left <n>` prints the credits for the video and the cheaper options
 (`--new-sheet <model>` for a new character).
 
@@ -387,16 +389,7 @@ What drives the bill, and what to do about it:
   `build.py --check`, `test_pipeline.py`, `smoke_test.py`. Run them before a render.
 - **Untested option:** a cheaper voice model. It costs credits to judge, so it needs the user's yes.
 
-## Rebuilding from the zip
-
-```bash
-unzip shortfactory.zip && cd shortfactory
-python3 plan.py menu                      # all criteria
-python3 plan.py prompts restrained "<beat>" "<beat>" ...
-python3 plan.py brief <id> --style restrained --captions quiet --pacing slow_burn
-# generate VO + stills on ElevenLabs, drop them in assets/<id>/
-python3 build.py briefs/<id>.json
-```
+## Requirements
 
 Needs: ffmpeg with libass, Python 3 with numpy + Pillow, a bold font
 (Montserrat/Poppins). No other dependencies. Only the ElevenLabs steps need
