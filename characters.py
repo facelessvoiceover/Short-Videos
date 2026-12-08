@@ -26,6 +26,7 @@ import re
 import shutil
 import sys
 import tempfile
+from datetime import datetime, timezone
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -39,7 +40,10 @@ def _path(cid: str) -> str:
 
 
 def list_characters() -> list[dict]:
-    """Every saved character, sorted by id."""
+    """Every saved character, newest first (CLAUDE.md offers the newest 3 for a new order).
+
+    Characters saved before the date was recorded have no "created" and come last, by id.
+    """
     if not os.path.isdir(LIB):
         return []
     out = []
@@ -47,7 +51,7 @@ def list_characters() -> list[dict]:
         if os.path.exists(_path(cid)):
             with open(_path(cid), encoding="utf-8") as fh:
                 out.append(json.load(fh))
-    return out
+    return sorted(out, key=lambda c: c.get("created", ""), reverse=True)  # stable: ties stay by id
 
 
 def load(cid: str) -> dict:
@@ -72,7 +76,8 @@ def new(cid: str, name: str, look: str) -> dict:
         raise SystemExit("id: lowercase letters, digits and underscores only")
     if os.path.exists(_path(cid)):
         raise SystemExit(f"character {cid!r} already exists")
-    c = {"id": cid, "name": name, "look": look, "sheet": {}, "videos": []}
+    c = {"id": cid, "name": name, "look": look, "sheet": {}, "videos": [],
+         "created": datetime.now(timezone.utc).isoformat()}
     _save(c)
     return c
 
@@ -117,7 +122,7 @@ def sheet_prompt(look: str, style_key: str | None = None) -> str:
 
 
 def listing() -> str:
-    """Saved characters with their stories and parts, for choosing one."""
+    """Saved characters, newest first, with their stories and parts, for choosing one."""
     cs = list_characters()
     if not cs:
         return ("CHARACTERS\n  none saved yet - create one: "
@@ -163,6 +168,12 @@ def selftest() -> None:
         ps = plan.make_prompts("illustrated", ["@ he looks up", "an empty corridor"], c)
         assert "red coat" in ps[0] and "nobody present" not in ps[0] and "shoulders" in ps[0]
         assert "nobody present" in ps[1] and "red coat" not in ps[1]
+        new("a_two", "Two", "a short woman")           # newer than t_one, sorts before it by id
+        new("0_legacy", "Old", "an old man")
+        legacy = load("0_legacy")
+        del legacy["created"]                         # saved before the date was recorded
+        _save(legacy)
+        assert [c["id"] for c in list_characters()] == ["a_two", "t_one", "0_legacy"]
         assert "nobody present, no people" in plan.make_prompts("restrained", ["x"])[0]
     finally:
         shutil.rmtree(LIB, ignore_errors=True)
