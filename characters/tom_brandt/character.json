@@ -1,0 +1,14 @@
+{
+  "id": "tom_brandt",
+  "name": "Tom Brandt, night garage attendant (Level -7)",
+  "look": "a man in his late twenties, pale skin, messy short brown hair, tired dark-circled eyes, light stubble, a lean build; a grey security-style jacket with a reflective yellow stripe over a dark green work shirt, dark grey trousers, black boots, a flashlight clipped to his belt",
+  "sheet": {
+    "model": "bytedance-seedream-5.5",
+    "flow_id": "ffvd5ZQml7in9iNU0Zoe",
+    "node_id": "EE2NJXV04Gm7fcC2Ffkp",
+    "generation_id": "x4hJSLlbRgMTBoBotFyy",
+    "file": "characters/tom_brandt/sheet.png"
+  },
+  "videos": [],
+  "created": "2026-12-08T13:42:42.349645+00:00"
+}
