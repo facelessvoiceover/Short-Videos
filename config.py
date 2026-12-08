@@ -291,7 +291,10 @@ PACING = {
 # SOUND BEDS — procedural, costs nothing
 # ----------------------------------------------------------------------------
 SOUND_BEDS = {
-    "sub_drone":    {"label": "Deep sub drone (default)", "drone": 0.85, "hiss": 0.30,
+    "creepy_music": {"label": "Creepy music - dissonant pad that tightens, drone, heartbeat [DEFAULT]",
+                     "drone": 0.60, "hiss": 0.25, "pulse": 0.40, "music": 0.90,
+                     "riser": True, "stingers": True},
+    "sub_drone":    {"label": "Deep sub drone", "drone": 0.85, "hiss": 0.30,
                      "pulse": 0.35, "riser": True, "stingers": True},
     "room_tone":    {"label": "Room tone only (quiet, documentary)", "drone": 0.30, "hiss": 0.45,
                      "pulse": 0.0, "riser": False, "stingers": False},
@@ -361,8 +364,7 @@ QUALITY = {
 # (Seedream 5.5: 98 plain, 127 with the sheet, measured 8 Dec 2026).
 # ----------------------------------------------------------------------------
 IMAGE_CREDITS = {"bytedance-seedream-5.5": 98, "seedream-5-lite": 212, "krea-3": 604,
-                 "gemini-3.1-flash": 612, "gemini-3-pro-image": 1218,
-                 "flux-3-image": 1454}
+                 "gemini-3.1-flash": 612, "gemini-3-pro-image": 1218}
 REFERENCE_CREDITS = 29
 VOICE_CREDITS_PER_CHAR = 1.03
 USD_PER_CREDIT = 0.0002
@@ -373,7 +375,7 @@ DEFAULTS = {
     "visual_style": "illustrated",
     "caption_style": "comic_red",
     "pacing": "standard",
-    "sound_bed": "sub_drone",
+    "sound_bed": "creepy_music",
     "voice": "james",
     "shots": 14,
     # settled decision (8 Dec 2026): one model for every shot, FLUX is dropped

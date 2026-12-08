@@ -9,7 +9,7 @@ reminder, credit balance, this command, character, story plan, script, price, bu
 Other commands it points to:
 
     python3 characters.py list                                  saved characters
-    python3 plan.py story --parts 2                             reveal/withhold plan per part
+    python3 plan.py story --story "<title>" --parts 2            how each part ends
     python3 plan.py cost --script script.txt --credits-left N   price before generating
     python3 build.py briefs/<id>.json --check                   free dry run before the render
     python3 test_pipeline.py                                    fast checks, no credits
@@ -27,8 +27,8 @@ import characters as CH  # noqa: E402
 import config as CFG  # noqa: E402
 import plan as PL  # noqa: E402
 
-README_SECTIONS = ("Output spec", "Settled decisions", "Characters", "Spending fewer credits",
-                   "Runbook", "Gotchas")
+README_SECTIONS = ("Output spec", "Settled decisions", "Characters", "Post text",
+                   "Spending fewer credits", "Runbook", "Gotchas")
 
 
 def readme_sections(*titles: str) -> str:

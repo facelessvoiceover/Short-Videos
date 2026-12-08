@@ -3,8 +3,8 @@ ShortFactory — sound design, generated procedurally.
 
 A horror short needs a bed under the voice or it sounds like a memo. Buying
 generated music per video costs credits every time, so the default bed is
-synthesised here for free: sub drone, air, heartbeat, beat stingers and a
-riser into the final line. Swap in ElevenLabs music later with --music if you
+synthesised here for free: sub drone, a dissonant music pad that tightens, air,
+heartbeat, beat stingers and a riser into the final line. Swap in ElevenLabs music later with --music if you
 want a scored one.
 
 Everything is FFT-filtered rather than looped IIR so it stays vectorised and
@@ -76,6 +76,26 @@ def drone(dur: float, intensity: float, rng: np.random.Generator) -> np.ndarray:
     swell = 0.55 + 0.45 * np.sin(2 * np.pi * t / max(dur, 1e-6) * 1.5 - 1.2)
     out = _fft_filter(out, None, 420.0) * swell
     return _norm(out) * intensity
+
+
+def pad(dur: float, intensity: float, rng: np.random.Generator) -> np.ndarray:
+    """Creepy music: a dissonant string-like pad (root, minor second, tritone, and a high
+    voice a minor ninth above the root that creeps up a quarter tone). It tightens over
+    the piece: louder, brighter, faster tremolo, so tension builds and never resolves."""
+    n = int(dur * SR)
+    t = np.arange(n) / SR
+    k = t / max(dur, 1e-6)                                   # 0 -> 1 across the piece
+    trem = 1.0 - 0.3 * (0.5 + 0.5 * np.sin(2 * np.pi * np.cumsum(2.5 + 4.5 * k) / SR))
+    out = np.zeros(n)
+    for i, (f, a, creep) in enumerate(((146.83, 1.0, 0.0), (155.56, 0.75, 0.0),
+                                       (207.65, 0.6, 0.0), (554.37, 0.3, 0.0293))):
+        ph = 2 * np.pi * np.cumsum(f * (1 + creep * k)) / SR + rng.uniform(0, 6.28)
+        swell = 0.6 + 0.4 * np.sin(2 * np.pi * (0.05 + 0.017 * i) * t + rng.uniform(0, 6.28))
+        voice = (np.sin(ph) + np.sin(1.006 * ph)              # detuned pair: slow beating
+                 + (0.2 + 0.5 * k) * np.sin(2 * ph) + 0.45 * k * np.sin(3 * ph))
+        out += a * swell * voice
+    out = _fft_filter(out * trem, 90.0, 4200.0)
+    return _norm(out) * intensity * (0.4 + 0.6 * k)
 
 
 def air(dur: float, intensity: float, rng: np.random.Generator) -> np.ndarray:
@@ -163,6 +183,8 @@ def build_bed(dur: float, bed: dict, cut_marks: list[float],
     mix = np.zeros(n)
     if bed.get("drone"):
         mix += drone(dur, bed["drone"], rng) * 0.55
+    if bed.get("music"):
+        mix += pad(dur, bed["music"], rng) * 0.60
     if bed.get("hiss"):
         mix += air(dur, bed["hiss"], rng) * 0.40
     if bed.get("pulse"):

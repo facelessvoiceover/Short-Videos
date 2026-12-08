@@ -16,7 +16,7 @@ Two jobs, both done before any paid generation happens:
                     --story "Every Man Aboard" --part 2
     python3 plan.py prompts illustrated --character peterhead_cook \\
                     "@ he grips the wheel" "an empty galley"
-    python3 plan.py story --parts 2                   # reveal/withhold plan, then write the script
+    python3 plan.py story --story "Every Man Aboard" --parts 2   # how each part ends, then write the script
     python3 plan.py cost --script script.txt --credits-left N   # price BEFORE generating
 """
 from __future__ import annotations
@@ -124,49 +124,49 @@ def cost_report(chars: int, shots: int, stills: int, opener: str, model: str,
     return "\n".join(out)
 
 
-def story_arc(part: int, parts: int, beats: int, seed: int) -> dict:
-    """How one part of a 2-3 part story reveals and withholds, shot by shot.
+def story_ending(story: str, seed: int = 0) -> str:
+    """How the LAST part of a story ends, drawn at random once per story: "resolved" (the
+    mystery is solved) or "open" (the central riddle stays unanswered on purpose).
 
-    A "reveal" shot gives the viewer a fact they did not have. A "withhold" shot shows
-    something that raises or deepens a question and answers nothing. The viewer always
-    understands what is happening on screen: only the cause stays hidden, so nobody is
-    left in the dark about what happened. The kinds are drawn at random from `seed`
-    (same seed, same plan), never three of one kind in a row. The ending is fixed:
-      part 1       cliffhanger  the last shot withholds, always
-      middle part  turn         one answer, then a bigger question (reveal, withhold)
-      last part    resolution   the last two shots reveal; every question any part
-                                raised is answered, it feels like a mystery solved
+    The draw uses the story title and the seed, so every part of the same story gets the
+    same answer without anything being stored. --arc-seed N draws again.
     """
-    if not 2 <= parts <= 3 or not 1 <= part <= parts or beats < 6:
-        raise SystemExit("stories have 2-3 parts, part is 1..parts, and need at least 6 shots")
+    return random.Random(f"{story.strip().lower()}-{seed}").choice(["resolved", "open"])
+
+
+def story_arc(part: int, parts: int, story: str, seed: int = 0) -> dict:
+    """What the last shot of one part of a 2-3 part story must do.
+
+      part 1       cliffhanger  always: a threat or an open question, nothing answered
+      middle part  turn         one answer, then a bigger question
+      last part    resolved or open, drawn per story by story_ending
+
+    In every part the viewer understands what happens on screen and is never lost:
+    only the cause may stay hidden, and only in part 1, in a middle part, or in an "open" ending.
+    """
+    if not 2 <= parts <= 3 or not 1 <= part <= parts:
+        raise SystemExit("stories have 2-3 parts and the part is 1..parts")
     rules = {"cliffhanger": "End on a threat or an open question. This part answers nothing about it.",
              "turn": "Answer one question, then raise a bigger one in the last shot.",
-             "resolution": "Answer every question any part raised: what happened, who, why. "
-                           "The last shot closes the loop. No new mystery."}
-    ending, tail = (("cliffhanger", ["withhold"]) if part == 1 else
-                    ("resolution", ["reveal", "reveal"]) if part == parts else
-                    ("turn", ["reveal", "withhold"]))
-    rng = random.Random(f"{seed}-{part}")
-    rev = tail[::-1]    # built from the end, so the fixed ending cannot make a run of three
-    while len(rev) < beats:
-        pick = rng.choice(["reveal", "withhold"])
-        if len(rev) > 1 and rev[-1] == rev[-2] == pick:
-            pick = "withhold" if pick == "reveal" else "reveal"
-        rev.append(pick)
-    return {"part": part, "of": parts, "ending": ending, "rule": rules[ending],
-            "seed": seed, "shots": rev[::-1]}
+             "resolved": "Solve the mystery: answer every question any part raised (what happened, "
+                         "who, why). The last shot closes the loop. No new mystery.",
+             "open": "Answer every small question, but leave ONE central riddle open on purpose "
+                     "(what it really is, or why). The viewer understands everything that happened; "
+                     "the last shot ends on that riddle."}
+    ending = ("cliffhanger" if part == 1 else
+              "turn" if part < parts else story_ending(story, seed))
+    return {"part": part, "of": parts, "story": story, "seed": seed,
+            "ending": ending, "rule": rules[ending]}
 
 
-def story_text(parts: int, beats: int, seed: int) -> str:
-    """The reveal/withhold plan of every part, ready to write the script against."""
-    out = []
+def story_text(parts: int, story: str, seed: int = 0) -> str:
+    """The ending every part of the story must have, ready to write the scripts against."""
+    out = [f"STORY {story!r}, {parts} parts"]
     for n in range(1, parts + 1):
-        a = story_arc(n, parts, beats, seed)
-        out.append(f"PART {n} of {parts}: {a['ending'].upper()}. {a['rule']}")
-        out.append("  " + "  ".join(f"{i:02d}{'R' if m == 'reveal' else 'W'}"
-                                    for i, m in enumerate(a["shots"], 1)))
-    out.append("R = reveal a fact, W = withhold (raise a question, answer nothing). "
-               f"Same plan again: --seed {seed}")
+        a = story_arc(n, parts, story, seed)
+        out.append(f"  PART {n}: {a['ending'].upper()}. {a['rule']}")
+    out.append(f"The last part's ending was drawn at random for this story (seed {seed}); "
+               f"draw again with --arc-seed {seed + 1}.")
     return "\n".join(out)
 
 
@@ -207,8 +207,7 @@ def make_brief(vid: str, args) -> dict:
             raise SystemExit(f"character {c['id']!r} has no sheet yet: generate it, "
                              "then run characters.py sheet")
         brief["character"] = {"id": c["id"], "story": args.story, "part": args.part}
-        seed = args.arc_seed if args.arc_seed is not None else random.randrange(10 ** 6)
-        brief["arc"] = story_arc(args.part, args.parts, n, seed)
+        brief["arc"] = story_arc(args.part, args.parts, args.story, args.arc_seed)
         brief["source"]["character_sheet"] = c["sheet"]
         CH.link(c["id"], vid, args.story, args.part)
     return brief
@@ -246,7 +245,7 @@ def main() -> None:
     bp.add_argument("--story", default="", help="story title, with --character")
     bp.add_argument("--part", type=int, default=0, help="part number, with --character")
     bp.add_argument("--parts", type=int, default=2, choices=(2, 3), help="parts in the story")
-    bp.add_argument("--arc-seed", type=int, default=None, help="repeat a reveal/withhold plan")
+    bp.add_argument("--arc-seed", type=int, default=0, help="draw the last part's ending again")
 
     cp = sub.add_parser("cost", help="credits one video costs, and ways to spend less")
     cp.add_argument("--script", help="text file with the script (tags included)")
@@ -260,10 +259,10 @@ def main() -> None:
     cp.add_argument("--new-sheet", choices=sorted(CFG.IMAGE_CREDITS),
                     help="model that makes the sheet of a NEW character (once per character)")
 
-    st = sub.add_parser("story", help="reveal/withhold plan for every part of a story")
+    st = sub.add_parser("story", help="how every part of a story ends (last part drawn at random)")
+    st.add_argument("--story", required=True, help="story title: the draw depends on it")
     st.add_argument("--parts", type=int, default=2, choices=(2, 3))
-    st.add_argument("--shots", type=int, default=CFG.DEFAULTS["shots"])
-    st.add_argument("--seed", type=int, default=None)
+    st.add_argument("--arc-seed", type=int, default=0, help="draw the last part's ending again")
 
     sub.add_parser("menu", help="print every available choice")
 
@@ -280,7 +279,7 @@ def main() -> None:
         print(CFG.menu())
         print("\n" + CH.listing())
     elif a.cmd == "story":
-        print(story_text(a.parts, a.shots, a.seed if a.seed is not None else random.randrange(10 ** 6)))
+        print(story_text(a.parts, a.story, a.arc_seed))
     elif a.cmd == "cost":
         chars = len(open(a.script).read().strip()) if a.script else a.chars
         ref = 0 if a.no_sheet else CFG.REFERENCE_CREDITS
@@ -304,8 +303,7 @@ def main() -> None:
               f"- run `python3 plan.py cost` before generating anything")
         if a.character:
             arc = b["arc"]
-            print(f"story plan (seed {arc['seed']}), part {arc['part']} of {arc['of']}: "
-                  f"{arc['ending'].upper()}. {arc['rule']}")
+            print(f"part {arc['part']} of {arc['of']} ends {arc['ending'].upper()}: {arc['rule']}")
 
 
 if __name__ == "__main__":

@@ -54,10 +54,11 @@ earlier photoreal "less flashy" presets (`restrained` + `quiet`) stay available.
 1. **Motion is code, not AI video.** AI video is ~$2.80 per 5s clip, so a 75s
    short would be ~$28. `motion.py` does it for free and looks better for
    horror. Revisit only for a single hero shot (LTX-2 Fast, ~1,454 credits).
-2. **Every shot = Seedream 5.5; FLUX is dropped (8 Dec 2026).** The comic look
-   needs no photoreal hero shot. Measured at 9:16/2K: Seedream 5.5 98 credits,
-   **127 with the character sheet wired in**; Seedream 5 Lite 212 · Krea 3 (fast)
-   604 · Gemini 3.1 Flash 612 · Gemini 3 Pro 1,218 · FLUX 3 1,454 (no longer used).
+2. **Every shot = Seedream 5.5, nothing else (8 Dec 2026).** FLUX is gone from the
+   price table, the defaults and the tests. The comic look needs no photoreal hero shot.
+   Measured at 9:16/2K: Seedream 5.5 98 credits, **127 with the character sheet wired
+   in**; Seedream 5 Lite 212 · Krea 3 (fast) 604 · Gemini 3.1 Flash 612 · Gemini 3 Pro
+   1,218 (only for a sheet or a real close-up).
 3. **Never ask an image model for readable text.** Use visual equivalents:
    clock *hands* at 4:14, handwriting left illegible, blank buttons.
 4. **"nobody present" in every beat that does not show the character.** Beats
@@ -84,7 +85,7 @@ Say the criteria in chat. Anything you leave out uses the default.
 
 Or just: **"make me a scary one"** — that gives you
 `nosleep_liminal` + `illustrated` + `comic_red` + `standard` +
-`sub_drone` + James, 14 shots, `balanced` quality, at 75 seconds, with a
+`creepy_music` + James, 14 shots, `balanced` quality, at 75 seconds, with a
 character you pick or create first.
 
 `python3 plan.py menu` prints every choice. Current menu:
@@ -95,7 +96,7 @@ character you pick or create first.
 | **visual_style** | `illustrated` (default) `cinematic_35mm` `analog_vhs` `cold_clinical` `moonlit_woods` `grayscale_dread` `neon_noir` `thermal_cctv` `restrained` `oil_painting_dread` |
 | **caption_style** | `comic_red` (default) `tiktok_punch` `blood` `one_word` `quiet` `clean_sub` `typewriter` `none` |
 | **pacing** | `slow_burn` `standard` `rapid` |
-| **sound_bed** | `sub_drone` `room_tone` `heartbeat` `tape_hum` `silence` |
+| **sound_bed** | `creepy_music` (default: dissonant music pad that tightens, drone, heartbeat, stingers, riser) `sub_drone` `room_tone` `heartbeat` `tape_hum` `silence` |
 | **voice** | `james` (default) + 4 other James variants |
 | **platform** | `all_platforms` (default, safe on all three) `youtube_shorts` `tiktok` `instagram_reels` |
 | **quality** | `balanced` (default) `high` `light` |
@@ -307,10 +308,29 @@ safe area of the three, so one file is safe to post everywhere.
 ~14 videos/month on the current 40,000 allowance (more when a sheet is shared).
 Creator ($22, 121,000 credits) would give ~44/month. `python3 playbook.py cost` does the sums.
 
+## Post text (TikTok)
+
+Every finished video ships with its post text, because all of them go to TikTok. Save it
+as `posts/<video_id>.txt` and show it in the reply, next to the MP4. Write it in the
+language of the narration (English).
+
+- **Title:** a short hook line, no spoilers, ending with the part marker, e.g.
+  `He signed on for one night. Part 1/2`.
+- **Description:** one or two lines that set the scene without answering the cliffhanger,
+  then 3-5 hashtags: one series tag (the same on every part, e.g. `#everymanaboard`), one
+  or two genre tags (`#horror`, `#scarystories`, `#nosleep`) and one reach tag
+  (`#fyp`). Part 1 does not name the ending; the last part may.
+- **Length:** the web sources disagree on TikTok's caption cap (2,200 vs 4,000 characters,
+  hashtags included; checked 8 Dec 2026), so stay far below 2,200. Only the first ~100
+  characters show in the feed, so the hook goes first. Hashtags beyond the fifth may not
+  count as hashtags.
+
 ## Spending fewer credits
 
 Priority: as few credits as possible, same quality. `python3 plan.py cost --script
-script.txt --credits-left N` prices a video before anything is generated. Default
+script.txt --credits-left N` prices a video before anything is generated. **Nothing is
+generated without the user's yes** to that price: ask first, and show the credits left
+afterwards and how many more videos of the same kind fit. Default
 14 shots, 844-character script (credits, 8 Dec 2026 prices):
 
 | Setup | Credits |
