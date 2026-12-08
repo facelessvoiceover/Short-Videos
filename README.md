@@ -5,6 +5,10 @@
 > each session. To pick up where this left off: upload `shortfactory.zip`,
 > unzip it, and tell Claude "this is my ShortFactory toolkit, read the README".
 > Everything needed to resume is in this file.
+>
+> **Fast start:** `python3 playbook.py` prints the defaults, decisions, runbook and
+> gotchas (read from this file and `config.py`); `python3 playbook.py cost` prices a
+> video before anything is generated. `CLAUDE.md` has the first-steps checklist.
 
 ## State as of 3 Dec 2026
 
