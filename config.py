@@ -115,6 +115,7 @@ GENRES = {
 # ----------------------------------------------------------------------------
 # VISUAL STYLES — shape the look, not the story.
 #   prompt_suffix : appended to every image prompt
+#   sheet_suffix  : optional; the same look worded for a character reference sheet
 #   grade         : ffmpeg colour grade
 #   grain / vignette / flicker / bloom : film emulation strength
 # ----------------------------------------------------------------------------
@@ -183,6 +184,26 @@ VISUAL_STYLES = {
         "grain": 26, "vignette": 0.38, "flicker": 0.030, "bloom": 0.12,
         "accent": "&H0040FF40&",
     },
+    "illustrated": {
+        "label": "Illustrated — graphic-novel comic art (no film grain) [TIKTOK STORY FORMAT]",
+        "prompt_suffix": ("graphic novel illustration, bold black ink outlines of varying "
+                          "weight, flat cel shading with hard-edged shadows, limited "
+                          "desaturated slate blue and teal palette with warm amber accents, "
+                          "large expressive eyes with bright white sclera, gritty "
+                          "printed-comic texture, full scene illustration, no panels, "
+                          "no borders, no text, no lettering, no watermark"),
+        # the sheet itself IS panels, so it cannot use the "no panels" wording above
+        "sheet_suffix": ("graphic novel illustration, bold confident black ink outlines of "
+                         "varying weight, flat cel shading with hard-edged shadows, a limited "
+                         "desaturated palette of slate blue, teal and cool grey with warm amber "
+                         "accents, large expressive eyes with bright white sclera and small "
+                         "dark pupils, gritty printed-comic texture"),
+        # Illustration already carries its own palette; film emulation fights it.
+        # Grain in particular makes flat cel shading look like a bad scan.
+        "grade": "eq=saturation=1.03:contrast=1.04",
+        "grain": 0, "vignette": 0.10, "flicker": 0.0, "bloom": 0.06,
+        "accent": "&H002020E0&",   # red, to match the format's one-red-word captions
+    },
     "restrained": {
         "label": "Restrained — natural grade, light grain, no showy effects [LESS FLASHY]",
         "prompt_suffix": ("naturalistic lighting, understated colour, shot on 35mm, "
@@ -225,6 +246,12 @@ CAPTION_STYLES = {
         "font": "Montserrat", "bold": -1, "size": 124, "outline": 9, "shadow": 4,
         "base": "&H00FFFFFF&", "active": None,
         "words_per_card": 1, "uppercase": True, "pop": True,
+    },
+    "comic_red": {
+        "label": "Comic red — 2 big words, active word in red [TIKTOK STORY FORMAT]",
+        "font": "Montserrat", "bold": -1, "size": 104, "outline": 8, "shadow": 3,
+        "base": "&H00FFFFFF&", "active": "&H002020E0&",
+        "words_per_card": 2, "uppercase": True, "pop": True,
     },
     "quiet": {
         "label": "Quiet — bold but calm; no colour pop, no bounce [LESS FLASHY]",
@@ -326,14 +353,16 @@ QUALITY = {
 DEFAULTS = {
     "platform": "all_platforms",
     "genre": "nosleep_liminal",
-    "visual_style": "cinematic_35mm",
-    "caption_style": "tiktok_punch",
+    "visual_style": "illustrated",
+    "caption_style": "comic_red",
     "pacing": "standard",
     "sound_bed": "sub_drone",
     "voice": "james",
     "target_sec": 75,
-    "image_model": "flux-3-image",
-    "quality": "high",
+    "shots": 14,
+    "image_model": "bytedance-seedream-5.5",           # every shot, no FLUX
+    "character_sheet_model": "bytedance-seedream-5.5",  # proven alternative: gemini-3-pro-image
+    "quality": "balanced",
 }
 
 

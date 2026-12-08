@@ -10,9 +10,9 @@
 > gotchas (read from this file and `config.py`); `python3 playbook.py cost` prices a
 > video before anything is generated. `CLAUDE.md` has the first-steps checklist.
 
-## State as of 3 Dec 2026
+## State as of 8 Dec 2026
 
-**4 videos built, all delivered:**
+**6 videos built, all delivered:**
 
 | File | Story | Len | Look | Credits |
 |---|---|---|---|---|
@@ -20,39 +20,46 @@
 | `b02a_level_b4` | Car park lift, the unmarked button | 70s | restrained + quiet | 3,878 |
 | `b02b_lane_nine` | Swimming pool, the ninth lane | 69s | restrained + quiet | 3,878 |
 | `b02c_extension_12` | Call centre, the dead desk rings | 64s | restrained + quiet | 3,877 |
+| `p1_every_man_aboard` | Every Man Aboard, part 1 of 2 | n/a | illustrated + comic_red | ~2,650 + sheet 1,218 |
+| `p2_every_man_aboard` | Every Man Aboard, part 2 of 2 | n/a | illustrated + comic_red | ~2,650 |
 
-**ElevenLabs account:** Starter, 40,000 credits/month, **24,388 used**, resets
-**2 Jan 2027**, no rollover. Images are ~93% of every video's cost; the voice
-is a rounding error. Transcription is free.
+**ElevenLabs account** (a snapshot; read the live balance with `account_get_usage`):
+Starter, 40,000 credits/month, **31,281 used on 8 Dec 2026**, resets
+**3 Jan 2027, 00:37 Zurich**, no rollover. Images are about two thirds of an
+illustrated video's cost, the voice is ~870-940 credits. Transcription is free.
+The comic format also cost 1,599 for the consistency test (sheet + 3 shots).
 
 **Flows (live in the ElevenLabs account, these do survive):**
 - `I1dbGApTV8tAverhlW0o` — demo 01
 - `2hz05c7gqkB3Nkm3URVq` — batch 02 (the three above)
 - `eTGRBDpN3Gc8kYfljUdW` — pricing probe, no generations run
+- `AS2lvVn5glvPwUsAmqXa` — holds the `peterhead_cook` character sheet (node `Fw0chrg7Cus0YaCp3XSt`)
 
 **The user's standing preferences, as expressed so far:** horror, 60–90s,
-James voice, "less flashy" look (hence the `restrained` + `quiet` presets),
-wants one finished MP4 per video with nothing left to edit, and wants to be
-told the credit cost before anything is spent.
+James voice, one finished MP4 per video with nothing left to edit, and being
+told the credit cost before anything is spent. Look: since 8 Dec 2026 the comic
+story format (`illustrated` + `comic_red`, 14 shots, 2-3 part stories with one
+recurring character, quality `balanced`, everything through Seedream). The
+earlier photoreal "less flashy" presets (`restrained` + `quiet`) stay available.
 
 ## Settled decisions — don't re-litigate these
 
 1. **Motion is code, not AI video.** AI video is ~$2.80 per 5s clip, so a 75s
    short would be ~$28. `motion.py` does it for free and looks better for
    horror. Revisit only for a single hero shot (LTX-2 Fast, ~1,454 credits).
-2. **Shot 1 = FLUX 3, shots 2-8 = Seedream 5 Lite.** FLUX is 1,454 credits and
-   photoreal; Seedream is 212 and slightly synthetic-looking. The opening
-   frame decides whether anyone watches, so it gets the expensive model.
-   This mix cut cost per video by 69% with no visible loss.
-   Measured at 9:16/2K: Seedream 5 Lite 212 · Krea 3 (fast) 604 ·
-   Gemini 3.1 Flash 612 · FLUX 3 1,454. Krea 3 is untested and may be the
-   better middle option — worth 604 credits to find out.
+2. **Every shot = Seedream 5.5; FLUX is dropped (8 Dec 2026).** The comic look
+   needs no photoreal hero shot. Measured at 9:16/2K: Seedream 5.5 98 credits,
+   **127 with the character sheet wired in**; Seedream 5 Lite 212 · Krea 3 (fast)
+   604 · Gemini 3.1 Flash 612 · Gemini 3 Pro 1,218 · FLUX 3 1,454 (no longer used).
 3. **Never ask an image model for readable text.** Use visual equivalents:
    clock *hands* at 4:14, handwriting left illegible, blank buttons.
-4. **"nobody present" in every image prompt.** No people means no warped faces
-   and no character-continuity problem across shots.
-
-
+4. **"nobody present" in every beat that does not show the character.** Beats
+   that do (marked `@` in `plan.py prompts`) use the character sheet instead, so the
+   face stays the same. The prompt wording lives in `plan.py`.
+5. **The look is the comic story format:** `illustrated` + `comic_red`, 14 shots,
+   no film grain, quality `balanced`. All defaults are in `config.py`.
+6. **One character per story, one sheet per character.** The sheet is wired into
+   every shot of every part (style and identity); see "Characters" below.
 
 A pipeline for producing 60–90 second vertical horror shorts (YouTube Shorts,
 TikTok, Instagram Reels) from a handful of criteria. Output is a single
@@ -69,21 +76,23 @@ Say the criteria in chat. Anything you leave out uses the default.
 > `one_word`, pacing `rapid`, bed `heartbeat`."
 
 Or just: **"make me a scary one"** — that gives you
-`nosleep_liminal` + `cinematic_35mm` + `tiktok_punch` + `standard` +
-`sub_drone` + James, at 75 seconds.
+`nosleep_liminal` + `illustrated` + `comic_red` + `standard` +
+`sub_drone` + James, 14 shots, `balanced` quality, at 75 seconds, with a
+character you pick or create first.
 
 `python3 plan.py menu` prints every choice. Current menu:
 
 | Criterion | Options |
 |---|---|
 | **genre** | `nosleep_liminal` `haunted_place` `cosmic_dread` `creature` `cursed_object` `sleep_paralysis` `backrooms` `folk_horror` `true_crime_eerie` `ai_horror` |
-| **visual_style** | `cinematic_35mm` `analog_vhs` `cold_clinical` `moonlit_woods` `grayscale_dread` `neon_noir` `thermal_cctv` `oil_painting_dread` |
-| **caption_style** | `tiktok_punch` `blood` `one_word` `clean_sub` `typewriter` `none` |
+| **visual_style** | `illustrated` (default) `cinematic_35mm` `analog_vhs` `cold_clinical` `moonlit_woods` `grayscale_dread` `neon_noir` `thermal_cctv` `restrained` `oil_painting_dread` |
+| **caption_style** | `comic_red` (default) `tiktok_punch` `blood` `one_word` `quiet` `clean_sub` `typewriter` `none` |
 | **pacing** | `slow_burn` `standard` `rapid` |
 | **sound_bed** | `sub_drone` `room_tone` `heartbeat` `tape_hum` `silence` |
 | **voice** | `james` (default) + 4 other James variants |
 | **platform** | `all_platforms` (default, safe on all three) `youtube_shorts` `tiktok` `instagram_reels` |
-| **quality** | `high` `balanced` `light` |
+| **quality** | `balanced` (default) `high` `light` |
+| **character** | saved in `characters/`: `python3 characters.py list`, or create a new one |
 
 ---
 
@@ -94,7 +103,8 @@ Or just: **"make me a scary one"** — that gives you
 | Story | written per video | The script is the product. Everything else serves it. |
 | Voice | **ElevenLabs `eleven_v4`**, voice `James – Husky, Engaging and Bold` (`EkK5I93UQWFDigLMpZcX`) | Deep, bassy, unhurried. v4 honours inline direction tags like `[whispering]`, which is most of the performance in horror narration. |
 | Caption timing | **ElevenLabs Scribe v1** (`include_timestamps: true`) | Word-level start/end, and **free** on this account. Captions land on the syllable instead of drifting. |
-| Picture | **FLUX 3 Image** at `9:16` / `2K` | Natively vertical at 1536×2736, strong at atmospheric light. Renders above 1080p, so the camera can push in without softening. |
+| Picture | **Seedream 5.5** at `9:16` / `2K`, the character sheet wired into every shot | 127 credits a still, holds identity and art style across the shots of a story. |
+| Character sheet | **Seedream 5.5** (default, untested as a sheet) or **Gemini 3 Pro** (proven, 1,218 credits) | One reference image per character, reused by every part of the story. |
 | Motion | **`motion.py`** (local) | See below — the big decision. |
 | Score | **`audio.py`** (local, procedural) | Free, and it can be locked to the picture cuts, which bought music cannot. |
 | Assembly | **ffmpeg 6.1 + libass** | Grade, film emulation and caption burn-in in one pass. |
@@ -107,7 +117,7 @@ Priced at the start of the build:
 |---|---|
 | One AI video clip (Seedance 2.5, ~5 s) | **$2.80** |
 | A 75 s short needs ~10 of them | **~$28 per video** |
-| One FLUX 3 still at 2K | **$0.29** |
+| One Seedream 5.5 still at 2K (sheet wired in) | **$0.025** |
 
 So the picture is AI **stills** driven by a virtual camera written in
 `motion.py`: per output frame it builds an affine matrix mapping output pixels
@@ -116,31 +126,58 @@ roll (ffmpeg's own `zoompan` judders on integer steps). On top of that sits a
 handheld drift built from incommensurate sine waves, so it breathes without
 ever looping.
 
-This is not only ~10× cheaper — for this genre it is **better**. Generative
-video warps faces and hands and cannot hold a location across eight shots. A
+This is not only ~50× cheaper — for this genre it is **better**. Generative
+video warps faces and hands and cannot hold a location from shot to shot. A
 slow creeping push-in on a still is the horror genre's signature move anyway,
 and every shot stays rock-solid consistent.
 
 AI video is still worth it for one hero shot in a video. It is a per-video
 choice, not a default.
 
-### Cost per finished 65 s short
+### Cost per finished short (14 shots, existing character)
 
 | | |
 |---|---|
-| Voiceover (~900 chars) | $0.18 |
-| 8 stills at 2K | $2.33 |
+| Voiceover (~870 credits) | $0.17 |
+| 14 stills at 2K, sheet wired in (14 × 127) | $0.36 |
 | Transcription | $0.00 |
 | Motion, score, captions, assembly | $0.00 |
-| **Total** | **≈ $2.51** |
+| **Total** | **≈ $0.53** (~2,650 credits) |
 
-Levers: drop to 6 shots (**$1.93**), or 1K stills (**~$0.65**, but they need
-upscaling and go soft).
+A new character adds its sheet once: Seedream 5.5 ~98 credits (untested as a
+sheet), Gemini 3 Pro 1,218 (proven). `python3 playbook.py cost` does the sums.
 
 ---
 
+## Characters and multi-part stories
+
+Videos are 2-3 part stories with one recurring character. Each character lives in
+`characters/<id>/`: `character.json` (look text, where its sheet is, which videos
+use it) and `sheet.png`. The sheet is a three-panel reference image in the comic
+style; every shot of every part is generated with it wired in, which is what keeps
+the face and the art style the same (consistency test: three scenes, one man).
+
+- **Choose:** `python3 characters.py list` shows what exists. Reuse one, or make a new one.
+- **New:** `python3 characters.py new <id> --name ... --look ...` prints the sheet prompt;
+  generate it (9:16, 2K), then `characters.py sheet <id> --model ... --flow ... --node ...
+  --generation ... --file sheet.png` saves it into the library.
+- **Part N:** `plan.py brief <video> --character <id> --story "<title>" --part N`.
+- **Sheet model:** the default is Seedream 5.5 (~98 credits, **not yet tested as a
+  sheet**). Gemini 3 Pro (1,218 credits) is the proven one: set `character_sheet_model`
+  in `config.py` if Seedream's sheets do not hold up.
+- **Close-ups drift:** an extreme close-up stops matching the sheet. Prompts therefore
+  ask to keep head, shoulders and clothing in frame; for a real close-up use Gemini 3 Pro.
+- The first sheet carries printed panel titles although its prompt said no text; the
+  prompt template now also says "no panel titles, no captions".
+
 ## Runbook
 
+0. **Character** — `python3 characters.py list`, then pick a saved character or
+   make a new one (`characters.py new` prints the sheet prompt; generate it, then
+   register it with `characters.py sheet`). Parts 2 and 3 of a story always reuse
+   the character of part 1. Use one ElevenLabs flow per story: the sheet node has to
+   sit on the same flow as the shots that use it (bringing a sheet into another flow
+   with `creative_add_flow_asset_node` and its `generation_id` is untested).
 1. **Script** — written to the genre's `structure`, 165–200 words for 60–90 s.
    The first sentence is the hook and gets oversized captions.
 2. **Voiceover** — `creative_create_flow` first, then
@@ -149,17 +186,20 @@ upscaling and go soft).
 3. **Timings** — add the speech node as the source of a `speech-to-text` node,
    set `include_timestamps: true` **before running it**, then run.
    *The default is `false` and silently gives you a transcript with no times.*
-4. **Stills** — one `image-generation` node per beat.
-   `creative_generate_image` cannot set parameters, so build the nodes with
-   `creative_add_flow_node` carrying
-   `model_parameters: {"aspect_ratio": "9:16", "resolution": "2K"}`,
+4. **Stills** — one `image-generation` node per beat, model
+   `bytedance-seedream-5.5`. `creative_generate_image` cannot set parameters, so
+   build the nodes with `creative_add_flow_node` carrying
+   `model_parameters: {"aspect_ratio": "9:16", "resolution": "2K"}` and
+   `connect_from: [<sheet node id>]` (every shot gets the sheet: style and identity),
    then fire them together with `creative_run_flow_nodes`.
-   Use `plan.py prompts <style> "<beat>" ...` to style the prompts.
+   Write the prompts with `plan.py prompts illustrated --character <id> "@<beat with
+   him>" "<empty scene>" ...`: a beat starting with `@` shows the character.
 5. **Fetch** — download `full_res_url` **byte-for-byte**. ElevenLabs signs the
    whole query string including the `response-content-disposition` filename;
    rewriting any part of it returns 403.
-6. **Build** — `python3 plan.py brief <id> --genre ... --style ...`, drop the
-   assets into `assets/<id>/`, then `python3 build.py briefs/<id>.json`.
+6. **Build** — `python3 plan.py brief <id> --character <char> --story "<title>"
+   --part N`, drop the assets into `assets/<id>/`, then
+   `python3 build.py briefs/<id>.json`. The brief records the video under the character.
 
 Always `estimate_only: true` before a batch. Never re-issue a generation call
 to retry — it charges twice.
@@ -175,6 +215,8 @@ motion.py   the virtual camera — affine per-frame transforms, easing, handheld
 captions.py Scribe timings -> ASS; word cards, active-word highlight, pop-in
 audio.py    procedural score: sub drone, air, heartbeat, cut stingers, riser
 build.py    orchestrates everything into the final MP4
+characters.py  character library: list, new, sheet, link; characters/<id>/ holds the sheets
+playbook.py    new-video checklist, live defaults, credit estimate (python3 playbook.py)
 ```
 
 ## Output spec
@@ -187,8 +229,9 @@ safe area of the three, so one file is safe to post everywhere.
 ## Known limits
 
 - **Render time** ≈ 4–5 min per 65 s video on this 2-core box. CPU bound.
-- **File size** — film grain is incompressible. `high` ≈ 75 MB/min. Use
-  `balanced` or `light` if uploading from a phone over mobile data.
+- **File size** — film grain is incompressible, the comic look has none. Quality
+  caps the bitrate: `balanced` (default) ~6 Mbps ≈ 50 MB/min, `high` ~9 Mbps ≈ 75,
+  `light` ~4 Mbps ≈ 33.
 - **Text in images** — never ask the image model for readable words. Use
   visual equivalents (clock *hands* at 4:14, handwriting left illegible).
 - **`true_crime_eerie`** — invented names and places only, never real cases
@@ -222,14 +265,15 @@ safe area of the three, so one file is safe to post everywhere.
 
 | | Credits | USD |
 |---|---|---|
-| Voiceover, ~170 words | ~930 | $0.19 |
-| FLUX 3 hero still @ 9:16 2K | 1,454 | $0.29 |
-| Seedream 5 Lite still @ 9:16 2K | 212 | $0.04 |
+| Voiceover, ~160-170 words | ~870-930 | $0.17-0.19 |
+| Seedream 5.5 still @ 9:16 2K, sheet wired in | 127 | $0.025 |
+| Seedream 5.5 still, no reference | 98 | $0.02 |
+| Character sheet, once per character: Seedream 5.5 / Gemini 3 Pro | ~98 / 1,218 | $0.02 / $0.24 |
 | Transcription, motion, score, captions, assembly | 0 | $0 |
-| **Mixed 8-shot video** | **~3,878** | **~$0.78** |
+| **14-shot video, existing character** | **~2,650-2,710** | **~$0.53-0.54** |
 
-~10 videos/month on the current 40,000 allowance. Creator ($22, 121,000
-credits) would give ~31/month.
+~14 videos/month on the current 40,000 allowance (more when a sheet is shared).
+Creator ($22, 121,000 credits) would give ~44/month. `python3 playbook.py cost` does the sums.
 
 ## Rebuilding from the zip
 

@@ -12,6 +12,10 @@ Two jobs, both done before any paid generation happens:
     python3 plan.py prompts cold_clinical "empty corridor" "door ajar" ...
     python3 plan.py brief demo02 --genre haunted_place --style moonlit_woods \\
                     --captions blood --pacing slow_burn --shots 8
+    python3 plan.py brief demo03 --character peterhead_cook \\
+                    --story "Every Man Aboard" --part 2
+    python3 plan.py prompts illustrated --character peterhead_cook \\
+                    "@ he grips the wheel" "an empty galley"
 """
 from __future__ import annotations
 
@@ -21,25 +25,46 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import characters as CH  # noqa: E402
 import config as CFG  # noqa: E402
 
 # Appended to every prompt regardless of style: these are the constraints that
 # keep a horror short cheap and consistent. "Nobody present" is the big one —
 # no people means no face/hand artefacts and no character-continuity problem
 # across shots, which is what usually betrays an AI-made video.
-HARD_RULES = ("nobody present, no people, no readable text, no lettering, "
-              "no watermark, no logo, no signature")
+TEXT_RULES = "no readable text, no lettering, no watermark, no logo, no signature"
+HARD_RULES = f"nobody present, no people, {TEXT_RULES}"
+# A beat that shows the saved character swaps "nobody present" for this. Extreme
+# close-ups drift away from the sheet, so the prompt keeps shoulders and clothing in frame.
+CHAR_RULES = f"keep head, shoulders and clothing in frame, {TEXT_RULES}"
 
 
-def make_prompts(style_key: str, beats: list[str]) -> list[str]:
+def make_prompts(style_key: str, beats: list[str],
+                 character: dict | None = None) -> list[str]:
+    """Finished image prompts, one per beat, all in the chosen look.
+
+    With a saved character (characters.load) every shot is wired to its sheet: a
+    beat starting with "@" shows the character, any other beat is an empty scene.
+    """
     style = CFG.VISUAL_STYLES[style_key]
-    return [f"{b.rstrip('.')}. {style['prompt_suffix']}, {HARD_RULES}."
-            for b in beats]
+    if not character:
+        return [f"{b.rstrip('.')}. {style['prompt_suffix']}, {HARD_RULES}."
+                for b in beats]
+    out = []
+    for b in beats:
+        if b.startswith("@"):
+            out.append("Use the character from the reference sheet exactly: same face, same "
+                       f"hair, same clothes ({character['look']}). Scene: "
+                       f"{b[1:].strip().rstrip('.')}. {style['prompt_suffix']}, {CHAR_RULES}.")
+        else:
+            out.append("Match the art style of the reference sheet exactly. Scene: "
+                       f"{b.rstrip('.')}. {style['prompt_suffix']}, {HARD_RULES}.")
+    return out
 
 
 def make_brief(vid: str, args) -> dict:
     n = args.shots
-    return {
+    brief = {
         "id": vid,
         "title": args.title or vid.replace("_", " ").title(),
         "criteria": {
@@ -66,6 +91,15 @@ def make_brief(vid: str, args) -> dict:
             "image_params": {"aspect_ratio": "9:16", "resolution": "2K"},
         },
     }
+    if args.character:
+        c = CH.load(args.character)
+        if not c["sheet"]:
+            raise SystemExit(f"character {c['id']!r} has no sheet yet: generate it, "
+                             "then run characters.py sheet")
+        brief["character"] = {"id": c["id"], "story": args.story, "part": args.part}
+        brief["source"]["character_sheet"] = c["sheet"]
+        CH.link(c["id"], vid, args.story, args.part)
+    return brief
 
 
 def main() -> None:
@@ -77,6 +111,8 @@ def main() -> None:
     pp.add_parser = None
     pp.add_argument("style", choices=sorted(CFG.VISUAL_STYLES))
     pp.add_argument("beats", nargs="+")
+    pp.add_argument("--character", default=None,
+                    help="saved character id; beats starting with @ show the character")
 
     bp = sub.add_parser("brief", help="scaffold a brief.json")
     bp.add_argument("id")
@@ -90,16 +126,24 @@ def main() -> None:
     bp.add_argument("--platform", default=CFG.DEFAULTS["platform"], choices=sorted(CFG.PLATFORMS))
     bp.add_argument("--quality", default=CFG.DEFAULTS["quality"], choices=sorted(CFG.QUALITY))
     bp.add_argument("--image-model", default=CFG.DEFAULTS["image_model"])
-    bp.add_argument("--shots", type=int, default=8)
+    bp.add_argument("--shots", type=int, default=CFG.DEFAULTS["shots"])
     bp.add_argument("--hook-words", type=int, default=12)
+    bp.add_argument("--character", default=None,
+                    help="saved character id (python3 characters.py list)")
+    bp.add_argument("--story", default="", help="story title, with --character")
+    bp.add_argument("--part", type=int, default=0, help="part number, with --character")
 
     sub.add_parser("menu", help="print every available choice")
 
     a = ap.parse_args()
+    if a.cmd == "brief" and a.character and not (a.story and a.part):
+        ap.error("--character needs --story and --part")
     if a.cmd == "menu":
         print(CFG.menu())
+        print("\n" + CH.listing())
     elif a.cmd == "prompts":
-        for i, p in enumerate(make_prompts(a.style, a.beats), 1):
+        char = CH.load(a.character) if a.character else None
+        for i, p in enumerate(make_prompts(a.style, a.beats, char), 1):
             print(f"--- SHOT {i:02d} ---\n{p}\n")
     else:
         b = make_brief(a.id, a)
