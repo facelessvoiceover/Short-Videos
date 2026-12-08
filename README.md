@@ -11,8 +11,7 @@
 > video before anything is generated. `CLAUDE.md` has the first-steps checklist.
 
 > **Update 8 Dec 2026:** the code now lives in the GitHub repo
-> `facelessvoiceover/Short-Videos`, so no zip is needed to resume. `CHANGES.md`
-> lists what was fixed and improved, and how to rewind it. Start with
+> `facelessvoiceover/Short-Videos`, so no zip is needed to resume. Start with
 > `python3 playbook.py`; before any credits are spent run `python3 plan.py cost`;
 > before a long render run `python3 build.py briefs/<id>.json --check` (seconds,
 > renders nothing). The start sequence is in `CLAUDE.md`.
@@ -247,7 +246,6 @@ characters.py  character library: list, new, sheet, link; characters/<id>/ holds
 playbook.py    live defaults, characters and README sections in one command
 test_pipeline.py  fast checks, no credits: python3 test_pipeline.py
 smoke_test.py     free end-to-end build from made-up stills and voice
-CHANGES.md  what changed on 8 Dec 2026, stats, open items, how to rewind
 ```
 
 ## Output spec
@@ -261,7 +259,7 @@ safe area of the three, so one file is safe to post everywhere.
 
 - **Render time** ≈ 4–5 min per 65 s video on this 2-core box. CPU bound.
   After the 8 Dec speed-ups (x264 `faster`): about 25% less for the heavy
-  styles, see `CHANGES.md` for measured numbers.
+  styles.
 - **File size** — film grain is incompressible, the comic look has none. Quality
   caps the bitrate: `balanced` (default) ~6 Mbps ≈ 50 MB/min, `high` ~9 Mbps ≈ 75,
   `light` ~4 Mbps ≈ 33.
