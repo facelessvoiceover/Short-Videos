@@ -9,16 +9,15 @@ here, not touching the renderer.
 # ----------------------------------------------------------------------------
 # OUTPUT TARGETS
 # ----------------------------------------------------------------------------
+# max_sec is enforced by build.py. caption_y was chosen from each platform's
+# safe area (top / bottom share left free): YouTube 0.10 / 0.22,
+# TikTok 0.12 / 0.26, Reels 0.12 / 0.28.
 PLATFORMS = {
-    "youtube_shorts": {"w": 1080, "h": 1920, "fps": 30, "max_sec": 180,
-                       "caption_y": 0.60, "safe_top": 0.10, "safe_bottom": 0.22},
-    "tiktok":         {"w": 1080, "h": 1920, "fps": 30, "max_sec": 600,
-                       "caption_y": 0.58, "safe_top": 0.12, "safe_bottom": 0.26},
-    "instagram_reels":{"w": 1080, "h": 1920, "fps": 30, "max_sec": 90,
-                       "caption_y": 0.57, "safe_top": 0.12, "safe_bottom": 0.28},
+    "youtube_shorts": {"w": 1080, "h": 1920, "fps": 30, "max_sec": 180, "caption_y": 0.60},
+    "tiktok":         {"w": 1080, "h": 1920, "fps": 30, "max_sec": 600, "caption_y": 0.58},
+    "instagram_reels":{"w": 1080, "h": 1920, "fps": 30, "max_sec": 90,  "caption_y": 0.57},
     # One file that is safe on all three at once (tightest safe area of each).
-    "all_platforms":  {"w": 1080, "h": 1920, "fps": 30, "max_sec": 90,
-                       "caption_y": 0.57, "safe_top": 0.12, "safe_bottom": 0.28},
+    "all_platforms":  {"w": 1080, "h": 1920, "fps": 30, "max_sec": 90,  "caption_y": 0.57},
 }
 
 # ----------------------------------------------------------------------------
@@ -250,16 +249,15 @@ CAPTION_STYLES = {
 # ----------------------------------------------------------------------------
 # PACING — how long each shot holds, and the camera-move vocabulary
 # ----------------------------------------------------------------------------
+# Pacing changes how far the camera travels and how long a dissolve lasts. Shot
+# LENGTH comes only from how many stills a video has (more stills = shorter shots).
 PACING = {
     "slow_burn": {"label": "Slow burn (long holds, creeping moves)",
-                  "min_shot": 7.0, "max_shot": 12.0, "move_scale": 0.7,
-                  "transition": "dissolve", "trans_sec": 0.7},
+                  "move_scale": 0.7, "trans_sec": 0.7},
     "standard":  {"label": "Standard (balanced)",
-                  "min_shot": 5.0, "max_shot": 9.0, "move_scale": 1.0,
-                  "transition": "dissolve", "trans_sec": 0.45},
+                  "move_scale": 1.0, "trans_sec": 0.45},
     "rapid":     {"label": "Rapid (hard cuts, retention-optimised)",
-                  "min_shot": 2.5, "max_shot": 5.0, "move_scale": 1.35,
-                  "transition": "cut", "trans_sec": 0.0},
+                  "move_scale": 1.35, "trans_sec": 0.0},
 }
 
 # ----------------------------------------------------------------------------
@@ -331,7 +329,6 @@ DEFAULTS = {
     "pacing": "standard",
     "sound_bed": "sub_drone",
     "voice": "james",
-    "target_sec": 75,
     "image_model": "flux-3-image",
     "quality": "balanced",   # the menu marks balanced [DEFAULT]; high is ~50% bigger files
 }
