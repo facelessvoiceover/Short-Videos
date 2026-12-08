@@ -1,0 +1,99 @@
+#!/usr/bin/env python3
+"""Fast checks, no credits and no render: python3 test_pipeline.py
+(the full end-to-end check is smoke_test.py)."""
+import json
+import os
+import shutil
+import sys
+import tempfile
+import wave
+
+from PIL import Image
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import build        # noqa: E402
+import captions as C  # noqa: E402
+import config as CFG  # noqa: E402
+import motion as M    # noqa: E402
+
+
+def _words(n=40):
+    """n words of 0.3 s, with a 0.8 s pause after every 5th."""
+    out, t = [], 0.0
+    for i in range(n):
+        out.append({"text": f"w{i}", "start": t, "end": t + 0.3})
+        t += 0.3 + (0.8 if i % 5 == 4 else 0.05)
+    return out
+
+
+def test_scribe_filter_drops_stage_directions():
+    raw = {"words": [{"text": "Hello", "start": 0, "end": .4, "type": "word"},
+                     {"text": "[whispering]", "start": .4, "end": .8, "type": "word"},
+                     {"text": " ", "type": "spacing"},
+                     {"text": "(footsteps)", "start": 1, "end": 1.2, "type": "audio_event"},
+                     {"text": "lost", "start": None, "end": None, "type": "word"},
+                     {"text": "there.", "start": 1.3, "end": 1.7, "type": "word"}]}
+    assert [w["text"] for w in C.words_from_scribe(raw)] == ["Hello", "there."]
+
+
+def test_cuts_are_ordered_and_cover_the_video():
+    words = _words()
+    b = C.beat_times(words, 8)
+    assert len(b) == 9 and b[0] == 0 and b[-1] == words[-1]["end"]
+    assert all(y - x > 1.0 for x, y in zip(b, b[1:])), b
+    total = b[-1] + 1.8
+    shots = M.plan_shots([f"s{i}.png" for i in range(8)], total, CFG.PACING["standard"], b)
+    assert all(s.dur > 0 for s in shots)
+    assert all(x.start < y.start for x, y in zip(shots, shots[1:]))
+    assert abs(shots[-1].end - total) < 1e-6
+
+
+def _project(seconds):
+    """A tiny made-up brief; points build.ROOT at a temp folder."""
+    root = tempfile.mkdtemp()
+    with wave.open(f"{root}/vo.wav", "wb") as f:
+        f.setnchannels(1), f.setsampwidth(2), f.setframerate(8000)
+        f.writeframes(b"\0\0" * int(8000 * seconds))
+    Image.new("RGB", (100, 100)).save(f"{root}/a.png")
+    json.dump({"words": [{"text": "Hi", "start": .2, "end": .5, "type": "word"}]},
+              open(f"{root}/w.json", "w"))
+    json.dump({"id": "t", "vo_file": f"{root}/vo.wav", "words_file": f"{root}/w.json",
+               "images": [f"{root}/a.png"]}, open(f"{root}/b.json", "w"))
+    build.ROOT = root
+    return root
+
+
+def _build_stops_with(seconds, text):
+    root = _project(seconds)
+    try:
+        build.build(f"{root}/b.json")
+    except SystemExit as e:
+        assert text in str(e), e
+    else:
+        raise AssertionError("build did not stop")
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
+
+
+def test_too_long_video_stops_before_render():
+    _build_stops_with(95, "over the 90s limit")
+
+
+def test_missing_caption_font_stops_before_render():
+    if not shutil.which("fc-list"):
+        print("  (skipped: no fc-list on this machine)")
+        return
+    saved = CFG.CAPTION_STYLES["tiktok_punch"]
+    CFG.CAPTION_STYLES["tiktok_punch"] = dict(saved, font="NoSuchFontXYZ")
+    try:
+        _build_stops_with(3, "not installed")
+    finally:
+        CFG.CAPTION_STYLES["tiktok_punch"] = saved
+
+
+if __name__ == "__main__":
+    tests = [(k, v) for k, v in sorted(globals().items()) if k.startswith("test_")]
+    for name, fn in tests:
+        fn()
+        print("ok ", name)
+    print(f"{len(tests)} checks passed")

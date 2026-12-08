@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
 import subprocess
 import sys
 import time
@@ -148,6 +149,10 @@ def build(brief_path: str) -> str:
     vo_sec = len(vo) / A.SR
     tail = float(brief.get("tail_sec", 1.6))      # breathing room after the last word
     total = vo_sec + tail
+    if total > plat["max_sec"]:
+        raise SystemExit(f"video would be {total:.1f}s, over the {plat['max_sec']}s limit "
+                         f"for platform '{crit['platform']}'. Shorten the script or pick "
+                         f"another platform.")
     log(f"[1/6] voiceover {vo_sec:.2f}s  ->  timeline {total:.2f}s  "
         f"({W}x{H} @ {FPS}fps)")
 
@@ -184,6 +189,15 @@ def build(brief_path: str) -> str:
         log(f"[3/6] captions: {n_lines} events, style={crit['caption_style']}")
     else:
         log("[3/6] captions: skipped")
+
+    # ffmpeg silently swaps in another font when this one is missing, and the
+    # machine is rebuilt often. shortcut: skipped where fc-list does not exist.
+    font = cap_style.get("font")
+    if (ass_path and font and shutil.which("fc-list")
+            and font.lower() not in run(["fc-list"]).stdout.lower()):
+        raise SystemExit(f"caption font '{font}' is not installed; ffmpeg would "
+                         f"silently use another font. Install it or pick another "
+                         f"caption style.")
 
     # --- audio --------------------------------------------------------------
     final_beat = shots[-1].start if len(shots) > 1 else None
