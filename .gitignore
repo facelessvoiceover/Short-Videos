@@ -1,0 +1,5 @@
+# renders, inputs and caches: large, and recreated by the pipeline
+out/
+work/
+assets/
+__pycache__/
