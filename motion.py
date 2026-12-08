@@ -203,7 +203,8 @@ def plan_shots(images: list[str], total: float, pacing: dict,
         uses[path] = uses.get(path, 0) + 1          # 1 = first time this still is shown
         move, boost, focus = MOVE_CYCLE[i % len(MOVE_CYCLE)], 1.0, (0.0, 0.0)
         if uses[path] > 1:   # shown again: tighter and off-centre, so it reads as a new shot
-            r = (uses[path] - 2) % len(REFRAME_FOCUS)
+            # +index of the still: neighbouring re-used stills do not all get the same look
+            r = (uses[path] - 2 + list(uses).index(path)) % len(REFRAME_FOCUS)
             move, boost, focus = REFRAME_MOVES[r], REFRAME_ZOOM, REFRAME_FOCUS[r]
         shots.append(Shot(
             image=path, start=start, dur=max(dur, 0.6),
