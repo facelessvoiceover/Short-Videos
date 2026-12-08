@@ -36,6 +36,9 @@ def test_scribe_filter_drops_stage_directions():
                      {"text": "lost", "start": None, "end": None, "type": "word"},
                      {"text": "there.", "start": 1.3, "end": 1.7, "type": "word"}]}
     assert [w["text"] for w in C.words_from_scribe(raw)] == ["Hello", "there."]
+    multi = [{"text": t, "start": i, "end": i + .5, "type": "word"}
+             for i, t in enumerate(["[long", "pause]", "Up.", "[trembling", "voice]", "Done.", "[sighs].", "End."])]
+    assert [w["text"] for w in C.words_from_scribe(multi)] == ["Up.", "Done.", "End."]
 
 
 def test_cuts_are_ordered_and_cover_the_video():
@@ -244,6 +247,12 @@ def test_script_report_flags_a_flat_read_and_action_tags():
 def test_character_library():
     import characters
     characters.selftest()
+
+
+def test_empty_scene_prompt_has_no_eyes_phrase_but_character_shots_keep_it():
+    import plan
+    empty, tom = plan.make_prompts("illustrated", ["a hall", "@ Tom runs"], {"look": "a man"})
+    assert "sclera" not in empty and "sclera" in tom
 
 
 def test_cost_refuses_an_empty_or_missing_script():

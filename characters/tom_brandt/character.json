@@ -9,6 +9,22 @@
     "generation_id": "x4hJSLlbRgMTBoBotFyy",
     "file": "characters/tom_brandt/sheet.png"
   },
-  "videos": [],
+  "videos": [
+    {
+      "story": "Level -7",
+      "part": 1,
+      "video": "p1_level_minus_7"
+    },
+    {
+      "story": "Level -7",
+      "part": 2,
+      "video": "p2_level_minus_7"
+    },
+    {
+      "story": "Level -7",
+      "part": 3,
+      "video": "p3_level_minus_7"
+    }
+  ],
   "created": "2026-12-08T13:42:42.349645+00:00"
 }

@@ -1,0 +1,65 @@
+{
+  "id": "p1_level_minus_7",
+  "title": "Level -7",
+  "criteria": {
+    "platform": "all_platforms",
+    "genre": "nosleep_liminal",
+    "visual_style": "illustrated",
+    "caption_style": "comic_red",
+    "pacing": "standard",
+    "sound_bed": "creepy_music",
+    "voice": "james",
+    "quality": "balanced"
+  },
+  "vo_file": "assets/p1_level_minus_7/vo.mp3",
+  "words_file": "assets/p1_level_minus_7/words.json",
+  "images": [
+    "assets/p1_level_minus_7/shot01.png",
+    "assets/p1_level_minus_7/shot02.png",
+    "assets/p1_level_minus_7/shot03.png",
+    "assets/p1_level_minus_7/shot04.png",
+    "assets/p1_level_minus_7/shot05.png",
+    "assets/p1_level_minus_7/shot06.png",
+    "assets/p1_level_minus_7/shot07.png",
+    "assets/p1_level_minus_7/shot08.png",
+    "assets/p1_level_minus_7/shot07.png",
+    "assets/p1_level_minus_7/shot09.png",
+    "assets/p1_level_minus_7/shot10.png",
+    "assets/p1_level_minus_7/shot11.png",
+    "assets/p1_level_minus_7/shot12.png",
+    "assets/p1_level_minus_7/shot12.png"
+  ],
+  "hook_words": 12,
+  "tail_sec": 1.8,
+  "bed_db": -4.0,
+  "seed": 7,
+  "source": {
+    "voice_id": "EkK5I93UQWFDigLMpZcX",
+    "tts_model": "eleven_v4",
+    "image_model": "bytedance-seedream-5.5",
+    "image_params": {
+      "aspect_ratio": "9:16",
+      "resolution": "2K"
+    },
+    "character_sheet": {
+      "model": "bytedance-seedream-5.5",
+      "flow_id": "ffvd5ZQml7in9iNU0Zoe",
+      "node_id": "EE2NJXV04Gm7fcC2Ffkp",
+      "generation_id": "x4hJSLlbRgMTBoBotFyy",
+      "file": "characters/tom_brandt/sheet.png"
+    }
+  },
+  "character": {
+    "id": "tom_brandt",
+    "story": "Level -7",
+    "part": 1
+  },
+  "arc": {
+    "part": 1,
+    "of": 3,
+    "story": "Level -7",
+    "seed": 0,
+    "ending": "cliffhanger",
+    "rule": "End on a threat or an open question. This part answers nothing about it."
+  }
+}

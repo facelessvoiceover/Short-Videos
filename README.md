@@ -13,7 +13,7 @@
 
 ## State as of 8 Dec 2026
 
-**6 videos built, all delivered:**
+**9 videos built, all delivered:**
 
 | File | Story | Len | Look | Credits |
 |---|---|---|---|---|
@@ -23,9 +23,12 @@
 | `b02c_extension_12` | Call centre, the dead desk rings | 64s | restrained + quiet | 3,877 |
 | `p1_every_man_aboard` | Every Man Aboard, part 1 of 2 | n/a | illustrated + comic_red | ~2,650 + sheet 1,218 |
 | `p2_every_man_aboard` | Every Man Aboard, part 2 of 2 | n/a | illustrated + comic_red | ~2,650 |
+| `p1_level_minus_7` | Level -7, part 1 of 3 (Tom Brandt, cliffhanger) | 72s | illustrated + comic_red | ~2,560 + sheet ~127 |
+| `p2_level_minus_7` | Level -7, part 2 of 3 (turn) | 70s | illustrated + comic_red | 2,595 |
+| `p3_level_minus_7` | Level -7, part 3 of 3 (resolved; reuses 3 stills of part 2) | 79s | illustrated + comic_red | 2,564 |
 
 **ElevenLabs account** (a snapshot; read the live balance with `account_get_usage`):
-Starter, 40,000 credits/month, **31,579 used on 8 Dec 2026** (incl. a 298-credit voice sample), resets
+Starter, 40,000 credits/month, **39,417 used on 8 Dec 2026** (583 left; incl. a 298-credit voice sample), resets
 **3 Jan 2027, 00:37 Zurich**, no rollover. Images are about two thirds of an
 illustrated video's cost, the voice is ~870-940 credits. Transcription is free.
 The comic format also cost 1,599 for the consistency test (sheet + 3 shots).
@@ -286,12 +289,24 @@ safe area of the three, so one file is safe to post everywhere.
    1K. Build nodes with `creative_add_flow_node` carrying
    `{"aspect_ratio":"9:16","resolution":"2K"}`, then `creative_run_flow_nodes`.
 4. **Scribe returns `[whispering]` / `[quietly]` as ordinary words.**
-   `captions.py` filters bracketed tokens — keep that filter.
+   `captions.py` filters bracketed tokens — keep that filter. A multi-word tag
+   (`[long pause]`, `[trembling voice]`) arrives as two tokens (`[long`, `pause]`);
+   the filter drops every token from the one starting with `[` to the one ending
+   with `]` (before this, those tags were burned into the video).
 5. **Film grain is incompressible.** First build was 248 MB at CRF 19. Capped
    VBR fixed it. The `restrained` style (grain 4) lands at ~45 MB/70s and
    renders in 2.5 min; the heavy styles (grain 9+) at ~77 MB and 4.5 min.
 6. **Always `estimate_only: true` before a batch**, and never re-issue a
    generation call to retry — it charges twice.
+7. **Run Scribe only after the voice has finished** (wait ~20 s): estimated too
+   soon it shows credits, afterwards it costs 0.
+8. **Look at every still before building.** The eyes phrase of the `illustrated`
+   style made Seedream paint eyes on hands, walls, a logbook and even cars with
+   eyes (a Pixar lookalike): 4 of 12 stills of Level -7 part 2 were unusable and
+   a retry costs 127 each. `plan.py prompts` now drops that phrase for empty
+   scenes (beats without "@"). Free repairs: reuse a good still twice with a
+   different crop, or crop the flaw out; inpainting only works on flat areas.
+   Seedream also writes digits wrongly (a "6" came out as "3"): crop them out.
 
 ## Cost model
 
