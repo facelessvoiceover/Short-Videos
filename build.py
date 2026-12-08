@@ -202,7 +202,7 @@ def build(brief_path: str) -> str:
     out_path = os.path.join(outdir, f"{vid_id}.mp4")
     vf = video_filters(style, ass_path, W, H)
     cmd = [
-        "ffmpeg", "-y", "-v", "error", "-stats",
+        "ffmpeg", "-y", "-v", "error",
         "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
         "-r", str(FPS), "-i", "-",
         "-i", mix_path,
@@ -223,14 +223,19 @@ def build(brief_path: str) -> str:
     log(f"[5/6] rendering {int(total * FPS)} frames through ffmpeg...")
     log(f"      vf: {vf[:110]}...")
 
-    proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, stderr=subprocess.PIPE)
-    try:
-        M.render(shots, W, H, FPS, total, proc.stdin, log=log)
-        proc.stdin.close()
-    except BrokenPipeError:
-        pass
-    err = proc.stderr.read().decode("utf-8", "replace")
-    rc = proc.wait()
+    # stderr goes to a file, not a pipe: a pipe nobody reads fills up at 64 KB
+    # and freezes ffmpeg (and so this script) on any render longer than ~5 min.
+    log_path = os.path.join(work, "ffmpeg.log")
+    with open(log_path, "w") as ff_log:
+        proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, stderr=ff_log)
+        try:
+            M.render(shots, W, H, FPS, total, proc.stdin, log=log)
+            proc.stdin.close()
+        except BrokenPipeError:
+            pass
+        rc = proc.wait()
+    with open(log_path, errors="replace") as fh:
+        err = fh.read()
     if rc != 0:
         raise SystemExit(f"ffmpeg failed ({rc}):\n{err[-4000:]}")
     if err.strip():
