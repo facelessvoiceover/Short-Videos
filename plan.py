@@ -160,17 +160,19 @@ def story_ending(story: str, seed: int = 0) -> str:
 
 
 def story_arc(part: int, parts: int, story: str, seed: int = 0) -> dict:
-    """What the last shot of one part of a 2-3 part story must do.
+    """What the last shot of one part of a 1-3 part story must do.
 
-      part 1       cliffhanger  always: a threat or an open question, nothing answered
+      part 1       cliffhanger  always, when more parts follow: a threat or an open question,
+                                nothing answered
       middle part  turn         one answer, then a bigger question
-      last part    resolved or open, drawn per story by story_ending
+      last part    resolved or open, drawn per story by story_ending (a 1-part video
+                   stands alone and ends like a last part)
 
     In every part the viewer understands what happens on screen and is never lost:
     only the cause may stay hidden, and only in part 1, in a middle part, or in an "open" ending.
     """
-    if not 2 <= parts <= 3 or not 1 <= part <= parts:
-        raise SystemExit("stories have 2-3 parts and the part is 1..parts")
+    if not 1 <= parts <= 3 or not 1 <= part <= parts:
+        raise SystemExit("stories have 1-3 parts and the part is 1..parts")
     rules = {"cliffhanger": "End on a threat or an open question. This part answers nothing about it.",
              "turn": "Answer one question, then raise a bigger one in the last shot.",
              "resolved": "Solve the mystery: answer every question any part raised (what happened, "
@@ -178,7 +180,7 @@ def story_arc(part: int, parts: int, story: str, seed: int = 0) -> dict:
              "open": "Answer every small question, but leave ONE central riddle open on purpose "
                      "(what it really is, or why). The viewer understands everything that happened; "
                      "the last shot ends on that riddle."}
-    ending = ("cliffhanger" if part == 1 else
+    ending = ("cliffhanger" if part == 1 and parts > 1 else
               "turn" if part < parts else story_ending(story, seed))
     return {"part": part, "of": parts, "story": story, "seed": seed,
             "ending": ending, "rule": rules[ending]}
@@ -186,7 +188,7 @@ def story_arc(part: int, parts: int, story: str, seed: int = 0) -> dict:
 
 def story_text(parts: int, story: str, seed: int = 0) -> str:
     """The ending every part of the story must have, ready to write the scripts against."""
-    out = [f"STORY {story!r}, {parts} parts"]
+    out = [f"STORY {story!r}, {parts} part{'s' if parts > 1 else ''}"]
     for n in range(1, parts + 1):
         a = story_arc(n, parts, story, seed)
         out.append(f"  PART {n}: {a['ending'].upper()}. {a['rule']}")
@@ -267,7 +269,7 @@ def main() -> None:
                     help="saved character id (python3 characters.py list)")
     bp.add_argument("--story", default="", help="story title, with --character")
     bp.add_argument("--part", type=int, default=0, help="part number, with --character")
-    bp.add_argument("--parts", type=int, default=2, choices=(2, 3), help="parts in the story")
+    bp.add_argument("--parts", type=int, default=2, choices=(1, 2, 3), help="parts in the story")
     bp.add_argument("--arc-seed", type=int, default=0, help="draw the last part's ending again")
 
     cp = sub.add_parser("cost", help="credits one video costs, and ways to spend less")
@@ -283,7 +285,7 @@ def main() -> None:
 
     st = sub.add_parser("story", help="how every part of a story ends (last part drawn at random)")
     st.add_argument("--story", required=True, help="story title: the draw depends on it")
-    st.add_argument("--parts", type=int, default=2, choices=(2, 3))
+    st.add_argument("--parts", type=int, default=2, choices=(1, 2, 3))
     st.add_argument("--arc-seed", type=int, default=0, help="draw the last part's ending again")
 
     sub.add_parser("menu", help="print every available choice")

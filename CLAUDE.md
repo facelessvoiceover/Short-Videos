@@ -1,6 +1,6 @@
 # ShortFactory
 
-60-90 s vertical horror shorts (YouTube Shorts / TikTok / Reels): comic-style, 2-3 part
+60-90 s vertical horror shorts (YouTube Shorts / TikTok / Reels): comic-style, 1-3 part
 stories with one recurring character, one upload-ready MP4 per part. Everything is posted
 on TikTok.
 `README.md` is the long-form handover; this file says what to do first.
@@ -9,26 +9,37 @@ Priority on every video: **as few credits as possible, same quality.** Everythin
 exists to find and use what is already built instead of rebuilding or re-paying for it.
 Talk to the user in German; the videos, scripts and post texts are in English.
 
-## Start of every new video (in this order, none skipped)
+## The order
 
-1. Remind the user to upload the ShortFactory files first. It is their standing request, every time.
-2. ElevenLabs credits: call `account_get_usage` (`character_limit` minus `character_count`)
+The user orders in one sentence, for example "Erstelle mir ein 3-Part-Video" (1, 2 or 3
+parts; 1 part is one standalone video). That is the whole order. **Nothing is uploaded:**
+code, defaults, prices and the character sheets are in this repo on `main`. If a session
+does not have the repo, attach `facelessvoiceover/Short-Videos` yourself (add_repo). If the
+user gives no topic or title, invent the story and its title (horror, comic style, one
+recurring character) and show it at the approval step; do not ask for it. If the number of
+parts is missing, ask it together with the sheet question.
+
+## Start of every order (in this order, none skipped)
+
+1. ElevenLabs credits: call `account_get_usage` (`character_limit` minus `character_count`)
    and tell the user the credits left. README numbers are a dated snapshot, never trust them.
-3. Run `python3 playbook.py`. It prints the live defaults and prices, the saved characters,
+2. Run `python3 playbook.py`. It prints the live defaults and prices, the saved characters,
    the settled decisions, story rules, post text rules, credit levers, runbook and gotchas.
    No need to read all of README.md or config.py.
-4. Sheet, title, part: **before every video, every part**, ask the user (AskUserQuestion):
-   use an existing character sheet or create a new one? One option per saved character from
-   step 3 (at most 3, newest first; for part 2 or 3 the first option is "same character as
-   part 1") plus "New character / new sheet". Also ask for the story title, the part number
-   and the number of parts (2 or 3). A new character needs its sheet first:
-   `python3 characters.py new ...` prints the prompt, `characters.py sheet` saves the result.
-5. Story plan: `python3 plan.py story --story "<title>" --parts N`. Write the script
-   (165-200 words) against it and save it as `script.txt`. Story rules, always:
-   - Part 1 **always ends on a cliffhanger.**
+3. Sheet: **before every order** ask the user (AskUserQuestion): use an existing character
+   sheet or create a new one? One option per saved character from step 2 (at most 3, newest
+   first; when the order is one more part of an earlier story, the first option is "same
+   character as part 1") plus "New character / new sheet". All parts of one order share one
+   character, so this is asked once per order, not once per part. A new character needs its
+   sheet first: `python3 characters.py new ...` prints the prompt, `characters.py sheet`
+   saves the result.
+4. Story plan: `python3 plan.py story --story "<title>" --parts N`. Write every script
+   (165-200 words) against it and save it as `script_p<N>.txt`. Story rules, always:
+   - Part 1 of a 2-3 part story **always ends on a cliffhanger.**
    - The last part's ending is **drawn at random once per story** (the plan prints it):
      *resolved* (the mystery is solved, every question answered) or *open* (one central
      riddle stays open on purpose). Never redraw it to taste; `--arc-seed` only on request.
+     A 1-part video stands alone and ends like a last part.
    - A middle part ends on a turn: one answer, then a bigger question.
    - In every part the viewer understands what is on screen and is never lost; only the
      cause may stay hidden.
@@ -36,23 +47,26 @@ Talk to the user in German; the videos, scripts and post texts are in English.
      following the story (calm hook, rising fear, breathless peak; a whisper and a long pause
      on the cliffhanger). 6-12 tags, a tag before the first word, none for actions. `plan.py
      cost --script` checks it before anything is paid.
-6. Price and approval: `python3 plan.py cost --script script.txt --credits-left <N>` (add
-   `--new-sheet bytedance-seedream-5.5` for a new character). **Always ask first** (AskUserQuestion):
-   show the price, the credits left after it and how many more videos of the same kind fit,
-   and do not generate anything before the yes. The same goes for a new sheet and for any
-   test that spends credits. Do not generate the voice until the script is final: a second
-   voiceover costs the full price again.
-7. Generate with the runbook (ElevenLabs, below), then
+5. Price and approval, **once for the whole order**: `python3 plan.py cost --script
+   script_p<N>.txt --credits-left <N>` for each part (add `--new-sheet
+   bytedance-seedream-5.5` to part 1 only, for a new character). **Always ask first**
+   (AskUserQuestion): show the title and a two-sentence premise, the price per part and in
+   total, the credits left after the whole order and how many more videos of the same kind
+   fit, and do not generate anything before the yes. If the total is more than the credits
+   left, say so and offer fewer parts. The same goes for a new sheet and for any test that
+   spends credits. Do not generate a voice until its script is final: a second voiceover
+   costs the full price again.
+6. Generate part by part with the runbook (ElevenLabs, below), then
    `python3 plan.py brief <id> --character <char> --story "<title>" --part N --parts P`,
    `python3 build.py briefs/<id>.json --check` (free), then the build.
-8. Look and sound: the defaults are the comic story format (`illustrated` + `comic_red`, 14
+7. Look and sound: the defaults are the comic story format (`illustrated` + `comic_red`, 14
    shots, `balanced` quality, `standard` pacing, every shot Seedream 5.5, no FLUX) with the
    `creepy_music` bed built into the video, ~18 dB under the narrator while he speaks and
    ~11 dB in the pauses (set by `audio.duck_and_mix`, guarded by a test). Change these only if
    the user names something else.
-9. Deliver the MP4 **with its post text** (README "Post text"): a title and a description with
-   3-5 hashtags, in the reply and saved as `posts/<id>.txt`. Then add one row to the README
-   State table and update its credit line with today's date.
+8. Deliver every MP4 **with its post text** (README "Post text"): a title and a description with
+   3-5 hashtags, in the reply and saved as `posts/<id>.txt`. Then add one row per part to the
+   README State table and update its credit line with today's date.
 
 ## Use all the tools, every video
 

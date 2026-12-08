@@ -4,8 +4,8 @@ ShortFactory — the live facts a new video needs, in one command.
 
     python3 playbook.py     defaults, saved characters, decisions, credit levers, runbook, gotchas
 
-The order of operations is the start sequence in CLAUDE.md (it loads by itself): upload
-reminder, credit balance, this command, character, story plan, script, price, build.
+The order of operations is the start sequence in CLAUDE.md (it loads by itself): credit
+balance, this command, character, story plan, script, price, build.
 Other commands it points to:
 
     python3 characters.py list                                  saved characters
