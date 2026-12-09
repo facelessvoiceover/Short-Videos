@@ -375,7 +375,7 @@ DEFAULTS = {
     "pacing": "standard",
     "sound_bed": "creepy_music",
     "voice": "james",
-    "shots": 14,
+    "shots": 12,   # 10 Dec 2026: 12 instead of 14 (about 250 credits less per part)
     # settled decision (8 Dec 2026): one model for every shot, FLUX is dropped
     "image_model": "bytedance-seedream-5.5",
     "character_sheet_model": "bytedance-seedream-5.5",  # proven alternative: gemini-3-pro-image
