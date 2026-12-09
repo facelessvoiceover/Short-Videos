@@ -68,6 +68,10 @@ earlier photoreal "less flashy" presets (`restrained` + `quiet`) stay available.
    no film grain, quality `balanced`. All defaults are in `config.py`.
 6. **One character per story, one sheet per character.** The sheet is wired into
    every shot of every part (style and identity); see "Characters" below.
+7. **Hook experiments run on new videos only (10 Dec 2026).** Goal: more watch time. The first
+   6 new parts are the baseline, then one variable at a time, assigned by coin flip, judged at
+   72 h by watch share. Rules, order and the log are in `posts/HOOKS.md`; read it before
+   writing a script and add each posted part to its log.
 
 A pipeline for producing 60–90 second vertical horror shorts (YouTube Shorts,
 TikTok, Instagram Reels) from a handful of criteria. Output is a single
