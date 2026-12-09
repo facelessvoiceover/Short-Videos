@@ -43,6 +43,8 @@ parts is missing, ask it together with the sheet question.
    - A middle part ends on a turn: one answer, then a bigger question.
    - In every part the viewer understands what is on screen and is never lost; only the
      cause may stay hidden.
+   - **Hook experiment:** read `posts/HOOKS.md` first. It says whether this part is baseline
+     or which variant to write (coin flip, rules inside). Never change a variable on your own.
    - **Direct the narrator with audio tags** (README "Voice direction"): tense, partly afraid,
      following the story (calm hook, rising fear, breathless peak; a whisper and a long pause
      on the cliffhanger). 6-12 tags, a tag before the first word, none for actions. `plan.py
