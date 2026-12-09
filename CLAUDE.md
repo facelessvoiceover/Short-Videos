@@ -79,7 +79,7 @@ parts is missing, ask it together with the sheet question.
   (it charges twice), one flow per story, the character sheet wired into every still with
   `connect_from`, stills built with `creative_add_flow_node` (9:16, 2K), speech with the
   James `voice_id` from config and `generations_count: 1`, Scribe with `include_timestamps`
-  set before it runs. Transcription is free. README "Runbook" has the details.
+  set before it runs. Scribe is free only on the speech node of your own flow, after the voice has finished. Run on an attached or uploaded audio/video file it is billed at about 5.6 credits per second (346 for a 61 s video on 9 Dec 2026) and `estimate_only` under-reports it (19 per file): never feed outside media to a speech-to-text node. README "Runbook" has the details.
 - **Ponytail**: any change to code or config starts with the `ponytail` skill (smallest
   complete change), and `ponytail-review` runs before a commit. Making a video needs no code
   change; do not edit code just to make a video. Defaults live in `config.py`.
