@@ -32,7 +32,8 @@ Status: **baseline phase** (no new video has been posted yet; posting starts 5 J
    - YouTube: `average_view_percentage`, `average_view_duration`
    - Instagram: `media_reel_avg_watch_time` (milliseconds), `media_reel_skip_rate`
    - Views are logged but never decide a test: reach depends on distribution.
-   - Watch share = average watch seconds / video length in seconds.
+   - Watch share = average watch seconds / the row's `Len s` (video length from ffprobe).
+     YouTube's `average_view_percentage` already is a share. Use the median over platforms with data.
 6. **Winner:** at least 5 videos per arm, and the variant's median watch share is 20% or more
    above the control's on at least 2 platforms, same direction on the third. The winner becomes
    the new default (write it into the Decisions table and tell the owner in the daily report).
@@ -50,8 +51,8 @@ TikTok, 5 old videos (Level -7 parts 1-3, Every Man Aboard parts 1-2), 60-90 s l
 
 ## Log (one row per posted part; the daily report fills the numbers at 72 h)
 
-| Posted | Id | Story | Part | Variable | Arm | TikTok avg s / full % | YouTube avg % | IG avg s / skip % | Watch share |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Posted | Id | Story | Part | Len s | Variable | Arm | TikTok avg s / full % | YouTube avg % | IG avg s / skip % | Watch share |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 
 ## Decisions
 
