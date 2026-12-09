@@ -28,9 +28,9 @@
 | `p3_level_minus_7` | Level -7, part 3 of 3 (resolved; reuses 3 stills of part 2) | 79s | illustrated + comic_red | 2,564 |
 
 **ElevenLabs account** (a snapshot; read the live balance with `account_get_usage`):
-Starter, 40,000 credits/month, **39,417 used on 8 Dec 2026** (583 left; incl. a 298-credit voice sample), resets
+Starter, 40,000 credits/month, **39,763 used on 9 Dec 2026** (237 left; incl. a 298-credit voice sample and a 346-credit Scribe run on an attached video), resets
 **3 Jan 2027, 00:37 Zurich**, no rollover. Images are about two thirds of an
-illustrated video's cost, the voice is ~870-940 credits. Transcription is free.
+illustrated video's cost, the voice is ~870-940 credits. Scribe is free only on the speech node of your own flow, after the voice has finished. Run on an attached or uploaded audio/video file it is billed at about 5.6 credits per second (346 for a 61 s video on 9 Dec 2026) and `estimate_only` under-reports it (19 per file): never feed outside media to a speech-to-text node.
 The comic format also cost 1,599 for the consistency test (sheet + 3 shots).
 
 **Flows (live in the ElevenLabs account, these do survive):**
@@ -38,6 +38,10 @@ The comic format also cost 1,599 for the consistency test (sheet + 3 shots).
 - `2hz05c7gqkB3Nkm3URVq` — batch 02 (the three above)
 - `eTGRBDpN3Gc8kYfljUdW` — pricing probe, no generations run
 - `AS2lvVn5glvPwUsAmqXa` — holds the `peterhead_cook` character sheet (node `Fw0chrg7Cus0YaCp3XSt`)
+- `ffvd5ZQml7in9iNU0Zoe` — Level -7, all three parts and the `tom_brandt` sheet (node `EE2NJXV04Gm7fcC2Ffkp`). Voices and
+  stills live here, so a part can be rebuilt for free: `creative_get_flow_node` gives each node's `session_id`,
+  `creative_get_flow_run_status` the signed `content_url`, download it byte for byte. Part 2's `fix*.png` were free
+  crops of the raw stills (stray eyes painted out with `cv2.inpaint`, then cropped).
 
 **The user's standing preferences, as expressed so far:** horror, 60–90s,
 James voice, one finished MP4 per video with nothing left to edit, and being
@@ -111,7 +115,7 @@ character you pick or create first.
 |---|---|---|
 | Story | written per video | The script is the product. Everything else serves it. |
 | Voice | **ElevenLabs `eleven_v4`**, voice `James – Husky, Engaging and Bold` (`EkK5I93UQWFDigLMpZcX`) | Deep, bassy, unhurried. v4 honours inline direction tags like `[whispering]`, which is most of the performance in horror narration. |
-| Caption timing | **ElevenLabs Scribe v1** (`include_timestamps: true`) | Word-level start/end, and **free** on this account. Captions land on the syllable instead of drifting. |
+| Caption timing | **ElevenLabs Scribe v1** (`include_timestamps: true`) | Word-level start/end, and **free** on the flow's own speech node (not on attached files). Captions land on the syllable instead of drifting. |
 | Picture | **Seedream 5.5** at `9:16` / `2K`, the character sheet wired into every shot | 127 credits a still, holds identity and art style across the shots of a story. |
 | Character sheet | **Seedream 5.5** (default, untested as a sheet) or **Gemini 3 Pro** (proven, 1,218 credits) | One reference image per character, reused by every part of the story. |
 | Motion | **`motion.py`** (local) | See below — the big decision. |
@@ -149,7 +153,7 @@ choice, not a default.
 |---|---|
 | Voiceover (~870 credits) | $0.17 |
 | 14 stills at 2K, sheet wired in (14 × 127) | $0.36 |
-| Transcription | $0.00 |
+| Transcription (own speech node only) | $0.00 |
 | Motion, score, captions, assembly | $0.00 |
 | **Total** | **≈ $0.53** (~2,650 credits) |
 
@@ -299,7 +303,8 @@ safe area of the three, so one file is safe to post everywhere.
 6. **Always `estimate_only: true` before a batch**, and never re-issue a
    generation call to retry — it charges twice.
 7. **Run Scribe only after the voice has finished** (wait ~20 s): estimated too
-   soon it shows credits, afterwards it costs 0.
+   soon it shows credits, afterwards it costs 0. Only for the flow's own speech node: an attached
+   video or audio file is billed (see "Cost model").
 8. **Look at every still before building.** The eyes phrase of the `illustrated`
    style made Seedream paint eyes on hands, walls, a logbook and even cars with
    eyes (a Pixar lookalike): 4 of 12 stills of Level -7 part 2 were unusable and
@@ -400,9 +405,23 @@ What drives the bill, and what to do about it:
   one by eye before relying on it.
 - **Never pay twice:** `estimate_only: true` before every batch, never repeat a
   generation call, one ElevenLabs flow per story.
-- **Everything else is free:** transcription, motion, captions, score, assembly,
+- **Everything else is free:** transcription (own speech node), motion, captions, score, assembly,
   `build.py --check`, `test_pipeline.py`, `smoke_test.py`. Run them before a render.
 - **Untested option:** a cheaper voice model. It costs credits to judge, so it needs the user's yes.
+
+## Posting (YouTube, Instagram; TikTok stays manual)
+
+Posting runs through the Windsor.ai connector, account ids from `get_connectors`. Facts measured on 9 Dec 2026:
+
+- **YouTube** `upload_video`: free plan allows **1 upload a day** (resets midnight Pacific). Upload private with
+  `publish_at` set; the file comes from a public URL, at most 100 MB.
+- **Instagram** `create_video_post` works from a jsDelivr link (tested). It publishes at once, it cannot
+  schedule, and Windsor **cannot delete** media (no permission): never test-post, the post stays until deleted in the app.
+- **TikTok**: Windsor's app refuses unverified domains, so TikTok is uploaded by hand from the full-quality MP4.
+- **Hosting**: the shell cannot upload to Cloudflare R2. Copies of at most 19 MB (jsDelivr limit 20 MB) are pushed as one
+  branch each to the public repo `facelessvoiceover/short-videos-media` and served as
+  `https://cdn.jsdelivr.net/gh/facelessvoiceover/short-videos-media@<commit sha>/<file>.mp4`. Always pin the sha.
+  Tag pushes and branch deletes are blocked by the proxy.
 
 ## Requirements
 
