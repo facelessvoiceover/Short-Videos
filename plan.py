@@ -201,6 +201,8 @@ def story_text(parts: int, story: str, seed: int = 0) -> str:
 
 def make_brief(vid: str, args) -> dict:
     n = args.shots
+    reuse = dict(r.split("=", 1) for r in args.reuse)   # shot position (1-based) -> a still of an earlier part
+    free = [i for i in range(n) if str(i + 1) not in reuse]   # the shots this part pays for
     brief = {
         "id": vid,
         "title": args.title or vid.replace("_", " ").title(),
@@ -217,7 +219,8 @@ def make_brief(vid: str, args) -> dict:
         "vo_file": f"assets/{vid}/vo.mp3",
         "words_file": f"assets/{vid}/words.json",
         # fewer stills than shots: the extra shots show a still again (re-framed)
-        "images": [f"assets/{vid}/shot{i % args.stills + 1:02d}.png" for i in range(n)],
+        "images": [reuse.get(str(i + 1)) or f"assets/{vid}/shot{free.index(i) % args.stills + 1:02d}.png"
+                   for i in range(n)],
         "hook_words": args.hook_words,
         "tail_sec": 1.8,
         "bed_db": -4.0,       # whole bed vs the voice, dB (audio.duck_and_mix)
@@ -266,6 +269,8 @@ def main() -> None:
     bp.add_argument("--image-model", default=CFG.DEFAULTS["image_model"], choices=sorted(CFG.IMAGE_CREDITS))
     bp.add_argument("--shots", type=int, default=CFG.DEFAULTS["shots"])
     bp.add_argument("--stills", type=int, help="stills to pay for (default: one per shot, 2 minimum)")
+    bp.add_argument("--reuse", nargs="*", default=[], metavar="POS=FILE",
+                    help="shot positions that show a still of an earlier part, e.g. 2=assets/p1_x/shot02.png")
     bp.add_argument("--hook-words", type=int, default=12)
     bp.add_argument("--character", default=None,
                     help="saved character id (python3 characters.py list)")
@@ -298,9 +303,14 @@ def main() -> None:
     if a.cmd == "brief" and a.character and a.part > a.parts:
         ap.error(f"--part {a.part} is more than --parts {a.parts}: add --parts {a.part}")
     if a.cmd in ("brief", "cost"):
-        a.stills = a.stills or a.shots
-        if not 2 <= a.stills <= a.shots:
-            ap.error(f"--stills must be between 2 and --shots ({a.shots})")
+        paid = a.shots - len(getattr(a, "reuse", []))   # shots that need a new still
+        a.stills = a.stills or paid
+        if not 2 <= a.stills <= paid:
+            ap.error(f"--stills must be between 2 and {paid} (--shots {a.shots} minus the reused ones)")
+        pos = [r.partition("=")[0] for r in getattr(a, "reuse", [])]
+        if len(set(pos)) < len(pos) or any(p not in map(str, range(1, a.shots + 1)) or "=" not in r
+                                           for p, r in zip(pos, getattr(a, "reuse", []))):
+            ap.error(f"--reuse takes POS=FILE with a different POS from 1 to {a.shots} each")
     if a.cmd == "menu":
         print(CFG.menu())
         print("\n" + CH.listing())

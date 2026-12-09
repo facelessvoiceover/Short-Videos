@@ -46,7 +46,7 @@ The comic format also cost 1,599 for the consistency test (sheet + 3 shots).
 **The user's standing preferences, as expressed so far:** horror, 60–90s,
 James voice, one finished MP4 per video with nothing left to edit, and being
 told the credit cost before anything is spent. Look: since 8 Dec 2026 the comic
-story format (`illustrated` + `comic_red`, 14 shots, 1-3 part stories with one
+story format (`illustrated` + `comic_red`, 12 shots (14 until 10 Dec 2026), 1-3 part stories with one
 recurring character, quality `balanced`, everything through Seedream). The
 earlier photoreal "less flashy" presets (`restrained` + `quiet`) stay available.
 
@@ -64,7 +64,7 @@ earlier photoreal "less flashy" presets (`restrained` + `quiet`) stay available.
 4. **"nobody present" in every beat that does not show the character.** Beats
    that do (marked `@` in `plan.py prompts`) use the character sheet instead, so the
    face stays the same. The prompt wording lives in `plan.py`.
-5. **The look is the comic story format:** `illustrated` + `comic_red`, 14 shots,
+5. **The look is the comic story format:** `illustrated` + `comic_red`, 12 shots,
    no film grain, quality `balanced`. All defaults are in `config.py`.
 6. **One character per story, one sheet per character.** The sheet is wired into
    every shot of every part (style and identity); see "Characters" below.
@@ -90,7 +90,7 @@ Or say the criteria in chat. Anything you leave out uses the default.
 
 Or just: **"make me a scary one"** — that gives you
 `nosleep_liminal` + `illustrated` + `comic_red` + `standard` +
-`creepy_music` + James, 14 shots, `balanced` quality, at 75 seconds, with a
+`creepy_music` + James, 12 shots, `balanced` quality, at 75 seconds, with a
 character you pick or create first.
 
 `python3 plan.py menu` prints every choice. Current menu:
@@ -147,15 +147,15 @@ and every shot stays rock-solid consistent.
 AI video is still worth it for one hero shot in a video. It is a per-video
 choice, not a default.
 
-### Cost per finished short (14 shots, existing character)
+### Cost per finished short (12 shots, existing character)
 
 | | |
 |---|---|
 | Voiceover (~870 credits) | $0.17 |
-| 14 stills at 2K, sheet wired in (14 × 127) | $0.36 |
+| 12 stills at 2K, sheet wired in (12 × 127) | $0.31 |
 | Transcription (own speech node only) | $0.00 |
 | Motion, score, captions, assembly | $0.00 |
-| **Total** | **≈ $0.53** (~2,650 credits) |
+| **Total** | **≈ $0.48** (~2,400 credits) |
 
 A new character adds its sheet once: Seedream 5.5 ~98 credits (untested as a
 sheet), Gemini 3 Pro 1,218 (proven). `python3 playbook.py cost` does the sums.
@@ -322,9 +322,9 @@ safe area of the three, so one file is safe to post everywhere.
 | Seedream 5.5 still, no reference | 98 | $0.02 |
 | Character sheet, once per character: Seedream 5.5 / Gemini 3 Pro | ~98 / 1,218 | $0.02 / $0.24 |
 | Transcription, motion, score, captions, assembly | 0 | $0 |
-| **14-shot video, existing character** | **~2,650-2,710** | **~$0.53-0.54** |
+| **12-shot video, existing character** | **~2,400-2,470** | **~$0.48-0.49** |
 
-~14 videos/month on the current 40,000 allowance (more when a sheet is shared).
+~16 videos/month on the current 40,000 allowance, ~18 when parts 2-3 reuse location stills (more when a sheet is shared).
 Creator ($22, 121,000 credits) would give ~44/month. `python3 playbook.py cost` does the sums.
 
 ## Voice direction and sound
@@ -384,13 +384,15 @@ Priority: as few credits as possible, same quality. `python3 plan.py cost --scri
 script.txt --credits-left N` prices a video before anything is generated. **Nothing is
 generated without the user's yes** to that price: ask first, and show the credits left
 afterwards and how many more videos of the same kind fit. Default
-14 shots, 844-character script (credits, 8 Dec 2026 prices):
+12 shots, 844-character script (credits, 8 Dec 2026 prices):
 
 | Setup | Credits |
 |---|---|
-| 14 Seedream 5.5 stills with the sheet wired in + voice (default) | 2,647 |
-| `--stills 12`: 2 shots re-use a still, re-framed | 2,393 |
-| plus a new character, sheet by Seedream 5.5 / by Gemini 3 Pro | 2,745 / 3,865 |
+| 12 Seedream 5.5 stills with the sheet wired in + voice (default) | 2,393 |
+| part 2 or 3 with 3 location stills of an earlier part (`--reuse`, `--stills 9`) | 2,012 |
+| `--stills 10`: 2 shots re-use a still, re-framed | 2,139 |
+| first part with a new character, sheet by Seedream 5.5 / by Gemini 3 Pro | 2,491 / 3,611 |
+| (until 10 Dec 2026 the default was 14 stills: 2,647) | |
 
 What drives the bill, and what to do about it:
 
@@ -399,6 +401,7 @@ What drives the bill, and what to do about it:
   before the voice is generated: a second voiceover costs the full price again.
 - **One sheet per character, reused by every part.** A new sheet is 98 credits
   (Seedream, untested) or 1,218 (Gemini 3 Pro, proven); parts 2 and 3 pay nothing.
+- **Parts 2 and 3 reuse 3 location stills** (an establishing shot, the corridor, the room; never a close-up of the character) of an earlier part of the same story: `plan.py brief <id> ... --reuse 2=assets/<earlier id>/shot02.png 5=... 9=...`, and price and generate only the other 9 (`--stills 9`; the part's own files are numbered shot01.. over the paid shots in story order). Saves 381 credits a part. Part 3 of Level -7 did it by hand.
 - **Stills are the rest** (127 each with the sheet). A re-used still is shown again
   tighter and off-centre (about 1.25x, so slightly softer). Film grain hid that in the
   photoreal looks; the comic look has no grain, so it may show more. Judge the first

@@ -185,7 +185,7 @@ def test_brief_with_a_character_keeps_the_sheet_the_part_and_the_arc():
         a = types.SimpleNamespace(
             title=None, platform=d["platform"], genre=d["genre"], style=d["visual_style"],
             captions=d["caption_style"], pacing=d["pacing"], bed=d["sound_bed"], voice=d["voice"],
-            quality=d["quality"], hook_words=12, shots=14, stills=12,
+            quality=d["quality"], hook_words=12, shots=14, stills=12, reuse=[],
             image_model=d["image_model"], character="t", story="S", part=1, parts=2, arc_seed=0)
         b = plan.make_brief("v1", a)
         assert b["character"] == {"id": "t", "story": "S", "part": 1}
@@ -195,6 +195,11 @@ def test_brief_with_a_character_keeps_the_sheet_the_part_and_the_arc():
         assert characters.load("t")["videos"] == [{"story": "S", "part": 1, "video": "v1"}]
         a.character = None                                                 # no character: no arc
         assert "arc" not in plan.make_brief("v2", a)
+        a.shots, a.stills, a.reuse = 12, 9, ["2=assets/p1/shot02.png", "5=assets/p1/shot05.png", "9=assets/p1/shot09.png"]
+        imgs = plan.make_brief("v3", a)["images"]                          # reused spots keep the old files,
+        assert [imgs[1], imgs[4], imgs[8]] == [r.split("=")[1] for r in a.reuse]   # the rest are v3's own, in order
+        own = [x for x in imgs if x.startswith("assets/v3/")]
+        assert own == [f"assets/v3/shot{i:02d}.png" for i in range(1, 10)]
     finally:
         shutil.rmtree(characters.LIB, ignore_errors=True)
         characters.LIB = real

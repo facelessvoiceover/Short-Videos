@@ -59,7 +59,7 @@ parts is missing, ask it together with the sheet question.
 6. Generate part by part with the runbook (ElevenLabs, below), then
    `python3 plan.py brief <id> --character <char> --story "<title>" --part N --parts P`,
    `python3 build.py briefs/<id>.json --check` (free), then the build.
-7. Look and sound: the defaults are the comic story format (`illustrated` + `comic_red`, 14
+7. Look and sound: the defaults are the comic story format (`illustrated` + `comic_red`, 12
    shots, `balanced` quality, `standard` pacing, every shot Seedream 5.5, no FLUX) with the
    `creepy_music` bed built into the video, ~18 dB under the narrator while he speaks and
    ~11 dB in the pauses (set by `audio.duck_and_mix`, guarded by a test). Change these only if
@@ -87,6 +87,8 @@ parts is missing, ask it together with the sheet question.
   smoke_test.py` spend no credits. Run the tests after any code change.
 - **Credit levers** (README "Spending fewer credits"): finish the script before the voice,
   reuse the character sheet, `--stills N` is an option to offer, never a silent default.
+  Since 10 Dec 2026 the default is 12 shots, and parts 2-3 reuse 3 location stills of an earlier part
+  (`plan.py brief --reuse POS=FILE`, price with `--stills 9`; README "Spending fewer credits").
   Ask before spending credits to test an unproven model.
 - **Branches**: only `main` exists. Graphify and new sessions read `main`, so a change goes in
   as a short-lived branch plus pull request, merged and deleted at once. No other branch stays.
