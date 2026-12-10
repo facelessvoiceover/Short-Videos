@@ -468,7 +468,7 @@ Posting runs through the Windsor.ai connector, account ids from `get_connectors`
 - **Hosting** (since 10 Dec 2026, Short-Videos is public): the shell cannot upload to Cloudflare R2. A new part's copy
   (at most 18.5 MB; jsDelivr limit 20 MB) is committed as `media/<id>.mp4` in this repo and served as
   `https://cdn.jsdelivr.net/gh/facelessvoiceover/Short-Videos@<commit sha>/media/<id>.mp4`. Always pin the full sha.
-  Once the Reel is posted and the YouTube video uploaded, the "ShortFactory poster" task moves the file to `main` of
+  Once the Reel is posted and the YouTube video uploaded, the producer task (step 4a of its run) moves the file to `main` of
   `facelessvoiceover/short-videos-media` (the archive, where the first five parts already are) and removes it from
   `media/`. The pinned link keeps working. Tag pushes and branch deletes are blocked by the proxy.
 - **Scheduling** (10 Dec 2026): an unattended run cannot create scheduled tasks (the platform asks the
