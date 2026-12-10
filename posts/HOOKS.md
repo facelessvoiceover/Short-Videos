@@ -17,13 +17,13 @@ Status: **baseline phase** (no new video has been posted yet; posting starts 5 J
    | 1 | Opener | Calm scene-setting first line | Cold open: the most alarming line first, context after |
    | 2 | First frame | Establishing scene | Character close-up with the threat in frame |
    | 3 | Voice, line one | Standard audio tags | A whisper tag on the first line |
-   | 4 | On-screen text | None in the first 3 s | One six-word line that states the question |
+   | 4 | On-screen hook words | `--hook-words 12` (default: first 12 words oversized) | `--hook-words 6` (first 6 words oversized) |
    | 5 | Length (optional) | 165-200 words | 100-120 words, 8 shots, about 35-45 s |
 
 3. **Assignment.** Draw the variant for each part when its script is written
    (`python3 -c "import random; print(random.choice(['control','variant']))"`). If one arm is
-   ahead by 2 or more videos, give the other arm. Never choose by taste. Variant 1 and 3
-   change only the script and tags (0 extra credits); price every other variant with
+   ahead by 2 or more videos, give the other arm. Never choose by taste. Variants 1, 3 and 4
+   change only the script, the tags or `--hook-words` (0 extra credits); price every other variant with
    `plan.py cost` first and stop if it is more than 5% above the control.
 4. **Compare like with like:** part 1 against part 1, part 2 against part 2.
 5. **Metrics at 72 hours after posting, per platform** (Windsor `get_data`; never average a rate
@@ -43,6 +43,15 @@ Status: **baseline phase** (no new video has been posted yet; posting starts 5 J
 8. **Instagram cold-audience reading (optional):** Windsor's Instagram `create_video_post` takes
    `trial_params`; a Trial Reel is shown to non-followers first. Use it for a test only after
    the normal post path has worked once.
+
+## Story variety (not a test)
+
+The art style stays comic. To avoid a one-template channel, rotate the story genre instead:
+`plan.py brief --genre <g>` has 10 genres (backrooms, cosmic_dread, creature, cursed_object,
+folk_horror, haunted_place, nosleep_liminal, sleep_paralysis, true_crime_eerie, ai_horror).
+Never repeat the previous story's genre; prefer a genre not used yet (`grep genre briefs/*.json`).
+Also vary the narrator pattern (diary, transcript, witness account). This applies to every part,
+baseline included, and is not a hook variable.
 
 ## Baseline snapshot, 9 Dec 2026 (context only, not the control)
 
