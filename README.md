@@ -52,13 +52,13 @@ earlier photoreal "less flashy" presets (`restrained` + `quiet`) stay available.
 
 ## Settled decisions — don't re-litigate these
 
-1. **Motion is code for most shots, 3 of 12 are generated clips (10 Dec 2026).** A fully generated
-   75 s short would cost far too much, and `motion.py` pushes in on a still for free. Since
-   10 Dec 2026 the hook shot and two more are clips (`--animate 3`, default in `config.py`):
-   the still is the start frame, LTX-2 Fast makes 6 s for **1,455 credits** (+4,365 a part).
-   Cheaper than every other model measured (Kling 2.5 Turbo 2,121, Veo 3.1 Lite 2,424).
-   The reason: YouTube's July 2026 rules list image slideshows as non-monetizable.
-   `--animate 0` turns it off, `--animate 1` is the hook shot only. A missing clip shows its still.
+1. **Motion is code (stills with a virtual camera); animated clips are built but OFF (10 Dec 2026).** A fully
+   generated 75 s short would cost far too much, and `motion.py` pushes in on a still for free. The owner decided on
+   10 Dec 2026 to look at animation only after the first months of data (the 27 Jan format review), so
+   `animate` is 0 in `config.py`. The option exists: `--animate 3` makes the hook shot and two more shots clips (the
+   still is the start frame; LTX-2 Fast makes 6 s for **1,455 credits** each, +4,365 a part, the cheapest model measured:
+   Kling 2.5 Turbo 2,121, Veo 3.1 Lite 2,424), `--animate 1` is the hook shot only. A missing clip shows its still.
+   Do not turn it on without the owner's word. Background: YouTube's July 2026 rules list slideshows as non-monetizable.
 2. **Every shot = Seedream 5.5, nothing else (8 Dec 2026).** FLUX is gone from the
    price table, the defaults and the tests. The comic look needs no photoreal hero shot.
    Measured at 9:16/2K: Seedream 5.5 98 credits, **127 with the character sheet wired
@@ -86,7 +86,7 @@ earlier photoreal "less flashy" presets (`restrained` + `quiet`) stay available.
    ending. Add the row after the build.
 10. **The first stories made from research start after the finished ones (10 Dec 2026).** The five finished
    parts (Level -7 1-3, Every Man Aboard 1-2) post first, Instagram slots 5 to 13 Jan 2027. Every story made
-   from the trend brief, the variety rule, the share line or clips posts on 15 Jan 2027 or later; no earlier slot.
+   from the trend brief, the variety rule or the share line posts on 15 Jan 2027 or later; no earlier slot.
 
 A pipeline for producing 60–90 second vertical horror shorts (YouTube Shorts,
 TikTok, Instagram Reels) from a handful of criteria. Output is a single
@@ -423,7 +423,7 @@ language of the narration (English). The file has four blocks, each a header lin
 
 ## Spending fewer credits
 
-Priority: as few credits as possible, same quality. **Animation is the big new cost** (below). `python3 plan.py cost --script
+Priority: as few credits as possible, same quality. Animation (off by default, opt-in) would be the big cost (below). `python3 plan.py cost --script
 script.txt --credits-left N` prices a video before anything is generated. **Nothing is
 generated without the user's yes** to that price: ask first, and show the credits left
 afterwards and how many more videos of the same kind fit. Default
@@ -436,17 +436,17 @@ afterwards and how many more videos of the same kind fit. Default
 | `--stills 10`: 2 shots re-use a still, re-framed | 2,139 |
 | first part with a new character, sheet by Seedream 5.5 / by Gemini 3 Pro | 2,491 / 3,611 |
 | (until 10 Dec 2026 the default was 14 stills: 2,647) | |
-| **default since 10 Dec 2026: the same plus 3 clips** (`--animate 3`, 1,455 each) | 6,758 |
+| **opt-in, off by default:** the same plus 3 clips (`--animate 3`, 1,455 each) | 6,758 |
 | part 2 or 3 with 3 reused stills and 3 clips | 6,377 |
 | `--animate 1` (hook shot only) / `--animate 2` / `--animate 4` | 3,848 / 5,303 / 8,213 |
 
-On 40,000 credits a month: 17 parts with no clips, **about 6 parts with 3 clips** (a post every 5th day),
-about 5 with 4 clips, about 8 with 2, about 11 with 1. Every second day (15 parts) with 3 clips needs about
-100,000 credits a month.
+On 40,000 credits a month: **17 parts with no clips (the default; every second day fits)**. If clips are ever
+turned on: about 6 parts with 3 clips (a post every 5th day), about 5 with 4, about 8 with 2, about 11 with 1;
+every second day with 3 clips needs about 100,000 credits a month.
 
 What drives the bill, and what to do about it:
 
-- **Clips are 1,455 credits each** (LTX-2 Fast, 6 s, 1080p; audio on or off costs the same, so turn it off).
+- **Clips (opt-in only) are 1,455 credits each** (LTX-2 Fast, 6 s, 1080p; audio on or off costs the same, so turn it off).
   Make the first clip of a story alone and look at it before the other two: ffprobe it (about 6 s, 9:16)
   and check it moves and keeps the comic look. A clip that warps a face, or fails, is not used: leave the file out
   and the still plays. Per part: `plan.py brief` prints the shots, then one `video-generation` node per clip
