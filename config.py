@@ -364,6 +364,13 @@ QUALITY = {
 # ----------------------------------------------------------------------------
 IMAGE_CREDITS = {"bytedance-seedream-5.5": 98, "gemini-3-pro-image": 1218}
 REFERENCE_CREDITS = 29
+# Animated shot: a still turned into a clip. Measured with estimate_only on 10 Dec 2026 (9:16 still as
+# start frame; audio on or off costs the same). LTX-2 Fast 6 s 1080p is the cheapest: 1,454 credits. The rest per
+# clip: Kling 2.5 Turbo 5 s 2,121, Veo 3.1 Lite 2,424, Wan 2.6 3,030, Seedance 2.5 Flash 4 s 480p 3,408,
+# Seedance 2 Mini 4,581. The clip is made from a still that is paid for anyway, so it is added on top.
+VIDEO_MODEL = "ltx-v2-fast"
+VIDEO_CREDITS = {"ltx-v2-fast": 1455}
+CLIP_SECONDS = 6
 VOICE_CREDITS_PER_CHAR = 1.03
 USD_PER_CREDIT = 0.0002
 
@@ -376,6 +383,7 @@ DEFAULTS = {
     "sound_bed": "creepy_music",
     "voice": "james",
     "shots": 12,   # 10 Dec 2026: 12 instead of 14 (about 250 credits less per part)
+    "animate": 3,  # 10 Dec 2026: 3 of the 12 shots are clips (hook shot first), +4,365 credits a part
     # settled decision (8 Dec 2026): one model for every shot, FLUX is dropped
     "image_model": "bytedance-seedream-5.5",
     "character_sheet_model": "bytedance-seedream-5.5",  # proven alternative: gemini-3-pro-image

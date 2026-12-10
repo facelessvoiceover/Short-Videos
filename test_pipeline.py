@@ -185,7 +185,7 @@ def test_brief_with_a_character_keeps_the_sheet_the_part_and_the_arc():
         a = types.SimpleNamespace(
             title=None, platform=d["platform"], genre=d["genre"], style=d["visual_style"],
             captions=d["caption_style"], pacing=d["pacing"], bed=d["sound_bed"], voice=d["voice"],
-            quality=d["quality"], hook_words=12, shots=14, stills=12, reuse=[],
+            quality=d["quality"], hook_words=12, animate=0, shots=14, stills=12, reuse=[],
             image_model=d["image_model"], character="t", story="S", part=1, parts=2, arc_seed=0)
         b = plan.make_brief("v1", a)
         assert b["character"] == {"id": "t", "story": "S", "part": 1}
@@ -200,6 +200,11 @@ def test_brief_with_a_character_keeps_the_sheet_the_part_and_the_arc():
         assert [imgs[1], imgs[4], imgs[8]] == [r.split("=")[1] for r in a.reuse]   # the rest are v3's own, in order
         own = [x for x in imgs if x.startswith("assets/v3/")]
         assert own == [f"assets/v3/shot{i:02d}.png" for i in range(1, 10)]
+        assert "clips" not in plan.make_brief("v3", a)
+        a.animate = 3                                                      # clips: hook shot first, still the start frame
+        c = plan.make_brief("v4", a)
+        assert c["clips"] == {"1": "assets/v4/clip01.mp4", "5": "assets/v4/clip05.mp4", "9": "assets/v4/clip09.mp4"}
+        assert c["source"]["clip_model"] == CFG.VIDEO_MODEL
     finally:
         shutil.rmtree(characters.LIB, ignore_errors=True)
         characters.LIB = real
@@ -270,6 +275,67 @@ def test_cost_refuses_an_empty_or_missing_script():
             r = subprocess.run([sys.executable, os.path.join(here, "plan.py"), "cost", "--script", path],
                                capture_output=True, text=True)
             assert r.returncode == 2 and "Traceback" not in r.stderr, r.stderr
+
+
+def test_animated_shots_start_with_the_hook_and_are_priced():
+    import plan
+    assert plan.animate_positions(12, 3) == [1, 5, 9] and plan.animate_positions(12, 4) == [1, 4, 7, 10]
+    assert plan.animate_positions(12, 1) == [1] and plan.animate_positions(12, 0) == []
+    m, ref, clip = CFG.DEFAULTS["image_model"], CFG.REFERENCE_CREDITS, CFG.VIDEO_CREDITS[CFG.VIDEO_MODEL]
+    plain = plan.cost_report(844, 12, 12, m, ref=ref)
+    three = plan.cost_report(844, 12, 12, m, ref=ref, animate=3)
+    assert "2,393" in plain and "Animated" not in plain
+    assert f"{2393 + 3 * clip:,}" in three and "shots 1, 5, 9" in three     # 6,758
+    left = plan.cost_report(844, 12, 12, m, left=40000, ref=ref, animate=3)
+    assert "33,242 after this video, then 4 more" in left, left
+
+
+def _tiny_clip(root, seconds):
+    import subprocess
+    subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", f"testsrc=size=64x112:rate=10:duration={seconds}",
+                    "-pix_fmt", "yuv420p", f"{root}/c.mp4"], check=True)
+    return f"{root}/c.mp4"
+
+
+def test_a_clip_shot_plays_the_clip_holds_its_last_frame_and_a_missing_clip_shows_the_still():
+    if not shutil.which("ffmpeg"):
+        return
+    root = _project(3)
+    try:
+        class Frames(list):
+            def write(self, b):
+                self.append(bytes(b))
+        out = Frames()
+        shot = M.Shot(image="unused.png", start=0.0, dur=2.0, clip=_tiny_clip(root, 1))
+        assert M.render([shot], 64, 112, 10, 2.0, out) == 20 and len(out) == 20
+        assert out[0] != out[9]                  # the clip moves
+        assert out[12] == out[19]                # shorter than the shot: the last frame is held
+        # a brief that names a missing clip falls back to the still and says so
+        brief = json.load(open(f"{root}/b.json"))
+        brief["clips"] = {"1": f"{root}/nope.mp4"}
+        json.dump(brief, open(f"{root}/b.json", "w"))
+        seen, old = [], build.log
+        build.log = seen.append
+        try:
+            build.build(f"{root}/b.json", check_only=True)
+        finally:
+            build.log = old
+        assert any("clip nope.mp4 is missing" in m for m in seen) and not any(" clip " in m and "01 " in m for m in seen)
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
+
+
+def test_a_story_too_close_to_the_last_one_is_rejected():
+    import plan
+    last = dict(zip(plan.AXES, ["backrooms", "diary", "descent", "silence", "mall", "statement"]))
+    new = dict(last, genre="cosmic_dread", narrator="voicemail", structure="one night",
+               ending="reversal", setting="lighthouse", title="question")
+    assert plan.variety_problems(new, [last]) == [] and plan.variety_problems(new, []) == []
+    assert any("genre" in p for p in plan.variety_problems(dict(new, genre="backrooms"), [last]))
+    assert any("ending" in p for p in plan.variety_problems(dict(new, ending="silence"), [last]))
+    three = dict(new, narrator="diary", structure="descent", setting="mall")      # 3 axes the same
+    assert any("3 of 6" in p for p in plan.variety_problems(three, [last]))
+    assert len(plan.story_rows()) >= 2 and all(set(r) == set(plan.AXES) for r in plan.story_rows())
 
 
 if __name__ == "__main__":

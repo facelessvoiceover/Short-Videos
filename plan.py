@@ -68,6 +68,46 @@ def make_prompts(style_key: str, beats: list[str],
     return out
 
 
+# Said to the video model with every animated shot (the still is its first frame).
+CLIP_PROMPT = ("Very slow camera push-in, only small natural motion (flicker, dust, breath, cloth), "
+               "same illustrated comic style, no cut, no new person or object, no text.")
+
+
+def animate_positions(shots: int, n: int) -> list[int]:
+    """Shot positions (1-based) that become clips: the hook shot first, the rest spread evenly."""
+    return sorted({1 + i * shots // n for i in range(n)})
+
+
+STORIES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "posts", "STORIES.md")
+AXES = ("genre", "narrator", "structure", "ending", "setting", "title")
+
+
+def story_rows(path: str = STORIES) -> list[dict]:
+    """The finished stories in posts/STORIES.md, oldest first, one dict per row (the six AXES, lower case)."""
+    rows = []
+    for line in open(path):
+        cells = [c.strip().lower() for c in line.strip().strip("|").split("|")]
+        if line.startswith("|") and len(cells) >= 1 + len(AXES) and cells[1] != "genre" and not set(cells[0]) <= set("-: "):
+            rows.append(dict(zip(AXES, cells[1:])))
+    return rows
+
+
+def variety_problems(new: dict, rows: list[dict]) -> list[str]:
+    """Why a new story is too close to the previous one (an empty list = fine).
+
+    It may match the last story on at most 2 of the 6 axes, and never on genre or ending.
+    shortcut: only the last story is compared; the Notes column covers older repeats.
+    """
+    if not rows:
+        return []
+    last = rows[-1]
+    same = [a for a in AXES if new[a].strip().lower() == last[a]]
+    out = [f"{a} is the same as the last story ({last[a]})" for a in ("genre", "ending") if a in same]
+    if len(same) > 2:
+        out.append(f"same as the last story on {len(same)} of {len(AXES)} axes ({', '.join(same)}): change at least 4")
+    return out
+
+
 def estimate(chars: int, stills: int, model: str, ref: int = 0) -> tuple[int, int]:
     """Credits for one video as (voice, pictures).
 
@@ -80,7 +120,8 @@ def estimate(chars: int, stills: int, model: str, ref: int = 0) -> tuple[int, in
 
 
 def cost_report(chars: int, shots: int, stills: int, model: str,
-                left: int | None = None, ref: int = 0, new_sheet: str | None = None) -> str:
+                left: int | None = None, ref: int = 0, new_sheet: str | None = None,
+                animate: int = 0) -> str:
     """The price of one video before anything is generated, and ways to spend less.
 
     new_sheet is the model that makes the sheet of a NEW character (once per character;
@@ -90,21 +131,27 @@ def cost_report(chars: int, shots: int, stills: int, model: str,
     price = CFG.IMAGE_CREDITS
     voice, pics = estimate(chars, stills, model, ref)
     sheet = price[new_sheet] if new_sheet else 0
-    base = voice + pics
+    clip = CFG.VIDEO_CREDITS[CFG.VIDEO_MODEL]
+    clips = animate * clip
+    base = voice + pics + clips
     total = base + sheet
     out = [f"Voice          {chars:,} characters{'':<20}{voice:>7,}",
            f"Stills         {model} x{stills}{'':<14}{stills * price[model]:>7,}"]
     if ref:
         out.append(f"Sheet wired in +{ref} x{stills}{'':<19}{stills * ref:>7,}")
+    if animate:
+        out.append(f"Animated shots {CFG.VIDEO_MODEL} x{animate} (shots {', '.join(map(str, animate_positions(shots, animate)))}){'':<3}{clips:>7,}")
     if sheet:
         out.append(f"New character sheet {new_sheet}{'':<8}{sheet:>7,}")
     out.append(f"TOTAL          {shots} shots from {stills} stills: {total:,} credits "
                f"(~${total * CFG.USD_PER_CREDIT:.2f})")
     ideas = []
+    if animate:
+        ideas.append((f"--animate {animate - 1}   (one clip less)", total - clip))
     if stills > 2:
         s2 = max(2, stills - 2)
         ideas.append((f"--stills {s2}   ({stills - s2} shot(s) re-frame a still)",
-                      sum(estimate(chars, s2, model, ref)) + sheet))
+                      sum(estimate(chars, s2, model, ref)) + sheet + clips))
     if new_sheet and new_sheet != "bytedance-seedream-5.5":
         ideas.append(("--new-sheet bytedance-seedream-5.5   (cheaper sheet, untested)",
                       total - sheet + price["bytedance-seedream-5.5"]))
@@ -232,6 +279,11 @@ def make_brief(vid: str, args) -> dict:
             "image_params": {"aspect_ratio": "9:16", "resolution": "2K"},
         },
     }
+    if args.animate:
+        pos = animate_positions(n, args.animate)
+        brief["clips"] = {str(p): f"assets/{vid}/clip{p:02d}.mp4" for p in pos}
+        brief["source"]["clip_model"] = CFG.VIDEO_MODEL
+        brief["source"]["clip_params"] = {"duration_secs": CFG.CLIP_SECONDS, "prompt": CLIP_PROMPT}
     if args.character:
         c = CH.load(args.character)
         if not c["sheet"]:
@@ -272,6 +324,8 @@ def main() -> None:
     bp.add_argument("--reuse", nargs="*", default=[], metavar="POS=FILE",
                     help="shot positions that show a still of an earlier part, e.g. 2=assets/p1_x/shot02.png")
     bp.add_argument("--hook-words", type=int, default=12)
+    bp.add_argument("--animate", type=int, default=CFG.DEFAULTS["animate"], choices=range(5),
+                    help="shots that play a generated clip instead of a still (hook shot first)")
     bp.add_argument("--character", default=None,
                     help="saved character id (python3 characters.py list)")
     bp.add_argument("--story", default="", help="story title, with --character")
@@ -285,6 +339,8 @@ def main() -> None:
     cp.add_argument("--shots", type=int, default=CFG.DEFAULTS["shots"])
     cp.add_argument("--stills", type=int, help="default: one per shot")
     cp.add_argument("--image-model", default=CFG.DEFAULTS["image_model"], choices=sorted(CFG.IMAGE_CREDITS))
+    cp.add_argument("--animate", type=int, default=CFG.DEFAULTS["animate"], choices=range(5),
+                    help="shots that play a generated clip (default from config.py)")
     cp.add_argument("--credits-left", type=int, help="from your ElevenLabs account")
     cp.add_argument("--no-sheet", action="store_true", help="price the stills without a character sheet")
     cp.add_argument("--new-sheet", choices=sorted(CFG.IMAGE_CREDITS),
@@ -295,6 +351,11 @@ def main() -> None:
     st.add_argument("--parts", type=int, default=2, choices=(1, 2, 3))
     st.add_argument("--arc-seed", type=int, default=0, help="draw the last part's ending again")
 
+    vp = sub.add_parser("variety", help="check a new story against the last one (posts/STORIES.md)")
+    vp.add_argument("--genre", choices=sorted(CFG.GENRES))
+    for ax in AXES[1:]:
+        vp.add_argument(f"--{ax}")
+
     sub.add_parser("menu", help="print every available choice")
 
     a = ap.parse_args()
@@ -303,6 +364,8 @@ def main() -> None:
     if a.cmd == "brief" and a.character and a.part > a.parts:
         ap.error(f"--part {a.part} is more than --parts {a.parts}: add --parts {a.part}")
     if a.cmd in ("brief", "cost"):
+        if a.animate > a.shots // 2:
+            ap.error(f"--animate {a.animate} is more than half of --shots {a.shots}")
         paid = a.shots - len(getattr(a, "reuse", []))   # shots that need a new still
         a.stills = a.stills or paid
         if not 2 <= a.stills <= paid:
@@ -314,8 +377,20 @@ def main() -> None:
     if a.cmd == "menu":
         print(CFG.menu())
         print("\n" + CH.listing())
+    elif a.cmd == "variety":
+        rows = story_rows()
+        new = {ax: getattr(a, ax) for ax in AXES}
+        if not all(new.values()):
+            print("Last stories (a new one may match the last on at most 2 of 6 axes, never on genre or ending):")
+            for r in rows[-3:]:
+                print("  " + " | ".join(f"{ax}={r[ax]}" for ax in AXES))
+            sys.exit("give all of --genre --narrator --structure --ending --setting --title to check a story")
+        bad = variety_problems(new, rows)
+        print("\n".join(["NOT VARIED ENOUGH:"] + [f"  - {b}" for b in bad]) if bad else "OK: different enough from the last story")
+        sys.exit(1 if bad else 0)
     elif a.cmd == "story":
         print(story_text(a.parts, a.story, a.arc_seed))
+        print("Then check the idea against the last story: python3 plan.py variety (posts/STORIES.md)")
     elif a.cmd == "cost":
         text = None
         if a.script:
@@ -330,7 +405,7 @@ def main() -> None:
             print(script_report(text) + "\n")
         ref = 0 if a.no_sheet else CFG.REFERENCE_CREDITS
         print(cost_report(chars, a.shots, a.stills, a.image_model,
-                          a.credits_left, ref, a.new_sheet))
+                          a.credits_left, ref, a.new_sheet, a.animate))
     elif a.cmd == "prompts":
         char = CH.load(a.character) if a.character else None
         for i, p in enumerate(make_prompts(a.style, a.beats, char), 1):
@@ -343,9 +418,13 @@ def main() -> None:
             json.dump(b, fh, indent=2)
         print(f"wrote {path}")
         print(f"now put {a.stills} stills + vo.mp3 + words.json in assets/{a.id}/")
+        if "clips" in b:
+            print(f"then make {len(b['clips'])} clips ({CFG.VIDEO_MODEL}, {CFG.CLIP_SECONDS} s, start frame = that shot's still) "
+                  f"for shots {', '.join(b['clips'])}, saved as assets/{a.id}/clipNN.mp4; "
+                  f"a missing clip shows the still. Prompt: {CLIP_PROMPT}")
         ref = CFG.REFERENCE_CREDITS if a.character else 0
         print(f"estimate for a 900-character script: "
-              f"{sum(estimate(900, a.stills, a.image_model, ref)):,} credits "
+              f"{sum(estimate(900, a.stills, a.image_model, ref)) + a.animate * CFG.VIDEO_CREDITS[CFG.VIDEO_MODEL]:,} credits "
               f"- run `python3 plan.py cost` before generating anything")
         if a.character:
             arc = b["arc"]

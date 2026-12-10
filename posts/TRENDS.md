@@ -6,6 +6,10 @@ setting, genre weighting, premise angle, title wording and one rotating hashtag.
 changes a hook-experiment variable (`posts/HOOKS.md`), the ending rules, the art style, the
 prices or any code. Changes to those go to the owner as a proposal, not into this brief.
 
+**Scope (10 Dec 2026):** the brief, the variety rule, the share line and clips apply only to stories posted
+on 15 Jan 2027 or later. The five finished parts post first (Instagram slots 5 to 13 Jan). Research continues
+every day, but nothing made from it posts before then.
+
 Guardrails for every brief: original stories only; no real people, real crimes, real tragedies,
 brands or copyrighted characters or entities (for example the A24 film "Backrooms", Kane Parsons'
 series, "Exit 8", SCP); no trending sounds (the music bed is built in); nothing that copies another

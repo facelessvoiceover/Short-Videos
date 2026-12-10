@@ -188,13 +188,18 @@ def build(brief_path: str, check_only: bool = False) -> str:
 
     # --- shot plan ----------------------------------------------------------
     beats = C.beat_times(words, len(images)) if words else []
-    shots = M.plan_shots(images, total, pacing, beats or None)
+    clips = {int(k) - 1: p(v) for k, v in brief.get("clips", {}).items()}
+    for i, f in list(clips.items()):
+        if not os.path.exists(f):       # a clip that failed or was skipped: the still plays instead
+            log(f"!! shot {i + 1}: clip {os.path.basename(f)} is missing, its still plays instead")
+            del clips[i]
+    shots = M.plan_shots(images, total, pacing, beats or None, clips)
     cut_marks = [s.start for s in shots[1:]]
     check_stills(images, W, H)
     log("[2/6] shot plan")
     for i, s in enumerate(shots):
-        log(f"      {i + 1:02d} {s.start:6.2f}s +{s.dur:5.2f}s  {s.move:<13} "
-            f"{os.path.basename(s.image)}")
+        log(f"      {i + 1:02d} {s.start:6.2f}s +{s.dur:5.2f}s  {'clip' if s.clip else s.move:<13} "
+            f"{os.path.basename(s.clip or s.image)}")
 
     # --- captions -----------------------------------------------------------
     ass_path = None

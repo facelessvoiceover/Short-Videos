@@ -51,7 +51,12 @@ The art style stays comic. To avoid a one-template channel, rotate the story gen
 folk_horror, haunted_place, nosleep_liminal, sleep_paralysis, true_crime_eerie, ai_horror).
 Never repeat the previous story's genre; prefer a genre not used yet (`grep genre briefs/*.json`).
 Also vary the narrator pattern (diary, transcript, witness account). This applies to every part,
-baseline included, and is not a hook variable.
+baseline included, and is not a hook variable. The rule is enforced by `python3 plan.py variety`
+against `posts/STORIES.md` (README settled decision 9).
+
+**What every new part shares:** 3 of 12 shots are clips and Instagram and TikTok posts carry a share line,
+so the baseline already has both. The five finished parts (no clips, no share line) are not comparable with
+new parts, and no new part posts before 15 Jan 2027 (README settled decision 10).
 
 ## Baseline snapshot, 9 Dec 2026 (context only, not the control)
 
