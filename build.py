@@ -300,7 +300,11 @@ def build(brief_path: str, check_only: bool = False) -> str:
 
 if __name__ == "__main__":
     args = [a for a in sys.argv[1:] if a != "--check"]
+    usage = ("usage: build.py briefs/<brief>.json [--check]   "
+             "(--check tests the inputs in seconds and renders nothing)")
+    if args[:1] in (["-h"], ["--help"]):
+        print(usage)
+        raise SystemExit
     if not args:
-        raise SystemExit("usage: build.py briefs/<brief>.json [--check]   "
-                         "(--check tests the inputs in seconds and renders nothing)")
+        raise SystemExit(usage)
     build(args[0], check_only="--check" in sys.argv)

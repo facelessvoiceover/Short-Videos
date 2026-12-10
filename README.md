@@ -432,6 +432,11 @@ Posting runs through the Windsor.ai connector, account ids from `get_connectors`
   branch each to the public repo `facelessvoiceover/short-videos-media` and served as
   `https://cdn.jsdelivr.net/gh/facelessvoiceover/short-videos-media@<commit sha>/<file>.mp4`. Always pin the sha.
   Tag pushes and branch deletes are blocked by the proxy.
+- **Scheduling** (10 Dec 2026): an unattended run cannot create scheduled tasks (the platform asks the
+  user, and nobody is there), so the producer only appends rows to `posts/QUEUE.md`. The recurring task
+  "ShortFactory poster" (daily 17:41 Zurich) does the posting: Instagram on the slot date, YouTube one
+  upload a day ahead of it. Row format and statuses are at the top of `posts/QUEUE.md`.
+  `add_repo` is not available in these runs either; the clones in `/home/claude` are already there.
 
 ## Requirements
 
