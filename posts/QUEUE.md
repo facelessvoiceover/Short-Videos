@@ -1,17 +1,15 @@
-# Posting queue (videos made by the producer; the five finished parts are posted by their own one-shot tasks)
+# Posting queue
 
-The producer adds one row per part here and never posts or creates scheduled tasks itself (scheduled runs may
-not create scheduled tasks). Two recurring scheduled tasks do the posting:
+Written by the producer, read and updated by the "ShortFactory poster" task (daily, 17:41
+Europe/Zurich). One row per part; title and description come from `posts/<id>.txt`.
 
-- **ShortFactory YouTube uploader**, daily 10:27 Zurich: uploads the next row whose YouTube cell is `queued`
-  (earliest slot first, one a day, private with `publish_at` = slot 18:00 Zurich) and writes `uploaded <video id>`.
-- **ShortFactory Instagram poster**, daily 18:03 Zurich: posts the next row whose Instagram cell is `queued`
-  and whose slot is today or earlier (one per run) and writes `posted <media id>`.
+- Slot date = the day the Reel goes out (18:00 Europe/Zurich). The producer sets it two days
+  after the latest slot in this file or in the scheduled "Instagram Reel ..." tasks.
+- IG and YT status: `queued` -> `claimed <date>` -> `posted <media id>` (IG) / `uploaded <video id>` (YT),
+  or `failed: <error>`. Only `queued` is ever acted on, so nothing is posted twice. A row stuck on
+  `claimed` or `failed` is never retried: look at it by hand.
+- YouTube is uploaded private with `publish_at` = slot date 18:00, one upload a day, before the slot day.
+- TikTok is uploaded by hand from the download link.
 
-Slot = the day (Zurich) the part goes public; 18:00. Part k of a story is two days after part k-1. No slot before 2027-01-15.
-Link = the SHA-pinned jsDelivr URL of the hosting copy. The texts are in `posts/<id>.txt` (README "Post text").
-A cell says `queued`, `uploaded <id>`, `posted <id>` or `failed <reason>` (a failed row is never retried by itself).
-TikTok stays manual: the Instagram poster's report gives the link and the TikTok text on the day.
-
-| Slot | Id | Link | YouTube | Instagram |
-| --- | --- | --- | --- | --- |
+| slot date | id | title | TikTok download link | IG | YT |
+|---|---|---|---|---|---|

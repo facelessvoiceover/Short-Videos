@@ -384,34 +384,21 @@ raise `bed_db` in the brief (`-4` is the default; `-2` is louder).
 
 Every finished video ships with its post text, because all of them go to TikTok. Save it
 as `posts/<video_id>.txt` and show it in the reply, next to the MP4. Write it in the
-language of the narration (English). The file has four blocks, each a header line, the text, a blank line
-(the posting tasks copy them as they are):
+language of the narration (English). The file has two blocks, the poster task copies them as they are:
 
     TITLE:
     <the title line>
 
-    YOUTUBE_DESCRIPTION:
-    <description sentence>
-    <hashtags>
-
-    INSTAGRAM_CAPTION:
-    <title>
-
-    <description sentence>
-
-    <share line>
-
-    <hashtags>
-
-    TIKTOK_TEXT:
-    <the same as the Instagram caption>
+    DESCRIPTION:
+    <one sentence, then the share line as a second sentence>
+    <the hashtag line>
 
 - **Title:** a short hook line, no spoilers, ending with the part marker, e.g.
   `He signed on for one night. Part 1/2`.
-- **Share line (Instagram and TikTok, from 10 Dec 2026):** one short line between the description and the
-  hashtags that asks the viewer to send the video to someone, tied to the story's setting or job, e.g.
+- **Share line (new stories from 10 Dec 2026):** the last sentence of the description, before the
+  hashtags, asking the viewer to send the video to someone, tied to the story's setting or job, e.g.
   `Send this to someone who works nights.` Instagram ranks sends per reach. Vary the wording, no "like and
-  follow" bait. YouTube gets no share line.
+  follow" bait. It sits inside `DESCRIPTION:`, so the poster task puts it on Instagram and YouTube alike.
 - **Description:** one or two lines that set the scene without answering the cliffhanger,
   then 3-5 hashtags: one series tag (the same on every part, e.g. `#everymanaboard`), one
   or two genre tags (`#horror`, `#scarystories`, `#nosleep`) and one reach tag
@@ -471,10 +458,7 @@ What drives the bill, and what to do about it:
 
 ## Posting (YouTube, Instagram; TikTok stays manual)
 
-Posting runs through the Windsor.ai connector, account ids from `get_connectors`. **A scheduled run cannot create
-scheduled tasks** (dry run 10 Dec 2026, check E: "needs the user's approval"), so the producer never does. It adds a row
-per part to `posts/QUEUE.md`; two recurring tasks post from that file: the YouTube uploader (daily 10:27 Zurich) and the
-Instagram poster (daily 18:03 Zurich). The five finished parts keep their own one-shot tasks. Facts measured on 9 Dec 2026:
+Posting runs through the Windsor.ai connector, account ids from `get_connectors`. Facts measured on 9 Dec 2026:
 
 - **YouTube** `upload_video`: free plan allows **1 upload a day** (resets midnight Pacific). Upload private with
   `publish_at` set; the file comes from a public URL, at most 100 MB.

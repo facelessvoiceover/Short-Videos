@@ -80,10 +80,10 @@ parts is missing, ask it together with the sheet question.
    (`animate` is 0 in `config.py`; the owner looks at clips after the first months of data). Change these only
    if the user names something else.
 8. Deliver every MP4 **with its post text** (README "Post text"): a title, a description with
-   3-5 hashtags and a share line for Instagram and TikTok, in the reply and saved as `posts/<id>.txt`
-   (four blocks, README "Post text"). Add one row per part to `posts/QUEUE.md` (slot, id, link, `queued`, `queued`):
-   the recurring posting tasks do the rest; never post or create scheduled tasks yourself. Then add one row per part to the
-   README State table and update its credit line with today's date.
+   3-5 hashtags and a share line (README "Post text"), in the reply and saved as `posts/<id>.txt`
+   (`TITLE:` and `DESCRIPTION:` blocks). Add one row per part to `posts/QUEUE.md` (slot date, id, title, link,
+   `queued`, `queued`): the recurring task "ShortFactory poster" does the rest; never post or create scheduled
+   tasks yourself. Then add one row per part to the README State table and update its credit line with today's date.
 
 ## Use all the tools, every video
 
