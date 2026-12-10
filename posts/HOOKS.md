@@ -77,8 +77,8 @@ Also vary the narrator pattern (diary, transcript, witness account). This applie
 and is not a hook variable. The rule is enforced by `python3 plan.py variety` against
 `posts/STORIES.md` (README settled decision 9).
 
-**What every new part shares:** Instagram and TikTok posts carry a share line and one disclosure
-sentence, so all arms have them. The five finished parts (no share line) are not comparable with
+**What every new part shares:** Instagram and TikTok posts carry a share line, so all arms have it.
+The five finished parts (no share line) are not comparable with
 new parts, and no new part posts before 15 Jan 2027 (README settled decision 10).
 
 ## Context snapshot, 10 Dec 2026 (not the control)

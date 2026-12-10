@@ -392,13 +392,12 @@ language of the narration (English). The file has two blocks, the poster task co
 
     DESCRIPTION:
     <one sentence, then the share line as a second sentence>
-    Fictional story. Illustrated with AI-generated images and narrated with an AI voice.
     <the hashtag line>
 
-- **Disclosure line (new stories from 10 Dec 2026):** the fixed sentence above, on its own line before the
-  hashtags. Labels cost no reach on Instagram or TikTok and no monetization on YouTube, and nobody has said
-  whether an AI narrator needs one, so every post carries it (the Instagram flag `is_ai_generated` is set by
-  the poster; set TikTok's AI-generated content switch and YouTube's AI-use attribute by hand).
+- **The caption belongs to the story (owner decision, 10 Dec 2026):** title, description and hashtags talk
+  about the story only. No sentence or hashtag about AI, tools or how the video was made. The platforms' own
+  AI labels are separate switches, not caption text, and stay on: the Instagram flag `is_ai_generated` is set
+  by the poster; set TikTok's AI-generated content switch and YouTube's AI-use attribute by hand.
 - **Title:** a short hook line, no spoilers, ending with the part marker, e.g.
   `He signed on for one night. Part 1/2`.
 - **Share line (new stories from 10 Dec 2026):** the last sentence of the description, before the
