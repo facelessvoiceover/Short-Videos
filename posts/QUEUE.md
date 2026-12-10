@@ -15,4 +15,3 @@ TikTok stays manual: the Instagram poster's report gives the link and the TikTok
 
 | Slot | Id | Link | YouTube | Instagram |
 | --- | --- | --- | --- | --- |
-| 2027-01-09 | p3_level_minus_7 | https://pub-a499e17e159047e59d646168d275ae20.r2.dev/p3_level_minus_7.mp4 | queued | scheduled (own one-shot task) |

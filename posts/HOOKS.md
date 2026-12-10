@@ -54,8 +54,8 @@ Also vary the narrator pattern (diary, transcript, witness account). This applie
 baseline included, and is not a hook variable. The rule is enforced by `python3 plan.py variety`
 against `posts/STORIES.md` (README settled decision 9).
 
-**What every new part shares:** 3 of 12 shots are clips and Instagram and TikTok posts carry a share line,
-so the baseline already has both. The five finished parts (no clips, no share line) are not comparable with
+**What every new part shares:** Instagram and TikTok posts carry a share line, so the baseline already has
+it. The five finished parts (no share line) are not comparable with
 new parts, and no new part posts before 15 Jan 2027 (README settled decision 10).
 
 ## Baseline snapshot, 9 Dec 2026 (context only, not the control)

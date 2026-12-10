@@ -46,7 +46,7 @@ parts is missing, ask it together with the sheet question.
    - **Trend brief:** read `posts/TRENDS.md` ("Current brief" and "Standing lessons") when you
      invent the story. It steers setting, genre weighting, premise angle, title wording and one
      hashtag, never a hook variable, the ending rules or the art style. Nothing made from it, from the
-     variety rule, the share line or clips posts before **15 Jan 2027**: the five finished parts
+     variety rule or the share line posts before **15 Jan 2027**: the five finished parts
      post first (Instagram slots 5-13 Jan).
    - **Every story its own shape** (YouTube's July 2026 rules name templated storylines and slideshows
      as non-monetizable): before the script, `python3 plan.py variety --genre G --narrator N --structure S
@@ -60,8 +60,8 @@ parts is missing, ask it together with the sheet question.
      cost --script` checks it before anything is paid.
 5. Price and approval, **once for the whole order**: `python3 plan.py cost --script
    script_p<N>.txt --credits-left <N>` for each part (add `--new-sheet
-   bytedance-seedream-5.5` to part 1 only, for a new character; the price includes the 3
-   animated shots, `--animate N` changes that). **Always ask first**
+   bytedance-seedream-5.5` to part 1 only, for a new character; no animated clips unless the
+   user asks, then `--animate N` adds them). **Always ask first**
    (AskUserQuestion): show the title and a two-sentence premise, the price per part and in
    total, the credits left after the whole order and how many more videos of the same kind
    fit, and do not generate anything before the yes. If the total is more than the credits
@@ -70,14 +70,15 @@ parts is missing, ask it together with the sheet question.
    costs the full price again.
 6. Generate part by part with the runbook (ElevenLabs, below), then
    `python3 plan.py brief <id> --character <char> --story "<title>" --part N --parts P`,
-   `python3 build.py briefs/<id>.json --check` (free), then the build. Animated shots: the brief lists
-   them (`clips`); make the first clip alone, look at it, then the others (README "Spending fewer credits").
+   `python3 build.py briefs/<id>.json --check` (free), then the build. Animated shots only if the
+   user asked for them (`--animate N`): the brief lists them (`clips`); make the first clip alone, look at it,
+   then the others (README "Spending fewer credits").
 7. Look and sound: the defaults are the comic story format (`illustrated` + `comic_red`, 12
    shots, `balanced` quality, `standard` pacing, every shot Seedream 5.5, no FLUX) with the
    `creepy_music` bed built into the video, ~18 dB under the narrator while he speaks and
-   ~11 dB in the pauses (set by `audio.duck_and_mix`, guarded by a test), and 3 of the 12 shots
-   as generated clips (`animate` in `config.py`, hook shot first). Change these only if the user names
-   something else.
+   ~11 dB in the pauses (set by `audio.duck_and_mix`, guarded by a test), and no animated clips
+   (`animate` is 0 in `config.py`; the owner looks at clips after the first months of data). Change these only
+   if the user names something else.
 8. Deliver every MP4 **with its post text** (README "Post text"): a title, a description with
    3-5 hashtags and a share line for Instagram and TikTok, in the reply and saved as `posts/<id>.txt`
    (four blocks, README "Post text"). Add one row per part to `posts/QUEUE.md` (slot, id, link, `queued`, `queued`):
