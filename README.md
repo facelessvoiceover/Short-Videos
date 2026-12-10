@@ -465,10 +465,12 @@ Posting runs through the Windsor.ai connector, account ids from `get_connectors`
 - **Instagram** `create_video_post` works from a jsDelivr link (tested). It publishes at once, it cannot
   schedule, and Windsor **cannot delete** media (no permission): never test-post, the post stays until deleted in the app.
 - **TikTok**: Windsor's app refuses unverified domains, so TikTok is uploaded by hand from the full-quality MP4.
-- **Hosting**: the shell cannot upload to Cloudflare R2. Copies of at most 19 MB (jsDelivr limit 20 MB) are committed
-  to `main` of the public repo `facelessvoiceover/short-videos-media` (no branch per video since 10 Dec 2026) and served as
-  `https://cdn.jsdelivr.net/gh/facelessvoiceover/short-videos-media@<commit sha>/<file>.mp4`. Always pin the sha.
-  Tag pushes and branch deletes are blocked by the proxy.
+- **Hosting** (since 10 Dec 2026, Short-Videos is public): the shell cannot upload to Cloudflare R2. A new part's copy
+  (at most 18.5 MB; jsDelivr limit 20 MB) is committed as `media/<id>.mp4` in this repo and served as
+  `https://cdn.jsdelivr.net/gh/facelessvoiceover/Short-Videos@<commit sha>/media/<id>.mp4`. Always pin the full sha.
+  Once the Reel is posted and the YouTube video uploaded, the "ShortFactory poster" task moves the file to `main` of
+  `facelessvoiceover/short-videos-media` (the archive, where the first five parts already are) and removes it from
+  `media/`. The pinned link keeps working. Tag pushes and branch deletes are blocked by the proxy.
 - **Scheduling** (10 Dec 2026): an unattended run cannot create scheduled tasks (the platform asks the
   user, and nobody is there), so the producer only appends rows to `posts/QUEUE.md`. The recurring task
   "ShortFactory poster" (daily 17:41 Zurich) does the posting: Instagram on the slot date, YouTube one
