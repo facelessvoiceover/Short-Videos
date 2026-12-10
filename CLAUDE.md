@@ -43,6 +43,9 @@ parts is missing, ask it together with the sheet question.
    - A middle part ends on a turn: one answer, then a bigger question.
    - In every part the viewer understands what is on screen and is never lost; only the
      cause may stay hidden.
+   - **Trend brief:** read `posts/TRENDS.md` ("Current brief" and "Standing lessons") when you
+     invent the story. It steers setting, genre weighting, premise angle, title wording and one
+     hashtag, never a hook variable, the ending rules or the art style.
    - **Hook experiment:** read `posts/HOOKS.md` first. It says whether this part is baseline
      or which variant to write (coin flip, rules inside). Never change a variable on your own.
    - **Direct the narrator with audio tags** (README "Voice direction"): tense, partly afraid,
