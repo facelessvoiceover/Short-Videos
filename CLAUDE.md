@@ -52,8 +52,9 @@ parts is missing, ask it together with the sheet question.
      as non-monetizable): before the script, `python3 plan.py variety --genre G --narrator N --structure S
      --ending E --setting X --title T` must say OK (at most 2 of 6 axes like the last story, never the
      same genre or ending). After the build add the story's row to `posts/STORIES.md`.
-   - **Hook experiment:** read `posts/HOOKS.md` first. It says whether this part is baseline
+   - **Hook experiment:** read `posts/HOOKS.md` first. It says whether this part is control
      or which variant to write (coin flip, rules inside). Never change a variable on your own.
+     Every first sentence has 8 words or fewer.
    - **Direct the narrator with audio tags** (README "Voice direction"): tense, partly afraid,
      following the story (calm hook, rising fear, breathless peak; a whisper and a long pause
      on the cliffhanger). 6-12 tags, a tag before the first word, none for actions. `plan.py

@@ -73,9 +73,10 @@ earlier photoreal "less flashy" presets (`restrained` + `quiet`) stay available.
 6. **One character per story, one sheet per character.** The sheet is wired into
    every shot of every part (style and identity); see "Characters" below.
 7. **Hook experiments run on new videos only (10 Dec 2026).** Goal: more watch time. The first
-   6 new parts are the baseline, then one variable at a time, assigned by coin flip, judged at
-   72 h by watch share. Rules, order and the log are in `posts/HOOKS.md`; read it before
-   writing a script and add each posted part to its log.
+   new part is already randomised (control or variant by coin flip, so both run at the same time), one
+   variable at a time, judged at 72 h by retention at 3 s with a fixed number of videos per arm. Every
+   script's first sentence has 8 words or fewer. Rules, order and the log are in `posts/HOOKS.md`; read it
+   before writing a script and add each posted part to its log.
 8. **Daily trend research (10 Dec 2026).** A scheduled task researches platform news, viral horror
    formats and viewer demand every morning and rewrites `posts/TRENDS.md`. The producer uses its
    brief for topic-level choices only (setting, genre weighting, premise angle, title, one hashtag).
@@ -391,8 +392,13 @@ language of the narration (English). The file has two blocks, the poster task co
 
     DESCRIPTION:
     <one sentence, then the share line as a second sentence>
+    Fictional story. Illustrated with AI-generated images and narrated with an AI voice.
     <the hashtag line>
 
+- **Disclosure line (new stories from 10 Dec 2026):** the fixed sentence above, on its own line before the
+  hashtags. Labels cost no reach on Instagram or TikTok and no monetization on YouTube, and nobody has said
+  whether an AI narrator needs one, so every post carries it (the Instagram flag `is_ai_generated` is set by
+  the poster; set TikTok's AI-generated content switch and YouTube's AI-use attribute by hand).
 - **Title:** a short hook line, no spoilers, ending with the part marker, e.g.
   `He signed on for one night. Part 1/2`.
 - **Share line (new stories from 10 Dec 2026):** the last sentence of the description, before the
