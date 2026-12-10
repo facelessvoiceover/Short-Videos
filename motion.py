@@ -17,6 +17,7 @@ Public entry point: render(shots, spec, out_pipe)
 from __future__ import annotations
 
 import math
+import subprocess
 from dataclasses import dataclass
 
 import numpy as np
@@ -78,6 +79,7 @@ class Shot:
     trans_in: float = 0.0       # dissolve length coming in
     zoom_boost: float = 1.0     # >1 = tighter crop; used when a still is shown again
     focus: tuple = (0.0, 0.0)   # crop centre shift (x, y), fraction of the window
+    clip: str | None = None     # a generated video of this shot: played instead of a camera move on the still
 
     @property
     def end(self) -> float:
@@ -176,7 +178,8 @@ def _frame(src: _Source, shot: Shot, p: float, out_w: int, out_h: int,
 
 
 def plan_shots(images: list[str], total: float, pacing: dict,
-               beat_times: list[float] | None = None) -> list[Shot]:
+               beat_times: list[float] | None = None,
+               clips: dict[int, str] | None = None) -> list[Shot]:
     """Lay images out across `total` seconds.
 
     If beat_times is given (narration beat boundaries from the word timings),
@@ -212,16 +215,39 @@ def plan_shots(images: list[str], total: float, pacing: dict,
             handheld=0.35,
             trans_in=trans if i > 0 else 0.0,
             zoom_boost=boost, focus=focus,
+            clip=(clips or {}).get(i),
         ))
     return shots
+
+
+def _clip_frames(path: str, out_w: int, out_h: int, fps: int, dur: float):
+    """The frames of a generated clip, cropped to cover out_w x out_h. A clip shorter than its
+    shot holds its last frame; a longer one is cut. Yields forever, so the caller needs no count."""
+    cmd = ["ffmpeg", "-v", "error", "-i", path, "-t", f"{dur:.3f}", "-vf",
+           f"fps={fps},scale={out_w}:{out_h}:force_original_aspect_ratio=increase,"
+           f"crop={out_w}:{out_h},tpad=stop_mode=clone:stop_duration={dur:.3f}",
+           "-f", "rawvideo", "-pix_fmt", "rgb24", "-"]
+    proc = subprocess.Popen(cmd, stdout=subprocess.PIPE)
+    size, last = out_w * out_h * 3, None
+    try:
+        while (buf := proc.stdout.read(size)) and len(buf) == size:
+            last = Image.frombytes("RGB", (out_w, out_h), buf)
+            yield last
+        if last is None:
+            raise SystemExit(f"cannot read the clip {path}")
+        while True:
+            yield last
+    finally:
+        proc.kill()
+        proc.wait()
 
 
 def render(shots: list[Shot], out_w: int, out_h: int, fps: int,
            total: float, out_pipe, log=lambda *_: None) -> int:
     """Render the whole timeline as raw RGB24 frames into out_pipe."""
-    srcs = {}
+    srcs, clips = {}, {}
     for s in shots:
-        if s.image not in srcs:
+        if not s.clip and s.image not in srcs:
             srcs[s.image] = _Source(s.image, out_w, out_h)
 
     n_frames = int(round(total * fps))
@@ -237,8 +263,13 @@ def render(shots: list[Shot], out_w: int, out_h: int, fps: int,
         rendered = []
         for s in live:
             p = (t - s.start) / s.dur if s.dur > 0 else 0.0
-            rendered.append((s, _frame(srcs[s.image], s, p, out_w, out_h,
-                                       seeds[s.image], t)))
+            if s.clip:
+                if id(s) not in clips:
+                    clips[id(s)] = _clip_frames(s.clip, out_w, out_h, fps, s.dur)
+                rendered.append((s, next(clips[id(s)])))
+            else:
+                rendered.append((s, _frame(srcs[s.image], s, p, out_w, out_h,
+                                           seeds[s.image], t)))
 
         if len(rendered) == 1:
             frame = rendered[0][1]
@@ -258,4 +289,6 @@ def render(shots: list[Shot], out_w: int, out_h: int, fps: int,
         if fi % (fps * 10) == 0:
             log(f"  motion: {t:5.1f}s / {total:.1f}s")
 
+    for g in clips.values():
+        g.close()
     return n_frames
