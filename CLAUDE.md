@@ -84,7 +84,7 @@ parts is missing, ask it together with the sheet question.
    (`TITLE:` and `DESCRIPTION:` blocks). Add one row per part to `posts/QUEUE.md` (slot date, id, title, link,
    `queued`, `queued`): the recurring task "ShortFactory poster" does the rest; never post or create scheduled
    tasks yourself. The link is the jsDelivr URL of the hosting copy you committed as `media/<id>.mp4` (README
-   "Posting", Hosting); the poster moves it to the media repo once it is posted. Then add one row per part to the README State table and update its credit line with today's date.
+   "Posting", Hosting); the producer's next run moves it to the media repo once it is posted. Then add one row per part to the README State table and update its credit line with today's date.
 
 ## Use all the tools, every video
 
