@@ -79,7 +79,9 @@ parts is missing, ask it together with the sheet question.
    as generated clips (`animate` in `config.py`, hook shot first). Change these only if the user names
    something else.
 8. Deliver every MP4 **with its post text** (README "Post text"): a title, a description with
-   3-5 hashtags and a share line for Instagram and TikTok, in the reply and saved as `posts/<id>.txt`. Then add one row per part to the
+   3-5 hashtags and a share line for Instagram and TikTok, in the reply and saved as `posts/<id>.txt`
+   (four blocks, README "Post text"). Add one row per part to `posts/QUEUE.md` (slot, id, link, `queued`, `queued`):
+   the recurring posting tasks do the rest; never post or create scheduled tasks yourself. Then add one row per part to the
    README State table and update its credit line with today's date.
 
 ## Use all the tools, every video
