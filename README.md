@@ -72,6 +72,9 @@ earlier photoreal "less flashy" presets (`restrained` + `quiet`) stay available.
    6 new parts are the baseline, then one variable at a time, assigned by coin flip, judged at
    72 h by watch share. Rules, order and the log are in `posts/HOOKS.md`; read it before
    writing a script and add each posted part to its log.
+8. **Daily trend research (10 Dec 2026).** A scheduled task researches platform news, viral horror
+   formats and viewer demand every morning and rewrites `posts/TRENDS.md`. The producer uses its
+   brief for topic-level choices only (setting, genre weighting, premise angle, title, one hashtag).
 
 A pipeline for producing 60–90 second vertical horror shorts (YouTube Shorts,
 TikTok, Instagram Reels) from a handful of criteria. Output is a single
