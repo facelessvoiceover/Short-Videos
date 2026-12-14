@@ -1,0 +1,193 @@
+"""Long-form renderer v2 (owner feedback 14 Dec 2026): no pencil pre-sketch. Per scene the line drawing is drawn
+stroke by stroke in a soft dark brown (not harsh black), then transparent watercolor blooms into it while the warm
+paper stays visible; soft paper wipe between scenes. Images: ink line + light watercolor, generated in colour.
+Usage: python3 episode2.py [episode.json] [preview_seconds,...] [noaudio]"""
+import json, subprocess, sys, numpy as np, cv2
+from PIL import Image, ImageDraw, ImageFont
+from skimage.morphology import skeletonize
+
+W, H, FPS = 1920, 1080, 30
+FONT = '/home/claude/short-videos/northloom/fonts/CG600.ttf'
+FONT_I = '/home/claude/short-videos/northloom/fonts/CG500i.ttf'
+args = [a for a in sys.argv[1:]]
+cfg = json.load(open(next((a for a in args if a.endswith('.json')), 'episode.json')))
+rng = np.random.default_rng(3)
+INK = np.array([40, 46, 58], np.float32)            # BGR dark warm brown, softer than black
+WASH = 0.8                                          # watercolour strength (1 = as generated)
+
+n1 = cv2.GaussianBlur(rng.normal(0, 1, (H, W)).astype(np.float32), (0, 0), 1.2) * 3.0
+g = cv2.resize(cv2.GaussianBlur(rng.normal(0, 1, (H // 8, W // 8)).astype(np.float32), (0, 0), 2), (W, H)) * 2.5
+GRAIN = (n1 + g)[..., None]
+PAPER = np.clip(np.full((H, W, 3), (221, 236, 245), np.float32) + GRAIN, 0, 255).astype(np.uint8)   # warm cream #F5ECDD
+
+
+def make_paper(tone):
+    return np.clip(np.full((H, W, 3), tone, np.float32) + GRAIN, 0, 255).astype(np.uint8)
+
+
+def smooth_noise(seed):
+    r = np.random.default_rng(seed); acc = np.zeros((H // 4, W // 4), np.float32)
+    for s, a in ((6, 1.0), (14, 0.6), (30, 0.4)):
+        acc += cv2.GaussianBlur(r.normal(0, 1, acc.shape).astype(np.float32), (0, 0), s) * a * s / 6
+    acc = (acc - acc.min()) / (np.ptp(acc) + 1e-6)
+    return cv2.resize(acc, (W, H))
+
+
+def text_card(lines, tone=(221, 236, 245)):
+    im = Image.new('RGB', (W, H), tuple(int(x) for x in tone[::-1])); d = ImageDraw.Draw(im)
+    for t, s, y, it, col in lines:
+        f = ImageFont.truetype(FONT_I if it else FONT, s)
+        w = d.textlength(t, font=f); d.text(((W - w) / 2, y), t, font=f, fill=col)
+    return cv2.cvtColor(np.array(im), cv2.COLOR_RGB2BGR)
+
+
+def stroke_path(lmask):
+    skel = skeletonize(lmask).astype(np.uint8)
+    n, lab, st, ce = cv2.connectedComponentsWithStats(skel, connectivity=8)
+    big = [i for i in range(1, n) if st[i, cv2.CC_STAT_AREA] >= 250]
+    small = [i for i in range(1, n) if 8 <= st[i, cv2.CC_STAT_AREA] < 250]
+    focus = ce[max(big, key=lambda i: st[i, cv2.CC_STAT_AREA])] if big else np.array([W / 2, H / 2])
+    comps = sorted(big, key=lambda i: np.linalg.norm(ce[i] - focus)) + sorted(small, key=lambda i: (ce[i][1] // 150, ce[i][0]))
+    nb = [(-1, -1), (-1, 0), (-1, 1), (0, -1), (0, 1), (1, -1), (1, 0), (1, 1)]
+    path = []; seen = np.zeros(skel.shape, bool)
+    for c in comps:
+        x, y, w, h = st[c, :4]
+        ys, xs = np.nonzero(lab[y:y + h, x:x + w] == c)
+        pts = set(zip((ys + y).tolist(), (xs + x).tolist()))
+        deg = {p: sum((p[0] + dy, p[1] + dx) in pts for dy, dx in nb) for p in pts}
+        stack = [min(pts, key=lambda p: (deg[p], p[1]))]
+        while stack:
+            p = stack.pop()
+            if seen[p]: continue
+            seen[p] = True; path.append(p)
+            for dy, dx in nb:
+                q = (p[0] + dy, p[1] + dx)
+                if q in pts and not seen[q]: stack.append(q)
+    return np.array(path, np.int32)
+
+
+def ease(x): return 0.5 - 0.5 * np.cos(np.pi * min(max(x, 0.0), 1.0))
+
+
+class Scene:
+    """col: final colour image (BGR, W x H). t: draw lines in [T0,T1], bloom colour in [T1-0.3, T2], hold, wipe."""
+    def __init__(self, col, dur, T1, T2, wipe=1.5, seed=0):
+        col = cv2.resize(col, (W, H), interpolation=cv2.INTER_CUBIC)
+        gray = cv2.cvtColor(col, cv2.COLOR_BGR2GRAY)
+        bright = gray > np.percentile(gray, 85)
+        tone = np.median(col[bright], axis=0).astype(np.float32)
+        self.paper = PAPER
+        bh = cv2.morphologyEx(gray, cv2.MORPH_BLACKHAT, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (9, 9))).astype(np.float32)
+        dark = np.clip((170 - gray.astype(np.float32)) / 90, 0, 1)
+        L = np.clip(bh / 55, 0, 1) * np.clip(dark * 1.6, 0, 1)
+        L[L < 0.12] = 0
+        self.L = cv2.GaussianBlur(L, (0, 0), 0.6)
+        self.path = stroke_path(L > 0.35) // 2
+        Lp = self.L[..., None]
+        self.lines_img = np.clip(self.paper - (self.paper - INK) * Lp * 0.88, 0, 255).astype(np.uint8)
+        # watercolour layer moved onto our warm paper and kept light, then our soft ink lines on top
+        ratio = np.clip(col.astype(np.float32) / np.maximum(tone, 1), 0, 1.05)
+        wash = self.paper.astype(np.float32) * (1 - WASH + WASH * ratio)
+        self.col = np.clip(wash - (wash - INK) * Lp * 0.88, 0, 255).astype(np.uint8)
+        self.noise = smooth_noise(seed)
+        self.dur, self.wipe, self.T0, self.T1, self.T2 = dur, wipe, 0.4, T1, T2
+        self.rev = np.zeros((H // 2, W // 2), np.uint8); self.dink = 0; self.lastkey = None; self.last = None
+
+    def frame(self, t):
+        N = len(self.path)
+        k = int(N * min(max((t - self.T0) / (self.T1 - self.T0), 0), 1))
+        c = min(max((t - (self.T1 - 0.3)) / (self.T2 - self.T1 + 0.3), 0), 1)
+        wipe_t = t - (self.dur - self.wipe)
+        key = (k, round(c * FPS * 2), wipe_t > 0 and round(wipe_t * FPS))
+        if key == self.lastkey: return self.last
+        for p in self.path[self.dink:k:2]: cv2.circle(self.rev, (int(p[1]), int(p[0])), 3, 255, -1)
+        self.dink = max(self.dink, k)
+        r = cv2.resize(cv2.GaussianBlur(self.rev, (3, 3), 0), (W, H)).astype(np.float32) / 255
+        fin = min(max((t - (self.T1 - 0.3)) / 0.8, 0), 1)
+        if fin > 0: r = r + (1 - r) * np.float32(ease(fin))
+        f = cv2.blendLinear(self.lines_img, self.paper, r, 1 - r)
+        if c > 0:
+            # watercolour soaks in: soft fronts driven by smooth noise
+            m = np.clip((ease(c) * 1.35 - self.noise) / 0.35, 0, 1).astype(np.float32)
+            f = cv2.blendLinear(self.col, f, m, 1 - m)
+        if wipe_t > 0:
+            e = ease(wipe_t / self.wipe) * (W + 600) - 300
+            wv = np.clip((e - np.arange(W, dtype=np.float32)) / 300, 0, 1).astype(np.float32)
+            wm = np.ascontiguousarray(np.broadcast_to(wv, (H, W)))
+            f = cv2.blendLinear(self.paper, f, wm, 1 - wm)
+        self.last, self.lastkey = f, key
+        return f
+
+
+def dur(f): return float(subprocess.check_output(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f]))
+
+
+LEAD_IN, TAIL, WIPE = 0.7, 1.2, 1.5
+segs = []
+t = 0.0
+ti = cfg['title']
+GOLD, DARK = (150, 110, 40), (40, 34, 30)
+segs.append((t, ('card', [(ti['series'], 64, 330, True, GOLD), (ti['episode'], 120, 430, False, DARK), (ti['ref'], 58, 610, True, DARK)]), 6.0, 2.8, 4.0, None)); t += 6.0
+for i, sc in enumerate(cfg['scenes']):
+    d = dur(sc['audio'])
+    L = LEAD_IN + d + TAIL + WIPE
+    T1 = LEAD_IN + 0.58 * d
+    T2 = LEAD_IN + 0.88 * d
+    segs.append((t, ('img', sc['image']), L, T1, T2, (sc['audio'], t + LEAD_IN))); t += L
+e = cfg['end']
+segs.append((t, ('card', [(e['l1'], 58, 360, True, GOLD), (e['l2'], 104, 450, False, DARK), (e['l3'], 52, 640, True, DARK)]), 7.5, 3.0, 4.5, None)); t += 7.5
+TOTAL = t
+print('total', round(TOTAL, 1), 's')
+
+SR = 48000
+def pad(total):
+    n = int(total * SR); tt = np.arange(n) / SR; out = np.zeros(n, np.float32)
+    chords = [[130.81, 196.0, 261.63, 329.63], [110.0, 164.81, 220.0, 261.63], [87.31, 174.61, 220.0, 261.63], [98.0, 146.83, 196.0, 246.94]]
+    seg = 9.0
+    for ci in range(int(total / seg) + 2):
+        ch = chords[ci % 4]; a = int(ci * seg * SR); b = min(n, int((ci * seg + seg + 3) * SR))
+        if a >= n: break
+        x = tt[a:b] - ci * seg
+        env = np.minimum(1, x / 3) * np.minimum(1, np.maximum(0, (seg + 3 - x) / 3))
+        for k, fr in enumerate(ch):
+            out[a:b] += env * (np.sin(2 * np.pi * fr * x) + 0.25 * np.sin(4 * np.pi * fr * x)) * (0.5 if k == 0 else 0.35)
+    out = cv2.GaussianBlur(out.reshape(1, -1), (0, 0), 3).ravel()
+    out /= np.abs(out).max() + 1e-9
+    fade = np.minimum(1, np.minimum(tt / 3, (total - tt) / 4)).clip(0, 1)
+    return out * fade * 0.06
+
+
+def build(s, i):
+    kind, arg = s[1]
+    col = text_card(arg) if kind == 'card' else cv2.imread(arg)
+    return Scene(col, s[2], s[3], s[4], WIPE, seed=i)
+
+
+preview = next(([float(x) for x in a.split(',')] for a in args if a[0].isdigit()), None)
+if preview:
+    for pt in preview:
+        for i, s in enumerate(segs):
+            if s[0] <= pt < s[0] + s[2]:
+                sc = build(s, i); f = None
+                for fi in range(int((pt - s[0]) * FPS) + 1): f = sc.frame(fi / FPS)
+                cv2.imwrite(f'prev_{pt:.0f}.jpg', f, [cv2.IMWRITE_JPEG_QUALITY, 85])
+    sys.exit()
+
+voice = np.zeros(int(TOTAL * SR), np.float32)
+for s in segs:
+    if s[5]:
+        pcm = subprocess.check_output(['ffmpeg', '-v', 'error', '-i', s[5][0], '-f', 'f32le', '-ac', '1', '-ar', str(SR), '-'])
+        a = np.frombuffer(pcm, np.float32); o = int(s[5][1] * SR); voice[o:o + len(a)] += a[:len(voice) - o]
+np.clip(voice * 0.95 + pad(TOTAL), -1, 1).astype(np.float32).tofile('mix.f32')
+p = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-',
+                      '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', 'mix.f32', '-map', '0:v', '-map', '1:a',
+                      '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '21', '-pix_fmt', 'yuv420p',
+                      '-c:a', 'aac', '-b:a', '160k', '-ac', '2', '-movflags', '+faststart', '-t', f'{TOTAL:.3f}', cfg['out']], stdin=subprocess.PIPE)
+frame_no = 0
+for i, s in enumerate(segs):
+    sc = build(s, i)
+    nfr = int(round((s[0] + s[2]) * FPS)) - frame_no
+    for fi in range(nfr): p.stdin.write(sc.frame(fi / FPS).tobytes())
+    frame_no += nfr
+    print('scene done', round(s[0] + s[2], 1), flush=True)
+p.stdin.close(); p.wait(); print('done', cfg['out'])
