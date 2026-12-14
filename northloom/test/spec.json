@@ -1,0 +1,18 @@
+{
+ "vo": "vo.mp3", "quiz_vo": "quiz.mp3",
+ "lines": [
+  {"text": "Denkst du, es ist zu spät für dich?", "role": "hook"},
+  {"text": "Vielleicht trägst du etwas mit dir, das du dir selbst nicht verzeihen kannst.", "role": "sub"},
+  {"text": "Gott sieht es … und Er liebt dich trotzdem.", "role": "sub"},
+  {"text": "«Wenn wir unsere Sünden bekennen, ist Er treu und gerecht, dass Er uns vergibt.» Erster Johannes eins, Vers neun.", "role": "verse"},
+  {"text": "Dieses Armband erzählt die ganze Geschichte in Farben: von der Schuld, über das Kreuz, bis zum neuen Leben.", "role": "product"},
+  {"text": "Gottes Vergebung kostet nichts. Sie ist ein Geschenk.", "role": "grace"},
+  {"text": "Gott segne dich.", "role": "close"}
+ ],
+ "verse_display": "«Wenn wir unsere Sünden bekennen, ist Er treu und gerecht, dass Er uns vergibt.»",
+ "verse_ref": "1. Johannes 1,9",
+ "img1": {"path": "p1.webp", "crop": null},
+ "img2": {"path": "p4.webp", "crop": [300, 0, 800, 800]},
+ "product": "Armband «Die Geschichte von Jesus»", "price": "CHF 12.90",
+ "quiz": {"q": "Welche Farbe steht im Armband für das Blut Jesu?", "opts": ["Blau", "Rot", "Weiss"]}
+}

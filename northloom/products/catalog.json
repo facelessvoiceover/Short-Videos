@@ -1,0 +1,362 @@
+[
+ {
+  "handle": "yeshua-faith-t-shirt",
+  "title": "Yeshua Glaubens-T-Shirt",
+  "type": "Kleidung",
+  "price": "CHF 16.90",
+  "images": 10,
+  "url": "https://northloom-ch.com/products/yeshua-faith-t-shirt"
+ },
+ {
+  "handle": "jesus-loves-you-hoodie",
+  "title": "«Jesus liebt dich» Hoodie",
+  "type": "Kleidung",
+  "price": "CHF 20.90",
+  "images": 10,
+  "url": "https://northloom-ch.com/products/jesus-loves-you-hoodie"
+ },
+ {
+  "handle": "jesus-is-king-hoodie",
+  "title": "«Jesus ist König» Hoodie",
+  "type": "Kleidung",
+  "price": "CHF 29.90",
+  "images": 10,
+  "url": "https://northloom-ch.com/products/jesus-is-king-hoodie"
+ },
+ {
+  "handle": "cross-car-mirror-pendant",
+  "title": "Kreuz-Anhänger für den Autospiegel",
+  "type": "Accessoires",
+  "price": "CHF 11.90",
+  "images": 6,
+  "url": "https://northloom-ch.com/products/cross-car-mirror-pendant"
+ },
+ {
+  "handle": "psalm-91-angel-keychain",
+  "title": "Psalm 91 Engel-Schlüsselanhänger",
+  "type": "Accessoires",
+  "price": "CHF 10.90",
+  "images": 3,
+  "url": "https://northloom-ch.com/products/psalm-91-angel-keychain"
+ },
+ {
+  "handle": "cross-keychain",
+  "title": "Kreuz-Schlüsselanhänger",
+  "type": "Accessoires",
+  "price": "CHF 9.90",
+  "images": 8,
+  "url": "https://northloom-ch.com/products/cross-keychain"
+ },
+ {
+  "handle": "nativity-christmas-ornaments",
+  "title": "Krippen-Weihnachtsanhänger",
+  "type": "Weihnachten",
+  "price": "CHF 10.90",
+  "images": 10,
+  "url": "https://northloom-ch.com/products/nativity-christmas-ornaments"
+ },
+ {
+  "handle": "wooden-nativity-scene",
+  "title": "Holzkrippe",
+  "type": "Weihnachten",
+  "price": "CHF 17.90",
+  "images": 7,
+  "url": "https://northloom-ch.com/products/wooden-nativity-scene"
+ },
+ {
+  "handle": "bible-emergency-numbers-bookmarks",
+  "title": "Bibel-Notfallnummern Lesezeichen",
+  "type": "Bibelstudium",
+  "price": "CHF 15.90",
+  "images": 6,
+  "url": "https://northloom-ch.com/products/bible-emergency-numbers-bookmarks"
+ },
+ {
+  "handle": "brass-cross-bible-bookmark",
+  "title": "Messing-Lesezeichen mit Kreuz",
+  "type": "Bibelstudium",
+  "price": "CHF 12.90",
+  "images": 6,
+  "url": "https://northloom-ch.com/products/brass-cross-bible-bookmark"
+ },
+ {
+  "handle": "philippians-4-13-bookmark",
+  "title": "Philipper 4,13 Lesezeichen",
+  "type": "Bibelstudium",
+  "price": "CHF 10.90",
+  "images": 6,
+  "url": "https://northloom-ch.com/products/philippians-4-13-bookmark"
+ },
+ {
+  "handle": "magnetic-scripture-bookmarks",
+  "title": "Magnetische Bibelvers-Lesezeichen (48 Stk.)",
+  "type": "Bibelstudium",
+  "price": "CHF 15.90",
+  "images": 6,
+  "url": "https://northloom-ch.com/products/magnetic-scripture-bookmarks"
+ },
+ {
+  "handle": "12-piece-wooden-nativity-set",
+  "title": "12-teilige Holzkrippe",
+  "type": "Weihnachten",
+  "price": "CHF 13.90",
+  "images": 8,
+  "url": "https://northloom-ch.com/products/12-piece-wooden-nativity-set"
+ },
+ {
+  "handle": "praying-jesus-statue",
+  "title": "Statue des betenden Jesus",
+  "type": "Wohnen & Deko",
+  "price": "CHF 17.90",
+  "images": 8,
+  "url": "https://northloom-ch.com/products/praying-jesus-statue"
+ },
+ {
+  "handle": "holy-bible-book-stack-mug",
+  "title": "Bibelbücher-Stapel Tasse",
+  "type": "Geschenke",
+  "price": "CHF 37.90",
+  "images": 10,
+  "url": "https://northloom-ch.com/products/holy-bible-book-stack-mug"
+ },
+ {
+  "handle": "jesus-walks-with-me-mug",
+  "title": "«Jesus geht mit mir» Farbwechsel-Tasse",
+  "type": "Geschenke",
+  "price": "CHF 18.90",
+  "images": 6,
+  "url": "https://northloom-ch.com/products/jesus-walks-with-me-mug"
+ },
+ {
+  "handle": "jesus-is-king-t-shirt",
+  "title": "«Jesus ist König» T-Shirt",
+  "type": "Kleidung",
+  "price": "CHF 16.90",
+  "images": 7,
+  "url": "https://northloom-ch.com/products/jesus-is-king-t-shirt"
+ },
+ {
+  "handle": "small-wooden-table-cross",
+  "title": "Kleines Tischkreuz aus Holz",
+  "type": "Wohnen & Deko",
+  "price": "CHF 10.90",
+  "images": 6,
+  "url": "https://northloom-ch.com/products/small-wooden-table-cross"
+ },
+ {
+  "handle": "holy-family-tabletop-nativity",
+  "title": "Heilige Familie Tischkrippe",
+  "type": "Weihnachten",
+  "price": "CHF 15.90",
+  "images": 9,
+  "url": "https://northloom-ch.com/products/holy-family-tabletop-nativity"
+ },
+ {
+  "handle": "13-piece-wooden-nativity",
+  "title": "13-teilige Weihnachtskrippe aus Holz",
+  "type": "Weihnachten",
+  "price": "CHF 16.90",
+  "images": 8,
+  "url": "https://northloom-ch.com/products/13-piece-wooden-nativity"
+ },
+ {
+  "handle": "scripture-encouragement-cards",
+  "title": "Ermutigende Bibelvers-Karten (50)",
+  "type": "Gebet & Anbetung",
+  "price": "CHF 14.90",
+  "images": 6,
+  "url": "https://northloom-ch.com/products/scripture-encouragement-cards"
+ },
+ {
+  "handle": "bible-quiz-card-game",
+  "title": "Bibel-Quiz Kartenspiel",
+  "type": "Geschenke",
+  "price": "CHF 14.90",
+  "images": 6,
+  "url": "https://northloom-ch.com/products/bible-quiz-card-game"
+ },
+ {
+  "handle": "bible-verse-wall-art-print",
+  "title": "Bibelvers Wandbild",
+  "type": "Wohnen & Deko",
+  "price": "CHF 11.90",
+  "images": 6,
+  "url": "https://northloom-ch.com/products/bible-verse-wall-art-print"
+ },
+ {
+  "handle": "names-of-god-wall-art",
+  "title": "Namen Gottes Wandbild",
+  "type": "Wohnen & Deko",
+  "price": "CHF 16.90",
+  "images": 10,
+  "url": "https://northloom-ch.com/products/names-of-god-wall-art"
+ },
+ {
+  "handle": "bible-verse-wall-art-set-of-3",
+  "title": "Bibelvers Wandbilder – 3er-Set",
+  "type": "Wohnen & Deko",
+  "price": "CHF 11.90",
+  "images": 7,
+  "url": "https://northloom-ch.com/products/bible-verse-wall-art-set-of-3"
+ },
+ {
+  "handle": "vintage-wooden-wall-cross",
+  "title": "Vintage Wandkreuz aus Holz",
+  "type": "Wohnen & Deko",
+  "price": "CHF 12.90",
+  "images": 6,
+  "url": "https://northloom-ch.com/products/vintage-wooden-wall-cross"
+ },
+ {
+  "handle": "hand-carved-wooden-crucifix",
+  "title": "Handgeschnitztes Holzkruzifix",
+  "type": "Wohnen & Deko",
+  "price": "CHF 12.90",
+  "images": 6,
+  "url": "https://northloom-ch.com/products/hand-carved-wooden-crucifix"
+ },
+ {
+  "handle": "bible-study-guide-for-beginners",
+  "title": "Bibelstudium für Einsteiger",
+  "type": "Bibelstudium",
+  "price": "CHF 16.90",
+  "images": 6,
+  "url": "https://northloom-ch.com/products/bible-study-guide-for-beginners"
+ },
+ {
+  "handle": "book-by-book-bible-study-journal",
+  "title": "Bibelstudien-Journal Buch für Buch",
+  "type": "Bibelstudium",
+  "price": "CHF 15.90",
+  "images": 7,
+  "url": "https://northloom-ch.com/products/book-by-book-bible-study-journal"
+ },
+ {
+  "handle": "no-bleed-bible-highlighters",
+  "title": "Bibel-Textmarker ohne Durchdrücken (12 Farben)",
+  "type": "Bibelstudium",
+  "price": "CHF 11.90",
+  "images": 6,
+  "url": "https://northloom-ch.com/products/no-bleed-bible-highlighters"
+ },
+ {
+  "handle": "365-day-prayer-journal",
+  "title": "365-Tage Gebetstagebuch",
+  "type": "Gebet & Anbetung",
+  "price": "CHF 18.90",
+  "images": 8,
+  "url": "https://northloom-ch.com/products/365-day-prayer-journal"
+ },
+ {
+  "handle": "mens-daily-prayer-journal",
+  "title": "Tägliches Gebetstagebuch für Männer",
+  "type": "Gebet & Anbetung",
+  "price": "CHF 16.90",
+  "images": 7,
+  "url": "https://northloom-ch.com/products/mens-daily-prayer-journal"
+ },
+ {
+  "handle": "mustard-seed-faith-necklace",
+  "title": "Senfkorn-Glaubenskette",
+  "type": "Schmuck",
+  "price": "CHF 10.90",
+  "images": 7,
+  "url": "https://northloom-ch.com/products/mustard-seed-faith-necklace"
+ },
+ {
+  "handle": "bible-cover-with-handle",
+  "title": "Bibelhülle mit Griff",
+  "type": "Bibelstudium",
+  "price": "CHF 15.90",
+  "images": 10,
+  "url": "https://northloom-ch.com/products/bible-cover-with-handle"
+ },
+ {
+  "handle": "boho-bible-tabs",
+  "title": "Boho Bibel-Register (75)",
+  "type": "Bibelstudium",
+  "price": "CHF 11.90",
+  "images": 7,
+  "url": "https://northloom-ch.com/products/boho-bible-tabs"
+ },
+ {
+  "handle": "bible-verse-cross-ring",
+  "title": "Kreuzring mit Bibelvers",
+  "type": "Schmuck",
+  "price": "CHF 11.90",
+  "images": 6,
+  "url": "https://northloom-ch.com/products/bible-verse-cross-ring"
+ },
+ {
+  "handle": "faith-can-move-mountains-necklace",
+  "title": "«Glaube versetzt Berge» Halskette",
+  "type": "Schmuck",
+  "price": "CHF 10.90",
+  "images": 10,
+  "url": "https://northloom-ch.com/products/faith-can-move-mountains-necklace"
+ },
+ {
+  "handle": "bible-verses-in-a-jar",
+  "title": "Bibelverse im Glas",
+  "type": "Gebet & Anbetung",
+  "price": "CHF 19.90",
+  "images": 10,
+  "url": "https://northloom-ch.com/products/bible-verses-in-a-jar"
+ },
+ {
+  "handle": "glow-in-the-dark-cross-bracelet",
+  "title": "Leuchtendes Kreuz-Armband",
+  "type": "Schmuck",
+  "price": "CHF 12.90",
+  "images": 7,
+  "url": "https://northloom-ch.com/products/glow-in-the-dark-cross-bracelet"
+ },
+ {
+  "handle": "couple-cross-bracelets",
+  "title": "Partner-Kreuzarmbänder",
+  "type": "Schmuck",
+  "price": "CHF 10.90",
+  "images": 7,
+  "url": "https://northloom-ch.com/products/couple-cross-bracelets"
+ },
+ {
+  "handle": "story-of-jesus-bracelet",
+  "title": "Armband «Die Geschichte von Jesus»",
+  "type": "Schmuck",
+  "price": "CHF 12.90",
+  "images": 9,
+  "url": "https://northloom-ch.com/products/story-of-jesus-bracelet"
+ },
+ {
+  "handle": "classic-cross-necklace",
+  "title": "Klassische Kreuzkette",
+  "type": "Schmuck",
+  "price": "CHF 10.90",
+  "images": 7,
+  "url": "https://northloom-ch.com/products/classic-cross-necklace"
+ },
+ {
+  "handle": "dainty-gold-cross-necklace",
+  "title": "Zarte goldene Kreuzkette",
+  "type": "Schmuck",
+  "price": "CHF 11.90",
+  "images": 10,
+  "url": "https://northloom-ch.com/products/dainty-gold-cross-necklace"
+ },
+ {
+  "handle": "bible-verse-cross-bracelet",
+  "title": "Kreuz-Armband mit Bibelvers",
+  "type": "Schmuck",
+  "price": "CHF 10.90",
+  "images": 10,
+  "url": "https://northloom-ch.com/products/bible-verse-cross-bracelet"
+ },
+ {
+  "handle": "bible-verse-stickers",
+  "title": "Bibelvers-Sticker (100)",
+  "type": "Bibelstudium",
+  "price": "CHF 10.90",
+  "images": 7,
+  "url": "https://northloom-ch.com/products/bible-verse-stickers"
+ }
+]
