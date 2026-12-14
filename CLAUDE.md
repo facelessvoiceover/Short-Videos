@@ -1,4 +1,10 @@
-# ShortFactory
+# ShortFactory → Northloom (since 14 Dec 2026)
+
+**The horror project is retired.** The owner turned all short videos into faith ads for the shop
+Northloom (northloom-ch.com). Everything current is in `northloom/`: `PRODUCER.md` (runbook and rules),
+`render_ad.py` (the approved template), `plan.csv` (what posts when), `QUEUE.md` (posting queue).
+The horror instructions below are kept for reference only; do not make horror videos.
+
 
 60-90 s vertical horror shorts (YouTube Shorts / TikTok / Reels): comic-style, 1-3 part
 stories with one recurring character, one upload-ready MP4 per part. Everything is posted
