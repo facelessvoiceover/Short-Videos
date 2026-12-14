@@ -17,3 +17,14 @@
   no shading crosshatch, no text, no letters, no frame, wide 16:9 landscape composition." (gpt-image-2.5-sunburst)
 - Cost measured 14 Dec 2026: speech ≈ 7.5 credits per second of narration; image 95 (MCP discount) / 190 (full).
   Episode ≈ 4,400 credits with discount, ≈ 6,100 without.
+
+## Publishing (owner, 14 Dec 2026)
+- Sundays always prioritise the long episode: the one free Windsor YouTube upload of a Sunday goes to the episode
+  (the poster skips Shorts on YouTube on Sundays). Episode upload Sunday 16:00. Possibly also Wednesdays (owner asked
+  about the cost; not decided yet).
+- Instagram: besides Reels, image/carousel posts made of stills from the episode (3–5 frames, 1080x1350, a small line
+  "Ganze Folge auf YouTube – Link in Bio"), posted the day after the episode. Caption points to the YouTube channel
+  (@northloom-ch). TikTok photo posts are not possible through Windsor: from time to time manually (push reminder).
+- Profiles: YouTube description and links updated 14 Dec 2026 (series explains the Bible and life, shop only as a
+  footnote). Instagram and TikTok bios still to update (Chrome "Browser 1" was not logged in).
+- Desktop: only the long episodes are copied to C:\Users\sandr\Desktop\Nortloom Videos (task "Northloom Desktop-Ablage").
