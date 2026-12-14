@@ -22,9 +22,11 @@
 - Sundays always prioritise the long episode: the one free Windsor YouTube upload of a Sunday goes to the episode
   (the poster skips Shorts on YouTube on Sundays). Episode upload Sunday 16:00. Possibly also Wednesdays (owner asked
   about the cost; not decided yet).
-- Instagram: besides Reels, image/carousel posts made of stills from the episode (3–5 frames, 1080x1350, a small line
-  "Ganze Folge auf YouTube – Link in Bio"), posted the day after the episode. Caption points to the YouTube channel
-  (@northloom-ch). TikTok photo posts are not possible through Windsor: from time to time manually (push reminder).
+- Teaser clips (owner correction 14 Dec 2026: NOT photo posts): for every episode a short vertical clip cut from the
+  episode, preferably the LAST section (30–60 s), 1080x1920: the 16:9 drawing centred on warm paper, a small line
+  "Ganze Folge auf YouTube · @northloom-ch". Posted as Instagram Reel and TikTok (TikTok manual while Windsor's URL
+  check refuses our host) the day after the episode. Caption: 1–2 sentences about the passage / what the episode
+  explains, then "Ganze Folge auf YouTube: @northloom-ch (Link im Profil)", 3–5 hashtags.
 - Profiles: YouTube description and links updated 14 Dec 2026 (series explains the Bible and life, shop only as a
-  footnote). Instagram and TikTok bios still to update (Chrome "Browser 1" was not logged in).
+  footnote). Instagram bio updated 14 Dec 2026 (mentions YouTube @northloom-ch); the website/link field can only be set in the app. TikTok bio still open (CAPTCHA / login in Chrome).
 - Desktop: only the long episodes are copied to C:\Users\sandr\Desktop\Nortloom Videos (task "Northloom Desktop-Ablage").
