@@ -19,14 +19,19 @@
   Episode ≈ 4,400 credits with discount, ≈ 6,100 without.
 
 ## Publishing (owner, 14 Dec 2026)
-- Sundays always prioritise the long episode: the one free Windsor YouTube upload of a Sunday goes to the episode
-  (the poster skips Shorts on YouTube on Sundays). Episode upload Sunday 16:00. Possibly also Wednesdays (owner asked
-  about the cost; not decided yet).
+- Episodes appear every WEDNESDAY and SUNDAY (owner, 14 Dec 2026), upload 16:00 Swiss time. Those days the one free
+  Windsor YouTube upload goes to the episode. All other days: only shop ads, as Instagram Reels only.
+  Order and dates: plan_year1.json (Folge 1 published 14 Dec 2026 as an exception:
+  https://www.youtube.com/watch?v=WX4WrHmEqMo). Each episode lives in northloom/longform/J1Fnn/ (mp4, thumb.jpg,
+  teaser.mp4, teaser.txt, youtube.txt, episode.json). Custom thumbnails need a verified YouTube channel (phone
+  verification by the owner at youtube.com/verify); until then YouTube picks a frame.
 - Teaser clips (owner correction 14 Dec 2026: NOT photo posts): for every episode a short vertical clip cut from the
   episode, preferably the LAST section (30–60 s), 1080x1920: the 16:9 drawing centred on warm paper, a small line
-  "Ganze Folge auf YouTube · @northloom-ch". Posted as Instagram Reel and TikTok (TikTok manual while Windsor's URL
-  check refuses our host) the day after the episode. Caption: 1–2 sentences about the passage / what the episode
+  "Ganze Folge auf YouTube · @northloom-ch". Posted as Instagram Reel and TikTok the day after the episode; log every teaser in TEASERS.md.
+  TikTok: Windsor refuses every URL of ours (support ref 72757602); posting works in TikTok Studio in the owner's Chrome
+  (Claude in Chrome file_upload of the teaser copied to /home/claude, then caption, then Veröffentlichen), only in a
+  session that has Chrome. Caption: 1–2 sentences about the passage / what the episode
   explains, then "Ganze Folge auf YouTube: @northloom-ch (Link im Profil)", 3–5 hashtags.
 - Profiles: YouTube description and links updated 14 Dec 2026 (series explains the Bible and life, shop only as a
-  footnote). Instagram bio updated 14 Dec 2026 (mentions YouTube @northloom-ch); the website/link field can only be set in the app. TikTok bio still open (CAPTCHA / login in Chrome).
+  footnote). Instagram bio updated 14 Dec 2026 (mentions YouTube @northloom-ch); the website/link field can only be set in the app. TikTok bio still open: saving the bio asks for a slider CAPTCHA (owner must do it).
 - Desktop: only the long episodes are copied to C:\Users\sandr\Desktop\Nortloom Videos (task "Northloom Desktop-Ablage").
