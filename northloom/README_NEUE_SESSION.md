@@ -234,7 +234,7 @@ Produkt-Link auf TikTok: TikTok Shop gibt es in der Schweiz nicht; Links im Text
 ## 12. Kosten & Stand (15.12.2026, 11:40)
 
 - **ElevenLabs: 102'490 Credits übrig** (18'747 von 121'237 verbraucht), Erneuerung **Do 14.01.2027, 14:38**. Heute verbraucht: 1'887 für 5 Werbe-Videos.
-- Bedarf bis zur Erneuerung grob: ~22 Werbe-Videos × ~400 + ~9 Folgen × ~6'100 ≈ 64'000 → reicht.
+- Bedarf bis zur Erneuerung (16.12.–14.01.): 25 Werbe-Videos × ~400 + 10 Folgen (inkl. Spezial Weihnachten) × ~6'100 ≈ 71'000 → reicht (≈ 31'000 Reserve).
 - Werbeplan `plan.csv` endet am **31.01.2027** → vorher (Mitte Januar) neuen Plan erstellen (gleiches Format; Producer meldet sich, wenn er leer läuft).
 - Bisher gepostet: nl001 «Dir ist vergeben» (IG, FB, TikTok), nl002, nl007, nl008, nl011, nl016 (je IG, FB, TikTok, 15.12.); Folge 1 (YouTube, IG-Karussell, TikTok).
 
