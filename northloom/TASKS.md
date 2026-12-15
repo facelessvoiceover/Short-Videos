@@ -9,7 +9,7 @@ unten neu anlegen (gleicher Name, gleicher Zeitplan, gleiche Konnektoren, Text 1
 |---|---|---|---|---|
 | Northloom producer | trig_01CYVG9F3DMeZsERRn21o4kN | täglich 05:11 (`CRON_TZ=Europe/Zurich 11 5 * * *`) | claude-sonnet-5-5 | Graphify, Claude_Docs, Cloudflare, Windsor, ElevenLabs, Claude_Code_Remote |
 | Northloom poster | trig_01E9ZVbB2woigYNcw8m3CqNd | täglich 07:07 und 19:07 (`7 7,19 * * *`) | claude-sonnet-5-5 | wie Producer |
-| Northloom Serie – Folge Mi+So | trig_014Sf9PhCPcQViX4B2Dxxzo5 | Mi + So 10:47 (`47 10 * * 0,3`) | claude-opus-5-5 | Shopify, Graphify, Claude_Docs, Cloudflare, Windsor, Firecrawl, ElevenLabs, Claude_Code_Remote, Context7, Apify |
+| Northloom Serie – Folge Mi+So | trig_014Sf9PhCPcQViX4B2Dxxzo5 | täglich 10:47 (`47 10 * * *`), endet still an Tagen ohne Folge laut plan_year1.json | claude-opus-5-5 | Shopify, Graphify, Claude_Docs, Cloudflare, Windsor, Firecrawl, ElevenLabs, Claude_Code_Remote, Context7, Apify |
 | Northloom Desktop-Ablage | trig_01EGbANjEDZA3qFtcXaozHAm | täglich 07:41 (`41 7 * * *`), braucht den PC (Ordner `C:\Users\sandr\Desktop\Nortloom Videos`) | claude-opus-5-5 | wie Serie |
 | Daily credits and performance report | trig_01UJyTA4jvrLDbYXJJQ5GKWF | täglich 08:07 (`7 8 * * *`) | claude-sonnet-5-5 | wie Producer |
 
@@ -22,7 +22,7 @@ Wer macht was:
   Mi + So: nichts (Serien-Tage).
 - **Poster** (07:07/19:07): postet `QUEUE.md` (Werbung → Instagram-Reel + Facebook-Reel) und `TEASERS.md` (Serien-Ausschnitt →
   Instagram-Karussell + Facebook-Reel; TikTok versucht → «manual»), kommentiert am Folgetag abends die Quiz-Auflösung.
-- **Serie** (Mi + So 10:47): produziert die YouTube-Folge, lädt sie für 16:00 hoch, setzt Thumbnail, stellt den Ausschnitt
+- **Serie** (täglich 10:47, Folgen Mi + So + Spezial-Tage): produziert die YouTube-Folge, lädt sie für 16:00 hoch, setzt Thumbnail, stellt den Ausschnitt
   für 19:07 in `TEASERS.md`.
 - **Desktop-Ablage** (07:41): kopiert neue lange Folgen auf den PC.
 - **Report** (08:07): Credits, Warteschlange, Zahlen der letzten 7 Tage.
@@ -80,7 +80,9 @@ OWNER RULES (14/15 Dec 2026): the shop ads (QUEUE.md) go to Instagram as Reels a
 COMMIT (steps 5 and 7): in /home/claude/short-videos run git fetch origin, git checkout -B nl-queue origin/main, edit only northloom/QUEUE.md and northloom/longform/TEASERS.md after the checkout, commit with a message that ends in the line "Co-Authored-By: Claude <noreply@anthropic.com>", git push --force origin nl-queue, open a PR with gh api repos/facelessvoiceover/Short-Videos/pulls -f title=... -f head=nl-queue -f base=main (REST only; gh pr create and GraphQL are blocked) and merge it with gh api -X PUT repos/facelessvoiceover/Short-Videos/pulls/<n>/merge -f merge_method=merge. Branch deletion is blocked; leave the branch.
 ```
 
-## 3. Northloom Serie – Folge Mi+So
+## 3. Northloom Serie – Folge Mi+So (seit 15.12.2026 täglich 10:47)
+
+Der aktuelle Volltext ist in der Aufgabe selbst gespeichert (`list_triggers`); gegenüber der früheren Fassung: Satz 1 «(täglich 10:47; Folgen gibt es mittwochs, sonntags und an den Spezial-Tagen laut Plan)»; Schritt 1 liest zuerst plan_year1.json und endet an Tagen ohne Folge **still**; Schritt 3 Zusatz «(Spezialfolgen: Hintergrund des Feiertags, Bibelzitate nur aus der genannten Stelle)»; Ordner J1F<NN> (Folge) / J1S<NN> (Spezial), in TEASERS.md episode = Ordnername. Sonst identisch mit dem Text unten.
 
 ```
 Du produzierst die nächste Folge der langen YouTube-Serie «Die Geschichte von Jesus» für den Shop Northloom (Besitzer: Sandro Dias Bravo; mit ihm Deutsch sprechen). Dieser Task läuft bereits nach Zeitplan (jeden Mittwoch und Sonntag, 10:47); erstelle oder biete keine weiteren geplanten Tasks an. Der Besitzer hat diese Produktion freigegeben: Credits dürfen dafür ausgegeben werden, aber nichts bezahlen. In Post-Texten nie ein @-Handle schreiben (auf Instagram führt «@northloom-ch» zu einem fremden Konto).
@@ -99,15 +101,6 @@ Du produzierst die nächste Folge der langen YouTube-Serie «Die Geschichte von 
 9. In plan_year1.json Status auf «veröffentlicht <Datum> <YouTube-URL>» setzen, committen. Desktop-Ablage macht der Task «Northloom Desktop-Ablage».
 10. Am Ende per SendUserMessage: Titel, YouTube-Link, Veröffentlichungszeit, ob das Thumbnail gesetzt ist, verbrauchte und übrige ElevenLabs-Credits und wie viele Folgen damit noch möglich sind (~6100 je Folge), Probleme.
 ```
-
-## 3b. Geplante Änderung der Serie (noch NICHT aktiv, braucht das Ja des Besitzers)
-
-Zeitplan auf `CRON_TZ=Europe/Zurich 47 10 * * *` (täglich) umstellen, damit Spezialfolgen an anderen Wochentagen
-(Weihnachten Do 24.12.2026 usw.) laufen, und im Text oben ändern:
-- Satz 1: «(täglich 10:47; Folgen gibt es mittwochs, sonntags und an den Spezial-Tagen laut Plan)» statt «(jeden Mittwoch und Sonntag, 10:47)».
-- Schritt 1: zuerst plan_year1.json lesen; «Gibt es heute keine: sofort still beenden, ohne Nachricht.» statt der SendUserMessage-Notiz; erst danach SERIES.md lesen.
-- Schritt 3: Zusatz «(Spezialfolgen: Hintergrund des Feiertags, Bibelzitate nur aus der genannten Stelle)».
-- Schritte 5, 6, 8: Ordnername J1F<NN> für Folge NN, J1S<NN> für Spezial NN; in TEASERS.md episode = Ordnername.
 
 ## 4. Northloom Desktop-Ablage (braucht den PC, Ordner freigegeben: C:\Users\sandr\Desktop\Nortloom Videos)
 
