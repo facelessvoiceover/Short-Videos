@@ -35,7 +35,7 @@
   TikTok: Windsor refuses every URL of ours (support ref 72757602); posting works in TikTok Studio in the owner's Chrome
   (Claude in Chrome file_upload of the teaser copied to /home/claude, then caption, then Veröffentlichen), only in a
   session that has Chrome. Caption: 1–2 sentences about the passage / what the episode
-  explains, then "Ganze Folge auf YouTube: @northloom-ch (Link im Profil)", 3–5 hashtags.
+  explains, then "Ganze Folge auf YouTube: Kanal «Northloom» (Link im Profil)", 3–5 hashtags. Never write "@northloom-ch" (or any @handle) in captions: on Instagram it links to a stranger's account (owner, 15 Dec 2026).
 - Profiles: YouTube description and links updated 14 Dec 2026 (series explains the Bible and life, shop only as a
   footnote). Instagram bio updated 14 Dec 2026 (mentions YouTube @northloom-ch); the website/link field can only be set in the app. TikTok bio still open: saving the bio asks for a slider CAPTCHA (owner must do it).
 - Desktop: only the long episodes are copied to C:\Users\sandr\Desktop\Nortloom Videos (task "Northloom Desktop-Ablage").

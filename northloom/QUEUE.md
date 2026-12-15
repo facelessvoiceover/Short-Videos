@@ -14,4 +14,4 @@ One row per video. Title, description and quiz answer come from `northloom/posts
 
 | slot | id | title | link | IG | FB | YT | TT | ANS |
 |---|---|---|---|---|---|---|---|---|
-| 2026-12-15 07:00 | nl001 | Dir ist vergeben | https://cdn.jsdelivr.net/gh/facelessvoiceover/Short-Videos@81a1321e93a3d6f5a6414d7d218c5de4dbcb1588/media/nl001.mp4 | posted 17914265115605475 | queued | skipped (nur Instagram) | skipped (nur Instagram) | queued |
+| 2026-12-15 07:00 | nl001 | Dir ist vergeben | https://cdn.jsdelivr.net/gh/facelessvoiceover/Short-Videos@81a1321e93a3d6f5a6414d7d218c5de4dbcb1588/media/nl001.mp4 | posted 17914265115605475 | claimed 2026-12-15 | skipped (nur Instagram) | claimed 2026-12-15 | queued |
