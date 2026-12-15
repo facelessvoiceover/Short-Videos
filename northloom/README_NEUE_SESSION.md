@@ -61,7 +61,7 @@ Werkzeuge, die gebraucht werden (Konnektoren): **Shopify**, **Windsor.ai for Soc
 | Werbe-Video (täglich, nicht Mi/So) | **Reel** (auto 07:07) | **Reel**, klickbarer Produkt-Link (auto 07:07) | wöchentlich von Hand (Montag) | **nein** |
 | Lange Serien-Folge (Mi + So) | – | – | – | **ja**, 16:00 (auto) |
 | Ausschnitt der Folge | **Karussell-Beitrag** (post.mp4 + post_card.jpg), **nie Reel** (auto 19:07) | **Reel** mit YouTube-Link (auto 19:07) | von Hand (Montag, oder sofort wenn Chrome da) | – |
-| Quiz-Auflösung | Kommentar unter dem Reel am Folgeabend (auto) | – | – | – |
+| Quiz-Auflösung | **im nächsten Werbe-Video** (Karte + Stimme vor dem neuen Quiz); zusätzlich Kommentar unter dem Reel am Folgeabend (auto) | – | – | – |
 
 ---
 
@@ -162,12 +162,12 @@ Kosten zuerst nennen und Freigabe holen (ca. **350–450 Credits pro Video**; Cr
 2. **Produkt prüfen:** Shopify `productByIdentifier(identifier:{handle:"<handle>"})` → aktiv? Preis = plan.csv?
 3. **Vers holen:** `python3 northloom/bible/bible.py "<Stelle>"`. **Achtung Zählung:** bible.py zählt manche Kapitel englisch (z. B. «Jesaja 9,5» liefert Luthers 9,4; Luthers 9,5 = `Jesaja 9,6`; «Psalm 5,4» liefert Luthers 5,5, Luthers 5,4 = `Psalm 5,3`). Text gegen die Luther-Stelle prüfen, im Video **Luther-Zählung** nennen. ß → ss. Höchstens ~30 Wörter, Kürzung nur am Satzende.
 4. **Skript** (70–95 Wörter) nach PRODUCER.md: hook (Frage ≤ 8 Wörter) · 2× sub · verse (+ gesprochene Stelle) · product · grace · «Gott segne dich.» Mit Regie-Tags `[softly, with compassion]`, `[warmly]`, `[reverently, slowly]`, `[hopeful]`, `[gently]`. Quiz-Take: `[warmly, inviting] Und jetzt du: <Frage> [pause] A – … B – … C – … [smiling] Schreib deine Antwort in die Kommentare!`
-5. **Stimme:** pro Video `creative_create_flow`, dann 2× `creative_generate_speech` (Haupttext, Quiz) mit `voice_id tmYF5Z1Yc5mCe9XaxNwf`, `model_id eleven_v4`, `generations_count 1`. Nach ~25 s `creative_get_generations`, `preview_url` mit curl laden (`vo.mp3`, `quiz.mp3`). Kosten am 15.12.: Haupttext 254–307, Quiz 79–104.
-6. **Bilder wählen:** Kontaktbogen der Produktbilder bauen und ansehen; img1 = Packshot, img2 = im Gebrauch. Fremdsprachige Werbetexte/Gesichter wegschneiden (`crop` = Pixelbox im gespeicherten Bild).
-7. **Spec** `spec.json` wie `northloom/test/spec.json` (Bildpfade **absolut**, Pfade sonst relativ zum Spec-Ordner).
+5. **Stimme:** pro Video `creative_create_flow`, dann `creative_generate_speech` für Haupttext, Quiz und – wenn es ein früheres Video gibt – die **Auflösung des letzten Quiz** (`[warmly] Die Auflösung vom letzten Quiz: <Frage> [pause] Richtig ist <B> – <Antwort>!`, ~40–60 Credits) mit `voice_id tmYF5Z1Yc5mCe9XaxNwf`, `model_id eleven_v4`, `generations_count 1`. Nach ~25 s `creative_get_generations`, `preview_url` mit curl laden (`vo.mp3`, `quiz.mp3`). Kosten am 15.12.: Haupttext 254–307, Quiz 79–104.
+6. **Bilder wählen:** Kontaktbogen der Produktbilder bauen und ansehen; img1 = Packshot, img2 = zweite Ansicht des Produkts (Produkt gross und vollständig, keine Hände/Gesichter). **Seit 15.12.2026 stellt `render_ad.py` das Produkt automatisch frei** (rembg, kostenlos, lokal; vorher `pip install --break-system-packages -q "rembg[cpu]"`) und setzt es auf eine dunkle, warme Karte passend zum Kerzen-Hintergrund – keine Autos, Landschaften, Räume. `"cutout": false` nur, wenn ein Bild ohne Hintergrund keinen Sinn ergibt. `crop` = Pixelbox im gespeicherten Bild.
+7. **Spec** `spec.json` wie `northloom/test/spec.json` (Bildpfade **absolut**, Pfade sonst relativ zum Spec-Ordner), dazu `"answer_vo": "answer.mp3", "answer": {"q": "<Frage des letzten Videos>", "letter": "B", "a": "<Antwort>"}`. Das Video zeigt dann nach dem Produkt die Karte «Auflösung vom letzten Quiz» und danach das neue Quiz (Wunsch des Besitzers, 15.12.2026).
 8. **Standbilder:** `python3 northloom/render_ad.py <spec> <ordner> --stills 2,9,15,22,28,34,40` – ansehen (Text lesbar, nichts überlappt, Quiz komplett). **Nicht mehrere Renders parallel** (Speicher reicht nicht; Prozesse werden beendet).
 9. **Video:** `python3 northloom/render_ad.py <spec> <id>.mp4`; ffprobe: 1080x1920, 35–70 s, Ton, ≤ 18.5 MB.
-10. **Post-Text** `northloom/posts/<id>.txt` exakt nach PRODUCER.md (mit «Auflösung vom letzten Video/von gestern: …», «<Produkt> findest du über den Link im Profil.», «👉 northloom-ch.com/products/<handle>», Hashtags inkl. `#Werbung`).
+10. **Post-Text** `northloom/posts/<id>.txt` exakt nach PRODUCER.md (**ohne** Auflösungs-Zeile – die Auflösung ist im Video; mit «<Produkt> findest du über den Link im Profil.», «👉 northloom-ch.com/products/<handle>», Hashtags inkl. `#Werbung`).
 11. **Hosting:** `media/<id>.mp4` + post.txt committen, SHA notieren, dann QUEUE-Zeile mit jsDelivr-Link auf diesen SHA; PR mergen; `curl -sI` → 200 + `video/mp4`.
 12. **Posten** (wenn sofort gewünscht; QUEUE-Zellen vorher auf `claimed <Datum>`):
     - Instagram: `instagram_create_video_post` (account 17841453736579788, caption = TITLE + Leerzeile + DESCRIPTION, `share_to_feed true`, `is_ai_generated true`).
@@ -233,6 +233,7 @@ Produkt-Link auf TikTok: TikTok Shop gibt es in der Schweiz nicht; Links im Text
 
 ## 12. Kosten & Stand (15.12.2026, 11:40)
 
+- Kosten pro Werbe-Video ab 16.12.: ~400–450 Credits (3 Aufnahmen). Pro Folge ~6'100 (ohne Rabatt).
 - **ElevenLabs: 102'490 Credits übrig** (18'747 von 121'237 verbraucht), Erneuerung **Do 14.01.2027, 14:38**. Heute verbraucht: 1'887 für 5 Werbe-Videos.
 - Bedarf bis zur Erneuerung (16.12.–14.01.): 25 Werbe-Videos × ~400 + 10 Folgen (inkl. Spezial Weihnachten) × ~6'100 ≈ 71'000 → reicht (≈ 31'000 Reserve).
 - Werbeplan `plan.csv` endet am **31.01.2027** → vorher (Mitte Januar) neuen Plan erstellen (gleiches Format; Producer meldet sich, wenn er leer läuft).
