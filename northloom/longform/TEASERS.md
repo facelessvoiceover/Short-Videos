@@ -6,4 +6,4 @@ TikTok: Windsor refuses our URLs; post manually in TikTok Studio (see SERIES.md)
 
 | date | episode | title | youtube | link | IG | TT |
 |---|---|---|---|---|---|---|
-| 2026-12-14 | J1F01 | Am Anfang (1. Mose 1,1–5) | https://www.youtube.com/watch?v=WX4WrHmEqMo | https://raw.githubusercontent.com/facelessvoiceover/Short-Videos/main/northloom/longform/J1F01/teaser.mp4 | posted 17995706940075730 | posted (TikTok Studio) |
+| 2026-12-14 | J1F01 | Am Anfang (1. Mose 1,1–5) | https://www.youtube.com/watch?v=WX4WrHmEqMo | https://raw.githubusercontent.com/facelessvoiceover/Short-Videos/main/northloom/longform/J1F01/teaser.mp4 | posted 18174588958470627 (Beitrag; früher Reel 17995706940075730) | posted (TikTok Studio) |
