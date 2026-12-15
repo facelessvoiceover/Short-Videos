@@ -40,7 +40,7 @@ Werkzeuge, die gebraucht werden (Konnektoren): **Shopify**, **Windsor.ai for Soc
 - **Bestellungen** (DSers/AliExpress) bestätigt der Besitzer selbst – nie automatisch bestellen.
 - Nie Karten-, Bank- oder Passwortdaten eingeben; CAPTCHAs löst der Besitzer. Anmeldungen (Facebook, Windsor, Google) macht er selbst.
 - Ist er unterwegs: **Freigaben im Chat erfragen** (nicht über Desktop-Dialoge).
-- Browser: **Claude in Chrome, Browser 1** (`deviceId 86cc7431-beff-4323-98f8-bedd9f68e422`, sein Chrome). Browser 2 (`976b0014-af16-435e-b647-d52a4d7d66d1`) ist die Claude-Desktop-App – nur wenn er es sagt.
+- Browser: **Claude in Chrome**. Seit 15.12.2026 abends ist sein angemeldeter Chrome `deviceId 976b0014-af16-435e-b647-d52a4d7d66d1` (überall eingeloggt: Facebook/Meta, Instagram, TikTok Studio, YouTube Studio, Shopify-Admin). Der frühere `86cc7431-…` meldet sich nicht mehr. Die Namen «Browser 1/2» wechseln – immer `list_connected_browsers` prüfen und den nehmen, der eingeloggt ist.
 
 **Credits**
 - Vor allem, was ElevenLabs-Credits kostet und nicht schon freigegeben ist (z. B. Extra-Videos), **zuerst fragen**: Kosten, Credits danach, wie viele Videos derselben Art das noch erlaubt. Freigegeben sind: der tägliche Producer (~350–450/Video) und die Serie (~4'400–6'100/Folge).
@@ -247,7 +247,7 @@ Produkt-Link auf TikTok: TikTok Shop gibt es in der Schweiz nicht; Links im Text
 ### A. Muss der Besitzer selbst machen
 | # | Was | Wie / wo | Frist |
 |---|---|---|---|
-| A1 | **Instagram-Shop verknüpfen** (bisher «unerwarteter Fehler») | Facebook-App als Seite «Northloom Shop» → Einstellungen → Verknüpfte Konten → Instagram; oder Meta Business Suite → «Verknüpfe ein Instagram-Profil»; danach Shopify → Facebook & Instagram → Kachel «Instagram-Shop» → «Einrichtung starten» (Abschnitt 11). Erinnerung 15.12. 19:00 gesetzt | so bald wie möglich |
+| A1 | ~~Instagram-Shop verknüpfen~~ – **erledigt 15.12.2026 20:40**: @northloom.ch mit Seite «Northloom Shop» verknüpft, Shopify «Facebook & Instagram»: Facebook-Shop **und** Instagram-Shop **Aktiv**, 85 Produkte genehmigt | Facebook-App als Seite «Northloom Shop» → Einstellungen → Verknüpfte Konten → Instagram; oder Meta Business Suite → «Verknüpfe ein Instagram-Profil»; danach Shopify → Facebook & Instagram → Kachel «Instagram-Shop» → «Einrichtung starten» (Abschnitt 11). Erinnerung 15.12. 19:00 gesetzt | so bald wie möglich |
 | A2 | **TWINT** im Checkout aktivieren | Shopify-Admin → Einstellungen → Zahlungen → Shopify Payments → Zahlungsmethoden | bald (viele Schweizer Käufer zahlen so) |
 | A3 | **TikTok verifiziertes Unternehmenskonto** (für klickbaren Shop-Link im Profil) | TikTok-App → Konto → Zu Unternehmenskonto wechseln → Unternehmen registrieren; danach northloom-ch.com im Profil eintragen. Bio war im Web wegen CAPTCHA nicht änderbar | offen |
 | A4 | **TikTok-Text von Folge 1** enthält noch «@northloom-ch» | TikTok Studio → Beiträge → Folge 1 → Beschreibung ändern (oder in der Montags-Sitzung mit Claude) | Montag 21.12. |
@@ -259,8 +259,8 @@ Produkt-Link auf TikTok: TikTok Shop gibt es in der Schweiz nicht; Links im Text
 ### B. Wartet auf andere (Meta)
 | # | Was | Stand |
 |---|---|---|
-| B1 | **Facebook-Shop** | eingereicht über Shopify «Facebook & Instagram», Meta prüft (bis zu einigen Wochen) |
-| B2 | **Produkte in Instagram-Reels markieren** | erst nach A1 + Meta-Freigabe; geht nur in der App/im Browser, nicht über Windsor |
+| B1 | ~~Facebook-Shop~~ | **Aktiv** seit 15.12.2026 |
+| B2 | **Produkte in Instagram-Reels markieren** | jetzt möglich (Instagram-Shop aktiv); geht nur in der Instagram-App, nicht über Windsor |
 
 ### C. Macht Claude (in einer Session, mit Frist)
 | # | Was | Frist |
