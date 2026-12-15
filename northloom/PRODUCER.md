@@ -1,9 +1,10 @@
 # Northloom producer runbook (since 14 Dec 2026)
 
-The horror ShortFactory is retired. This folder makes the Northloom faith ads for the shop
+This folder makes the Northloom faith ads for the shop
 northloom-ch.com. Owner-approved template: video 1 «Dir ist vergeben» (`posts/nl001.txt`,
 `test/spec.json`). Talk to the owner in German. Videos, post texts and scripts are German
-(Swiss spelling: "ss", never "ß").
+(Swiss spelling: "ss", never "ß"). Free self-check before and after any code change: `python3 northloom/check.py`.
+Every ad Reel gets the cover `assets/reel_cover.jpg` (cross + candle) on Instagram (poster: `cover_url`) and TikTok (Monday session).
 
 ## What one video is
 
