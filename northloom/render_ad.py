@@ -231,7 +231,7 @@ def build(spec, out, stills=None):
     if ad:
         subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', spec['answer_vo'], '-i', spec['quiz_vo'], '-filter_complex',
                         '[0:a]aresample=44100,aformat=channel_layouts=mono[x];[1:a]aresample=44100,aformat=channel_layouts=mono[q];'
-                        f'aevalsrc=0:d=0.5:s=44100[g];[x][g][q]concat=n=3:v=0:a=1[o]',
+                        'aevalsrc=0:d=0.5:s=44100[g];[x][g][q]concat=n=3:v=0:a=1[o]',
                         '-map', '[o]', quiz_in], check=True)
     else:
         quiz_in = spec['quiz_vo']
@@ -248,7 +248,6 @@ def build(spec, out, stills=None):
     T_SLOW = 5.0
     T_VERSE = max(role_start('verse') - 0.3, 6.0)
     T_CARD1 = role_start('product') - 0.2
-    prod_idx = [i for i, l in enumerate(lines) if l['role'] in ('product', 'grace')]
     T_QUIZ = A0 - 0.25
     p2 = [i for i, l in enumerate(lines) if l['role'] == 'product']
     T_CARD2 = A(lt[p2[1]][0]) - 0.2 if len(p2) > 1 else (T_CARD1 + T_QUIZ) / 2

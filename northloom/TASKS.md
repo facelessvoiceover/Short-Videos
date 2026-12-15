@@ -1,4 +1,4 @@
-# Northloom – geplante Aufgaben (Stand 15.12.2026, 11:40)
+# Northloom – geplante Aufgaben (Stand 15.12.2026, 21:30)
 
 Die Aufgaben laufen in Anthropics Cloud, unabhängig von jeder Chat-Session. Eine neue Session muss sie NICHT neu
 anlegen: zuerst `list_triggers` aufrufen und vergleichen. Nur wenn eine fehlt, mit `create_trigger` aus dem Text
@@ -12,10 +12,11 @@ unten neu anlegen (gleicher Name, gleicher Zeitplan, gleiche Konnektoren, Text 1
 | Northloom Serie – Folge Mi+Sa+So | trig_014Sf9PhCPcQViX4B2Dxxzo5 | täglich 10:47 (`47 10 * * *`), Folge an Mi/Sa/So + Spezial-Tagen laut plan_year1.json, sonst still | claude-opus-5-5 | Shopify, Graphify, Claude_Docs, Cloudflare, Windsor, Firecrawl, ElevenLabs, Claude_Code_Remote, Context7, Apify |
 | Northloom Desktop-Ablage | trig_01EGbANjEDZA3qFtcXaozHAm | täglich 07:41 (`41 7 * * *`), braucht den PC (Ordner `C:\Users\sandr\Desktop\Nortloom Videos`) | claude-opus-5-5 | wie Serie |
 | Daily credits and performance report | trig_01UJyTA4jvrLDbYXJJQ5GKWF | täglich 08:07 (`7 8 * * *`) | claude-sonnet-5-5 | wie Producer |
+| Northloom Montags-Recherche | trig_017Vfwqw2mapFEuZavc7AXW7 | Montag 17:43 (`CRON_TZ=Europe/Zurich 43 17 * * 1`) | claude-opus-5-5 | wie Serie |
 
 Alle mit Push-Benachrichtigung (ausser Desktop-Ablage), Freigabe-Modus «auto».
-Einmalige Erinnerung «Erinnerung Instagram-Shop verknüpfen» (trig_01GFmTVtGUpXtq1z3wggWys8) feuert am 15.12.2026 19:00
-in die damalige Chat-Session und löscht sich danach selbst; sie muss nicht neu angelegt werden.
+Einmal-Erinnerungen (feuern in die Chat-Session, die sie angelegt hat, und erledigen sich danach selbst):
+«Erinnerung Meta-App Produkt-Markierung» (trig_01UfjBvc9puteowawEKM7T1d) am Mo 21.12.2026 19:25.
 
 Wer macht was:
 - **Producer** (05:11): macht jeden Tag die Werbe-Videos des Tages aus `plan.csv` (Zeilen mit Status «geplant»; an manchen Wochenendtagen 2), stellt sie in `QUEUE.md`.
@@ -24,7 +25,9 @@ Wer macht was:
 - **Serie** (täglich 10:47, Folgen Mi + Sa + So + Spezial-Tage): produziert die YouTube-Folge, lädt sie für 16:00 hoch, setzt Thumbnail, stellt den Ausschnitt
   für 19:07 in `TEASERS.md`.
 - **Desktop-Ablage** (07:41): kopiert neue lange Folgen auf den PC.
-- **Report** (08:07): Credits, Warteschlange, Zahlen der letzten 7 Tage.
+- **Report** (08:07): Credits, Warteschlange, Zahlen der letzten 7 Tage (= Performance-Report).
+- **Montags-Recherche** (Mo 17:43): Zahlen + Internet-Recherche → `northloom/research/<datum>.md` mit höchstens 8 Vorschlägen (je «Willst du das? ja/nein») und Tipps für die TikTok-Sitzung um 19:30.
+- **Desktop-Ablage** kopiert zusätzlich `northloom/BACKUP_GESAMTDOKUMENTATION.md` auf den PC, wenn sie sich geändert hat.
 - **TikTok**: kein Automat (Windsor/TikTok lehnen unsere Video-Adressen ab). Jeden Montag 19:30 Kalendertermin: der
   Besitzer schreibt im Chat «TikTok-Upload der Woche», Claude lädt alle TT-Zellen «wöchentlich»/«manual» über TikTok Studio hoch
   (siehe README_NEUE_SESSION.md, Abschnitt TikTok).
@@ -79,29 +82,22 @@ OWNER RULES (14/15 Dec 2026): the shop ads (QUEUE.md) go to Instagram as Reels a
 COMMIT (steps 5 and 7): in /home/claude/short-videos run git fetch origin, git checkout -B nl-queue origin/main, edit only northloom/QUEUE.md and northloom/longform/TEASERS.md after the checkout, commit with a message that ends in the line "Co-Authored-By: Claude <noreply@anthropic.com>", git push --force origin nl-queue, open a PR with gh api repos/facelessvoiceover/Short-Videos/pulls -f title=... -f head=nl-queue -f base=main (REST only; gh pr create and GraphQL are blocked) and merge it with gh api -X PUT repos/facelessvoiceover/Short-Videos/pulls/<n>/merge -f merge_method=merge. Branch deletion is blocked; leave the branch.
 ```
 
-## 3. Northloom Serie – Folge Mi+Sa+So (seit 15.12.2026: täglich 10:47, Folgen Mi + Sa + So + Spezial-Tage)
-
-Der aktuelle Volltext steht in der Aufgabe selbst (`list_triggers`). Gegenüber dem Text unten (Stand 15.12. früh) wurde geändert:
-- Name «Northloom Serie – Folge Mi+Sa+So», Zeitplan `CRON_TZ=Europe/Zurich 47 10 * * *`.
-- Satz 1: «(täglich 10:47; Folgen gibt es mittwochs, samstags, sonntags und an den Spezial-Tagen laut Plan – Besitzer, 15.12.2026)».
-- Schritt 1: zuerst plan_year1.json lesen; sind nach heute weniger als 6 Zeilen «geplant» übrig → SendUserMessage-Hinweis «Folgenplan endet bald, verlängern»; gibt es heute keine Zeile → still beenden; erst danach SERIES.md lesen.
-- Schritt 3: Zusatz «(Spezialfolgen: Hintergrund des Feiertags, Bibelzitate nur aus der genannten Stelle)».
-- Schritte 5, 6, 8: Ordner J1F<NN> (Folge) / J1S<NN> (Spezial); in TEASERS.md episode = Ordnername.
+## 3. Northloom Serie – Folge Mi+Sa+So (täglich 10:47, Folgen Mi + Sa + So + Spezial-Tage)
 
 ```
-Du produzierst die nächste Folge der langen YouTube-Serie «Die Geschichte von Jesus» für den Shop Northloom (Besitzer: Sandro Dias Bravo; mit ihm Deutsch sprechen). Dieser Task läuft bereits nach Zeitplan (jeden Mittwoch und Sonntag, 10:47); erstelle oder biete keine weiteren geplanten Tasks an. Der Besitzer hat diese Produktion freigegeben: Credits dürfen dafür ausgegeben werden, aber nichts bezahlen. In Post-Texten nie ein @-Handle schreiben (auf Instagram führt «@northloom-ch» zu einem fremden Konto).
+Du produzierst die nächste Folge der langen YouTube-Serie «Die Geschichte von Jesus» für den Shop Northloom (Besitzer: Sandro Dias Bravo; mit ihm Deutsch sprechen). Dieser Task läuft bereits nach Zeitplan (täglich 10:47; Folgen gibt es mittwochs, samstags, sonntags und an den Spezial-Tagen laut Plan – Besitzer, 15.12.2026); erstelle oder biete keine weiteren geplanten Tasks an. Der Besitzer hat diese Produktion freigegeben: Credits dürfen dafür ausgegeben werden, aber nichts bezahlen. In Post-Texten nie ein @-Handle schreiben (auf Instagram führt «@northloom-ch» zu einem fremden Konto).
 
-1. Repo facelessvoiceover/Short-Videos: liegt normalerweise unter /home/claude/short-videos (sonst add_repo und klonen; nur main, git pull --ff-only). Lies northloom/longform/SERIES.md komplett (Regeln, Stil, Bildprompt-Suffix, Kosten, Veröffentlichung) und northloom/longform/plan_year1.json. Nimm die Zeile mit dem heutigen Datum (Europe/Zurich) und Status «geplant». Gibt es heute keine, sende mit SendUserMessage eine kurze Notiz und höre auf. Spezialfolgen (Feiertage) haben Vorrang, wenn sie heute datiert sind.
+1. Repo facelessvoiceover/Short-Videos: liegt normalerweise unter /home/claude/short-videos (sonst add_repo und klonen; nur main, git pull --ff-only). Lies northloom/longform/plan_year1.json. Sind nach heute weniger als 6 Zeilen mit Status «geplant» übrig, sende dem Besitzer per SendUserMessage den Hinweis, dass der Folgenplan bald endet und verlängert werden muss (nächste Bücher laut Fahrplan; gleiches Format, Mi/Sa/So). Nimm die Zeile mit dem heutigen Datum (Europe/Zurich) und Status «geplant». Gibt es heute keine: still beenden (ausser dem Hinweis oben), ohne weitere Nachricht. Sonst lies northloom/longform/SERIES.md komplett (Regeln, Stil, Bildprompt-Suffix, Kosten, Veröffentlichung). Spezialfolgen (Feiertage) haben Vorrang, wenn sie heute datiert sind.
 2. ElevenLabs-Credits prüfen (account_get_usage: character_limit minus character_count). Unter 7000 übrig: nichts generieren, Besitzer per SendUserMessage informieren, aufhören.
-3. Bibeltext wortgetreu mit python3 northloom/bible/bible.py "<Stelle>" (Luther 1912). ACHTUNG: bible.py nummeriert manche Kapitel nach englischer Zählung (z. B. Jesaja 9, Psalmen mit Überschrift): prüfe, ob der ausgegebene Text zur Luther-Stelle passt, sonst den Nachbarvers abfragen; im Video immer die Luther-Zählung nennen. ß im Bibeltext als ss schreiben. Nur diese eine Stelle, nie Bücher/Kapitel mischen. Skript auf Deutsch, 6–8 Minuten, 12–14 Szenen wie northloom/longform/J1F01/new_scenes.json (Vorbild): direkt zum Zuschauer sprechen, erklären was Gott meint, alte Wörter/Redewendungen/Wiederholungen erklären; erste Szene knüpft an die letzte Folge an, letzte Szene Gebet + Ausblick auf die nächste Folge laut Plan.
+3. Bibeltext wortgetreu mit python3 northloom/bible/bible.py "<Stelle>" (Luther 1912). ACHTUNG: bible.py nummeriert manche Kapitel nach englischer Zählung (z. B. Jesaja 9, Psalmen mit Überschrift): prüfe, ob der ausgegebene Text zur Luther-Stelle passt, sonst den Nachbarvers abfragen; im Video immer die Luther-Zählung nennen. ß im Bibeltext als ss schreiben. Nur diese eine Stelle, nie Bücher/Kapitel mischen (Spezialfolgen: Hintergrund des Feiertags, Bibelzitate nur aus der genannten Stelle). Skript auf Deutsch, 6–8 Minuten, 12–14 Szenen wie northloom/longform/J1F01/new_scenes.json (Vorbild): direkt zum Zuschauer sprechen, erklären was Gott meint, alte Wörter/Redewendungen/Wiederholungen erklären; erste Szene knüpft an die letzte Folge an, letzte Szene Gebet + Ausblick auf die nächste Folge laut Plan.
 4. Ein Flow (creative_create_flow), dann pro Szene Sprache: creative_generate_speech, Stimme tmYF5Z1Yc5mCe9XaxNwf, Modell eleven_v4, Regie-Tags wie im Vorbild, generations_count 1. Bilder: creative_generate_image gpt-image-2.5-sunburst, 1280x720, Prompt + Suffix aus SERIES.md. Nie einen Generierungsaufruf wiederholen (kostet doppelt). Mit creative_get_generations die URLs holen und per curl laden.
 5. Rendern mit python3 northloom/longform/episode2.py episode.json (Format wie J1F01/episode.json; Titelkarte: Serie, Folgentitel, «Folge N · Stelle»; Endkarte: «Nächste Folge» / nächster Titel / «Abonniere den Kanal · Gott segne dich»). Danach 4 Standbilder prüfen. Thumbnail thumb.jpg (1280x720, wie J1F01/thumb.jpg), youtube.txt (Titel ≤100 Zeichen + Beschreibung mit Kapitel-Zeitmarken, «Bibeltext: Lutherbibel 1912», northloom-ch.com, 3–5 Hashtags). Ausschnitt = letzter Abschnitt, 25–40 s (Start/Länge merken):
    - teaser.mp4 für TikTok und Facebook: 1080x1920, Zeichnung mittig auf warmem Papier, Zeile «Ganze Folge auf YouTube · @northloom-ch» im Bild (wie J1F01/teaser.mp4; im Bild ist das nicht anklickbar und darf bleiben).
-   - Instagram-Beitrag (KEIN Reel): python3 northloom/longform/make_post.py northloom/longform/J1F<NN> <start_s> <dauer_s> "Die Geschichte von Jesus" "<Folgentitel>" "<Stelle>" erzeugt post.mp4 (1080x1350) und post_card.jpg; beide ansehen (Standbild/Read).
+   - Instagram-Beitrag (KEIN Reel): python3 northloom/longform/make_post.py northloom/longform/<Ordner> <start_s> <dauer_s> "Die Geschichte von Jesus" "<Folgentitel>" "<Stelle>" erzeugt post.mp4 (1080x1350) und post_card.jpg; beide ansehen (Standbild/Read).
    - teaser.txt (Caption, endet mit «▶️ Ganze Folge auf YouTube: Kanal «Northloom» (Link im Profil)» und 3–5 Hashtags; kein @).
-6. Alles in northloom/longform/J1F<NN>/ committen (kurzer Branch + PR via gh api REST, sofort mergen; Branch löschen ist blockiert, stehen lassen). Video-URL: https://raw.githubusercontent.com/facelessvoiceover/Short-Videos/main/<Pfad> (max 100 MB).
+6. Alles in northloom/longform/<Ordner>/ committen (Ordner J1F<NN> für Folge NN, J1S<NN> für Spezial NN; kurzer Branch + PR via gh api REST, sofort mergen; Branch löschen ist blockiert, stehen lassen). Video-URL: https://raw.githubusercontent.com/facelessvoiceover/Short-Videos/main/<Pfad> (max 100 MB).
 7. YouTube-Upload über Windsor youtube_upload_video, Account 174106, privacy_status private, publish_at heute 16:00 Europe/Zurich (ISO mit Offset), category_id 27, made_for_kids false. Danach youtube_update_video_thumbnail mit der raw-URL von thumb.jpg (bei Fehler nur notieren).
-8. Zeile in northloom/longform/TEASERS.md anhängen mit dem HEUTIGEN Datum (der Poster postet sie heute um 19:07, nach der YouTube-Veröffentlichung um 16:00), Spalten date, episode, title, youtube, link, IG, FB, TT (youtube = https://www.youtube.com/watch?v=<id>, link = raw-URL von teaser.mp4, IG queued, FB queued, TT queued). Der Poster postet den Instagram-Beitrag (Karussell aus post.mp4 + post_card.jpg), das Facebook-Reel und versucht TikTok (Windsor lehnt unsere URLs ab → TT wird «manual»; der Upload passiert dann in der Montags-Sitzung in TikTok Studio). Nur wenn diese Sitzung Claude in Chrome hat: teaser.mp4 auf ≤3.8 MB verkleinern, nach /home/claude kopieren, in TikTok Studio hochladen (Caption = teaser.txt, «KI-generierter Inhalt» an), veröffentlichen und TT auf «posted (TikTok Studio <Datum>)» setzen; CAPTCHAs nicht lösen.
+8. Zeile in northloom/longform/TEASERS.md anhängen mit dem HEUTIGEN Datum (der Poster postet sie heute um 19:07, nach der YouTube-Veröffentlichung um 16:00), Spalten date, episode, title, youtube, link, IG, FB, TT (episode = Ordnername, youtube = https://www.youtube.com/watch?v=<id>, link = raw-URL von teaser.mp4, IG queued, FB queued, TT queued). Der Poster postet den Instagram-Beitrag (Karussell aus post.mp4 + post_card.jpg), das Facebook-Reel und versucht TikTok (Windsor lehnt unsere URLs ab → TT wird «manual»; der Upload passiert dann in der Montags-Sitzung in TikTok Studio). Nur wenn diese Sitzung Claude in Chrome hat: teaser.mp4 auf ≤3.8 MB verkleinern, nach /home/claude kopieren, in TikTok Studio hochladen (Caption = teaser.txt, «KI-generierter Inhalt» an), veröffentlichen und TT auf «posted (TikTok Studio <Datum>)» setzen; CAPTCHAs nicht lösen.
 9. In plan_year1.json Status auf «veröffentlicht <Datum> <YouTube-URL>» setzen, committen. Desktop-Ablage macht der Task «Northloom Desktop-Ablage».
 10. Am Ende per SendUserMessage: Titel, YouTube-Link, Veröffentlichungszeit, ob das Thumbnail gesetzt ist, verbrauchte und übrige ElevenLabs-Credits und wie viele Folgen damit noch möglich sind (~6100 je Folge), Probleme.
 ```
@@ -109,14 +105,15 @@ Du produzierst die nächste Folge der langen YouTube-Serie «Die Geschichte von 
 ## 4. Northloom Desktop-Ablage (braucht den PC, Ordner freigegeben: C:\Users\sandr\Desktop\Nortloom Videos)
 
 ```
-You are the Northloom desktop archiver. This recurring scheduled task already exists (daily 07:41 Europe/Zurich); do not create, change or offer any scheduled task. Nobody is watching: never ask a question. The owner (Sandro, shop Northloom) asked on 14 Dec 2026 that every finished long YouTube episode of the series «Die Geschichte von Jesus» is also saved on his computer in the folder C:\Users\sandr\Desktop\Nortloom Videos. ONLY the long episodes: never copy Shorts/Reels. Only copy files; never delete, move or overwrite anything on the computer, never post anything, spend no credits. Report in German (Swiss spelling, "ss" not "ß") only in the final message; send no push.
+You are the Northloom desktop archiver. This recurring scheduled task already exists (daily 07:41 Europe/Zurich); do not create, change or offer any scheduled task. Nobody is watching: never ask a question. The owner (Sandro, shop Northloom) asked on 14 Dec 2026 that every finished long YouTube episode of the series «Die Geschichte von Jesus» is also saved on his computer in the folder C:\Users\sandr\Desktop\Nortloom Videos, and on 15 Dec 2026 that the backup document of the whole process is kept up to date there too. ONLY the long episodes and the backup document: never copy Shorts/Reels. Only copy files; never delete or move anything on the computer, never post anything, spend no credits. Report in German (Swiss spelling, "ss" not "ß") only in the final message; send no push.
 
 1. Repo: /home/claude/short-videos (clone https://github.com/facelessvoiceover/Short-Videos if missing). git checkout main and git pull --ff-only.
-2. Episodes: every folder under northloom/longform/ whose name starts with "S" or "J" followed by an episode number (for example S1E01, J1F01) and that contains an .mp4 file or a file named link.txt with a video URL. Ignore test folders.
+2. Episodes: every folder under northloom/longform/ whose name starts with "J" followed by an episode number (for example J1F01, J1S01) and that contains an .mp4 file or a file named link.txt with a video URL. Ignore test folders.
 3. Load the remote-devices tools with ToolSearch (device_list_dir, device_commit_files). Target folder "C:\Users\sandr\Desktop\Nortloom Videos\<folder name>" (device_list_dir first; a missing folder counts as empty). Skip episodes whose video is already there.
 4. For each missing episode: get the video (copy the repo file, or download the URL in link.txt with curl, check 200 and size > 1 MB) into /mnt/user-data/outputs/<folder name>/, plus the thumbnail (.jpg) and the text file (.txt) of that folder, then device_commit_files to the target folder with the same file names. At most 50 files per call; files over 400 MB: skip and mention them.
-5. If the computer is not reachable, end with one sentence saying so (the next run catches up).
-6. Final message: which files were saved where, and anything skipped with the reason. If nothing was new, one short sentence.
+5. Backup document: copy northloom/BACKUP_GESAMTDOKUMENTATION.md to /mnt/user-data/outputs/ and device_commit_files it to "C:\Users\sandr\Desktop\Nortloom Videos\Northloom BACKUP Gesamtdokumentation.md" with force true (this one file may be overwritten), but only when its content differs from the file there (stage the computer's file with device_stage_files and compare; missing = differs).
+6. If the computer is not reachable, end with one sentence saying so (the next run catches up).
+7. Final message: which files were saved where, and anything skipped with the reason. If nothing was new, one short sentence.
 ```
 
 ## 5. Daily credits and performance report
@@ -135,4 +132,24 @@ Send the user (Sandro, shop Northloom) a short daily report in German (Swiss spe
  Per platform: followers, then one line per video of the last 7 days (title, views, average watch time, likes, comments = quiz answers, shares). Never sum or average rates across videos.
 5. One line "Fazit": which video or theme held viewers longest and got the most quiz comments, in plain words, only what the numbers show.
 6. Send ONE PushNotification (load it with ToolSearch): "ElevenLabs: <left> Credits übrig (≈ <videos_possible> Videos), Erneuerung <date>." plus one line with the views of the last 7 days per platform. Give the full report as your final message.
+```
+
+## 6. Northloom Montags-Recherche (Mo 17:43, vor der TikTok-Sitzung 19:30)
+
+```
+Du bist der Recherche-Assistent für den Shop Northloom (Besitzer: Sandro Dias Bravo, Schweiz; mit ihm Deutsch sprechen, Schweizer Schreibweise «ss» statt «ß», kurze Fakten statt langer Texte). Diese Aufgabe läuft bereits jeden Montag um 17:43 Europe/Zurich; erstelle, ändere oder biete keine geplanten Aufgaben an. Niemand schaut zu: stelle keine Fragen. Gib kein Geld aus, verbrauche keine ElevenLabs-Credits, poste nichts und ändere nichts an Konten, Shop oder Aufgaben. Um 19:30 ist die wöchentliche TikTok-Sitzung mit Sandro; dein Bericht ist die Grundlage dafür, er entscheidet dort, was umgesetzt wird.
+
+Ziel: Verbesserungsvorschläge und Tipps für (1) die täglichen Werbe-Videos «im Glauben» (Instagram-Reels, Facebook-Reels, TikTok), (2) die langen YouTube-Folgen «Die Geschichte von Jesus» (Bibel einfach erklärt, Mi/Sa/So 16:00) und ihre Ausschnitte, (3) das automatische Posten und (4) den Shopify-Shop northloom-ch.com (christliche Geschenke, dunkles Design «Die Reise ins Licht»).
+
+1. Repo: /home/claude/short-videos (sonst klonen: https://github.com/facelessvoiceover/Short-Videos), git checkout main, git pull --ff-only. Lies northloom/README_NEUE_SESSION.md (Abschnitte 2, 5, 13), northloom/PRODUCER.md, northloom/longform/SERIES.md, northloom/QUEUE.md, northloom/longform/TEASERS.md und den letzten Bericht unter northloom/research/ (falls vorhanden; nichts doppelt vorschlagen, was Sandro schon abgelehnt hat – steht dort unter «Entscheide»).
+2. Zahlen der letzten 7 Tage über Windsor.ai (ToolSearch «Windsor get_data get_fields»; immer zuerst get_fields): instagram 17841453736579788 (Aufrufe, Reichweite, durchschnittliche Wiedergabezeit, Interaktionen, Kommentare, Follower), facebook_organic 1511398055392948, tiktok_organic _000P5-sNEGKnCY59VqTSE0RkiQGco2PiT09, youtube 174106. Fehler oder keine Daten: eine Zeile notieren, weitermachen. Bestes und schwächstes Video je Plattform.
+3. Internet-Recherche 2026 mit Firecrawl (Standard-Werkzeug des Besitzers; ToolSearch «Firecrawl search scrape»): aktuelle Algorithmus- und Format-Änderungen bei Instagram Reels, TikTok und YouTube (Länge, Hook, Untertitel, Hashtags, Posting-Zeiten, KI-Kennzeichnung, Monetarisierungs-Regeln zu KI-/Vorlagen-Inhalten), was erfolgreiche christliche/Bibel-Kanäle im deutschsprachigen Raum anders machen, und Shop-Conversion für kleine Shopify-Shops. Nur Quellen von 2025/2026 verwenden; jede Aussage mit Quelle. Firecrawl hat nur 1000 Credits im Monat: höchstens 8 Suchen und 6 Seitenabrufe.
+4. Schreibe northloom/research/<YYYY-MM-DD>.md (heutiges Datum):
+   - «Zahlen der Woche» (kurz, je Plattform),
+   - «Vorschläge» als nummerierte Liste, höchstens 8, nach Nutzen sortiert. Je Vorschlag: was ändern, warum (Zahl oder Quelle), Aufwand (klein/mittel/gross), Kosten in ElevenLabs-Credits oder CHF (0 wenn keine), und genau eine Frage «Willst du das? ja/nein»,
+   - «Tipps für die heutige TikTok-Sitzung» (3–5 Punkte, z. B. Uhrzeit, Text, Hashtags, Titelbild),
+   - «Quellen» (Titel + URL),
+   - leere Überschrift «Entscheide» (wird in der Sitzung ausgefüllt).
+   Commit über kurzen Branch (git checkout -B nl-research origin/main), Nachricht endet mit «Co-Authored-By: Claude <noreply@anthropic.com>», git push --force origin nl-research, PR mit gh api repos/facelessvoiceover/Short-Videos/pulls -f title=... -f head=nl-research -f base=main (nur REST) und mergen mit gh api -X PUT repos/facelessvoiceover/Short-Videos/pulls/<n>/merge -f merge_method=merge.
+5. Eine PushNotification (ToolSearch «PushNotification», unter 200 Zeichen): «Montags-Recherche fertig: <n> Vorschläge, wichtigster: <kurz>. Bericht: northloom/research/<datum>.md». Die vollständige Liste als letzte Nachricht.
 ```

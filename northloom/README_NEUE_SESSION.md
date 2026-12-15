@@ -1,7 +1,8 @@
 # Northloom – Übergabe für eine neue Claude-Session
 
-Stand: **Dienstag, 15. Dezember 2026, 11:45 (Europe/Zurich)**. Geschrieben von Claude am Ende der Session, in der
-Shop, Werbe-Videos, YouTube-Serie, Facebook und TikTok eingerichtet wurden.
+Stand: **Dienstag, 15. Dezember 2026, 21:30 (Europe/Zurich)**. Geschrieben von Claude am Ende der Session, in der
+Shop, Werbe-Videos, YouTube-Serie, Facebook, Instagram-Shop, TikTok und das dunkle Shop-Design eingerichtet wurden.
+Backup dieses Wissens: `northloom/BACKUP_GESAMTDOKUMENTATION.md` (auch auf dem PC im Ordner «Nortloom Videos»).
 
 > **An die neue Session:** Lies dieses Dokument ganz, bevor du etwas tust. Es ersetzt alle älteren Notizen.
 > Danach: Abschnitt 1 «Erste Schritte» abarbeiten. Sprich mit dem Besitzer **Deutsch** (Schweizer Schreibweise:
@@ -16,7 +17,7 @@ Shop, Werbe-Videos, YouTube-Serie, Facebook und TikTok eingerichtet wurden.
 3. Jeden **Mittwoch, Samstag und Sonntag** (plus Spezial-Feiertage) erscheint auf **YouTube** eine lange Folge der Bibel-Serie **«Die Geschichte von Jesus»** (16:00), automatisch produziert.
 4. Ein **Ausschnitt** jeder Folge geht am selben Abend (19:07) auf **Instagram als Karussell-Beitrag** (nie Reel), **Facebook als Reel** und **TikTok** (TikTok von Hand).
 5. Alles Technische liegt im GitHub-Repo **`facelessvoiceover/Short-Videos`** (nur Branch `main`), Ordner **`northloom/`**.
-6. Fünf **geplante Aufgaben** in Anthropics Cloud machen die Arbeit; ihre vollständigen Texte stehen in **`northloom/TASKS.md`**.
+6. Sechs **geplante Aufgaben** in Anthropics Cloud machen die Arbeit (Producer, Poster, Serie, Desktop-Ablage, Tagesbericht, Montags-Recherche); ihre vollständigen Texte stehen in **`northloom/TASKS.md`**.
 
 ---
 
@@ -25,9 +26,11 @@ Shop, Werbe-Videos, YouTube-Serie, Facebook und TikTok eingerichtet wurden.
 1. **Repo holen:** liegt es nicht unter `/home/claude/short-videos`, mit `add_repo` (owner `facelessvoiceover`, repo `Short-Videos`, access `push`) anhängen und klonen. Immer `git checkout main && git pull --ff-only`.
 2. **Dieses Dokument und `northloom/TASKS.md` lesen.** Für Werbe-Videos zusätzlich `northloom/PRODUCER.md`, für die Serie `northloom/longform/SERIES.md`.
 3. **ElevenLabs-Credits** abfragen (`account_get_usage`: `character_limit − character_count`) und dem Besitzer nennen (Präferenz: immer Credits nennen, mit Werkzeug).
-4. **Geplante Aufgaben prüfen:** `list_triggers` – es müssen die 5 Aufgaben aus Abschnitt 6 da und `enabled` sein. Fehlt eine: aus `TASKS.md` neu anlegen. Nie eine bestehende löschen und neu anlegen (Verlauf geht verloren), sondern `update_trigger`.
+4. **Geplante Aufgaben prüfen:** `list_triggers` – es müssen die 6 Aufgaben aus Abschnitt 6 da und `enabled` sein. Fehlt eine: aus `TASKS.md` neu anlegen. Nie eine bestehende löschen und neu anlegen (Verlauf geht verloren), sondern `update_trigger`.
 5. **Warteschlangen ansehen:** `northloom/QUEUE.md` (Werbung) und `northloom/longform/TEASERS.md` (Serien-Ausschnitte): steht etwas auf `failed`, `missed` oder hängt auf `claimed`? TT-Zellen `wöchentlich`/`manual` warten auf die Montags-Sitzung.
 6. **Offene Punkte** (Abschnitt 13) im Kopf behalten und nur ansprechen, wenn passend.
+7. **Gratis-Selbsttest:** `python3 northloom/check.py` (kompiliert die Skripte, prüft Bibel, Pläne, Warteschlangen, rendert 2 Standbilder; kostet keine Credits). Bei FAIL zuerst das beheben.
+8. **Nach jeder Änderung** am Ablauf (Aufgabe, Regel, Skript, Plan): Abschnitt 17 «Dokumente pflegen» befolgen – online (Repo) **und** Backup-Dokument im PC-Ordner.
 
 Werkzeuge, die gebraucht werden (Konnektoren): **Shopify**, **Windsor.ai for Social Media**, **ElevenLabs**, **Claude Code Remote** (geplante Aufgaben, add_repo), **Claude in Chrome** (TikTok Studio, Meta, Shopify-Admin), **Firecrawl** (Standard für Web-Recherche – Präferenz des Besitzers), **memory**, **Claude Docs / Artifacts** (Tabellen), Gerät/Kalender (claude-device, nur vom Handy aus).
 
@@ -52,7 +55,7 @@ Werkzeuge, die gebraucht werden (Konnektoren): **Shopify**, **Windsor.ai for Soc
 - **Kein @-Handle in Texten** (z. B. «@northloom-ch» führt auf Instagram zu einem fremden Konto). Stattdessen «Kanal «Northloom» (Link im Profil)». Im Videobild darf «@northloom-ch» stehen (nicht anklickbar).
 - Nur **echte Shop-Bilder** (`northloom/products/<handle>/`), nie KI-Produktbilder; keine Bilder mit Gesichtern als Hauptmotiv.
 - Kennzeichnung: Instagram `is_ai_generated: true`, TikTok «KI-generierter Inhalt» an + «Beitragsinhalt offenlegen → Deine Marke», Hashtag `#Werbung` in Werbetexten.
-- Horror-Projekt (ShortFactory) ist **beendet**: nie Horror machen, nie aus `posts/QUEUE.md` posten. Code liegt nur noch als Referenz im Repo.
+- Horror-Projekt (ShortFactory) ist **beendet** und sein Code am 15.12.2026 gelöscht: nie Horror machen.
 
 **Plattform-Regeln (Stand 15.12.2026)**
 
@@ -90,19 +93,28 @@ Windsor-Aktionen ändern echte Konten: jede Post-Aktion **genau einmal** aufrufe
 ## 4. Repo-Aufbau (`facelessvoiceover/Short-Videos`, öffentlich, nur `main`)
 
 ```
+README.md                  Kurzüberblick (wird von Graphify indexiert)
+CLAUDE.md                  Anweisungen für jede Claude-Session im Repo
+media/<id>.mp4             Hosting der Werbe-Videos (jsDelivr-Link, an Commit-SHA gebunden)
 northloom/
-  README_NEUE_SESSION.md   dieses Dokument
-  TASKS.md                 Volltexte der 5 geplanten Aufgaben
+  README_NEUE_SESSION.md   dieses Dokument (Übergabe)  ← zuerst lesen
+  BACKUP_GESAMTDOKUMENTATION.md  Gesamt-Backup: dieses Dokument + TASKS + PRODUCER + SERIES in einer Datei
+  TASKS.md                 Volltexte der 6 geplanten Aufgaben
   PRODUCER.md              Runbook Werbe-Video (Vorlage, Regeln, Bilder, Prüfung, Hosting, Post-Text)  ← verbindlich
+  check.py                 Gratis-Selbsttest der ganzen Pipeline
   render_ad.py             Renderer Werbe-Video (Vorlage «Dir ist vergeben», freigegeben 14.12.2026)
   plan.csv                 Werbeplan bis 31.01.2027 (nr,date,day,time,handle,product,price,title,verse_ref,quiz_q,A,B,C,answer,status)
   QUEUE.md                 Warteschlange Werbung (slot,id,title,link,IG,FB,YT,TT,ANS)
   posts/<id>.txt           Post-Texte (TITLE / DESCRIPTION / ANSWER)
+  research/<datum>.md      Montags-Recherche: Zahlen, Vorschläge (ja/nein), Tipps, Quellen, Entscheide
   products/<handle>/       echte Shop-Bilder (46 Produkte) + catalog.json
   assets/seed_v.mp4        Kerze-Kreuz-Einstieg (einmal bezahlt, wird immer wiederverwendet), amb.wav
-  fonts/                   Schriften
-  bible/bible.py           Luther 1912 Nachschlagen; luther1912.json
-  test/                    Vorlage-Spec von Video 1
+  assets/reel_cover.jpg    Titelbild aller Werbe-Reels (Kreuz + Kerze)
+  assets/branding/         Facebook-Titelbild, YouTube-Banner + make_banners.py
+  assets/shop/             freigestellte Produktbilder fürs Shop-Design (auch in Shopify-Dateien)
+  fonts/                   Schriften (Cormorant Garamond, Manrope)
+  bible/bible.py           Luther 1912 Nachschlagen; luther1912.json (warnt bei abweichender Zählung)
+  test/                    Vorlage-Spec von Video 1 (für check.py)
   longform/
     SERIES.md              Regeln der YouTube-Serie  ← verbindlich
     plan_year1.json        Folgenplan Jahr 1 (Mi + Sa + So + Spezial-Feiertage; neu datiert 15.12.2026)
@@ -110,10 +122,8 @@ northloom/
     episode2.py            Renderer der langen Folgen (Strich-für-Strich-Zeichnung + Aquarell)
     make_post.py           baut post.mp4 (1080x1350) + post_card.jpg für das Instagram-Karussell
     J1F01/                 Folge 1 (Vorbild): J1F01.mp4, thumb.jpg, teaser.mp4, teaser.txt, youtube.txt, episode.json, new_scenes.json, post.mp4, post_card.jpg
-    README.md, S1E01/, test_gen1/, episode.py, sketch*.py   ältere Versuche – nicht mehr massgebend
-media/<id>.mp4             Hosting der Werbe-Videos (jsDelivr-Link, an Commit-SHA gebunden)
-(Rest: alter Horror-Code, nur Referenz)
 ```
+Der alte Horror-Code (ShortFactory) wurde am 15.12.2026 vollständig aus dem Repo gelöscht (liegt nur noch in der Git-Historie).
 
 Änderungen am Repo: **kurzer Branch → Pull Request per `gh api` (REST) → sofort mergen**. `gh pr create` und GraphQL sind blockiert, **Branch löschen ist blockiert** (Branches stehen lassen; der Besitzer kann sie auf GitHub löschen). Nie die Historie umschreiben (Links hängen an Commit-SHAs). Commit-Nachrichten enden mit `Co-Authored-By: Claude <noreply@anthropic.com>`.
 
@@ -134,7 +144,8 @@ Video-Links:
 | 10:47 Serie: Folge produzieren, Upload für 16:00 (+ Spezial-Tage wie Do 24.12.) | – | – | ✓ | – | – | ✓ | ✓ |
 | 16:00 YouTube-Folge erscheint | – | – | ✓ | – | – | ✓ | ✓ |
 | 19:07 Poster: Sa-Werbung 19:00, Ausschnitt IG-Karussell + FB-Reel, Quiz-Auflösungen | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| 19:30 TikTok-Sitzung mit dem Besitzer | ✓ | | | | | | |
+| 17:43 Montags-Recherche → `northloom/research/<datum>.md` + Push | ✓ | | | | | | |
+| 19:30 TikTok-Sitzung mit dem Besitzer (mit Vorschlägen aus der Recherche) | ✓ | | | | | | |
 
 Nächste Termine: **Mi 16.12.2026** Folge 2 «Himmel, Meer, Land und Sterne», **Sa 19.12.** Folge 3, **So 20.12.** Folge 4, **Mi 23.12.** Folge 5, **Do 24.12.** Spezial Weihnachten (siehe `plan_year1.json`, neu datiert am 15.12.; reguläre Folgen enden mit Folge 47 am **03.04.2027** → Plan vor März verlängern). Werbung: **Do 17.12.** nl003 «Sein Name bedeutet Rettung», Fr 18.12. nl004, Sa 19.12. nl005 + nl006, Mo 21.12. nl009 …
 
@@ -146,9 +157,10 @@ Nächste Termine: **Mi 16.12.2026** Folge 2 «Himmel, Meer, Land und Sterne», *
 |---|---|---|
 | Northloom producer | trig_01CYVG9F3DMeZsERRn21o4kN | täglich 05:11 (macht die Zeilen des Tages aus plan.csv; ohne Zeile still) |
 | Northloom poster | trig_01E9ZVbB2woigYNcw8m3CqNd | täglich 07:07 + 19:07 |
-| Northloom Serie – Folge Mi+So | trig_014Sf9PhCPcQViX4B2Dxxzo5 | täglich 10:47 (Folge an Mi, Sa, So und Spezial-Tagen laut Plan; sonst still) |
+| Northloom Serie – Folge Mi+Sa+So | trig_014Sf9PhCPcQViX4B2Dxxzo5 | täglich 10:47 (Folge an Mi, Sa, So und Spezial-Tagen laut Plan; sonst still) |
 | Northloom Desktop-Ablage | trig_01EGbANjEDZA3qFtcXaozHAm | täglich 07:41 (braucht den PC) |
-| Daily credits and performance report | trig_01UJyTA4jvrLDbYXJJQ5GKWF | täglich 08:07 |
+| Daily credits and performance report | trig_01UJyTA4jvrLDbYXJJQ5GKWF | täglich 08:07 (Credits + Zahlen der letzten 7 Tage) |
+| Northloom Montags-Recherche | trig_017Vfwqw2mapFEuZavc7AXW7 | Montag 17:43 (Internet-Recherche + Zahlen → Vorschläge für 19:30) |
 
 Zustände in `QUEUE.md`/`TEASERS.md`: `queued` → `claimed <Datum>` → `posted <id>` / `failed: <Fehler>` / `missed` / `skipped (nur Instagram)` / `manual` / `wöchentlich`. **Nur `queued` wird gepostet** – so gibt es keine Doppelposts. Wer von Hand postet, setzt vorher `claimed`, danach `posted <id>` (Poster ignoriert dann die Zeile).
 
@@ -192,6 +204,7 @@ Kosten zuerst nennen und Freigabe holen (ca. **350–450 Credits pro Video**; Cr
 Warum von Hand: Windsor/TikTok laden nur Videos von Adressen, die für Windsors TikTok-App freigeschaltet sind; unsere (GitHub/jsDelivr) werden abgelehnt (Windsor-Support-Ref 72757602). Die geplanten Aufgaben haben keinen Chrome.
 
 Der Besitzer schreibt montags «**TikTok-Upload der Woche**». Dann:
+0. **Zuerst die Recherche:** `northloom/research/<heutiges Datum>.md` lesen (von der Montags-Recherche um 17:43). Die Vorschläge kurz zeigen und je Vorschlag fragen «Willst du das? ja/nein» (AskUserQuestion, mehrere Fragen). Antworten unter «Entscheide» eintragen; die mit «ja» umsetzen (Kosten vorher nennen) und danach Abschnitt 17 befolgen. Fehlt der Bericht: kurz selbst recherchieren (Firecrawl, höchstens 4 Suchen).
 1. In `QUEUE.md` alle Zeilen mit TT `wöchentlich`, in `TEASERS.md` alle mit TT `manual`/`queued` sammeln.
 2. Pro Video Datei verkleinern (Claude in Chrome nimmt nur ~3.8 MB):
    ```
@@ -207,6 +220,7 @@ Der Besitzer schreibt montags «**TikTok-Upload der Woche**». Dann:
 6. «Mehr anzeigen» → **«KI-generierter Inhalt» an** (beim ersten Mal Dialog «Aktivieren») → **«Beitragsinhalt offenlegen» an → «Deine Marke» anhaken** (nicht «Markeninhalt»). Mit JS prüfen: alle Checkbox-Zustände.
 7. **Veröffentlichen** (sofort) – oder «Zeitplan» für eine spätere Uhrzeit (bis 10 Tage im Voraus) für die Woche.
 8. In der Liste «Beiträge» prüfen (neuer Beitrag zuerst «Inhalt wird überprüft», danach öffentlich). TT-Zelle auf `posted (TikTok Studio <Datum>)` bzw. `scheduled <Datum Zeit>` setzen, committen.
+9. **Produkte markieren (Instagram):** geht nur in der Instagram-App (nicht Web, nicht Business Suite, nicht Windsor). Dem Besitzer die Liste «Reel → Produkt» der neuen Reels der Woche geben (Produkt = `product` aus plan.csv). Automatisch erst mit eigener Meta-App (Berechtigung `instagram_shopping_tag_products`; Erinnerung Mo 21.12.2026).
 
 Produkt-Link auf TikTok: TikTok Shop gibt es in der Schweiz nicht; Links im Text sind nicht klickbar; ein Link im Profil braucht ≥ 1'000 Follower **oder** ein verifiziertes Unternehmenskonto (offen, Abschnitt 13).
 
@@ -219,6 +233,7 @@ Produkt-Link auf TikTok: TikTok Shop gibt es in der Schweiz nicht; Links im Text
 - Neue Produkte (14./15.12.): 40 Stück, deutsche Titel/Texte, deutsche Handles mit Weiterleitungen von den alten langen Handles. Ältere Produkte haben englische Kurz-Handles (z. B. `nativity-christmas-ornaments`) – die stehen in `plan.csv` und funktionieren.
 - Versand: gratis ab CHF 49, sonst CHF 5.90, nur Schweiz, Lieferzeit 7–15 Werktage. Rückgabe freiwillig 14 Tage (CHF 7 Pauschale). Abos 10 % Rabatt (App «Subscriptions»). Bewertungen: Judge.me.
 - **Datenschutzerklärung:** seit 15.12.2026 **von Hand gepflegt** (automatische Shopify-Aktualisierung abgeschaltet, damit der Absatz «Meta-Pixel (Facebook und Instagram)» bleibt). Über die API nicht änderbar (Scope `write_legal_policies` fehlt) → im Admin unter Einstellungen → Richtlinien → Datenschutzerklärung, HTML-Ansicht. Kein Cookie-Banner nötig (nur Schweiz).
+- **Design (seit 15.12.2026 live):** «Die Reise ins Licht» – dunkel (#0b0907) mit Gold (#e2bf6e), Schriften Cormorant Garamond + Manrope. Startseite: Abschnitte `nl-journey-hero` (leuchtendes CSS-Kreuz, «Jede Reise beginnt im Dunkeln.», Knöpfe «Kollektion entdecken» + «▶ Neue Folge Mi, Sa & So auf YouTube»), `nl-journey-glow` (3 Produkte mit freigestellten Bildern im Lichtschein), alte `northloom-collections` (dunkelbraun), `nl-journey-verse` (Joh 8,12), `nl-journey-light` (helle Karten), Trust, Newsletter. CSS: `assets/northloom-journey.css` (+ Farbvariablen Zeile 118 in `northloom.css` – die überschreiben die Farbschemata!). Alte Startseiten-Abschnitte nur ausgeblendet. Theme «northloom-theme» `gid://shopify/OnlineStoreTheme/203450352000`. Abschnittsnamen max. 25 Zeichen (sonst verweigert Shopify das Veröffentlichen). Dawn versteckt leere `div` (`div:empty`).
 - Admin-Daten-Änderungen über GraphQL (`productUpdate`, `productVariantsBulkUpdate` max. 100 Varianten, `publicationUpdate` < 83 pro Aufruf, `collectionsToJoin` statt `collectionAddProducts`, `productByIdentifier` statt `productByHandle`).
 
 ---
@@ -226,10 +241,9 @@ Produkt-Link auf TikTok: TikTok Shop gibt es in der Schweiz nicht; Links im Text
 ## 11. Facebook, Instagram-Shop, Meta
 
 - Facebook-Seite «Northloom Shop»: Profilbild (goldenes Kreuz), Titelbild, Bio, Vorstellungs-Beitrag (angeheftet), Shop-Link, Links zu Instagram/TikTok/YouTube – fertig.
-- Shopify-Kanal **«Facebook & Instagram»** installiert und verbunden; Katalog genehmigt (83 Produkte); **Facebook-Shop eingereicht, Meta prüft** (kann bis zu einigen Wochen dauern); Pixel verbunden.
-- **Instagram-Shop: noch nicht verknüpft.** @northloom.ch ist ein Unternehmenskonto am selben Meta-Konto, aber noch nicht mit der Seite «Northloom Shop» verbunden; in der Instagram-App kam «unerwarteter Fehler». Wege für den Besitzer: (1) Facebook-App als Seite → Einstellungen → Verknüpfte Konten → Instagram; (2) Meta Business Suite → Karte «Verknüpfe ein Instagram-Profil»; danach Shopify → Facebook & Instagram → Kachel «Instagram-Shop» → «Einrichtung starten». Die Meta-Anmeldefenster öffnen sich als Popup **ausserhalb** der Chrome-Tabgruppe – Claude kann sie nicht sehen; der Besitzer muss sie bedienen.
-- Danach (nach Meta-Freigabe): bei jedem Werbe-Reel auf Instagram das passende Produkt markieren (geht nur in der App/im Browser, nicht über Windsor).
-
+- Shopify-Kanal **«Facebook & Instagram»**: **Facebook-Shop und Instagram-Shop «Aktiv»** (15.12.2026), 85 Produkte genehmigt, Pixel verbunden. @northloom.ch ist mit der Seite «Northloom Shop» verknüpft.
+- Produkte in Reels markieren: nur in der Instagram-App (siehe Abschnitt 9, Schritt 9).
+- Meta-Anmeldefenster öffnen sich als Popup **ausserhalb** der Chrome-Tabgruppe – Claude sieht sie nicht; der Besitzer bedient sie.
 ---
 
 ## 12. Kosten & Stand (15.12.2026, 11:40)
@@ -301,16 +315,27 @@ Spezialfolgen erlaubt (Serie täglich 10:47) · Plan auf Mi + Sa + So + täglich
 
 ## 15. Was am 15.12.2026 aufgeräumt wurde
 
-- Gelöscht: 5 abgelaufene Einmal-Aufgaben aus der Horror-Zeit; Dokumente «Horror Shorts: Money-Making Playbook», «Instagram Reels Hook Research», «ShortFactory Status and Open Items», «ShortFactory: Creepy-Musik und Sprecher-Update», Webseite «Shorts Posting Plan»; Repo-Dateien `posts/TRENDS.md`, `posts/HOOKS.md`, `posts/STORIES.md` (Genre-/Trend-Analysen). Es gibt **keine** Trend- oder Genre-Recherche mehr – nur noch Produktion und Hochladen.
+- Gelöscht: 5 abgelaufene Einmal-Aufgaben aus der Horror-Zeit; Dokumente «Horror Shorts: Money-Making Playbook», «Instagram Reels Hook Research», «ShortFactory Status and Open Items», «ShortFactory: Creepy-Musik und Sprecher-Update», Webseite «Shorts Posting Plan»; Repo-Dateien `posts/TRENDS.md`, `posts/HOOKS.md`, `posts/STORIES.md` (Genre-/Trend-Analysen). Genre-Analysen gibt es keine mehr; stattdessen seit 15.12.2026 die Montags-Recherche (Verbesserungen für Werbung, Serie, Posten, Shop).
 - Behalten: Design «Northloom Shopify store design», Tabelle «Northloom Videoplan Januar 2027», Tabelle «Northloom YouTube-Serie – Die Geschichte von Jesus», leere Design-Fläche «Untitled».
 
 ---
 
 ## 16. Schnell-Prüfliste «läuft alles?»
 
-- [ ] `list_triggers`: 5 Aufgaben aktiv, `last_run` SUCCEEDED.
+- [ ] `list_triggers`: 6 Aufgaben aktiv, `last_run` SUCCEEDED.
+- [ ] `python3 northloom/check.py` → ALLES OK.
 - [ ] `get_connectors` (Windsor): instagram, facebook_organic, tiktok_organic, youtube verbunden.
 - [ ] `QUEUE.md`: heutige Werbung `posted` auf IG + FB; keine `failed`/`claimed`-Leichen.
 - [ ] `TEASERS.md`: Ausschnitt der letzten Folge IG + FB `posted`, TT `manual` → Montag.
 - [ ] YouTube: letzte Folge öffentlich, Thumbnail gesetzt.
 - [ ] ElevenLabs-Credits genug bis zur Erneuerung; `plan.csv` reicht über die nächsten 2 Wochen hinaus.
+
+---
+
+## 17. Dokumente pflegen und Backup (Regel des Besitzers, 15.12.2026)
+
+Bei **jeder** Änderung am Ablauf oder jeder Optimierung (Aufgabe, Regel, Skript, Plan, Konto, Design):
+1. **Online:** betroffene Dateien im Repo anpassen (`README_NEUE_SESSION.md`, `TASKS.md` bei Aufgaben-Texten, `PRODUCER.md`, `longform/SERIES.md`, `README.md`) und per PR mergen. Geänderte Aufgaben-Texte immer auch in `TASKS.md` übernehmen.
+2. **Backup neu bauen:** `python3 northloom/make_backup.py` erzeugt `northloom/BACKUP_GESAMTDOKUMENTATION.md` aus diesen Dokumenten plus den aktuellen Aufgaben-Texten; mit committen.
+3. **Ordner auf dem PC:** die Datei als «Northloom BACKUP Gesamtdokumentation.md» nach `C:\Users\sandr\Desktop\Nortloom Videos` schreiben (`device_commit_files`, `force: true`). Ist der PC nicht erreichbar: dem Besitzer sagen; die Desktop-Ablage (07:41) kopiert die Datei beim nächsten Lauf.
+4. Graphify indexiert nur `README.md` und Code (Free-Plan): wichtige Fakten gehören in `README.md` oder in Docstrings.
