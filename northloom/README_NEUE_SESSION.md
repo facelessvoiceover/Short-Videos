@@ -204,7 +204,7 @@ Kosten zuerst nennen und Freigabe holen (ca. **350–450 Credits pro Video**; Cr
 Warum von Hand: Windsor/TikTok laden nur Videos von Adressen, die für Windsors TikTok-App freigeschaltet sind; unsere (GitHub/jsDelivr) werden abgelehnt (Windsor-Support-Ref 72757602). Die geplanten Aufgaben haben keinen Chrome.
 
 Der Besitzer schreibt montags «**TikTok-Upload der Woche**». Dann:
-0. **Zuerst die Recherche:** `northloom/research/<heutiges Datum>.md` lesen (von der Montags-Recherche um 17:43). Die Vorschläge kurz zeigen und je Vorschlag fragen «Willst du das? ja/nein» (AskUserQuestion, mehrere Fragen). Antworten unter «Entscheide» eintragen; die mit «ja» umsetzen (Kosten vorher nennen) und danach Abschnitt 17 befolgen. Fehlt der Bericht: kurz selbst recherchieren (Firecrawl, höchstens 4 Suchen).
+0. **Zuerst die Recherche:** `northloom/research/<heutiges Datum>.md` lesen (von der Montags-Recherche um 17:43). Die Vorschläge kurz zeigen und je Vorschlag fragen «Willst du das? ja/nein» (AskUserQuestion, mehrere Fragen). Dazu immer die Punkte aus `northloom/research/OFFENE_VORSCHLAEGE.md` (z. B. Repo-Speicher, Meta-App). Antworten unter «Entscheide» eintragen, erledigte Punkte aus OFFENE_VORSCHLAEGE.md entfernen; die mit «ja» umsetzen (Kosten vorher nennen) und danach Abschnitt 17 befolgen. Fehlt der Bericht: kurz selbst recherchieren (Firecrawl, höchstens 4 Suchen).
 1. In `QUEUE.md` alle Zeilen mit TT `wöchentlich`, in `TEASERS.md` alle mit TT `manual`/`queued` sammeln.
 2. Pro Video Datei verkleinern (Claude in Chrome nimmt nur ~3.8 MB):
    ```
@@ -283,6 +283,7 @@ Produkt-Link auf TikTok: TikTok Shop gibt es in der Schweiz nicht; Links im Text
 | C2 | **Folgenplan verlängern** (`longform/plan_year1.json`, nach 1. Mose weiter laut Fahrplan in SERIES.md, Mi + Sa + So + Spezial-Feiertage wie Ostern 28.03.2027) | **vor März 2027** (letzte Folge 03.04.2027); die Serien-Aufgabe warnt bei < 6 übrigen Folgen |
 | C3 | **Credits beobachten**: bis 14.01.2027 knapp (≈ 99'600 Bedarf von 102'490). Stoppt eine Sicherung (Werbung < 8'000, Serie < 7'000), dem Besitzer Optionen geben (Werbung pausieren oder Folge auslassen) – nichts kaufen | bis 14.01.2027 |
 | C4 | Tabelle «Jahr 1 (2027)» im Serien-Artefakt hat noch alte Daten (massgebend: `plan_year1.json`) – auf Mi + Sa + So aktualisieren, wenn er es wünscht | ohne Eile |
+| C6 | **Repo-Speicher:** lange Folgen-Dateien nach Upload aus dem Repo entfernen (~750 MB/Monat Wachstum) – Vorschlag liegt in `research/OFFENE_VORSCHLAEGE.md`, Entscheid in der Montags-Sitzung 21.12. | Mo 21.12.2026 |
 | C5 | Montags-Sitzung: TikTok-Uploads aller Werbe-Videos der Woche (QUEUE.md, TT «wöchentlich») und der Serien-Ausschnitte (TEASERS.md, TT «manual») | wöchentlich |
 
 ### D. Hinweise zum Plan (kein Handeln nötig)
