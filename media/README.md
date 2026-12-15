@@ -1,5 +1,7 @@
 # media/ — hosting inbox for new videos
 
+> Northloom (seit 14.12.2026): die Werbe-Videos `nl*.mp4` bleiben hier liegen (kein Verschieben ins Media-Repo); die Links sind an den Commit-SHA gebunden.
+
 Short-Videos is public, so jsDelivr can serve a new video straight from here:
 
     https://cdn.jsdelivr.net/gh/facelessvoiceover/Short-Videos@<full commit sha>/media/<id>.mp4

@@ -1,3 +1,5 @@
+> **Veraltet.** Massgebend sind `SERIES.md` (Regeln), `plan_year1.json` (Plan), `episode2.py` (Renderer) und `../README_NEUE_SESSION.md`.
+
 # Long-form YouTube series (owner decision 14 Dec 2026)
 
 Series «Die Geschichte von Jesus» – plan in the Claude Sheet "Northloom YouTube-Serie" (69 episodes, Staffel 1,
