@@ -1,6 +1,6 @@
 # Northloom – BACKUP Gesamtdokumentation
 
-Stand: 15.12.2026 21:20 (Europe/Zurich). Automatisch erzeugt aus dem Repo `facelessvoiceover/Short-Videos` (`northloom/make_backup.py`).
+Stand: 15.12.2026 21:42 (Europe/Zurich). Automatisch erzeugt aus dem Repo `facelessvoiceover/Short-Videos` (`northloom/make_backup.py`).
 Dieses Dokument ist die Sicherung: geht etwas verloren (Chat, Aufgaben, Repo), lässt sich damit alles neu aufbauen.
 
 ## So baust du alles neu auf (Kurzanleitung)
@@ -234,7 +234,7 @@ Kosten zuerst nennen und Freigabe holen (ca. **350–450 Credits pro Video**; Cr
 Warum von Hand: Windsor/TikTok laden nur Videos von Adressen, die für Windsors TikTok-App freigeschaltet sind; unsere (GitHub/jsDelivr) werden abgelehnt (Windsor-Support-Ref 72757602). Die geplanten Aufgaben haben keinen Chrome.
 
 Der Besitzer schreibt montags «**TikTok-Upload der Woche**». Dann:
-0. **Zuerst die Recherche:** `northloom/research/<heutiges Datum>.md` lesen (von der Montags-Recherche um 17:43). Die Vorschläge kurz zeigen und je Vorschlag fragen «Willst du das? ja/nein» (AskUserQuestion, mehrere Fragen). Antworten unter «Entscheide» eintragen; die mit «ja» umsetzen (Kosten vorher nennen) und danach Abschnitt 17 befolgen. Fehlt der Bericht: kurz selbst recherchieren (Firecrawl, höchstens 4 Suchen).
+0. **Zuerst die Recherche:** `northloom/research/<heutiges Datum>.md` lesen (von der Montags-Recherche um 17:43). Die Vorschläge kurz zeigen und je Vorschlag fragen «Willst du das? ja/nein» (AskUserQuestion, mehrere Fragen). Dazu immer die Punkte aus `northloom/research/OFFENE_VORSCHLAEGE.md` (z. B. Repo-Speicher, Meta-App). Antworten unter «Entscheide» eintragen, erledigte Punkte aus OFFENE_VORSCHLAEGE.md entfernen; die mit «ja» umsetzen (Kosten vorher nennen) und danach Abschnitt 17 befolgen. Fehlt der Bericht: kurz selbst recherchieren (Firecrawl, höchstens 4 Suchen).
 1. In `QUEUE.md` alle Zeilen mit TT `wöchentlich`, in `TEASERS.md` alle mit TT `manual`/`queued` sammeln.
 2. Pro Video Datei verkleinern (Claude in Chrome nimmt nur ~3.8 MB):
    ```
@@ -313,6 +313,7 @@ Produkt-Link auf TikTok: TikTok Shop gibt es in der Schweiz nicht; Links im Text
 | C2 | **Folgenplan verlängern** (`longform/plan_year1.json`, nach 1. Mose weiter laut Fahrplan in SERIES.md, Mi + Sa + So + Spezial-Feiertage wie Ostern 28.03.2027) | **vor März 2027** (letzte Folge 03.04.2027); die Serien-Aufgabe warnt bei < 6 übrigen Folgen |
 | C3 | **Credits beobachten**: bis 14.01.2027 knapp (≈ 99'600 Bedarf von 102'490). Stoppt eine Sicherung (Werbung < 8'000, Serie < 7'000), dem Besitzer Optionen geben (Werbung pausieren oder Folge auslassen) – nichts kaufen | bis 14.01.2027 |
 | C4 | Tabelle «Jahr 1 (2027)» im Serien-Artefakt hat noch alte Daten (massgebend: `plan_year1.json`) – auf Mi + Sa + So aktualisieren, wenn er es wünscht | ohne Eile |
+| C6 | **Repo-Speicher:** lange Folgen-Dateien nach Upload aus dem Repo entfernen (~750 MB/Monat Wachstum) – Vorschlag liegt in `research/OFFENE_VORSCHLAEGE.md`, Entscheid in der Montags-Sitzung 21.12. | Mo 21.12.2026 |
 | C5 | Montags-Sitzung: TikTok-Uploads aller Werbe-Videos der Woche (QUEUE.md, TT «wöchentlich») und der Serien-Ausschnitte (TEASERS.md, TT «manual») | wöchentlich |
 
 #### D. Hinweise zum Plan (kein Handeln nötig)
@@ -518,7 +519,7 @@ Du bist der Recherche-Assistent für den Shop Northloom (Besitzer: Sandro Dias B
 
 Ziel: Verbesserungsvorschläge und Tipps für (1) die täglichen Werbe-Videos «im Glauben» (Instagram-Reels, Facebook-Reels, TikTok), (2) die langen YouTube-Folgen «Die Geschichte von Jesus» (Bibel einfach erklärt, Mi/Sa/So 16:00) und ihre Ausschnitte, (3) das automatische Posten und (4) den Shopify-Shop northloom-ch.com (christliche Geschenke, dunkles Design «Die Reise ins Licht»).
 
-1. Repo: /home/claude/short-videos (sonst klonen: https://github.com/facelessvoiceover/Short-Videos), git checkout main, git pull --ff-only. Lies northloom/README_NEUE_SESSION.md (Abschnitte 2, 5, 13), northloom/PRODUCER.md, northloom/longform/SERIES.md, northloom/QUEUE.md, northloom/longform/TEASERS.md und den letzten Bericht unter northloom/research/ (falls vorhanden; nichts doppelt vorschlagen, was Sandro schon abgelehnt hat – steht dort unter «Entscheide»).
+1. Repo: /home/claude/short-videos (sonst klonen: https://github.com/facelessvoiceover/Short-Videos), git checkout main, git pull --ff-only. Lies northloom/README_NEUE_SESSION.md (Abschnitte 2, 5, 13), northloom/PRODUCER.md, northloom/longform/SERIES.md, northloom/QUEUE.md, northloom/longform/TEASERS.md den letzten Bericht unter northloom/research/ (falls vorhanden; nichts doppelt vorschlagen, was Sandro schon abgelehnt hat – steht dort unter «Entscheide») und northloom/research/OFFENE_VORSCHLAEGE.md (diese Punkte kommen immer zuerst in deine Vorschlagsliste, ausserhalb der Höchstzahl 8).
 2. Zahlen der letzten 7 Tage über Windsor.ai (ToolSearch «Windsor get_data get_fields»; immer zuerst get_fields): instagram 17841453736579788 (Aufrufe, Reichweite, durchschnittliche Wiedergabezeit, Interaktionen, Kommentare, Follower), facebook_organic 1511398055392948, tiktok_organic _000P5-sNEGKnCY59VqTSE0RkiQGco2PiT09, youtube 174106. Fehler oder keine Daten: eine Zeile notieren, weitermachen. Bestes und schwächstes Video je Plattform.
 3. Internet-Recherche 2026 mit Firecrawl (Standard-Werkzeug des Besitzers; ToolSearch «Firecrawl search scrape»): aktuelle Algorithmus- und Format-Änderungen bei Instagram Reels, TikTok und YouTube (Länge, Hook, Untertitel, Hashtags, Posting-Zeiten, KI-Kennzeichnung, Monetarisierungs-Regeln zu KI-/Vorlagen-Inhalten), was erfolgreiche christliche/Bibel-Kanäle im deutschsprachigen Raum anders machen, und Shop-Conversion für kleine Shopify-Shops. Nur Quellen von 2025/2026 verwenden; jede Aussage mit Quelle. Firecrawl hat nur 1000 Credits im Monat: höchstens 8 Suchen und 6 Seitenabrufe.
 4. Schreibe northloom/research/<YYYY-MM-DD>.md (heutiges Datum):
