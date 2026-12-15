@@ -20,14 +20,18 @@
 
 ## Publishing (owner, 14 Dec 2026)
 - Episodes appear every WEDNESDAY and SUNDAY (owner, 14 Dec 2026), upload 16:00 Swiss time. Those days the one free
-  Windsor YouTube upload goes to the episode. All other days: only shop ads, as Instagram Reels only.
+  Windsor YouTube upload goes to the episode. All other days: only shop ads, as Instagram Reels only (episode clips: feed posts, see below).
   Order and dates: plan_year1.json (Folge 1 published 14 Dec 2026 as an exception:
   https://www.youtube.com/watch?v=WX4WrHmEqMo). Each episode lives in northloom/longform/J1Fnn/ (mp4, thumb.jpg,
   teaser.mp4, teaser.txt, youtube.txt, episode.json). The channel is phone-verified (15 Dec 2026): set the custom thumbnail with
   Windsor youtube_update_video_thumbnail after every upload.
 - Teaser clips (owner correction 14 Dec 2026: NOT photo posts): for every episode a short vertical clip cut from the
   episode, preferably the LAST section (30–60 s), 1080x1920: the 16:9 drawing centred on warm paper, a small line
-  "Ganze Folge auf YouTube · @northloom-ch". Posted as Instagram Reel and TikTok the day after the episode; log every teaser in TEASERS.md.
+  "Ganze Folge auf YouTube · @northloom-ch". Instagram (owner, 15 Dec 2026): the episode clip goes as a FEED POST (Beitrag), never as a Reel. The Instagram API
+  turns every single video into a Reel, so the post is a carousel: item 1 = post.mp4 (1080x1350 clip), item 2 =
+  post_card.jpg (call to action). Make both with `python3 northloom/longform/make_post.py <folder> <start_s> <dur_s>
+  "Die Geschichte von Jesus" "<title>" "<ref>"` (same start/length as the teaser). TikTok gets teaser.mp4 (9:16).
+  Shop ads stay Instagram Reels. Log every teaser in TEASERS.md.
   TikTok: Windsor refuses every URL of ours (support ref 72757602); posting works in TikTok Studio in the owner's Chrome
   (Claude in Chrome file_upload of the teaser copied to /home/claude, then caption, then Veröffentlichen), only in a
   session that has Chrome. Caption: 1–2 sentences about the passage / what the episode
