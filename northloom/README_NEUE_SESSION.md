@@ -241,19 +241,44 @@ Produkt-Link auf TikTok: TikTok Shop gibt es in der Schweiz nicht; Links im Text
 
 ---
 
-## 13. Offene Punkte (Stand 15.12.2026)
+## 13. Offene Punkte (Stand 15.12.2026, 12:40) – vollständige Liste
 
-0. ~~Spezialfolgen~~ – **erledigt 15.12.2026**: Serien-Aufgabe läuft täglich 10:47 (Folgen Mi + Sa + So + Spezial-Tage), sonst still. **Folgenplan endet am 03.04.2027** (Ende 1. Mose) → vorher verlängern (die Aufgabe warnt, wenn < 6 Folgen übrig sind).
-1. **Instagram-Shop verknüpfen** (Besitzer, siehe Abschnitt 11). Erinnerung um 19:00 am 15.12. war gesetzt.
-2. **Produkte in Instagram-Reels markieren** – erst nach Freigabe des Instagram-Shops.
-3. **TikTok verifiziertes Unternehmenskonto** (für Website-Link im Profil): in der App auf Unternehmenskonto, Unternehmen registrieren lassen; danach northloom-ch.com im Profil eintragen. TikTok-Bio war wegen CAPTCHA nicht per Web änderbar (Besitzer).
-4. **TikTok-Text von Folge 1** enthält noch «@northloom-ch» (auf TikTok) – bei Gelegenheit in TikTok Studio ändern.
-5. ~~iPhone-Hüllen~~ – erledigt 15.12.2026: beide aktiv, alle Varianten CHF 9.90 (Einkauf CHF 2.36–3.08), Kollektion «Geschenke & Accessoires», Onlineshop + Shop + Facebook & Instagram.
-6. **Kontakt-E-Mail** des Shops ist facelessvoiceover2026@gmail.com – Vorschlag eine eigene Adresse (z. B. info@…) war offen.
-7. **TWINT** im Checkout aktivieren (Besitzer, in Shopify Payments).
-8. Ideen zur Kaufsteigerung (angeboten, nicht umgesetzt): Lieferzeit-Hinweis, Versandbalken, Willkommens-Rabatt, Warenkorb-Erinnerungs-Mails, Gutscheine, Sets, Quiz-Code, Produkt-Links in YouTube-Beschreibungen.
-9. Tabelle «Jahr 1 (2027)» im Serien-Artefakt hat noch alte Sonntags-Daten (massgebend: `plan_year1.json`).
-10. Alte GitHub-Branches (nl-queue, nl-batch, caption-product-link, fb-column, no-at, q-nl001 …) konnten nicht gelöscht werden (blockiert) – Besitzer kann sie auf GitHub löschen.
+### A. Muss der Besitzer selbst machen
+| # | Was | Wie / wo | Frist |
+|---|---|---|---|
+| A1 | **Instagram-Shop verknüpfen** (bisher «unerwarteter Fehler») | Facebook-App als Seite «Northloom Shop» → Einstellungen → Verknüpfte Konten → Instagram; oder Meta Business Suite → «Verknüpfe ein Instagram-Profil»; danach Shopify → Facebook & Instagram → Kachel «Instagram-Shop» → «Einrichtung starten» (Abschnitt 11). Erinnerung 15.12. 19:00 gesetzt | so bald wie möglich |
+| A2 | **TWINT** im Checkout aktivieren | Shopify-Admin → Einstellungen → Zahlungen → Shopify Payments → Zahlungsmethoden | bald (viele Schweizer Käufer zahlen so) |
+| A3 | **TikTok verifiziertes Unternehmenskonto** (für klickbaren Shop-Link im Profil) | TikTok-App → Konto → Zu Unternehmenskonto wechseln → Unternehmen registrieren; danach northloom-ch.com im Profil eintragen. Bio war im Web wegen CAPTCHA nicht änderbar | offen |
+| A4 | **TikTok-Text von Folge 1** enthält noch «@northloom-ch» | TikTok Studio → Beiträge → Folge 1 → Beschreibung ändern (oder in der Montags-Sitzung mit Claude) | Montag 21.12. |
+| A5 | **Eigene Shop-E-Mail** (z. B. info@northloom-ch.com statt Gmail) | Entscheidung offen; braucht ein E-Mail-Postfach (kostet evtl. Geld → nur auf Wunsch) | offen |
+| A6 | **TikTok-Upload der Woche** | jeden Montag 19:30–20:15 mit Claude (Kalendertermin ab 21.12.); Ablauf Abschnitt 9 | wöchentlich |
+| A7 | **Bestellungen bestätigen** (DSers/AliExpress) | DSers → Bestellungen → manuell bestätigen und bezahlen | bei jeder Bestellung |
+| A8 | Alte GitHub-Branches löschen (nl-queue, nl-batch, caption-product-link, fb-column, no-at, q-nl001, nl-plan-mi-sa-so …) | GitHub → Branches → löschen (für Claude blockiert). nl-queue nicht löschen, solange die Aufgaben laufen (wird neu erstellt, schadet aber nicht) | ohne Eile |
+
+### B. Wartet auf andere (Meta)
+| # | Was | Stand |
+|---|---|---|
+| B1 | **Facebook-Shop** | eingereicht über Shopify «Facebook & Instagram», Meta prüft (bis zu einigen Wochen) |
+| B2 | **Produkte in Instagram-Reels markieren** | erst nach A1 + Meta-Freigabe; geht nur in der App/im Browser, nicht über Windsor |
+
+### C. Macht Claude (in einer Session, mit Frist)
+| # | Was | Frist |
+|---|---|---|
+| C1 | **Neuer Werbeplan `plan.csv`** (gleiches Format, neue Produkte/Verse/Quizfragen, Status «geplant», jeden Tag 07:00, an manchen Wochenendtagen auch 19:00) | **vor 31.01.2027** (Mitte Januar); der Producer meldet sich, wenn er leer läuft |
+| C2 | **Folgenplan verlängern** (`longform/plan_year1.json`, nach 1. Mose weiter laut Fahrplan in SERIES.md, Mi + Sa + So + Spezial-Feiertage wie Ostern 28.03.2027) | **vor März 2027** (letzte Folge 03.04.2027); die Serien-Aufgabe warnt bei < 6 übrigen Folgen |
+| C3 | **Credits beobachten**: bis 14.01.2027 knapp (≈ 99'600 Bedarf von 102'490). Stoppt eine Sicherung (Werbung < 8'000, Serie < 7'000), dem Besitzer Optionen geben (Werbung pausieren oder Folge auslassen) – nichts kaufen | bis 14.01.2027 |
+| C4 | Tabelle «Jahr 1 (2027)» im Serien-Artefakt hat noch alte Daten (massgebend: `plan_year1.json`) – auf Mi + Sa + So aktualisieren, wenn er es wünscht | ohne Eile |
+| C5 | Montags-Sitzung: TikTok-Uploads aller Werbe-Videos der Woche (QUEUE.md, TT «wöchentlich») und der Serien-Ausschnitte (TEASERS.md, TT «manual») | wöchentlich |
+
+### D. Hinweise zum Plan (kein Handeln nötig)
+- Am **16.12.** kommt keine neue Werbung, am **20.12.** und **23.12.** höchstens das 19:00-Video: diese Plan-Videos (nl002, nl007, nl008, nl011, nl016) wurden am 15.12. vorgezogen und schon gepostet.
+- Die Weihnachts-Spezialfolge kommt am **Do 24.12.** (Serien-Aufgabe läuft täglich und produziert sie).
+
+### E. Ideen (angeboten, nicht beauftragt)
+Lieferzeit-Hinweis auf Produktseiten, Gratis-Versand-Balken, Willkommens-Rabatt, Warenkorb-Erinnerungs-Mails, Gutscheine, Sets/Bundles, Quiz-Rabattcode, Produkt-Links in YouTube-Beschreibungen. Nur auf Wunsch umsetzen.
+
+### Erledigt am 15.12.2026
+Spezialfolgen erlaubt (Serie täglich 10:47) · Plan auf Mi + Sa + So + tägliche Werbung · iPhone-Hüllen live (CHF 9.90, alle Kanäle) · Meta-Pixel · Facebook-Auto-Posting · 5 Werbe-Videos überall gepostet · Freisteller + Quiz-Auflösung im Video · Genre-Analysen und alte Aufgaben gelöscht.
 
 ---
 
