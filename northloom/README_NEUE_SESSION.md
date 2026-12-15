@@ -58,7 +58,7 @@ Werkzeuge, die gebraucht werden (Konnektoren): **Shopify**, **Windsor.ai for Soc
 
 | Inhalt | Instagram @northloom.ch | Facebook «Northloom Shop» | TikTok @northloom.ch | YouTube @northloom-ch |
 |---|---|---|---|---|
-| Werbe-Video (täglich) | **Reel** (auto 07:07) | **Reel**, klickbarer Produkt-Link (auto 07:07) | wöchentlich von Hand (Montag) | **nein** |
+| Werbe-Video (täglich) | **Reel** (auto 07:07), Titelbild `assets/reel_cover.jpg` (Kreuz + Kerze) | **Reel**, klickbarer Produkt-Link (auto 07:07) | wöchentlich von Hand (Montag), Titelbild `assets/reel_cover.jpg` | **nein** |
 | Lange Serien-Folge (Mi + Sa + So + Spezial-Tage) | – | – | – | **ja**, 16:00 (auto) |
 | Ausschnitt der Folge | **Karussell-Beitrag** (post.mp4 + post_card.jpg), **nie Reel** (auto 19:07) | **Reel** mit YouTube-Link (auto 19:07) | von Hand (Montag, oder sofort wenn Chrome da) | – |
 | Quiz-Auflösung | **im nächsten Werbe-Video** (Karte + Stimme vor dem neuen Quiz); zusätzlich Kommentar unter dem Reel am Folgeabend (auto) | – | – | – |
@@ -203,6 +203,7 @@ Der Besitzer schreibt montags «**TikTok-Upload der Woche**». Dann:
 3. Chrome (Browser 1): `tabs_context_mcp`, Tab auf `https://www.tiktok.com/tiktokstudio/upload?from=upload`. `find` → verstecktes `file-input`; `file_upload` mit `origin: "https://www.tiktok.com"` (vorher muss ein Ergebnis die Seite des Tabs zeigen, sonst wird der Aufruf im Auto-Modus abgewiesen).
 4. ~10 s warten, Hinweise «Verstanden» schliessen. Dialog «Automatische Inhaltsprüfungen aktivieren?» → **Abbrechen** (keine Konto-Einstellungen ändern).
 5. Beschreibung: `[contenteditable=true]` fokussieren, alles markieren, löschen, neuen Text tippen. Werbung: Titel + Emoji, Botschaft, Quiz-Frage «A, B oder C? Schreib's in die Kommentare!», «<Produkt> gibt es im Shop northloom-ch.com», 6–7 Hashtags (ohne #Werbung, dafür die Offenlegung). Ausschnitt: Inhalt von `teaser.txt`.
+5b. **Titelbild (Cover) wie beim ersten Werbe-Video** (Besitzer, 15.12.2026): bei Werbe-Videos auf «Titelbild bearbeiten» → «Hochladen» → `northloom/assets/reel_cover.jpg` (Kreuz + Kerze; vorher nach /home/claude kopieren, file_upload). Gibt es kein Hochladen: Bild bei ca. 4 s wählen (Kreuz + Kerze, ohne Text). Nie das schwarze erste Bild lassen.
 6. «Mehr anzeigen» → **«KI-generierter Inhalt» an** (beim ersten Mal Dialog «Aktivieren») → **«Beitragsinhalt offenlegen» an → «Deine Marke» anhaken** (nicht «Markeninhalt»). Mit JS prüfen: alle Checkbox-Zustände.
 7. **Veröffentlichen** (sofort) – oder «Zeitplan» für eine spätere Uhrzeit (bis 10 Tage im Voraus) für die Woche.
 8. In der Liste «Beiträge» prüfen (neuer Beitrag zuerst «Inhalt wird überprüft», danach öffentlich). TT-Zelle auf `posted (TikTok Studio <Datum>)` bzw. `scheduled <Datum Zeit>` setzen, committen.
