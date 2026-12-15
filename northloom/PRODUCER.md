@@ -14,11 +14,17 @@ northloom-ch.com. Owner-approved template: video 1 «Dir ist vergeben» (`posts/
 3. Rack focus into blurred candle light, the Bible verse as a card.
 4. Product image 1 (explanation or packshot) as a floating card, subtitles.
 5. Product image 2 (in use: worn, on a table, in a hand) as a floating card.
-6. Quiz: question and A/B/C, spoken, "Schreib deine Antwort in die Kommentare".
+6. Answer of the PREVIOUS video's quiz (owner, 15 Dec 2026): card «Auflösung vom letzten Quiz», its question and the
+   right answer as a gold pill, spoken (`answer_vo`). Then the new quiz: question and A/B/C, spoken,
+   "Schreib deine Antwort in die Kommentare" / "Die Auflösung kommt im nächsten Video".
 7. End card: Northloom, "Gott segne dich.", product, price, "Link im Profil".
 
 No hard cuts, everything blends, same warm gold grade. Only real shop photos from
 `products/<handle>/` (never AI product pictures, never images from elsewhere).
+Product cards (owner, 15 Dec 2026): the product alone, cut out (rembg, free and local) on a dark warm card that
+matches the candle background – no cars, landscapes, rooms or other objects. `render_ad.py` does this by default
+(`"cutout": true`); install once per run: `pip install --break-system-packages -q "rembg[cpu]"` (the model downloads
+on first use). Use `"cutout": false` only for a picture that would lose its meaning without its background.
 
 ## Message rules (owner, 14 Dec 2026)
 
@@ -43,12 +49,17 @@ Avoid "…" pauses in the middle of a sentence (the timing snaps sentences to pa
 
 Quiz voice (second take): `[warmly, inviting] Und jetzt du: <Frage> [pause] A – <a>. B – <b>. C – <c>. [smiling] Schreib deine Antwort in die Kommentare!`
 
+Answer voice (third take, only when an earlier video exists – the most recent earlier row in QUEUE.md; ~40-60
+credits): `[warmly] Die Auflösung vom letzten Quiz: <previous question> [pause] Richtig ist <letter> – <answer>!`
+In the spec: `"answer_vo": "answer.mp3", "answer": {"q": "<previous question>", "letter": "B", "a": "<answer text>"}`
+(question and answer from that row's plan.csv line).
+
 ## ElevenLabs (owner-approved settings)
 
 - Voice: Toni V. Brant `tmYF5Z1Yc5mCe9XaxNwf`, model `eleven_v4`, `generations_count: 1`, one flow per video
-  (`creative_create_flow`, then both speech calls with that flow_id).
+  (`creative_create_flow`, then the speech calls – main, quiz, answer – with that flow_id).
 - Never repeat a generation call (charges twice). No video or image generation in the daily run.
-- Cost: ~270 credits main voice + ~85 quiz voice = ~350-400 per video.
+- Cost: ~270 credits main voice + ~85 quiz voice + ~50 answer voice = ~400-450 per video (measured 15 Dec 2026: main 254-307, quiz 79-104).
 - After ~20 s call `creative_get_generations` with the generation ids, download `preview_url` with curl
   (elevenlabsusercontent.com is reachable). Never use speech-to-text on anything.
 
@@ -56,15 +67,18 @@ Quiz voice (second take): `[warmly, inviting] Und jetzt du: <Frage> [pause] A �
 
 `products/catalog.json` lists title, price, handle and image count. Look at the product's images
 (make a contact sheet with Pillow and Read it) and pick:
-- img1: the clearest packshot or explanation picture (a picture with an explanation card is ideal).
-- img2: the product in use (worn, held, on a table, in a room). If there is none, a second different angle.
+- img1: the clearest packshot of the product alone.
+- img2: a second, different view of the product (other angle, detail, set). The background is removed anyway,
+  so pick pictures where the product is large and complete; avoid pictures where people hold or wear it.
 Crop away visible non-German marketing text, watermarks and borders with `crop` (pixel box on the
 stored image, which is at most 1000 px). Never use a picture with a person's face as the main subject.
 
 ## Build and check (free)
 
-1. `python3 northloom/render_ad.py <spec> <dir> --stills 2,9,15,22,28,34,40` and Read the stills:
-   readable text, nothing overlapping, product clearly visible, quiz options complete.
+1. `python3 northloom/render_ad.py <spec> <dir> --stills 2,9,15,22,28,34,40` and Read the stills (plus one still
+   between the printed `answer` and `quiz` times): readable text, nothing overlapping, the cut-out product clean and
+   complete (no leftover background, nothing cut off), answer card correct, quiz options complete.
+   Render one video at a time (memory).
    Check the printed timing: every line has a sensible start/end, card1 < card2 < quiz < end.
 2. `python3 northloom/render_ad.py <spec> out/<id>.mp4`; ffprobe: 1080x1920, 35-70 s, audio present,
    size at most 18,500,000 bytes (else re-encode with a lower bitrate).
@@ -80,7 +94,6 @@ TITLE: <plan title, max 100 characters>
 DESCRIPTION:
 <one or two sentences of the message, one emoji at most>
 Quiz: <question> A, B oder C? Schreib's in die Kommentare!
-<previous video's answer: "Auflösung von gestern: <letter> – <answer>" when there is one>
 <product> findest du über den Link im Profil.
 👉 northloom-ch.com/products/<handle from plan.csv>
 #Glaube #Jesus #Bibelquiz #Bibelvers #Christ #Schweiz #Northloom #Werbung (+1-2 fitting tags)

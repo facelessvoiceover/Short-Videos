@@ -13,9 +13,13 @@ spec.json keys
             product / grace = subtitles over the two product cards
             close = last sentence ("Gott segne dich."), the quiz is inserted before it
   verse_display, verse_ref   verse text in «» and reference, e.g. "1. Johannes 1,9"
-  img1, img2  {"path": ..., "crop": [x0,y0,x1,y1] or null}  img1 = explanation/packshot, img2 = in use
+  img1, img2  {"path": ..., "crop": [x0,y0,x1,y1] or null, "cutout": true}  img1 = packshot, img2 = second view
+            cutout (default true, owner 15 Dec 2026): the product is cut out with rembg (free, local) and set on a
+            dark warm card that matches the candle background; false keeps the photo as it is (e.g. an explanation picture)
   product, price            end card, price as "CHF 12.90"
   quiz      {"q": ..., "opts": [a, b, c]}
+  answer_vo, answer   optional (owner 15 Dec 2026): voice and card that reveal the PREVIOUS video's quiz before the new quiz,
+            answer = {"q": previous question, "letter": "B", "a": "Rot"}; answer_vo = "Die Auflösung vom letzten Quiz: <q> [pause] Richtig ist <letter> – <a>!"
 Timing comes from the voice itself (silence detection, sentences snapped to pauses).
 """
 import json, os, re, subprocess, sys
@@ -133,6 +137,21 @@ def over(frame, layer, k):
     return frame
 
 
+def cutout_card(img, maxw, maxh=900):
+    """product without its background (rembg) on a dark warm card with a soft candle glow."""
+    from rembg import remove, new_session                      # pip install "rembg[cpu]"; model is downloaded once
+    p = remove(img, session=new_session('isnet-general-use'))
+    p = p.crop(p.getchannel('A').point(lambda v: 255 if v > 24 else 0).getbbox() or (0, 0, *p.size))
+    s = min((maxw - 140) / p.width, (maxh - 140) / p.height); p = p.resize((int(p.width * s), int(p.height * s)), Image.LANCZOS)
+    w, h = maxw, min(maxh, p.height + 140)
+    yy, xx = np.mgrid[0:h, 0:w]; r = np.hypot((xx - w / 2) / w, (yy - h * 0.45) / h)
+    glow = np.clip(1 - r * 1.6, 0, 1)[..., None]
+    bg = np.array([22, 19, 18]) * (1 - glow) + np.array([78, 56, 36]) * glow
+    card = Image.fromarray(bg.astype(np.uint8)).convert('RGBA')
+    card.alpha_composite(p, ((w - p.width) // 2, (h - p.height) // 2))
+    return card.convert('RGB')
+
+
 def make_card(img, maxw, maxh=1000, radius=34):
     w = maxw; h = int(img.height * w / img.width)
     if h > maxh: h = maxh; w = int(img.width * h / img.height)
@@ -203,11 +222,20 @@ def build(spec, out, stills=None):
     ci = next(i for i, l in enumerate(lines) if l['role'] == 'close')
     cut = (lt[ci - 1][1] + lt[ci][0]) / 2
     qd = dur(spec['quiz_vo'])
-    shift = 0.3 + qd + 0.4
+    ad = dur(spec['answer_vo']) + 0.5 if spec.get('answer_vo') else 0   # previous answer + pause, before the quiz
+    shift = 0.3 + ad + qd + 0.4
     A = lambda t: t + OFF if t < cut else t + OFF + shift          # audio time -> video time
     work = spec.get('_work', '/tmp/nl_render'); os.makedirs(work, exist_ok=True)
     vo_full = os.path.join(work, 'vo_full.wav')
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', spec['vo'], '-i', spec['quiz_vo'], '-filter_complex',
+    quiz_in = os.path.join(work, 'quiz_in.wav')
+    if ad:
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', spec['answer_vo'], '-i', spec['quiz_vo'], '-filter_complex',
+                        '[0:a]aresample=44100,aformat=channel_layouts=mono[x];[1:a]aresample=44100,aformat=channel_layouts=mono[q];'
+                        f'aevalsrc=0:d=0.5:s=44100[g];[x][g][q]concat=n=3:v=0:a=1[o]',
+                        '-map', '[o]', quiz_in], check=True)
+    else:
+        quiz_in = spec['quiz_vo']
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', spec['vo'], '-i', quiz_in, '-filter_complex',
                     f'[0:a]aresample=44100,aformat=channel_layouts=mono,asplit[x][y];[x]atrim=0:{cut},asetpts=PTS-STARTPTS[a1];'
                     f'[y]atrim={cut},asetpts=PTS-STARTPTS[a2];[1:a]aresample=44100,aformat=channel_layouts=mono[q];'
                     'aevalsrc=0:d=0.3:s=44100[s1];aevalsrc=0:d=0.4:s=44100[s2];[a1][s1][q][s2][a2]concat=n=5:v=0:a=1[o]',
@@ -215,12 +243,13 @@ def build(spec, out, stills=None):
 
     role_start = lambda r: next(A(lt[i][0]) for i, l in enumerate(lines) if l['role'] == r)
     hook_end = A(lt[0][1])
-    Q0 = cut + OFF + 0.3
+    A0 = cut + OFF + 0.3                                           # answer reveal starts (if any)
+    Q0 = A0 + ad
     T_SLOW = 5.0
     T_VERSE = max(role_start('verse') - 0.3, 6.0)
     T_CARD1 = role_start('product') - 0.2
     prod_idx = [i for i, l in enumerate(lines) if l['role'] in ('product', 'grace')]
-    T_QUIZ = Q0 - 0.25
+    T_QUIZ = A0 - 0.25
     p2 = [i for i, l in enumerate(lines) if l['role'] == 'product']
     T_CARD2 = A(lt[p2[1]][0]) - 0.2 if len(p2) > 1 else (T_CARD1 + T_QUIZ) / 2
     T_END = A(lt[ci][0]) - 0.4
@@ -254,7 +283,7 @@ def build(spec, out, stills=None):
     def load(img):
         im = Image.open(img['path']).convert('RGB')
         if img.get('crop'): im = im.crop(tuple(img['crop']))
-        return im
+        return cutout_card(im, 900) if img.get('cutout', True) else im
     card1 = make_card(load(spec['img1']), 900)
     card2 = make_card(load(spec['img2']), 800)
 
@@ -277,7 +306,12 @@ def build(spec, out, stills=None):
     quiz_q = text_rgba([(q['q'], fit_font('CG600', q['q'], 880, (92, 82, 72, 64), 3), CREAM, 640, 880)], shadow=18)
     quiz_opts = [(Q0 + r * qd, pill(L, o, y)) for r, L, o, y in zip((0.395, 0.53, 0.68), 'ABC', q['opts'], (900, 1070, 1240))]
     quiz_cta = text_rgba([('Schreib deine Antwort in die Kommentare', F('MR600', 48), CREAM, 1500, 860),
-                          ('Die Auflösung gibt es morgen', F('MR500', 40), GOLD, 1630, 900)], shadow=12)
+                          ('Die Auflösung kommt im nächsten Video', F('MR500', 40), GOLD, 1630, 900)], shadow=12)
+    if ad:
+        an = spec['answer']
+        ans_head = text_rgba([('AUFLÖSUNG VOM LETZTEN QUIZ', F('MR600', 44), GOLD, 400, 900)], shadow=10)
+        ans_q = text_rgba([(an['q'], fit_font('CG600', an['q'], 880, (80, 72, 64, 58), 3), CREAM, 640, 880)], shadow=18)
+        ans_pill = pill(an['letter'], an['a'], 980)
     prod = spec['product']
     endL = text_rgba([('Northloom', F('CG600', 150), CREAM, 760, 1000), ('Gott segne dich.', F('CG500i', 86), GOLD, 920, 1000),
                       (prod, fit_font('MR600', prod, 900, (46, 42, 38), 2), CREAM, 1210, 900), (spec['price'], F('MR600', 50), GOLD, 1310, 1000),
@@ -307,9 +341,14 @@ def build(spec, out, stills=None):
             u = (t - T_CARD2) / max(T_QUIZ - T_CARD2, 1)
             k = min(ease((t - T_CARD2 - 0.1) / 0.9), ease((T_QUIZ + 0.6 - t) / 0.8))
             f = put(f, card2, W / 2, 790 + 60 * (1 - ease((t - T_CARD2) / 1.2)), 0.97 + 0.05 * u, k)
-        if T_QUIZ + 0.3 <= t < T_END + 0.4:
+        if ad and A0 - 0.2 <= t < Q0:
+            o = ease((Q0 - t) / 0.5)
+            f = over(f, ans_head, min(ease((t - A0 + 0.2) / 0.6), o))
+            f = over(f, ans_q, min(ease((t - A0 - 0.3) / 0.6), o))
+            f = over(f, ans_pill, min(ease((t - A0 - 0.6 * (ad - 0.5)) / 0.45), o))
+        if Q0 - 0.2 <= t < T_END + 0.4:
             o = ease((T_END + 0.4 - t) / 0.7)
-            f = over(f, quiz_head, min(ease((t - T_QUIZ - 0.3) / 0.6), o))
+            f = over(f, quiz_head, min(ease((t - Q0 + 0.2) / 0.6), o))
             f = over(f, quiz_q, min(ease((t - Q0 - 0.9) / 0.7), o))
             for ta, L in quiz_opts: f = over(f, L, min(ease((t - ta + 0.1) / 0.45), o))
             f = over(f, quiz_cta, min(ease((t - Q0 - 0.82 * qd) / 0.6), o))
@@ -322,7 +361,7 @@ def build(spec, out, stills=None):
         return f
 
     info = {'duration': round(DUR, 2), 'lines': [(l['role'], round(A(a), 2), round(A(b), 2), l['text'][:40]) for l, (a, b) in zip(lines, lt)],
-            'verse': round(T_VERSE, 2), 'card1': round(T_CARD1, 2), 'card2': round(T_CARD2, 2), 'quiz': round(T_QUIZ, 2), 'end': round(T_END, 2)}
+            'verse': round(T_VERSE, 2), 'card1': round(T_CARD1, 2), 'card2': round(T_CARD2, 2), 'answer': round(A0, 2) if ad else None, 'quiz': round(Q0, 2), 'end': round(T_END, 2)}
     print(json.dumps(info, ensure_ascii=False, indent=1))
     if stills:
         os.makedirs(out, exist_ok=True)
