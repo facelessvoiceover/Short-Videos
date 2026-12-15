@@ -131,7 +131,7 @@ Video-Links:
 | 07:07 Poster: Werbung IG + FB | ✓ | ✓ | – | ✓ | ✓ | ✓ | – |
 | 07:41 Desktop-Ablage | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | 08:07 Report (Push) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| 10:47 Serie: Folge produzieren, Upload für 16:00 | – | – | ✓ | – | – | – | ✓ |
+| 10:47 Serie: Folge produzieren, Upload für 16:00 (+ Spezial-Tage wie Do 24.12.) | – | – | ✓ | – | – | – | ✓ |
 | 16:00 YouTube-Folge erscheint | – | – | ✓ | – | – | – | ✓ |
 | 19:07 Poster: Sa-Werbung 19:00, Ausschnitt IG-Karussell + FB-Reel, Quiz-Auflösungen | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | 19:30 TikTok-Sitzung mit dem Besitzer | ✓ | | | | | | |
@@ -146,7 +146,7 @@ Nächste Termine: **Mi 16.12.2026** Folge 2 «Himmel, Meer, Land und Sterne» (1
 |---|---|---|
 | Northloom producer | trig_01CYVG9F3DMeZsERRn21o4kN | täglich 05:11 (Mi/So endet still) |
 | Northloom poster | trig_01E9ZVbB2woigYNcw8m3CqNd | täglich 07:07 + 19:07 |
-| Northloom Serie – Folge Mi+So | trig_014Sf9PhCPcQViX4B2Dxxzo5 | Mi + So 10:47 |
+| Northloom Serie – Folge Mi+So | trig_014Sf9PhCPcQViX4B2Dxxzo5 | täglich 10:47 (Folge nur Mi, So und Spezial-Tage laut Plan; sonst still) |
 | Northloom Desktop-Ablage | trig_01EGbANjEDZA3qFtcXaozHAm | täglich 07:41 (braucht den PC) |
 | Daily credits and performance report | trig_01UJyTA4jvrLDbYXJJQ5GKWF | täglich 08:07 |
 
@@ -243,7 +243,7 @@ Produkt-Link auf TikTok: TikTok Shop gibt es in der Schweiz nicht; Links im Text
 
 ## 13. Offene Punkte (Stand 15.12.2026)
 
-0. **WICHTIG – Spezialfolgen an Nicht-Mi/So-Tagen:** `plan_year1.json` hat Spezialfolgen am **Do 24.12.2026 (Weihnachten)**, Fr 26.03.2027 (Karfreitag), Do 06.05.2027 (Auffahrt), Fr 24.12.2027. Die Serien-Aufgabe läuft nur Mi + So → diese Folgen fallen aus, solange der Zeitplan nicht auf **täglich 10:47** (`CRON_TZ=Europe/Zurich 47 10 * * *`) umgestellt ist und Schritt 1 an Tagen ohne Folge **still endet**. Die Umstellung wurde am 15.12. vom Auto-Modus blockiert und braucht das Ja des Besitzers (Prüfen: `list_triggers` → cron der Serie). Neuer Prompt-Text dafür: siehe `TASKS.md`, Abschnitt 3b.
+0. ~~Spezialfolgen an Nicht-Mi/So-Tagen~~ – **erledigt 15.12.2026**: Serien-Aufgabe läuft täglich 10:47 und endet still an Tagen ohne Folge (Weihnachten Do 24.12. wird produziert).
 1. **Instagram-Shop verknüpfen** (Besitzer, siehe Abschnitt 11). Erinnerung um 19:00 am 15.12. war gesetzt.
 2. **Produkte in Instagram-Reels markieren** – erst nach Freigabe des Instagram-Shops.
 3. **TikTok verifiziertes Unternehmenskonto** (für Website-Link im Profil): in der App auf Unternehmenskonto, Unternehmen registrieren lassen; danach northloom-ch.com im Profil eintragen. TikTok-Bio war wegen CAPTCHA nicht per Web änderbar (Besitzer).
