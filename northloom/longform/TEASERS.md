@@ -1,6 +1,7 @@
 # Teaser clips of the long episodes
 
-The poster's evening run posts rows with IG `queued` as an Instagram Reel (Windsor) and sets `posted`.
+The poster's evening run posts rows with IG `queued` as an Instagram FEED POST (carousel: <episode>/post.mp4 +
+<episode>/post_card.jpg, raw.githubusercontent links) and sets `posted`. Never as a Reel. `link` = the 9:16 teaser for TikTok.
 TikTok: Windsor refuses our URLs; post manually in TikTok Studio (see SERIES.md) and set `posted` or `manual`.
 
 | date | episode | title | youtube | link | IG | TT |
