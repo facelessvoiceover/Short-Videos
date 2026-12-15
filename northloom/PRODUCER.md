@@ -82,8 +82,12 @@ DESCRIPTION:
 Quiz: <question> A, B oder C? Schreib's in die Kommentare!
 <previous video's answer: "Auflösung von gestern: <letter> – <answer>" when there is one>
 <product> findest du über den Link im Profil.
+👉 northloom-ch.com/products/<handle from plan.csv>
 #Glaube #Jesus #Bibelquiz #Bibelvers #Christ #Schweiz #Northloom #Werbung (+1-2 fitting tags)
 
 ANSWER: <letter> – <answer>
 ```
 Ids are `nl` + the plan number with 3 digits (`nl002`). The `#Werbung` tag stays (it is an ad).
+The product line names the matching product's shop address (plan.csv `handle`; old handles redirect).
+Caption links are not clickable on Instagram/TikTok, so "Link im Profil" stays. Once Instagram
+Shopping is approved, the poster also tags that product on the Reel (in the app, by browser).
