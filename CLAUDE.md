@@ -4,6 +4,7 @@
 Northloom (northloom-ch.com). Everything current is in `northloom/`: `PRODUCER.md` (runbook and rules),
 `render_ad.py` (the approved template), `plan.csv` (what posts when), `QUEUE.md` (posting queue).
 The horror instructions below are kept for reference only; do not make horror videos.
+The horror genre analyses (posts/TRENDS.md, HOOKS.md, STORIES.md) were deleted on 15 Dec 2026 at the owner's request. The full handover is `northloom/README_NEUE_SESSION.md`.
 
 
 60-90 s vertical horror shorts (YouTube Shorts / TikTok / Reels): comic-style, 1-3 part
