@@ -23,8 +23,8 @@
   Windsor YouTube upload goes to the episode. All other days: only shop ads, as Instagram Reels only.
   Order and dates: plan_year1.json (Folge 1 published 14 Dec 2026 as an exception:
   https://www.youtube.com/watch?v=WX4WrHmEqMo). Each episode lives in northloom/longform/J1Fnn/ (mp4, thumb.jpg,
-  teaser.mp4, teaser.txt, youtube.txt, episode.json). Custom thumbnails need a verified YouTube channel (phone
-  verification by the owner at youtube.com/verify); until then YouTube picks a frame.
+  teaser.mp4, teaser.txt, youtube.txt, episode.json). The channel is phone-verified (15 Dec 2026): set the custom thumbnail with
+  Windsor youtube_update_video_thumbnail after every upload.
 - Teaser clips (owner correction 14 Dec 2026: NOT photo posts): for every episode a short vertical clip cut from the
   episode, preferably the LAST section (30–60 s), 1080x1920: the 16:9 drawing centred on warm paper, a small line
   "Ganze Folge auf YouTube · @northloom-ch". Posted as Instagram Reel and TikTok the day after the episode; log every teaser in TEASERS.md.
