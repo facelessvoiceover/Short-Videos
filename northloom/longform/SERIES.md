@@ -19,8 +19,11 @@
   Episode ≈ 4,400 credits with discount, ≈ 6,100 without.
 
 ## Publishing (owner, 14 Dec 2026)
-- Episodes appear every WEDNESDAY and SUNDAY (owner, 14 Dec 2026), upload 16:00 Swiss time. Those days the one free
-  Windsor YouTube upload goes to the episode. All other days: only shop ads, as Instagram Reels only (episode clips: feed posts, see below).
+- Episodes appear every WEDNESDAY, SATURDAY and SUNDAY (owner, 15 Dec 2026; before: Wed + Sun), plus the special
+  episodes on their holiday dates; upload 16:00 Swiss time (the one free Windsor YouTube upload of the day). Shop ads
+  run EVERY day (owner, 15 Dec 2026) as Instagram + Facebook Reels (TikTok weekly by hand); episode clips: see below.
+  plan_year1.json was re-dated on 15 Dec 2026; its regular episodes end with Folge 47 on 3 Apr 2027 (end of 1. Mose):
+  extend the plan (next books, same format) before March 2027.
   Order and dates: plan_year1.json (Folge 1 published 14 Dec 2026 as an exception:
   https://www.youtube.com/watch?v=WX4WrHmEqMo). Each episode lives in northloom/longform/J1Fnn/ (mp4, thumb.jpg,
   teaser.mp4, teaser.txt, youtube.txt, episode.json). The channel is phone-verified (15 Dec 2026): set the custom thumbnail with

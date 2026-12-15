@@ -12,8 +12,8 @@ Shop, Werbe-Videos, YouTube-Serie, Facebook und TikTok eingerichtet wurden.
 ## 0. Worum es geht (in 6 Sätzen)
 
 1. **Northloom** ist ein christlicher Dropshipping-Shop von **Sandro Dias Bravo** (Wetzikon ZH): https://northloom-ch.com (Shopify, CHF, Deutsch).
-2. Jeden Tag gehen **Werbe-Videos** («im Glauben», mit Bibelvers und Quiz) auf **Instagram (Reel)** und **Facebook (Reel)** raus – automatisch. **TikTok** bekommt sie einmal pro Woche von Hand (Montags-Sitzung).
-3. Jeden **Mittwoch und Sonntag** erscheint auf **YouTube** eine lange Folge der Bibel-Serie **«Die Geschichte von Jesus»** (16:00), automatisch produziert.
+2. **Jeden Tag** (seit 15.12.2026 auch Mi/Sa/So) gehen **Werbe-Videos** («im Glauben», mit Bibelvers und Quiz) auf **Instagram (Reel)** und **Facebook (Reel)** raus – automatisch. **TikTok** bekommt sie einmal pro Woche von Hand (Montags-Sitzung).
+3. Jeden **Mittwoch, Samstag und Sonntag** (plus Spezial-Feiertage) erscheint auf **YouTube** eine lange Folge der Bibel-Serie **«Die Geschichte von Jesus»** (16:00), automatisch produziert.
 4. Ein **Ausschnitt** jeder Folge geht am selben Abend (19:07) auf **Instagram als Karussell-Beitrag** (nie Reel), **Facebook als Reel** und **TikTok** (TikTok von Hand).
 5. Alles Technische liegt im GitHub-Repo **`facelessvoiceover/Short-Videos`** (nur Branch `main`), Ordner **`northloom/`**.
 6. Fünf **geplante Aufgaben** in Anthropics Cloud machen die Arbeit; ihre vollständigen Texte stehen in **`northloom/TASKS.md`**.
@@ -58,8 +58,8 @@ Werkzeuge, die gebraucht werden (Konnektoren): **Shopify**, **Windsor.ai for Soc
 
 | Inhalt | Instagram @northloom.ch | Facebook «Northloom Shop» | TikTok @northloom.ch | YouTube @northloom-ch |
 |---|---|---|---|---|
-| Werbe-Video (täglich, nicht Mi/So) | **Reel** (auto 07:07) | **Reel**, klickbarer Produkt-Link (auto 07:07) | wöchentlich von Hand (Montag) | **nein** |
-| Lange Serien-Folge (Mi + So) | – | – | – | **ja**, 16:00 (auto) |
+| Werbe-Video (täglich) | **Reel** (auto 07:07) | **Reel**, klickbarer Produkt-Link (auto 07:07) | wöchentlich von Hand (Montag) | **nein** |
+| Lange Serien-Folge (Mi + Sa + So + Spezial-Tage) | – | – | – | **ja**, 16:00 (auto) |
 | Ausschnitt der Folge | **Karussell-Beitrag** (post.mp4 + post_card.jpg), **nie Reel** (auto 19:07) | **Reel** mit YouTube-Link (auto 19:07) | von Hand (Montag, oder sofort wenn Chrome da) | – |
 | Quiz-Auflösung | **im nächsten Werbe-Video** (Karte + Stimme vor dem neuen Quiz); zusätzlich Kommentar unter dem Reel am Folgeabend (auto) | – | – | – |
 
@@ -105,7 +105,7 @@ northloom/
   test/                    Vorlage-Spec von Video 1
   longform/
     SERIES.md              Regeln der YouTube-Serie  ← verbindlich
-    plan_year1.json        Folgenplan Jahr 1 (Mi + So)
+    plan_year1.json        Folgenplan Jahr 1 (Mi + Sa + So + Spezial-Feiertage; neu datiert 15.12.2026)
     TEASERS.md             Warteschlange Ausschnitte (date,episode,title,youtube,link,IG,FB,TT)
     episode2.py            Renderer der langen Folgen (Strich-für-Strich-Zeichnung + Aquarell)
     make_post.py           baut post.mp4 (1080x1350) + post_card.jpg für das Instagram-Karussell
@@ -127,16 +127,16 @@ Video-Links:
 
 | Zeit | Mo | Di | Mi | Do | Fr | Sa | So |
 |---|---|---|---|---|---|---|---|
-| 05:11 Producer macht Werbung | ✓ | ✓ | – | ✓ | ✓ | ✓ (2×) | – |
-| 07:07 Poster: Werbung IG + FB | ✓ | ✓ | – | ✓ | ✓ | ✓ | – |
+| 05:11 Producer macht Werbung (laut plan.csv; Sa/So teils 2×) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| 07:07 Poster: Werbung IG + FB | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | 07:41 Desktop-Ablage | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | 08:07 Report (Push) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| 10:47 Serie: Folge produzieren, Upload für 16:00 (+ Spezial-Tage wie Do 24.12.) | – | – | ✓ | – | – | – | ✓ |
-| 16:00 YouTube-Folge erscheint | – | – | ✓ | – | – | – | ✓ |
+| 10:47 Serie: Folge produzieren, Upload für 16:00 (+ Spezial-Tage wie Do 24.12.) | – | – | ✓ | – | – | ✓ | ✓ |
+| 16:00 YouTube-Folge erscheint | – | – | ✓ | – | – | ✓ | ✓ |
 | 19:07 Poster: Sa-Werbung 19:00, Ausschnitt IG-Karussell + FB-Reel, Quiz-Auflösungen | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | 19:30 TikTok-Sitzung mit dem Besitzer | ✓ | | | | | | |
 
-Nächste Termine: **Mi 16.12.2026** Folge 2 «Himmel, Meer, Land und Sterne» (1. Mose 1,6–19), **So 20.12.** Folge 3, **Mi 23.12.** Folge 4 (siehe `plan_year1.json`). Werbung: **Do 17.12.** nl003 «Sein Name bedeutet Rettung», Fr 18.12. nl004, Sa 19.12. nl005 + nl006, Mo 21.12. nl009 …
+Nächste Termine: **Mi 16.12.2026** Folge 2 «Himmel, Meer, Land und Sterne», **Sa 19.12.** Folge 3, **So 20.12.** Folge 4, **Mi 23.12.** Folge 5, **Do 24.12.** Spezial Weihnachten (siehe `plan_year1.json`, neu datiert am 15.12.; reguläre Folgen enden mit Folge 47 am **03.04.2027** → Plan vor März verlängern). Werbung: **Do 17.12.** nl003 «Sein Name bedeutet Rettung», Fr 18.12. nl004, Sa 19.12. nl005 + nl006, Mo 21.12. nl009 …
 
 ---
 
@@ -144,9 +144,9 @@ Nächste Termine: **Mi 16.12.2026** Folge 2 «Himmel, Meer, Land und Sterne» (1
 
 | Name | ID | Wann |
 |---|---|---|
-| Northloom producer | trig_01CYVG9F3DMeZsERRn21o4kN | täglich 05:11 (Mi/So endet still) |
+| Northloom producer | trig_01CYVG9F3DMeZsERRn21o4kN | täglich 05:11 (macht die Zeilen des Tages aus plan.csv; ohne Zeile still) |
 | Northloom poster | trig_01E9ZVbB2woigYNcw8m3CqNd | täglich 07:07 + 19:07 |
-| Northloom Serie – Folge Mi+So | trig_014Sf9PhCPcQViX4B2Dxxzo5 | täglich 10:47 (Folge nur Mi, So und Spezial-Tage laut Plan; sonst still) |
+| Northloom Serie – Folge Mi+So | trig_014Sf9PhCPcQViX4B2Dxxzo5 | täglich 10:47 (Folge an Mi, Sa, So und Spezial-Tagen laut Plan; sonst still) |
 | Northloom Desktop-Ablage | trig_01EGbANjEDZA3qFtcXaozHAm | täglich 07:41 (braucht den PC) |
 | Daily credits and performance report | trig_01UJyTA4jvrLDbYXJJQ5GKWF | täglich 08:07 |
 
@@ -158,7 +158,7 @@ Zustände in `QUEUE.md`/`TEASERS.md`: `queued` → `claimed <Datum>` → `posted
 
 Kosten zuerst nennen und Freigabe holen (ca. **350–450 Credits pro Video**; Credits danach und wie viele Videos das noch erlaubt).
 
-1. **Welche Zeilen?** Aus `plan.csv` Zeilen mit Status `geplant` nehmen, **die auf Mi/So fallen** (die macht der Producer nie) – dann fehlt später kein Werbetag. Am 15.12.2026 so vorgezogen: nl002, nl007, nl008, nl011, nl016 (Status «fertig (vorgezogen 15.12.)»). Noch freie Mi/So-Zeilen: nl017 (27.12. So 19:00), nl020 (30.12.), nl025/nl026 (03.01.), nl029, nl034, nl035, nl038, nl043, nl044, nl047, nl052, nl053, nl056, nl061, nl062.
+1. **Welche Zeilen?** Seit 15.12.2026 macht der Producer **jeden Tag** die Zeilen des Tages. Extra-Videos daher am besten aus Zeilen, die der Producer sonst doppelt an einem Tag machen würde (Sa/So 19:00), oder neue Zeilen ans Ende von `plan.csv` anhängen. Zeilen, die von Hand gemacht werden, bekommen Status «fertig (vorgezogen <Datum>)» (der Producer macht nur «geplant»). Am 15.12.2026 vorgezogen: nl002, nl007, nl008, nl011, nl016 → am 16.12., 20.12., 23.12. gibt es deshalb keine bzw. nur die 19:00-Werbung.
 2. **Produkt prüfen:** Shopify `productByIdentifier(identifier:{handle:"<handle>"})` → aktiv? Preis = plan.csv?
 3. **Vers holen:** `python3 northloom/bible/bible.py "<Stelle>"`. **Achtung Zählung:** bible.py zählt manche Kapitel englisch (z. B. «Jesaja 9,5» liefert Luthers 9,4; Luthers 9,5 = `Jesaja 9,6`; «Psalm 5,4» liefert Luthers 5,5, Luthers 5,4 = `Psalm 5,3`). Text gegen die Luther-Stelle prüfen, im Video **Luther-Zählung** nennen. ß → ss. Höchstens ~30 Wörter, Kürzung nur am Satzende.
 4. **Skript** (70–95 Wörter) nach PRODUCER.md: hook (Frage ≤ 8 Wörter) · 2× sub · verse (+ gesprochene Stelle) · product · grace · «Gott segne dich.» Mit Regie-Tags `[softly, with compassion]`, `[warmly]`, `[reverently, slowly]`, `[hopeful]`, `[gently]`. Quiz-Take: `[warmly, inviting] Und jetzt du: <Frage> [pause] A – … B – … C – … [smiling] Schreib deine Antwort in die Kommentare!`
@@ -181,7 +181,7 @@ Kosten zuerst nennen und Freigabe holen (ca. **350–450 Credits pro Video**; Cr
 
 - Regeln: `northloom/longform/SERIES.md` (verbindlich). Kurz: 5–10 Jahre, chronologisch ab 1. Mose 1, **eine zusammenhängende Stelle pro Folge**, nie Bücher mischen; erklären, was Gott meint, alte Wörter und Redewendungen erklären, Zuschauer direkt ansprechen; Feiertags-Spezialfolgen (Entstehung, Wandel, heutige Sicht). 6–8 Min., 12–14 Szenen, Stimme Toni V. Brant. Look: dunkelbraune Linienzeichnung Strich für Strich, dann leichtes Aquarell, warmes Papier sichtbar (`episode2.py`, Bilder `gpt-image-2.5-sunburst` 1280x720 mit festem Prompt-Suffix aus SERIES.md).
 - Kosten: ~4'400 Credits mit MCP-Rabatt, ~6'100 ohne. Die Aufgabe bricht ab, wenn < 7'000 Credits übrig sind.
-- Ablauf (automatisch, Mi + So): Folge bauen → `J1F<NN>/` committen → YouTube-Upload privat mit `publish_at` 16:00, Kategorie 27, nicht für Kinder → Thumbnail setzen → `TEASERS.md`-Zeile mit **heutigem** Datum → Poster postet 19:07 IG-Karussell + FB-Reel; TikTok → `manual`.
+- Ablauf (automatisch, Mi + Sa + So + Spezial-Tage): Folge bauen → `J1F<NN>/` committen → YouTube-Upload privat mit `publish_at` 16:00, Kategorie 27, nicht für Kinder → Thumbnail setzen → `TEASERS.md`-Zeile mit **heutigem** Datum → Poster postet 19:07 IG-Karussell + FB-Reel; TikTok → `manual`.
 - Folge 1 «Am Anfang» (1. Mose 1,1–5): https://www.youtube.com/watch?v=WX4WrHmEqMo (14.12.2026, Ausnahme-Montag). IG-Karussell 18174588958470627; TikTok 5'264 Aufrufe (15.12.); Facebook-Reel kommt heute 19:07.
 - Planung: Claude-Tabelle «Northloom YouTube-Serie – Die Geschichte von Jesus» (Artefakt, Blatt «Fahrplan 10 Jahre», «Jahr 1 (2027)» – Achtung: dort stehen noch alte Sonntags-Daten; massgebend ist `plan_year1.json`).
 
@@ -213,7 +213,7 @@ Produkt-Link auf TikTok: TikTok Shop gibt es in der Schweiz nicht; Links im Text
 
 ## 10. Shop (Shopify)
 
-- 83 aktive Produkte, 2 Entwürfe (zwei iPhone-Hüllen, Varianten-Preise nicht gesetzt). Kollektionen: Kleidung (25), Geschenke & Accessoires (24), Schmuck (16), Bibelstudium & Journaling (16), Bestseller (9), Wohnen & Wanddeko (9), Gebet & Anbetung (8), Weihnachten & Krippen (5), Startseite (1).
+- 85 aktive Produkte (inkl. der zwei iPhone-Hüllen à CHF 9.90 seit 15.12.2026), keine Entwürfe. Kollektionen: Kleidung (25), Geschenke & Accessoires (24), Schmuck (16), Bibelstudium & Journaling (16), Bestseller (9), Wohnen & Wanddeko (9), Gebet & Anbetung (8), Weihnachten & Krippen (5), Startseite (1).
 - Preisregel: Einkaufspreis + 5–10 CHF, gerundet auf .90, immer mit Gewinn. Lieferanten über **DSers/AliExpress**, Bestellungen bestätigt der Besitzer selbst.
 - Neue Produkte (14./15.12.): 40 Stück, deutsche Titel/Texte, deutsche Handles mit Weiterleitungen von den alten langen Handles. Ältere Produkte haben englische Kurz-Handles (z. B. `nativity-christmas-ornaments`) – die stehen in `plan.csv` und funktionieren.
 - Versand: gratis ab CHF 49, sonst CHF 5.90, nur Schweiz, Lieferzeit 7–15 Werktage. Rückgabe freiwillig 14 Tage (CHF 7 Pauschale). Abos 10 % Rabatt (App «Subscriptions»). Bewertungen: Judge.me.
@@ -235,7 +235,7 @@ Produkt-Link auf TikTok: TikTok Shop gibt es in der Schweiz nicht; Links im Text
 
 - Kosten pro Werbe-Video ab 16.12.: ~400–450 Credits (3 Aufnahmen). Pro Folge ~6'100 (ohne Rabatt).
 - **ElevenLabs: 102'490 Credits übrig** (18'747 von 121'237 verbraucht), Erneuerung **Do 14.01.2027, 14:38**. Heute verbraucht: 1'887 für 5 Werbe-Videos.
-- Bedarf bis zur Erneuerung (16.12.–14.01.): 25 Werbe-Videos × ~400 + 10 Folgen (inkl. Spezial Weihnachten) × ~6'100 ≈ 71'000 → reicht (≈ 31'000 Reserve).
+- Bedarf bis zur Erneuerung (16.12.–14.01., neuer Rhythmus): ~33 Werbe-Videos × ~430 + 14 Folgen (inkl. Spezial Weihnachten) × ~6'100 ≈ 99'600 von 102'490 → **knapp**. Die Sicherungen stoppen rechtzeitig (Serie < 7'000, Werbung < 8'000 Credits). Monatlich danach (121'237): ~13 Folgen + ~30 Werbe-Videos ≈ 92'000.
 - Werbeplan `plan.csv` endet am **31.01.2027** → vorher (Mitte Januar) neuen Plan erstellen (gleiches Format; Producer meldet sich, wenn er leer läuft).
 - Bisher gepostet: nl001 «Dir ist vergeben» (IG, FB, TikTok), nl002, nl007, nl008, nl011, nl016 (je IG, FB, TikTok, 15.12.); Folge 1 (YouTube, IG-Karussell, TikTok).
 
@@ -243,12 +243,12 @@ Produkt-Link auf TikTok: TikTok Shop gibt es in der Schweiz nicht; Links im Text
 
 ## 13. Offene Punkte (Stand 15.12.2026)
 
-0. ~~Spezialfolgen an Nicht-Mi/So-Tagen~~ – **erledigt 15.12.2026**: Serien-Aufgabe läuft täglich 10:47 und endet still an Tagen ohne Folge (Weihnachten Do 24.12. wird produziert).
+0. ~~Spezialfolgen~~ – **erledigt 15.12.2026**: Serien-Aufgabe läuft täglich 10:47 (Folgen Mi + Sa + So + Spezial-Tage), sonst still. **Folgenplan endet am 03.04.2027** (Ende 1. Mose) → vorher verlängern (die Aufgabe warnt, wenn < 6 Folgen übrig sind).
 1. **Instagram-Shop verknüpfen** (Besitzer, siehe Abschnitt 11). Erinnerung um 19:00 am 15.12. war gesetzt.
 2. **Produkte in Instagram-Reels markieren** – erst nach Freigabe des Instagram-Shops.
 3. **TikTok verifiziertes Unternehmenskonto** (für Website-Link im Profil): in der App auf Unternehmenskonto, Unternehmen registrieren lassen; danach northloom-ch.com im Profil eintragen. TikTok-Bio war wegen CAPTCHA nicht per Web änderbar (Besitzer).
 4. **TikTok-Text von Folge 1** enthält noch «@northloom-ch» (auf TikTok) – bei Gelegenheit in TikTok Studio ändern.
-5. **Zwei iPhone-Hüllen** als Entwurf: Varianten-Preise fehlen.
+5. ~~iPhone-Hüllen~~ – erledigt 15.12.2026: beide aktiv, alle Varianten CHF 9.90 (Einkauf CHF 2.36–3.08), Kollektion «Geschenke & Accessoires», Onlineshop + Shop + Facebook & Instagram.
 6. **Kontakt-E-Mail** des Shops ist facelessvoiceover2026@gmail.com – Vorschlag eine eigene Adresse (z. B. info@…) war offen.
 7. **TWINT** im Checkout aktivieren (Besitzer, in Shopify Payments).
 8. Ideen zur Kaufsteigerung (angeboten, nicht umgesetzt): Lieferzeit-Hinweis, Versandbalken, Willkommens-Rabatt, Warenkorb-Erinnerungs-Mails, Gutscheine, Sets, Quiz-Code, Produkt-Links in YouTube-Beschreibungen.
@@ -284,7 +284,7 @@ Produkt-Link auf TikTok: TikTok Shop gibt es in der Schweiz nicht; Links im Text
 
 - [ ] `list_triggers`: 5 Aufgaben aktiv, `last_run` SUCCEEDED.
 - [ ] `get_connectors` (Windsor): instagram, facebook_organic, tiktok_organic, youtube verbunden.
-- [ ] `QUEUE.md`: heutige Werbung `posted` auf IG + FB (ausser Mi/So); keine `failed`/`claimed`-Leichen.
+- [ ] `QUEUE.md`: heutige Werbung `posted` auf IG + FB; keine `failed`/`claimed`-Leichen.
 - [ ] `TEASERS.md`: Ausschnitt der letzten Folge IG + FB `posted`, TT `manual` → Montag.
 - [ ] YouTube: letzte Folge öffentlich, Thumbnail gesetzt.
 - [ ] ElevenLabs-Credits genug bis zur Erneuerung; `plan.csv` reicht über die nächsten 2 Wochen hinaus.
