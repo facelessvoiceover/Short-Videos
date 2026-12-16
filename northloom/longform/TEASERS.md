@@ -8,4 +8,4 @@ TikTok: Windsor refuses our URLs; post manually in TikTok Studio (see SERIES.md)
 | date | episode | title | youtube | link | IG | FB | TT |
 |---|---|---|---|---|---|---|---|
 | 2026-12-14 | J1F01 | Am Anfang (1. Mose 1,1–5) | https://www.youtube.com/watch?v=WX4WrHmEqMo | https://raw.githubusercontent.com/facelessvoiceover/Short-Videos/main/northloom/longform/J1F01/teaser.mp4 | posted 18174588958470627 (Beitrag; früher Reel 17995706940075730) | posted 29097148563300105 | posted (TikTok Studio) |
-| 2026-12-16 | J1F02 | Himmel, Meer, Land und Sterne (1. Mose 1,6–19) | https://www.youtube.com/watch?v=rcVxJDE2Jkk | https://raw.githubusercontent.com/facelessvoiceover/Short-Videos/main/northloom/longform/J1F02/teaser.mp4 | queued | queued | queued |
+| 2026-12-16 | J1F02 | Himmel, Meer, Land und Sterne (1. Mose 1,6–19) | https://www.youtube.com/watch?v=rcVxJDE2Jkk | https://raw.githubusercontent.com/facelessvoiceover/Short-Videos/main/northloom/longform/J1F02/teaser.mp4 | claimed 2026-12-16 | claimed 2026-12-16 | claimed 2026-12-16 |
