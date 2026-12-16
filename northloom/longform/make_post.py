@@ -10,9 +10,12 @@ mp4 = [p for p in glob.glob(d + '/*.mp4') if os.path.basename(p) not in ('teaser
 W, H, P = 1080, 1350, (245, 236, 221)
 def txt(dr, t, f, y, col):
     w = dr.textlength(t, font=f); dr.text(((W - w) / 2, y), t, font=f, fill=col)
+def fit(dr, t, path, size, maxw=1000):  # shrink long titles so they fit the 1080 px width
+    while size > 40 and dr.textlength(t, font=ImageFont.truetype(path, size)) > maxw: size -= 4
+    return ImageFont.truetype(path, size)
 bg = Image.new('RGB', (W, H), P); dr = ImageDraw.Draw(bg)
 txt(dr, series, ImageFont.truetype(F + 'CG500i.ttf', 50), 140, (150, 110, 40))
-txt(dr, title, ImageFont.truetype(F + 'CG600.ttf', 96), 210, (40, 34, 30))
+txt(dr, title, fit(dr, title, F + 'CG600.ttf', 96), 210, (40, 34, 30))
 txt(dr, ref, ImageFont.truetype(F + 'CG500i.ttf', 44), 330, (60, 55, 60))
 txt(dr, 'Ganze Folge auf YouTube', ImageFont.truetype(F + 'CG500i.ttf', 46), 1060, (40, 34, 30))
 txt(dr, '@northloom-ch', ImageFont.truetype(F + 'MR600.ttf', 40), 1125, (150, 110, 40))
@@ -27,10 +30,10 @@ fr = d + '/_f.jpg'
 subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', str(st + du - 8.5), '-i', mp4, '-frames:v', '1', fr], check=True)
 card = Image.new('RGB', (W, H), P); dr = ImageDraw.Draw(card)
 im = Image.open(fr).convert('RGB').resize((1080, 608)); card.paste(im, (0, 300))
-txt(dr, title, ImageFont.truetype(F + 'CG600.ttf', 88), 110, (40, 34, 30))
+txt(dr, title, fit(dr, title, F + 'CG600.ttf', 88), 110, (40, 34, 30))
 txt(dr, 'Ganze Folge jetzt auf YouTube', ImageFont.truetype(F + 'CG500i.ttf', 54), 980, (40, 34, 30))
 txt(dr, 'YouTube: @northloom-ch  ·  Link im Profil', ImageFont.truetype(F + 'MR600.ttf', 36), 1070, (150, 110, 40))
-txt(dr, 'Jeden Mittwoch und Sonntag eine neue Folge', ImageFont.truetype(F + 'CG500i.ttf', 40), 1150, (60, 55, 60))
+txt(dr, 'Jeden Mittwoch, Samstag und Sonntag eine neue Folge', ImageFont.truetype(F + 'CG500i.ttf', 40), 1150, (60, 55, 60))
 card.save(d + '/post_card.jpg', quality=92)
 os.remove(fr); os.remove(d + '/post_bg.png')
 print('ok', d + '/post.mp4', d + '/post_card.jpg')
