@@ -86,6 +86,8 @@ COMMIT (steps 5 and 7): in /home/claude/short-videos run git fetch origin, git c
 
 ## 3. Northloom Serie – Folge Mi+Sa+So (täglich 10:47, Folgen Mi + Sa + So + Spezial-Tage)
 
+> **PAUSIERT seit 21.12.2026** (Besitzer: neue Optik erst nach seiner Freigabe der Tests). Bei der Freigabe wird der Prompt durch den kurzen Prompt aus `northloom/longform/YOUTUBE_AUTOMATION.md` Abschnitt 11 ersetzt (liest die Hauptanleitung komplett) und die Aufgabe eingeschaltet. Der Prompt unten ist der Stand bis Folge 4 (Archiv).
+
 ```
 Du produzierst die nächste Folge der langen YouTube-Serie «Die Geschichte von Jesus» für den Shop Northloom (Besitzer: Sandro Dias Bravo; mit ihm Deutsch sprechen, Schweizer Schreibweise «ss», nie «ß»). Dieser Task läuft bereits nach Zeitplan (täglich 10:47; Folgen gibt es mittwochs, samstags, sonntags und an den Spezial-Tagen laut Plan – Besitzer, 15.12.2026); erstelle oder biete keine weiteren geplanten Tasks an. Der Besitzer hat diese Produktion freigegeben: Credits dürfen dafür ausgegeben werden, aber nichts bezahlen. Seit 21.12.2026 (Besitzer) wird NICHTS mehr automatisch gepostet ausser der YouTube-Folge selbst: keine Teaser-Clips, kein Instagram, Facebook oder TikTok, keine TEASERS.md-Zeile, keine Werbung.
 

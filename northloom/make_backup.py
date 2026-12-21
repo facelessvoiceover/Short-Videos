@@ -10,6 +10,7 @@ PARTS = [
     ('Übergabe (README_NEUE_SESSION.md)', 'northloom/README_NEUE_SESSION.md'),
     ('Alle geplanten Aufgaben mit Volltext (TASKS.md)', 'northloom/TASKS.md'),
     ('Runbook Werbe-Video (PRODUCER.md)', 'northloom/PRODUCER.md'),
+    ('Hauptanleitung YouTube-Serie: Erstellung und Upload (YOUTUBE_AUTOMATION.md)', 'northloom/longform/YOUTUBE_AUTOMATION.md'),
     ('Regeln YouTube-Serie (SERIES.md)', 'northloom/longform/SERIES.md'),
     ('Anweisungen für Claude im Repo (CLAUDE.md)', 'CLAUDE.md'),
     ('Kurzüberblick (README.md)', 'README.md'),
