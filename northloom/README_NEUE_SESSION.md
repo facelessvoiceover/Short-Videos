@@ -1,12 +1,26 @@
 # Northloom – Übergabe für eine neue Claude-Session
 
-Stand: **Dienstag, 15. Dezember 2026, 21:30 (Europe/Zurich)**. Geschrieben von Claude am Ende der Session, in der
+Stand: **Dienstag, 15. Dezember 2026, 21:30 (Europe/Zurich)**; Änderungen vom **21.12.2026** stehen im Kasten direkt darunter und gehen allem anderen vor. Geschrieben von Claude am Ende der Session, in der
 Shop, Werbe-Videos, YouTube-Serie, Facebook, Instagram-Shop, TikTok und das dunkle Shop-Design eingerichtet wurden.
 Backup dieses Wissens: `northloom/BACKUP_GESAMTDOKUMENTATION.md` (auch auf dem PC im Ordner «Nortloom Videos»).
 
 > **An die neue Session:** Lies dieses Dokument ganz, bevor du etwas tust. Es ersetzt alle älteren Notizen.
 > Danach: Abschnitt 1 «Erste Schritte» abarbeiten. Sprich mit dem Besitzer **Deutsch** (Schweizer Schreibweise:
 > «ss», nie «ß»), kurz und direkt («Bring me facts, what to do, how to do. Be direct»).
+
+---
+
+## NEU 21.12.2026 – Betrieb geändert (geht allem anderen in diesem Dokument vor)
+
+Anweisung des Besitzers (21.12.2026): «nur Folge 3 und Folge 4 nachholen, sämtliche Werbungen werden eingestellt und nicht länger erstellt. Bei den Folgen darauf achten, dass der Titel ersichtlich wird. Es wird nichts mehr automatisch gepostet fürs erste ausser die Folgen auf YouTube. Demnach die Tasks löschen.»
+
+1. **Werbung ist eingestellt.** Keine Werbe-Videos mehr erstellen oder posten (`plan.csv`, `QUEUE.md`, `PRODUCER.md`, Abschnitt 7 und 9 sind nur noch Archiv). Die Aufgaben **Northloom producer** (trig_01CYVG9F3DMeZsERRn21o4kN) und **Northloom poster** (trig_01E9ZVbB2woigYNcw8m3CqNd) wurden am 21.12.2026 **gelöscht** – nicht neu anlegen, ausser der Besitzer verlangt es.
+2. **Automatisch läuft nur noch die YouTube-Folge** (Aufgabe «Northloom Serie», täglich 10:47, Folge laut `plan_year1.json`, Upload privat mit `publish_at` 16:00). Teaser-Clips, Instagram-Karussell, Facebook-Reel, TikTok und Quiz-Auflösungen: **nichts mehr posten.**
+3. **Titel muss ersichtlich sein** (Folge 1 + 2 waren fehlerhaft: Titelkarte nur ~1 s lesbar, Text schwarz). Ursache und Fix: `episode2.py` – Textkarten hatten eine leere helle Maske (Farbschicht schwarz), Titelkarte wurde Strich für Strich gezeichnet und war nur ~1 s lesbar. Jetzt: Titelkarte 9 s (gezeichnet bis 2,2 s, Farbe bis 3,2 s, lesbar bis 7,5 s), Endkarte «Nächste Folge» ebenso 9 s, zu lange Zeilen verkleinern sich automatisch. Neu: `longform/make_thumb.py` (Thumbnail mit grossem Titel). Prüfung vor jedem Upload: `python3 northloom/longform/episode2.py episode.json 4,6,8` (Vorschaubilder `prev_*.jpg`) und Thumbnail ansehen. Details in `longform/SERIES.md`.
+4. **Folge 3 und 4 nachgeholt** (am 21.12. produziert): Folge 3 «Tiere und Menschen – Gottes Ebenbild» (https://www.youtube.com/watch?v=VfTYAjetaUo, erscheint **Mo 21.12. 16:00**), Folge 4 «Der siebte Tag und der Garten Eden» (erscheint **Di 22.12. 16:00**, Link in `plan_year1.json`). Folge 1 + 2 haben noch die alte, schlecht lesbare Titelkarte (nicht ersetzt; Ersetzen = neuer Upload/neue URL, nur auf Wunsch).
+5. **Offen / Entscheid des Besitzers:** Aufgabe «Northloom Serie» enthält noch die Schritte Teaser + `TEASERS.md` + optional TikTok → auf Wunsch kürzen. Weitere Aufgaben (Montags-Recherche, Erinnerung Meta-App, Desktop-Ablage [pausiert, PC nicht erreichbar], Tagesbericht) laufen unverändert, bis der Besitzer etwas anderes sagt.
+6. **Kosten:** Folge 3 = 5'556 Credits (Sprache 2'896 + 14 Bilder × 190), Folge 4 = 5'663 (Sprache 3'003 + 2'660). Ohne Werbung braucht der Rest bis zur Erneuerung (14.01.2027) nur noch die Folgen (~5'600–6'100 pro Folge).
+7. **Selbsttest:** `python3 northloom/check.py` braucht in einer frischen Session `pip install --break-system-packages "rembg[cpu]"` (sonst schlägt «render_ad.py: Standbilder» fehl).
 
 ---
 
@@ -133,7 +147,7 @@ Video-Links:
 
 ---
 
-## 5. Wochenrhythmus (alles Zürich-Zeit)
+## 5. Wochenrhythmus (alles Zürich-Zeit) – ab 21.12.2026 laufen Producer (05:11) und Poster (07:07/19:07) nicht mehr, siehe Kasten oben
 
 | Zeit | Mo | Di | Mi | Do | Fr | Sa | So |
 |---|---|---|---|---|---|---|---|
@@ -155,8 +169,8 @@ Nächste Termine: **Mi 16.12.2026** Folge 2 «Himmel, Meer, Land und Sterne», *
 
 | Name | ID | Wann |
 |---|---|---|
-| Northloom producer | trig_01CYVG9F3DMeZsERRn21o4kN | täglich 05:11 (macht die Zeilen des Tages aus plan.csv; ohne Zeile still) |
-| Northloom poster | trig_01E9ZVbB2woigYNcw8m3CqNd | täglich 07:07 + 19:07 |
+| ~~Northloom producer~~ **gelöscht 21.12.2026** | trig_01CYVG9F3DMeZsERRn21o4kN | (war täglich 05:11) |
+| ~~Northloom poster~~ **gelöscht 21.12.2026** | trig_01E9ZVbB2woigYNcw8m3CqNd | (war täglich 07:07 + 19:07) |
 | Northloom Serie – Folge Mi+Sa+So | trig_014Sf9PhCPcQViX4B2Dxxzo5 | täglich 10:47 (Folge an Mi, Sa, So und Spezial-Tagen laut Plan; sonst still) |
 | Northloom Desktop-Ablage | trig_01EGbANjEDZA3qFtcXaozHAm | täglich 07:41 (braucht den PC) |
 | Daily credits and performance report | trig_01UJyTA4jvrLDbYXJJQ5GKWF | täglich 08:07 (Credits + Zahlen der letzten 7 Tage) |
@@ -246,7 +260,7 @@ Produkt-Link auf TikTok: TikTok Shop gibt es in der Schweiz nicht; Links im Text
 - Meta-Anmeldefenster öffnen sich als Popup **ausserhalb** der Chrome-Tabgruppe – Claude sieht sie nicht; der Besitzer bedient sie.
 ---
 
-## 12. Kosten & Stand (15.12.2026, 11:40)
+## 12. Kosten & Stand (15.12.2026, 11:40; Stand 21.12.2026 siehe Kasten oben: nach Folge 3 + 4 ca. 86'000 Credits übrig)
 
 - Kosten pro Werbe-Video ab 16.12.: ~400–450 Credits (3 Aufnahmen). Pro Folge ~6'100 (ohne Rabatt).
 - **ElevenLabs: 102'490 Credits übrig** (18'747 von 121'237 verbraucht), Erneuerung **Do 14.01.2027, 14:38**. Heute verbraucht: 1'887 für 5 Werbe-Videos.
