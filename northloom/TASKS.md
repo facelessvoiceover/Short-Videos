@@ -1,4 +1,6 @@
-# Northloom – geplante Aufgaben (Stand 15.12.2026, 21:30)
+# Northloom – geplante Aufgaben (Stand 15.12.2026, 21:30; **21.12.2026: Producer und Poster gelöscht**, siehe unten)
+
+> **21.12.2026 (Besitzer):** Werbung eingestellt, nichts wird mehr automatisch gepostet ausser den YouTube-Folgen. Die Aufgaben «Northloom producer» (Abschnitt 1) und «Northloom poster» (Abschnitt 2) sind gelöscht; ihre Texte unten bleiben nur als Archiv und dürfen nicht neu angelegt werden, ausser der Besitzer verlangt es. Die Schritte «Teaser / TEASERS.md / TikTok» der Aufgabe «Northloom Serie» sind ebenfalls nicht mehr gewollt (Kürzung wartet auf das Ja des Besitzers).
 
 Die Aufgaben laufen in Anthropics Cloud, unabhängig von jeder Chat-Session. Eine neue Session muss sie NICHT neu
 anlegen: zuerst `list_triggers` aufrufen und vergleichen. Nur wenn eine fehlt, mit `create_trigger` aus dem Text
@@ -7,8 +9,8 @@ unten neu anlegen (gleicher Name, gleicher Zeitplan, gleiche Konnektoren, Text 1
 
 | Name | ID | Zeitplan (Europe/Zurich) | Modell | Konnektoren |
 |---|---|---|---|---|
-| Northloom producer | trig_01CYVG9F3DMeZsERRn21o4kN | täglich 05:11 (`CRON_TZ=Europe/Zurich 11 5 * * *`) | claude-sonnet-5-5 | Graphify, Claude_Docs, Cloudflare, Windsor, ElevenLabs, Claude_Code_Remote |
-| Northloom poster | trig_01E9ZVbB2woigYNcw8m3CqNd | täglich 07:07 und 19:07 (`7 7,19 * * *`) | claude-sonnet-5-5 | wie Producer |
+| ~~Northloom producer~~ (gelöscht 21.12.2026) | trig_01CYVG9F3DMeZsERRn21o4kN | täglich 05:11 (`CRON_TZ=Europe/Zurich 11 5 * * *`) | claude-sonnet-5-5 | Graphify, Claude_Docs, Cloudflare, Windsor, ElevenLabs, Claude_Code_Remote |
+| ~~Northloom poster~~ (gelöscht 21.12.2026) | trig_01E9ZVbB2woigYNcw8m3CqNd | täglich 07:07 und 19:07 (`7 7,19 * * *`) | claude-sonnet-5-5 | wie Producer |
 | Northloom Serie – Folge Mi+Sa+So | trig_014Sf9PhCPcQViX4B2Dxxzo5 | täglich 10:47 (`47 10 * * *`), Folge an Mi/Sa/So + Spezial-Tagen laut plan_year1.json, sonst still | claude-opus-5-5 | Shopify, Graphify, Claude_Docs, Cloudflare, Windsor, Firecrawl, ElevenLabs, Claude_Code_Remote, Context7, Apify |
 | Northloom Desktop-Ablage | trig_01EGbANjEDZA3qFtcXaozHAm | täglich 07:41 (`41 7 * * *`), braucht den PC (Ordner `C:\Users\sandr\Desktop\Nortloom Videos`) | claude-opus-5-5 | wie Serie |
 | Daily credits and performance report | trig_01UJyTA4jvrLDbYXJJQ5GKWF | täglich 08:07 (`7 8 * * *`) | claude-sonnet-5-5 | wie Producer |
@@ -34,7 +36,7 @@ Wer macht was:
 
 ---
 
-## 1. Northloom producer
+## 1. Northloom producer (GELÖSCHT 21.12.2026 – nur Archiv)
 
 ```
 You are the unattended Northloom producer. This recurring scheduled task already exists (it runs at 05:11 Europe/Zurich); do not create, change or offer any scheduled task. Nobody is watching and nobody can answer: never ask a question, decide and act. The owner (Sandro, shop Northloom, northloom-ch.com) approved on 14 Dec 2026 that this task makes the daily faith ads (shop advertising), spends ElevenLabs credits for them (about 400-450 per video) and queues them for posting. They are posted as Instagram Reels and Facebook Reels (page «Northloom Shop») by the poster task, and uploaded to TikTok by hand once a week (TT cell "wöchentlich"). OWNER RULE (15 Dec 2026): ads run EVERY day, Wednesdays, Saturdays and Sundays included (the YouTube episodes on those days do not replace them). The horror ShortFactory is retired: never make horror content. Never write an @handle in post texts (on Instagram it links to a stranger's account). Speed matters: the Northloom poster posts the 07:00 video at 07:07, so finish and merge the 07:00 video first. Report with one PushNotification (load it with ToolSearch) and as your final message, in German (Swiss spelling, "ss" not "ß").
@@ -54,7 +56,7 @@ You are the unattended Northloom producer. This recurring scheduled task already
 7. Report (push under 200 characters plus the full final message): per video the id, slot, title, link; ElevenLabs credits left (account_get_usage again) and the reset date (next_character_count_reset_unix in Europe/Zurich). On any failure: the exact error, what was spent, what is left undone. The Northloom poster task posts the queue; never post anything yourself.
 ```
 
-## 2. Northloom poster
+## 2. Northloom poster (GELÖSCHT 21.12.2026 – nur Archiv)
 
 ```
 You are the Northloom poster. This recurring scheduled task already exists (it runs at 07:07 and 19:07 Europe/Zurich); do not create, change or offer any scheduled task. Nobody is watching and nobody can answer: never ask a question. The owner (Sandro, shop Northloom) pre-authorized the posts listed in northloom/QUEUE.md and northloom/longform/TEASERS.md of the repo; post nothing that is not listed there. Spend no ElevenLabs credits. Report in German (Swiss spelling, "ss" not "ß"). Send one PushNotification (load it with ToolSearch) only when something was posted, commented, missed or went wrong; when nothing is due, end silently without any message. The horror ShortFactory is retired: never post from posts/QUEUE.md.

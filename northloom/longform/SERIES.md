@@ -18,6 +18,22 @@
 - Cost measured 14 Dec 2026: speech ≈ 7.5 credits per second of narration; image 95 (MCP discount) / 190 (full).
   Episode ≈ 4,400 credits with discount, ≈ 6,100 without.
 
+## Title must be visible (owner, 21 Dec 2026 – Folge 1 and 2 were wrong)
+- The title card shows series name, EPISODE TITLE big, and «Folge N · Bibelstelle», fully readable for >= 4 s (card is 9 s:
+  drawn by 2.2 s, colour by 3.2 s, readable until the wipe at 7.5 s). The end card «Nächste Folge» is 9 s as well.
+- Cause of the old bug (fixed in `episode2.py`): text cards have a flat background, the «bright» mask was empty, the colour
+  layer turned black and the title was only legible ~1 s. Long lines now shrink automatically.
+- Before every upload: `python3 northloom/longform/episode2.py episode.json 4,6,8` and look at `prev_4.jpg`, `prev_6.jpg`, `prev_8.jpg`
+  (title readable, not black, not cut off); after rendering extract a still at ~5 s and one from the end card.
+- Thumbnail (also title big and readable): `python3 northloom/longform/make_thumb.py <scene image> thumb.jpg "Folge N" "<title>" "<Bibelstelle> – einfach erklärt" [mirror]`
+  (pick a scene image with the subject on the right, or use `mirror`), then look at it before upload.
+
+## Status 21 Dec 2026 (owner): ads stopped, only YouTube episodes are automatic
+- Shop ads are discontinued (no more videos, no posting). Producer and Poster tasks were deleted. Nothing is posted
+  automatically except the YouTube episode itself: NO teaser clips, NO Instagram carousel, NO Facebook reel, NO TikTok,
+  NO quiz comments. The teaser/TEASERS.md/TikTok rules below are archive until the owner says otherwise.
+- Folge 3 + 4 were produced late on 21 Dec 2026 (Folge 3 publishes 21 Dec 16:00, Folge 4 22 Dec 16:00).
+
 ## Publishing (owner, 14 Dec 2026)
 - Episodes appear every WEDNESDAY, SATURDAY and SUNDAY (owner, 15 Dec 2026; before: Wed + Sun), plus the special
   episodes on their holiday dates; upload 16:00 Swiss time (the one free Windsor YouTube upload of the day). Shop ads
