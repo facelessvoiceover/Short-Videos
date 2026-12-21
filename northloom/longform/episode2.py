@@ -37,7 +37,10 @@ def text_card(lines, tone=(221, 236, 245)):
     im = Image.new('RGB', (W, H), tuple(int(x) for x in tone[::-1])); d = ImageDraw.Draw(im)
     for t, s, y, it, col in lines:
         f = ImageFont.truetype(FONT_I if it else FONT, s)
-        w = d.textlength(t, font=f); d.text(((W - w) / 2, y), t, font=f, fill=col)
+        w = d.textlength(t, font=f)
+        while w > W - 240 and s > 40:        # long titles shrink to fit, never run off the card
+            s -= 4; f = ImageFont.truetype(FONT_I if it else FONT, s); w = d.textlength(t, font=f)
+        d.text(((W - w) / 2, y), t, font=f, fill=col)
     return cv2.cvtColor(np.array(im), cv2.COLOR_RGB2BGR)
 
 
@@ -75,6 +78,9 @@ class Scene:
         col = cv2.resize(col, (W, H), interpolation=cv2.INTER_CUBIC)
         gray = cv2.cvtColor(col, cv2.COLOR_BGR2GRAY)
         bright = gray > np.percentile(gray, 85)
+        # text cards have a flat background: ">" finds no pixel, tone becomes NaN and the colour layer turns BLACK
+        # (bug in Folge 1 and 2, title card unreadable, fixed 21 Dec 2026)
+        if not bright.any(): bright = gray >= np.percentile(gray, 85)
         tone = np.median(col[bright], axis=0).astype(np.float32)
         self.paper = PAPER
         bh = cv2.morphologyEx(gray, cv2.MORPH_BLACKHAT, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (9, 9))).astype(np.float32)
@@ -127,7 +133,8 @@ segs = []
 t = 0.0
 ti = cfg['title']
 GOLD, DARK = (150, 110, 40), (40, 34, 30)
-segs.append((t, ('card', [(ti['series'], 64, 330, True, GOLD), (ti['episode'], 120, 430, False, DARK), (ti['ref'], 58, 610, True, DARK)]), 6.0, 2.8, 4.0, None)); t += 6.0
+TITLE_DUR = 9.0   # title card: drawn by 2.2 s, colour by 3.2 s, fully readable until the wipe starts at 7.5 s (owner 21 Dec 2026: title must be visible)
+segs.append((t, ('card', [(ti['series'], 64, 330, True, GOLD), (ti['episode'], 120, 430, False, DARK), (ti['ref'], 58, 610, True, DARK)]), TITLE_DUR, 2.2, 3.2, None)); t += TITLE_DUR
 for i, sc in enumerate(cfg['scenes']):
     d = dur(sc['audio'])
     L = LEAD_IN + d + TAIL + WIPE
@@ -135,7 +142,8 @@ for i, sc in enumerate(cfg['scenes']):
     T2 = LEAD_IN + 0.88 * d
     segs.append((t, ('img', sc['image']), L, T1, T2, (sc['audio'], t + LEAD_IN))); t += L
 e = cfg['end']
-segs.append((t, ('card', [(e['l1'], 58, 360, True, GOLD), (e['l2'], 104, 450, False, DARK), (e['l3'], 52, 640, True, DARK)]), 7.5, 3.0, 4.5, None)); t += 7.5
+END_DUR = 9.0     # end card: drawn by 2.2 s, colour by 3.2 s, readable until the wipe starts at 7.5 s (before: readable only ~1.5 s)
+segs.append((t, ('card', [(e['l1'], 58, 360, True, GOLD), (e['l2'], 104, 450, False, DARK), (e['l3'], 52, 640, True, DARK)]), END_DUR, 2.2, 3.2, None)); t += END_DUR
 TOTAL = t
 print('total', round(TOTAL, 1), 's')
 
