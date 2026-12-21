@@ -1,6 +1,6 @@
 # Northloom – BACKUP Gesamtdokumentation
 
-Stand: 21.12.2026 21:46 (Europe/Zurich). Automatisch erzeugt aus dem Repo `facelessvoiceover/Short-Videos` (`northloom/make_backup.py`).
+Stand: 21.12.2026 22:10 (Europe/Zurich). Automatisch erzeugt aus dem Repo `facelessvoiceover/Short-Videos` (`northloom/make_backup.py`).
 Dieses Dokument ist die Sicherung: geht etwas verloren (Chat, Aufgaben, Repo), lässt sich damit alles neu aufbauen.
 
 ## So baust du alles neu auf (Kurzanleitung)
@@ -20,9 +20,10 @@ Dieses Dokument ist die Sicherung: geht etwas verloren (Chat, Aufgaben, Repo), l
 2. Alle geplanten Aufgaben mit Volltext (TASKS.md)
 3. Runbook Werbe-Video (PRODUCER.md)
 4. Hauptanleitung YouTube-Serie: Erstellung und Upload (YOUTUBE_AUTOMATION.md)
-5. Regeln YouTube-Serie (SERIES.md)
-6. Anweisungen für Claude im Repo (CLAUDE.md)
-7. Kurzüberblick (README.md)
+5. Tageslauf der Serie mit nl.py (ABLAUF_KURZ.md)
+6. Regeln YouTube-Serie (SERIES.md)
+7. Anweisungen für Claude im Repo (CLAUDE.md)
+8. Kurzüberblick (README.md)
 
 
 ---
@@ -48,6 +49,8 @@ neue Optik der YouTube-Serie freigegeben). Backup: `northloom/BACKUP_GESAMTDOKUM
 4. Alles Technische liegt im GitHub-Repo **`facelessvoiceover/Short-Videos`** (nur Branch `main`), Ordner **`northloom/`**.
 5. **Drei geplante Aufgaben** in Anthropics Cloud (Serie, Desktop-Ablage, Tagesbericht); Volltexte in `northloom/TASKS.md`.
 
+6. **Mechanisches macht Code:** `python3 northloom/nl.py --help`, Ablauf in `northloom/longform/ABLAUF_KURZ.md`. Nie von Hand nachbauen, was `nl.py` kann (spart Tokens).
+
 ---
 
 ### 1. Erste Schritte in jeder neuen Session
@@ -57,7 +60,7 @@ neue Optik der YouTube-Serie freigegeben). Backup: `northloom/BACKUP_GESAMTDOKUM
 3. **ElevenLabs-Credits** abfragen (`account_get_usage`: `character_limit − character_count`) und dem Besitzer nennen (immer, mit Werkzeug).
 4. **Geplante Aufgaben prüfen:** `list_triggers` – die 3 Aufgaben aus Abschnitt 5 müssen da und `enabled` sein. Fehlt eine: aus `TASKS.md` neu anlegen. Nie eine bestehende löschen und neu anlegen, sondern `update_trigger`.
 5. **Folgenplan ansehen:** `northloom/longform/plan_year1.json` – nächste Zeilen «geplant», letzte Zeilen «veröffentlicht …».
-6. **Gratis-Selbsttest:** in frischer Session zuerst `pip install --break-system-packages "rembg[cpu]"`, dann `python3 northloom/check.py` (muss «ALLES OK» melden).
+6. **Gratis-Selbsttest:** in frischer Session zuerst `pip install --break-system-packages "rembg[cpu]" opencv-python-headless scikit-image`, dann `python3 northloom/check.py` (muss «ALLES OK» melden).
 7. **Nach jeder Änderung** am Ablauf: Abschnitt 12 «Dokumente pflegen» befolgen – online (Repo) **und** PC-Ordner.
 
 Konnektoren: **ElevenLabs**, **Windsor.ai for Social Media** (YouTube), **Claude Code Remote** (Aufgaben, add_repo), **Shopify**, **Firecrawl** (Standard für Web-Recherche), **Claude in Chrome** (nur bei Bedarf), **memory**, Gerät (PC-Ordner).
@@ -145,7 +148,7 @@ Spezialfolgen: Weihnachten 24.12.2026, Karfreitag 26.03., Ostern 28.03., Auffahr
 
 | Name | ID | Wann | Stand 21.12.2026 |
 |---|---|---|---|
-| Northloom Serie – Folge Mi+Sa+So | trig_014Sf9PhCPcQViX4B2Dxxzo5 | täglich 10:47 (Folge an Mi/Sa/So + Spezial-Tagen laut Plan, sonst still) | **eingeschaltet**, kurzer Prompt: liest `YOUTUBE_AUTOMATION.md` komplett |
+| Northloom Serie – Folge Mi+Sa+So | trig_014Sf9PhCPcQViX4B2Dxxzo5 | täglich 10:47 (Folge an Mi/Sa/So + Spezial-Tagen laut Plan, sonst still) | **eingeschaltet**, kurzer Prompt: `nl.py` + `ABLAUF_KURZ.md` |
 | Daily credits and performance report | trig_01UJyTA4jvrLDbYXJJQ5GKWF | täglich 08:07 | nur noch Credits: übrig, Folgen möglich, Summe der geplanten Folgen bis zur Erneuerung, was danach bleibt |
 | Northloom Desktop-Ablage | trig_01EGbANjEDZA3qFtcXaozHAm | täglich 07:41, an den PC gebunden | kopiert lange Folgen + Backup in den PC-Ordner (läuft nur, wenn der PC an ist) |
 | Einmalig: Folge 4 auf YouTube hochladen | trig_01C6PMdNrcxgQbraCBqLohUV | Di 22.12.2026 09:15 | danach erledigt |
@@ -188,6 +191,8 @@ northloom/
   README_NEUE_SESSION.md          dieses Dokument  ← zuerst lesen
   BACKUP_GESAMTDOKUMENTATION.md   Gesamt-Backup (make_backup.py)
   TASKS.md                        Volltexte der Aufgaben (aktive + Archiv)
+  nl.py                           Werkzeug für alles Mechanische der Serie (test/test_nl.py)
+  desktop_ablage.ps1              PC-Ablage ohne Claude (Windows-Aufgabenplanung)
   check.py / make_backup.py       Gratis-Selbsttest / Backup bauen
   bible/bible.py                  Lutherbibel 1912 nachschlagen (warnt bei abweichender Zählung)
   fonts/                          Schriften
@@ -195,6 +200,7 @@ northloom/
     YOUTUBE_AUTOMATION.md         HAUPTANLEITUNG Serie  ← verbindlich
     SERIES.md                     ältere Regeln (Archiv Folge 1–4)
     plan_year1.json               Folgenplan (Folge, Datum, Tag, Typ, Titel, Stelle, Botschaft, Credits, Status)
+    ABLAUF_KURZ.md                Tageslauf der Serie (Kurzfassung für nl.py)
     episode2.py                   Renderer (Aquarell oder "style": "oil", Untertitel, Titel-/Endkarte)
     make_scene.py                 Sprachteile verbinden + Untertitel
     dl.py                         ElevenLabs-Ergebnisse herunterladen
@@ -227,7 +233,7 @@ Repo-Änderungen: **kurzer Branch → Pull Request per `gh api` (REST) → sofor
 |---|---|---|
 | A1 | **TWINT** im Checkout aktivieren | Shopify-Admin → Einstellungen → Zahlungen |
 | A2 | Bestellungen bestätigen + **DSers-Mapping** einstellen | DSers → Open Orders / My Products |
-| A3 | Desktop-Ablage-Prompt freigeben (YouTube-Anleitung in den PC-Ordner) | im Claude-Desktop-App-Chat auf dem Computer |
+| A3 | `desktop_ablage.ps1` einmal am PC mit `-Einrichten` starten, danach Claude-Aufgabe «Desktop-Ablage» ausschalten | PowerShell am PC |
 | A4 | Alte GitHub-Branches löschen | GitHub → Branches (für Claude blockiert) |
 | A5 | Eigene Shop-E-Mail (statt Gmail) | Entscheidung offen, kostet evtl. Geld |
 
@@ -369,13 +375,15 @@ COMMIT (steps 5 and 7): in /home/claude/short-videos run git fetch origin, git c
 
 ### 3. Northloom Serie – Folge Mi+Sa+So (täglich 10:47, Folgen Mi + Sa + So + Spezial-Tage)
 
-> **EINGESCHALTET seit 21.12.2026 abends** (Besitzer hat die neue Optik nach Test v4 freigegeben). Der Prompt unten ist der aktuelle (kurzer Prompt, liest `northloom/longform/YOUTUBE_AUTOMATION.md` komplett). Der Stand bis Folge 4 (langer Prompt) steht in der Git-Historie.
+> **EINGESCHALTET seit 21.12.2026 abends** (Besitzer hat die neue Optik nach Test v4 freigegeben). Der Prompt unten ist der aktuelle (nutzt `northloom/nl.py` und `northloom/longform/ABLAUF_KURZ.md`). Der Stand bis Folge 4 (langer Prompt) steht in der Git-Historie.
 
 ```
-Du produzierst die nächste Folge der YouTube-Serie «Die Geschichte von Jesus» für den Shop Northloom (Besitzer Sandro Dias Bravo; mit ihm Deutsch sprechen, Schweizer Schreibweise «ss», nie «ß»). Dieser Task läuft bereits nach Zeitplan (täglich 10:47, Folgen Mi/Sa/So und an Spezial-Tagen laut Plan); erstelle oder biete keine weiteren geplanten Tasks an. Der Besitzer hat die Produktion am 21.12.2026 freigegeben (neue Optik: Ölgemälde mit Farbflecken, zweite Stimme Hans, Untertitel, Teilung langer Kapitel, Staffeln im Wechsel): Credits dürfen dafür ausgegeben werden, aber nichts bezahlen. Es wird NICHTS ausser der YouTube-Folge gepostet. Lies im Repo facelessvoiceover/Short-Videos (normalerweise /home/claude/short-videos, nur main, `git pull --ff-only`) die Datei `northloom/longform/YOUTUBE_AUTOMATION.md` **komplett** und führe Abschnitt 4 (Ablauf) genau aus, inklusive unabhängiger Prüfung (Abschnitt 7), Playlist (Abschnitt 4.8, ID PLRX3wy7r1Acc) und Rendern mit `"style": "oil"`. Nie einen ElevenLabs-Generierungsaufruf wiederholen (kostet doppelt). Heute keine Planzeile mit Status «geplant»: still beenden. Bei einem Problem, das den Upload verhindert (Credits zu knapp, Prüfung nicht bestanden, Windsor-Tageslimit): nichts umgehen, den Besitzer per PushNotification informieren. Am Ende per SendUserMessage: Titel, YouTube-Link, Veröffentlichungszeit, Thumbnail gesetzt?, in Playlist?, verbrauchte und übrige Credits, wie viele Folgen noch möglich sind, Probleme.
+Northloom YouTube-Serie, Folge von heute (mit dem Besitzer Deutsch, Schweizer «ss»). Repo facelessvoiceover/Short-Videos, normalerweise /home/claude/short-videos (fehlt es: mit add_repo, access push, anhängen und klonen), main, `git pull --ff-only`. Führe dort `python3 northloom/nl.py heute` aus. «KEINE FOLGE»: sofort still beenden, nichts weiter lesen. Sonst northloom/longform/ABLAUF_KURZ.md lesen und genau ausführen; README_NEUE_SESSION.md, SERIES.md und YOUTUBE_AUTOMATION.md nicht ganz lesen, nur bei einem Problem gezielt mit grep nachschlagen. ElevenLabs-Credits für diese Folge sind freigegeben, sonst nichts bezahlen. Nie einen ElevenLabs- oder Windsor-Aufruf wiederholen. Nur die YouTube-Folge posten, keine geplanten Tasks anlegen. Verhindert etwas den Upload: nichts umgehen, PushNotification an den Besitzer. Versagt nl.py selbst: den Schritt nach YOUTUBE_AUTOMATION.md Abschnitt 4 von Hand machen und den Fehler melden. Am Ende per SendUserMessage: Titel, Link, Veröffentlichungszeit, Thumbnail, Playlist, Credits verbraucht und übrig, Folgen möglich, Probleme.
 ```
 
 ### 4. Northloom Desktop-Ablage (braucht den PC, Ordner freigegeben: C:\Users\sandr\Desktop\Nortloom Videos)
+
+> **Ersatz ohne Claude (0 Tokens): `northloom/desktop_ablage.ps1`**, Windows-Aufgabenplanung, kopiert auch README und YouTube-Anleitung. Einmal am PC mit `-Einrichten` starten. Läuft es, diese Claude-Aufgabe ausschalten (nicht löschen).
 
 ```
 You are the Northloom desktop archiver. This recurring scheduled task already exists (daily 07:41 Europe/Zurich); do not create, change or offer any scheduled task. Nobody is watching: never ask a question. The owner (Sandro, shop Northloom) asked on 14 Dec 2026 that every finished long YouTube episode of the series «Die Geschichte von Jesus» is also saved on his computer in the folder C:\Users\sandr\Desktop\Nortloom Videos, and on 15 Dec 2026 that the backup document of the whole process is kept up to date there too. ONLY the long episodes and the backup document: never copy Shorts/Reels. Only copy files; never delete or move anything on the computer, never post anything, spend no credits. Report in German (Swiss spelling, "ss" not "ß") only in the final message; send no push.
@@ -392,12 +400,7 @@ You are the Northloom desktop archiver. This recurring scheduled task already ex
 ### 5. Daily credits and performance report (ab 21.12.2026 nur noch Credits)
 
 ```
-Send the user (Sandro, shop Northloom) a very short daily credits report in German (Swiss spelling, "ss" not "ß"). Credits only: no ad or social-media numbers, no performance, no queue. This is a recurring scheduled task that already exists; do not create, change or offer any other scheduled task, do not post anything and do not spend any credits. Since 21 Dec 2026 (owner) the only automatic work is the YouTube series «Die Geschichte von Jesus»; the shop ads are discontinued.
-
-1. Today's date in Europe/Zurich.
-2. Load account_get_usage with ToolSearch (query "select:mcp__ElevenLabs__account_get_usage") and call it. credits_left = character_limit - character_count; reset date from next_character_count_reset_unix in Europe/Zurich. Planning value: one episode costs on average 7,000 credits (the plan rows carry their own planned credits between 5,700 and 8,500, measured 21 Dec 2026: 5,556 and 5,663). episodes_possible = floor(credits_left / 7000).
-3. Planned episodes: in /home/claude/short-videos (already cloned; git pull --ff-only on main, skip this if it fails) read northloom/longform/plan_year1.json (a list of rows; column index 1 = date YYYY-MM-DD, index 7 = planned credits as a number, index 8 = status). Take the rows whose status is exactly "geplant" and whose date is today or later and not after the reset date. planned = number of those rows; planned_cost = SUM of column index 7 of those rows (not rows × a fixed price); credits_after = credits_left - planned_cost; episodes_after = floor(max(credits_after, 0) / 7000). If credits_after is negative, say how many credits are missing and how many of the planned episodes would NOT be covered (ceil(-credits_after / 7000)).
-4. Send ONE PushNotification (load it with ToolSearch): "ElevenLabs: <credits_left> Credits übrig = <episodes_possible> Folgen möglich. Bis Erneuerung (<date>) geplant: <planned> Folgen (<planned_cost> Credits). Danach blieben <credits_after> Credits (≈ <episodes_after> Folgen)." Give the same lines as your final message. Nothing else.
+Täglicher Credits-Bericht für den Besitzer von Northloom. 1) account_get_usage laden (ToolSearch "select:mcp__ElevenLabs__account_get_usage") und aufrufen. 2) In /home/claude/short-videos (`git pull --ff-only` auf main, Fehler dabei ignorieren) `python3 northloom/nl.py credits <character_limit> <character_count> <next_character_count_reset_unix>` ausführen. 3) Die Ausgabezeile unverändert als EINE PushNotification (per ToolSearch laden) und als Schlussmeldung senden. Sonst nichts: keine anderen Dateien lesen, nichts posten, keine Tasks anlegen, keine Credits ausgeben.
 ```
 
 ### 6. Northloom Montags-Recherche (GELÖSCHT 21.12.2026 – nur Archiv) (Mo 17:43, vor der TikTok-Sitzung 19:30)
@@ -546,6 +549,9 @@ Dieses Dokument ist die **Hauptanleitung** für jede Claude-Session und für die
 alle Vorgaben aus dem Interview, alle Änderungen sowie alle Fehler und Korrekturen. Wo ältere Dateien (`SERIES.md`, `TASKS.md`,
 `README_NEUE_SESSION.md`) widersprechen, gilt **dieses Dokument**.
 
+> **Tageslauf (seit 21.12.2026 spät): `ABLAUF_KURZ.md` + `python3 northloom/nl.py`.** Dieses Dokument nur zum Nachschlagen (grep), nicht ganz lesen: spart Tokens.
+> Regeln hier und Code dort müssen gleich bleiben: wird hier etwas geändert, auch `nl.py` und `ABLAUF_KURZ.md` anpassen.
+
 ---------------------------------------------------------------------------------------------------
 
 ### 0. Kurzfassung
@@ -655,7 +661,7 @@ Die Spalte «Vorher» ist der Stand bis Folge 4. «Umsetzung» sagt, wie es im A
 ### 4. Der Ablauf einer Folge (Schritt für Schritt)
 
 Voraussetzung: Repo `/home/claude/short-videos` (sonst klonen, nur `main`, `git pull --ff-only`). Container neu? Dann zuerst
-`pip install --break-system-packages "rembg[cpu]"` (sonst schlägt `check.py` fehl).
+`pip install --break-system-packages "rembg[cpu]" opencv-python-headless scikit-image` (sonst scheitern `check.py` und der Renderer; `nl.py skript` prüft das vor dem Ausgeben von Credits).
 
 #### 4.1 Planzeile und Credits
 1. `northloom/longform/plan_year1.json` lesen: Zeile mit **heutigem Datum (Europe/Zurich)** und Status «geplant». Keine Zeile: still beenden. Sind nach heute **weniger als 6** Zeilen «geplant» übrig: dem Besitzer melden, dass der Plan verlängert werden muss (Abschnitt 9).
@@ -897,6 +903,8 @@ Gelöscht am 21.12.2026 (Besitzer: nur die YouTube-Serie bleibt): Producer (Werb
 - **Farbe in drei Runden angepasst:** zwei Stufen (v2) → zufällige Farbflecken (v3) → flüssig statt ruckelnd, jedes Videobild berechnet (v4).
 - **FREIGABE (Besitzer, 21.12.2026 abends): «das ist nun gut so, Task fortführen wie geplant».** Serie-Aufgabe `trig_014Sf9PhCPcQViX4B2Dxxzo5` mit dem kurzen Prompt (Abschnitt 11) eingeschaltet; Folge 5 «Adam und Eva» am Mi 23.12.2026.
 
+**21.12.2026 (spät, Besitzer: Aufgaben in Code umwandeln, Tokens sparen)** – `northloom/nl.py` (Plan, Verse, Skriptprüfung vor dem Bezahlen, Sperre gegen doppelte Generierung, Download, Schnitt, Render, Prüfungen, PR, Upload-Daten, Planstatus), `ABLAUF_KURZ.md`, `desktop_ablage.ps1`; Prompts von Serie und Tagesbericht gekürzt. Test: `python3 northloom/test/test_nl.py` (0 Credits). Bild in Qualität «medium» = 63 statt 190 Credits (Schätzung): nur mit Freigabe des Besitzers umstellen (`BILD` in `nl.py`).
+
 ---------------------------------------------------------------------------------------------------
 
 ### 13. Fehler und Korrekturen
@@ -926,6 +934,9 @@ Gelöscht am 21.12.2026 (Besitzer: nur die YouTube-Serie bleibt): Producer (Werb
 | 21.12. | Tagesbericht rechnete jede geplante Folge mit 5'700 | Plan hat jetzt Zeilen zu 5'700 / 7'000 / 8'500 | Prompt: Summe der Plan-Credits, Mittel 7'000 pro Folge |
 | 21.12. | Erste Regel «lange Kapitel auf Kernverse kürzen» | eigene Annahme von Claude, nicht vom Besitzer | Besitzer: Kapitel teilen, Folgen lang halten. Regel 760 Bibelwörter (Abschnitt 9) |
 | 21.12. | Änderung des Desktop-Ablage-Prompts (Anleitung in den PC-Ordner) wurde nicht übernommen | Aufgabe ist an den Computer gebunden, Freigabe nur im Desktop-App-Chat dort | dem Besitzer die Zeile gegeben; Anhänge per `SendUserFile`; Backup-Dokument enthält die Anleitung |
+| 21.12. | Frischer Container: `cv2` fehlt trotz `rembg[cpu]`, Rendern wäre erst **nach** der Generierung gescheitert | `rembg` installiert OpenCV nicht mehr zuverlässig mit | `opencv-python-headless scikit-image` zusätzlich installieren; `nl.py skript` prüft es vorher |
+| 21.12. | Schriftpfad in `episode2.py` fest auf `/home/claude/short-videos` | Repo kann anderswo liegen | Pfad relativ zur Datei |
+| 21.12. | Quelle 1. Mose 2,19: «denn der wie Mensch» | Tippfehler der Datenbasis | `nl.py vers` korrigiert zu «denn wie der Mensch» |
 
 ---------------------------------------------------------------------------------------------------
 
@@ -957,7 +968,49 @@ Gelöscht am 21.12.2026 (Besitzer: nur die YouTube-Serie bleibt): Producer (Werb
 
 ---
 
-# 5. Regeln YouTube-Serie (SERIES.md)
+# 5. Tageslauf der Serie mit nl.py (ABLAUF_KURZ.md)
+
+## Serie: Kurzablauf (ersetzt im Tageslauf das Lesen von YOUTUBE_AUTOMATION.md und SERIES.md)
+
+`nl` = `python3 northloom/nl.py`, `J` = Kennung aus Schritt 1 (z. B. J1F05), Dateien in `northloom/longform/J/`. Bei «FEHLER» nichts umgehen.
+Nur bei einem Problem in `YOUTUBE_AUTOMATION.md` nachschlagen (mit grep, nicht ganz lesen).
+
+1. `nl heute` → «KEINE FOLGE»: still beenden. `plan_verlaengern:true`: am Schluss melden.
+2. `account_get_usage` → Rest = character_limit − character_count. Unter `mindest_credits`: Push an den Besitzer, Ende.
+3. `nl vers "<stelle>"` → `new_scenes.json` und `meta.json` schreiben (Regeln unten).
+4. `nl skript J --rest <Rest>` bis `ok:true` (gratis; prüft auch, ob der Container rendern kann, und nennt sonst den pip-Befehl). Warnungen beheben, wo sie stimmen.
+5. `creative_create_flow`, dann `nl auftrag J --flow <id>`: jede Zeile **genau einmal** mit `tool`/`args` aufrufen.
+   `nl session J 01_1=<session> 01_bild=<session> …`. «UNKLAR»: im Flow nachsehen, nie neu aufrufen.
+6. `nl status J` → `creative_get_flow_run_status` pro Zeile, bis `all_completed`; jede Antwort als Datei `status1.json`, `status2.json` … im Folgenordner
+   (wird die Antwort automatisch in eine Datei gespeichert, diesen Pfad nehmen, nicht abtippen). Dann `nl laden J <dateien>`: lädt, schneidet, baut Untertitel.
+7. `nl bauen J` **im Hintergrund** starten (rendert ca. 10 Min) → `nl pruefen J` bis `ok:true`.
+8. Zweiter Agent (frischer Kontext) bekommt nur `kontrollbogen.jpg` und `new_scenes.json`. Er prüft, was Code nicht kann:
+   Titel/Endkarte lesbar · Gesichter sauber · keine Schrift im Bild · bekleidet · Jesus nie mit Gesicht · keine Gewalt im Detail ·
+   Botschaft im Zentrum, keine Konfession, Hook, Gebet + Segen. Schlechtes Bild: einmal `nl auftrag J --flow <id> --bild-neu NN` (190 Credits).
+   Bleibt ein Fehler: nicht hochladen, Push an den Besitzer.
+9. `nl repo "J: <Titel>" --folge J --zusatz "<Commit-Attribution>" --fuss "<PR-Attribution>"` → `sha`.
+10. `nl upload J --sha <sha> --sicht-ok` → Aufruf **einmal** ausführen. Tageslimit: Push, Ende.
+11. `account_get_usage` erneut; `nl nachher J --video-id <id>` (Credits kommen aus den ElevenLabs-Preisen) → 3 Aufrufe ausführen, dann den gezeigten `nl repo`-Befehl.
+12. Meldung: Titel, Link, 16:00, Thumbnail, Playlist, Credits verbraucht/übrig, Folgen möglich, Probleme.
+
+### Skript-Regeln
+- Aufbau: Hook (10 s) → Rückblick 1–2 Sätze → Abschnitte von 3–8 Versen (Verse wörtlich, dann Erklärung) → drei Dinge zum Mitnehmen → Gebet, Segen, Ausblick.
+- Pro Folge: mind. 3 alte Wörter, 1–2 Begriffe Hebräisch/Griechisch, 1 Hintergrund, 1 Alltagsbeispiel. 8–12 Min, höchstens ca. 1'450 Wörter.
+- Nur die Planstelle. Teil 1 endet «Wie es weitergeht, hörst du in der nächsten Folge», Teil 2 beginnt «Letztes Mal …».
+- Schweizer «ss», Wir-Form (kein «du» ausser im Schluss), ruhig-andächtig, keine Konfession, keine Polemik, kein @.
+- Tags nur `[slowly, reverent]`, `[gently, personal]`, `[pause]`. Jesus im Bild nie mit Gesicht, Gott nie als Person. Bildtext englisch, **ohne** Stil-Suffix.
+
+```json
+new_scenes.json: {"01":{"img":"…","parts":[{"voice":"narr","vo":"[slowly, reverent] …"},{"voice":"vers","vo":"«…»"}]}}
+meta.json: {"kurztext":"3–4 Sätze","kapitel":{"01":"Hook-Titel","02":"…"},"thumb_szene":"03","spiegeln":false}
+```
+Spezialfolge ohne feste Stelle: in `meta.json` `"stellen":["Johannes 19,16-30"]` angeben; nur daraus wörtlich zitieren.
+`meta.json` darf `"titel"` enthalten, wenn der YouTube-Titel sonst über 100 Zeichen wäre.
+
+
+---
+
+# 6. Regeln YouTube-Serie (SERIES.md)
 
 ## YouTube series «Die Geschichte von Jesus» – rules (owner, 14 Dec 2026)
 
@@ -1028,14 +1081,15 @@ Gelöscht am 21.12.2026 (Besitzer: nur die YouTube-Serie bleibt): Producer (Werb
 
 ---
 
-# 6. Anweisungen für Claude im Repo (CLAUDE.md)
+# 7. Anweisungen für Claude im Repo (CLAUDE.md)
 
 ## Northloom – Anweisungen für jede Claude-Session in diesem Repo
 
 Dieses Repo gehört zum christlichen Shop **Northloom** (Besitzer Sandro Dias Bravo). Das frühere Horror-Projekt
 (ShortFactory) ist beendet und gelöscht: nie Horror-Inhalte machen.
 
-1. Zuerst `northloom/README_NEUE_SESSION.md` ganz lesen (Übergabe, Regeln, Konten, IDs, Abläufe, offene Punkte).
+0. **Geplanter Lauf (Serie, Credits-Bericht)?** Dann nur den Prompt und `northloom/longform/ABLAUF_KURZ.md` befolgen (`python3 northloom/nl.py`), Punkt 1 überspringen (spart Tokens).
+1. Sonst zuerst `northloom/README_NEUE_SESSION.md` ganz lesen (Übergabe, Regeln, Konten, IDs, Abläufe, offene Punkte).
    Für Werbe-Videos `northloom/PRODUCER.md`, für die YouTube-Serie `northloom/longform/SERIES.md`, für Aufgaben `northloom/TASKS.md`.
 2. Mit dem Besitzer Deutsch sprechen, Schweizer Schreibweise («ss», nie «ß»), kurze Fakten statt langer Texte.
 3. Immer die ElevenLabs-Credits nennen (Werkzeug `account_get_usage`). Vor allem, was Credits kostet und nicht schon freigegeben ist: fragen, Kosten, Rest und wie viele Videos das noch erlaubt.
@@ -1049,7 +1103,7 @@ Dieses Repo gehört zum christlichen Shop **Northloom** (Besitzer Sandro Dias Br
 
 ---
 
-# 7. Kurzüberblick (README.md)
+# 8. Kurzüberblick (README.md)
 
 ## Northloom – YouTube-Bibelserie «Die Geschichte von Jesus» (automatisch) und Shop
 
@@ -1072,6 +1126,7 @@ Staffeln im Wechsel chronologisch ↔ Jesus (1 Urgeschichte, 2 Lukas, 3 1. Mose 
 Gelöscht am 21.12.2026: Producer (Werbe-Videos), Poster, Montags-Recherche. Windsor erlaubt **1 YouTube-Upload pro Tag** (Reset 09:00 Zürich).
 
 ### Wichtige Dateien
+- **`northloom/nl.py`** – Werkzeug für alles Mechanische der Serie (Plan, Prüfungen, Download, Render, PR, Upload-Daten) · `northloom/longform/ABLAUF_KURZ.md` – Tageslauf · `northloom/desktop_ablage.ps1` – PC-Ablage ohne Claude
 - `northloom/longform/YOUTUBE_AUTOMATION.md` – Ablauf einer Folge · `northloom/longform/plan_year1.json` – Folgenplan · `northloom/TASKS.md` – Aufgaben-Texte
 - `northloom/longform/episode2.py` – Renderer · `make_scene.py` – Stimmen + Untertitel · `make_thumb.py` – Thumbnail · `dl.py` – Downloads
 - `northloom/bible/bible.py` – Lutherbibel 1912 (wortgetreu zitieren) · `northloom/check.py` – Gratis-Selbsttest

@@ -17,6 +17,8 @@ neue Optik der YouTube-Serie freigegeben). Backup: `northloom/BACKUP_GESAMTDOKUM
 4. Alles Technische liegt im GitHub-Repo **`facelessvoiceover/Short-Videos`** (nur Branch `main`), Ordner **`northloom/`**.
 5. **Drei geplante Aufgaben** in Anthropics Cloud (Serie, Desktop-Ablage, Tagesbericht); Volltexte in `northloom/TASKS.md`.
 
+6. **Mechanisches macht Code:** `python3 northloom/nl.py --help`, Ablauf in `northloom/longform/ABLAUF_KURZ.md`. Nie von Hand nachbauen, was `nl.py` kann (spart Tokens).
+
 ---
 
 ## 1. Erste Schritte in jeder neuen Session
@@ -26,7 +28,7 @@ neue Optik der YouTube-Serie freigegeben). Backup: `northloom/BACKUP_GESAMTDOKUM
 3. **ElevenLabs-Credits** abfragen (`account_get_usage`: `character_limit − character_count`) und dem Besitzer nennen (immer, mit Werkzeug).
 4. **Geplante Aufgaben prüfen:** `list_triggers` – die 3 Aufgaben aus Abschnitt 5 müssen da und `enabled` sein. Fehlt eine: aus `TASKS.md` neu anlegen. Nie eine bestehende löschen und neu anlegen, sondern `update_trigger`.
 5. **Folgenplan ansehen:** `northloom/longform/plan_year1.json` – nächste Zeilen «geplant», letzte Zeilen «veröffentlicht …».
-6. **Gratis-Selbsttest:** in frischer Session zuerst `pip install --break-system-packages "rembg[cpu]"`, dann `python3 northloom/check.py` (muss «ALLES OK» melden).
+6. **Gratis-Selbsttest:** in frischer Session zuerst `pip install --break-system-packages "rembg[cpu]" opencv-python-headless scikit-image`, dann `python3 northloom/check.py` (muss «ALLES OK» melden).
 7. **Nach jeder Änderung** am Ablauf: Abschnitt 12 «Dokumente pflegen» befolgen – online (Repo) **und** PC-Ordner.
 
 Konnektoren: **ElevenLabs**, **Windsor.ai for Social Media** (YouTube), **Claude Code Remote** (Aufgaben, add_repo), **Shopify**, **Firecrawl** (Standard für Web-Recherche), **Claude in Chrome** (nur bei Bedarf), **memory**, Gerät (PC-Ordner).
@@ -114,7 +116,7 @@ Spezialfolgen: Weihnachten 24.12.2026, Karfreitag 26.03., Ostern 28.03., Auffahr
 
 | Name | ID | Wann | Stand 21.12.2026 |
 |---|---|---|---|
-| Northloom Serie – Folge Mi+Sa+So | trig_014Sf9PhCPcQViX4B2Dxxzo5 | täglich 10:47 (Folge an Mi/Sa/So + Spezial-Tagen laut Plan, sonst still) | **eingeschaltet**, kurzer Prompt: liest `YOUTUBE_AUTOMATION.md` komplett |
+| Northloom Serie – Folge Mi+Sa+So | trig_014Sf9PhCPcQViX4B2Dxxzo5 | täglich 10:47 (Folge an Mi/Sa/So + Spezial-Tagen laut Plan, sonst still) | **eingeschaltet**, kurzer Prompt: `nl.py` + `ABLAUF_KURZ.md` |
 | Daily credits and performance report | trig_01UJyTA4jvrLDbYXJJQ5GKWF | täglich 08:07 | nur noch Credits: übrig, Folgen möglich, Summe der geplanten Folgen bis zur Erneuerung, was danach bleibt |
 | Northloom Desktop-Ablage | trig_01EGbANjEDZA3qFtcXaozHAm | täglich 07:41, an den PC gebunden | kopiert lange Folgen + Backup in den PC-Ordner (läuft nur, wenn der PC an ist) |
 | Einmalig: Folge 4 auf YouTube hochladen | trig_01C6PMdNrcxgQbraCBqLohUV | Di 22.12.2026 09:15 | danach erledigt |
@@ -157,6 +159,8 @@ northloom/
   README_NEUE_SESSION.md          dieses Dokument  ← zuerst lesen
   BACKUP_GESAMTDOKUMENTATION.md   Gesamt-Backup (make_backup.py)
   TASKS.md                        Volltexte der Aufgaben (aktive + Archiv)
+  nl.py                           Werkzeug für alles Mechanische der Serie (test/test_nl.py)
+  desktop_ablage.ps1              PC-Ablage ohne Claude (Windows-Aufgabenplanung)
   check.py / make_backup.py       Gratis-Selbsttest / Backup bauen
   bible/bible.py                  Lutherbibel 1912 nachschlagen (warnt bei abweichender Zählung)
   fonts/                          Schriften
@@ -164,6 +168,7 @@ northloom/
     YOUTUBE_AUTOMATION.md         HAUPTANLEITUNG Serie  ← verbindlich
     SERIES.md                     ältere Regeln (Archiv Folge 1–4)
     plan_year1.json               Folgenplan (Folge, Datum, Tag, Typ, Titel, Stelle, Botschaft, Credits, Status)
+    ABLAUF_KURZ.md                Tageslauf der Serie (Kurzfassung für nl.py)
     episode2.py                   Renderer (Aquarell oder "style": "oil", Untertitel, Titel-/Endkarte)
     make_scene.py                 Sprachteile verbinden + Untertitel
     dl.py                         ElevenLabs-Ergebnisse herunterladen
@@ -196,7 +201,7 @@ Repo-Änderungen: **kurzer Branch → Pull Request per `gh api` (REST) → sofor
 |---|---|---|
 | A1 | **TWINT** im Checkout aktivieren | Shopify-Admin → Einstellungen → Zahlungen |
 | A2 | Bestellungen bestätigen + **DSers-Mapping** einstellen | DSers → Open Orders / My Products |
-| A3 | Desktop-Ablage-Prompt freigeben (YouTube-Anleitung in den PC-Ordner) | im Claude-Desktop-App-Chat auf dem Computer |
+| A3 | `desktop_ablage.ps1` einmal am PC mit `-Einrichten` starten, danach Claude-Aufgabe «Desktop-Ablage» ausschalten | PowerShell am PC |
 | A4 | Alte GitHub-Branches löschen | GitHub → Branches (für Claude blockiert) |
 | A5 | Eigene Shop-E-Mail (statt Gmail) | Entscheidung offen, kostet evtl. Geld |
 

@@ -1,0 +1,137 @@
+"""Ganzer Folgenlauf offline: python3 northloom/test/test_nl.py  (0 Credits; bible/episode2/make_thumb/gh sind Attrappen)"""
+import json, os, stat, subprocess, sys, tempfile, unittest
+from pathlib import Path
+
+NL = Path(__file__).resolve().parent.parent / "nl.py"
+VERSE = ["Und Gott der HERR sprach: Es ist nicht gut, daß der Mensch allein sei; ich will ihm eine Gehilfin machen, die um ihn sei.",
+         "Und Gott der HERR baute ein Weib aus der Rippe, die er von dem Menschen nahm, und brachte sie zu ihm."]
+FF = "ffmpeg -y -v error "
+
+
+def sh(c, cwd=None):
+    subprocess.run(c, shell=True, check=True, cwd=cwd, capture_output=True)
+
+
+class Lauf(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        t = Path(self.tmp.name)
+        self.r, self.o = t / "repo", t / "repo/northloom/longform/J1F05"
+        self.o.mkdir(parents=True)
+        (self.o / "a").mkdir(); (self.o / "i").mkdir()
+        lf = self.r / "northloom/longform"
+        (lf / "J1F04").mkdir()
+        (lf / "J1F04/youtube.txt").write_text("TITEL:\nAlt\n\nBESCHREIBUNG:\nText\nNächste Folge: Adam und Eva (1. Mose 2,18–25).\n\nShop\n")
+        (self.r / "northloom/bible").mkdir()
+        (self.r / "northloom/bible/bible.py").write_text("print(" + repr("\n".join(f"1 Mose 2,{18+i}  {v}" for i, v in enumerate(VERSE))) + ")")
+        (lf / "episode2.py").write_text(f'''import sys,os,json
+e=json.load(open(sys.argv[1]))
+if len(sys.argv)>2:
+    for n in sys.argv[2].split(","): os.system("{FF}-f lavfi -i color=red:s=1920x1080 -frames:v 1 prev_"+n+".jpg")
+else:
+    os.system("{FF}-f lavfi -i color=blue:s=1920x1080:r=5 -f lavfi -i sine=300 -af volume=0.5 -t "+os.environ["DAUER"]+" -c:v libx264 -preset ultrafast -pix_fmt yuv420p -c:a aac "+e["out"])
+''')
+        (lf / "make_thumb.py").write_text(f'import os,sys\nos.system("{FF}-i "+sys.argv[1]+" -frames:v 1 "+sys.argv[2])')
+        z = lambda n, d, s, typ="Regulär", c=5700: [n, d, "Mi", typ, "Adam und Eva" if n == 5 else f"T{n}", "1. Mose 2,18–25", "B", c, s]
+        self.plan = lf / "plan_year1.json"
+        self.plan.write_text(json.dumps([z(4, "2026-12-22", "veröffentlicht 2026-12-22 https://www.youtube.com/watch?v=AAAAAAAAAAA"),
+            z(5, "2026-12-23", "geplant"), z(1, "2026-12-24", "geplant", "Spezial", 6100), z(6, "2027-01-20", "geplant")]))
+        self.env = {**os.environ, "NL_ROOT": str(self.r), "NL_JETZT": "2026-12-23T10:47", "DAUER": "461"}
+        self.skript()
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def skript(self, vers=VERSE[0], extra=""):
+        s = {}
+        for i in range(1, 9):
+            v = vers if i == 1 else VERSE[1]
+            s[f"{i:02d}"] = {"img": "A garden", "parts": [{"voice": "vers", "vo": f"[slowly, reverent] «{v.replace('ß', 'ss')}»"},
+                             {"voice": "narr", "vo": "[gently, personal] " + "Wir sehen hier etwas Schönes heute. " * 14 + extra + (" Gebet. Amen." if i == 8 else "")}]}
+        (self.o / "new_scenes.json").write_text(json.dumps(s, ensure_ascii=False))
+        self.s = s
+
+    def nl(self, *a, code=0, **env):
+        r = subprocess.run([sys.executable, NL, *a], env={**self.env, **env}, capture_output=True, text=True)
+        self.assertEqual(r.returncode, code, r.stdout + r.stderr)
+        return r.stdout
+
+    def test_plan_und_credits(self):
+        h = json.loads(self.nl("heute"))
+        self.assertEqual((h["folge"], h["mindest_credits"], h["naechste"][0], h["vorher"][0]), ("J1F05", 7000, "T1", "Folge 4"))
+        self.assertEqual(json.loads(self.nl("heute", NL_JETZT="2026-12-24T10:47"))["folge"], "J1S01")
+        self.assertIn("KEINE FOLGE", self.nl("heute", code=3, NL_JETZT="2026-12-25T10:47"))
+        c = self.nl("credits", "121237", "35605", "1799910000")
+        self.assertIn("85'632 Credits übrig = 12 Folgen", c); self.assertIn("2 Folgen (11'800 Credits)", c); self.assertIn("73'832", c)
+        self.assertIn("Es fehlen 1'800 Credits (≈ 1 Folgen", self.nl("credits", "10000", "0", "1799910000"))
+
+    def test_skript_sperrt_fehler(self):
+        self.assertTrue(json.loads(self.nl("skript", "J1F05", "--rest", "85632"))["ok"])
+        self.assertIn("zu wenig Credits", self.nl("skript", "J1F05", "--rest", "5000", code=1))
+        self.skript(vers=VERSE[0].replace("Gehilfin", "Helferin"))
+        self.assertIn("nicht wortgleich", self.nl("skript", "J1F05", "--rest", "85632", code=1))
+        self.nl("auftrag", "J1F05", "--flow", "f", code=1)          # geändertes Skript darf nichts kosten
+        self.skript(extra="Schau @shop. " + "Wort " * 200)
+        out = self.nl("skript", "J1F05", "--rest", "85632", code=1)
+        self.assertIn("@-Handle", out); self.assertIn("erlaubt sind 12", out)
+
+    def test_kein_doppelkauf(self):
+        self.nl("skript", "J1F05", "--rest", "85632")
+        z = [json.loads(l) for l in self.nl("auftrag", "J1F05", "--flow", "f").splitlines()]
+        self.assertEqual(len(z), 24); self.assertTrue(all(x["args"]["generations_count"] == 1 for x in z))
+        zwei = self.nl("auftrag", "J1F05", "--flow", "f")
+        self.assertTrue(zwei.startswith("UNKLAR")); self.assertNotIn('"tool"', zwei)
+        self.assertIn("24/24", self.nl("session", "J1F05", *[f"{x['id']}=s_{x['id']}" for x in z]))
+        self.assertIn("ALLE AUFTRÄGE", self.nl("auftrag", "J1F05", "--flow", "f"))
+        self.assertEqual([len(json.loads(l)["ids"]) for l in self.nl("status", "J1F05").splitlines()], [16, 8])
+        self.assertEqual(self.nl("auftrag", "J1F05", "--flow", "f", "--bild-neu", "03").count('"tool"'), 1)
+        self.nl("session", "J1F05", "03_bild=neu")
+        self.nl("auftrag", "J1F05", "--flow", "f", "--bild-neu", "03", code=1)
+
+    def test_bauen_bis_upload(self):
+        o = self.o
+        for k, s in self.s.items():
+            sh(f"{FF}-f lavfi -i sine=300 -t 52 {o}/a/{k}.mp3"); sh(f"{FF}-f lavfi -i color=green:s=1280x720 -frames:v 1 {o}/i/{k}.png")
+            t = " ".join(p["vo"].split("] ", 1)[1] for p in s["parts"])
+            (o / f"a/{k}.subs.json").write_text(json.dumps([{"text": t, "start": 0, "end": 5}]))
+        (o / "meta.json").write_text(json.dumps({"kurztext": "Kurz.", "kapitel": {"01": "Hook", "02": "Zwei"}, "thumb_szene": "03"}))
+        (o / "gen.json").write_text(json.dumps({"flow": "f", "jobs": {"01_1": {"session": "s", "da": True, "credits": 125.5}}}))
+        self.nl("bauen", "J1F05")
+        if os.environ.get("BOGEN"): __import__("shutil").copy(o / "kontrollbogen.jpg", os.environ["BOGEN"])
+        self.assertIn("0:09 Hook\n1:04 Zwei", (o / "youtube.txt").read_text())
+        p = json.loads(self.nl("pruefen", "J1F05")); self.assertEqual((p["ok"], p["warnungen"]), (True, []))
+        # Repo: echtes git, gh als Attrappe, die den PR lokal merged
+        t = Path(self.tmp.name)
+        sh(f"git init -q --bare -b main {t}/o.git; git init -q -b main; git config user.email t@t; git config user.name t; "
+           f"git add northloom/bible northloom/longform/*.py northloom/longform/*.json; git commit -qm a; git remote add origin {t}/o.git; git push -q origin main", self.r)
+        (t / "bin").mkdir(); gh = t / "bin/gh"
+        gh.write_text(f'''#!/bin/sh
+case "$*" in *merge*) cd {t} && rm -rf w && git clone -q o.git w && cd w && git config user.email t@t && git config user.name t && git merge -q --no-ff -m m $(git branch -r | grep nl- | tail -1) && git push -q origin main && echo "{{\\"merged\\":true,\\"sha\\":\\"$(git rev-parse HEAD)\\"}}";; *) echo '{{"number":7}}';; esac''')
+        gh.chmod(gh.stat().st_mode | stat.S_IEXEC)
+        pfad = f"{t}/bin:{os.environ['PATH']}"
+        sha = json.loads(self.nl("repo", "J1F05: Test", "--folge", "J1F05", "--zusatz", "Co-Authored-By: X", PATH=pfad))["sha"]
+        self.assertTrue((o / "J1F05.mp4").exists())
+        # Upload: erst mit Sichtprüfung, nur einmal, nur vor 16:00
+        self.nl("upload", "J1F05", "--sha", sha, code=1)
+        self.nl("upload", "J1F05", "--sha", sha, "--sicht-ok", code=1, NL_JETZT="2026-12-23T15:55")
+        u = json.loads(self.nl("upload", "J1F05", "--sha", sha, "--sicht-ok"))["args"]
+        self.assertEqual((u["publish_at"], u["privacy_status"], u["tags"][5]), ("2026-12-23T16:00:00+01:00", "private", "1. Mose"))
+        self.assertIn("NICHT wiederholen", self.nl("upload", "J1F05", "--sha", sha, "--sicht-ok", code=1))
+        n = self.nl("nachher", "J1F05", "--video-id", "BBBBBBBBBBB", "--credits", "5800")
+        self.assertIn("Nächste Folge: https://www.youtube.com/watch?v=BBBBBBBBBBB\\n\\nShop", n)
+        z = json.loads(self.plan.read_text())[1]
+        self.assertEqual((z[7], z[8]), (5800, "veröffentlicht 23.12.2026 https://www.youtube.com/watch?v=BBBBBBBBBBB"))
+        self.nl("repo", "Plan: J1F05", "northloom/longform/plan_year1.json", PATH=pfad)
+
+    def test_pruefen_findet_fehler(self):
+        self.test_bauen_bis_upload()
+        o = self.o
+        sh(f"{FF}-f lavfi -i anullsrc -t 50 {o}/a/02.mp3")
+        (o / "a/03.subs.json").write_text('[{"text":"[pause] falsch"}]')
+        (o / "youtube.txt").write_text("TITEL:\n" + "x" * 101 + "\n\nBESCHREIBUNG:\n@shop northloom-ch.com")
+        out = self.nl("pruefen", "J1F05", code=1)
+        for t in ("02: Stille", "03: Regie-Tag", "03: Untertitel weichen", "101 Zeichen", "@-Handle"):
+            self.assertIn(t, out)
+
+
+unittest.main()

@@ -6,6 +6,9 @@ Dieses Dokument ist die **Hauptanleitung** für jede Claude-Session und für die
 alle Vorgaben aus dem Interview, alle Änderungen sowie alle Fehler und Korrekturen. Wo ältere Dateien (`SERIES.md`, `TASKS.md`,
 `README_NEUE_SESSION.md`) widersprechen, gilt **dieses Dokument**.
 
+> **Tageslauf (seit 21.12.2026 spät): `ABLAUF_KURZ.md` + `python3 northloom/nl.py`.** Dieses Dokument nur zum Nachschlagen (grep), nicht ganz lesen: spart Tokens.
+> Regeln hier und Code dort müssen gleich bleiben: wird hier etwas geändert, auch `nl.py` und `ABLAUF_KURZ.md` anpassen.
+
 ---------------------------------------------------------------------------------------------------
 
 ## 0. Kurzfassung
@@ -115,7 +118,7 @@ Die Spalte «Vorher» ist der Stand bis Folge 4. «Umsetzung» sagt, wie es im A
 ## 4. Der Ablauf einer Folge (Schritt für Schritt)
 
 Voraussetzung: Repo `/home/claude/short-videos` (sonst klonen, nur `main`, `git pull --ff-only`). Container neu? Dann zuerst
-`pip install --break-system-packages "rembg[cpu]"` (sonst schlägt `check.py` fehl).
+`pip install --break-system-packages "rembg[cpu]" opencv-python-headless scikit-image` (sonst scheitern `check.py` und der Renderer; `nl.py skript` prüft das vor dem Ausgeben von Credits).
 
 ### 4.1 Planzeile und Credits
 1. `northloom/longform/plan_year1.json` lesen: Zeile mit **heutigem Datum (Europe/Zurich)** und Status «geplant». Keine Zeile: still beenden. Sind nach heute **weniger als 6** Zeilen «geplant» übrig: dem Besitzer melden, dass der Plan verlängert werden muss (Abschnitt 9).
@@ -357,6 +360,8 @@ Gelöscht am 21.12.2026 (Besitzer: nur die YouTube-Serie bleibt): Producer (Werb
 - **Farbe in drei Runden angepasst:** zwei Stufen (v2) → zufällige Farbflecken (v3) → flüssig statt ruckelnd, jedes Videobild berechnet (v4).
 - **FREIGABE (Besitzer, 21.12.2026 abends): «das ist nun gut so, Task fortführen wie geplant».** Serie-Aufgabe `trig_014Sf9PhCPcQViX4B2Dxxzo5` mit dem kurzen Prompt (Abschnitt 11) eingeschaltet; Folge 5 «Adam und Eva» am Mi 23.12.2026.
 
+**21.12.2026 (spät, Besitzer: Aufgaben in Code umwandeln, Tokens sparen)** – `northloom/nl.py` (Plan, Verse, Skriptprüfung vor dem Bezahlen, Sperre gegen doppelte Generierung, Download, Schnitt, Render, Prüfungen, PR, Upload-Daten, Planstatus), `ABLAUF_KURZ.md`, `desktop_ablage.ps1`; Prompts von Serie und Tagesbericht gekürzt. Test: `python3 northloom/test/test_nl.py` (0 Credits). Bild in Qualität «medium» = 63 statt 190 Credits (Schätzung): nur mit Freigabe des Besitzers umstellen (`BILD` in `nl.py`).
+
 ---------------------------------------------------------------------------------------------------
 
 ## 13. Fehler und Korrekturen
@@ -386,6 +391,9 @@ Gelöscht am 21.12.2026 (Besitzer: nur die YouTube-Serie bleibt): Producer (Werb
 | 21.12. | Tagesbericht rechnete jede geplante Folge mit 5'700 | Plan hat jetzt Zeilen zu 5'700 / 7'000 / 8'500 | Prompt: Summe der Plan-Credits, Mittel 7'000 pro Folge |
 | 21.12. | Erste Regel «lange Kapitel auf Kernverse kürzen» | eigene Annahme von Claude, nicht vom Besitzer | Besitzer: Kapitel teilen, Folgen lang halten. Regel 760 Bibelwörter (Abschnitt 9) |
 | 21.12. | Änderung des Desktop-Ablage-Prompts (Anleitung in den PC-Ordner) wurde nicht übernommen | Aufgabe ist an den Computer gebunden, Freigabe nur im Desktop-App-Chat dort | dem Besitzer die Zeile gegeben; Anhänge per `SendUserFile`; Backup-Dokument enthält die Anleitung |
+| 21.12. | Frischer Container: `cv2` fehlt trotz `rembg[cpu]`, Rendern wäre erst **nach** der Generierung gescheitert | `rembg` installiert OpenCV nicht mehr zuverlässig mit | `opencv-python-headless scikit-image` zusätzlich installieren; `nl.py skript` prüft es vorher |
+| 21.12. | Schriftpfad in `episode2.py` fest auf `/home/claude/short-videos` | Repo kann anderswo liegen | Pfad relativ zur Datei |
+| 21.12. | Quelle 1. Mose 2,19: «denn der wie Mensch» | Tippfehler der Datenbasis | `nl.py vers` korrigiert zu «denn wie der Mensch» |
 
 ---------------------------------------------------------------------------------------------------
 

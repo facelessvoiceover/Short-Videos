@@ -11,6 +11,7 @@ PARTS = [
     ('Alle geplanten Aufgaben mit Volltext (TASKS.md)', 'northloom/TASKS.md'),
     ('Runbook Werbe-Video (PRODUCER.md)', 'northloom/PRODUCER.md'),
     ('Hauptanleitung YouTube-Serie: Erstellung und Upload (YOUTUBE_AUTOMATION.md)', 'northloom/longform/YOUTUBE_AUTOMATION.md'),
+    ('Tageslauf der Serie mit nl.py (ABLAUF_KURZ.md)', 'northloom/longform/ABLAUF_KURZ.md'),
     ('Regeln YouTube-Serie (SERIES.md)', 'northloom/longform/SERIES.md'),
     ('Anweisungen für Claude im Repo (CLAUDE.md)', 'CLAUDE.md'),
     ('Kurzüberblick (README.md)', 'README.md'),
