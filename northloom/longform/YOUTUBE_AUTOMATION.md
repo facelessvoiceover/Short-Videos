@@ -13,16 +13,16 @@ alle Vorgaben aus dem Interview, alle Änderungen sowie alle Fehler und Korrektu
 - Es wird **nichts mehr automatisch gepostet ausser der YouTube-Folge** (Besitzer, 21.12.2026). Keine Werbung, keine Teaser, kein Instagram/Facebook/TikTok.
 - Rhythmus: **Mittwoch, Samstag, Sonntag 16:00 Uhr (Schweizer Zeit)** plus Spezialfolgen an Feiertagen. Die Serie-Aufgabe läuft täglich 10:47, produziert am Folgentag die Folge und lädt sie privat mit Termin 16:00 hoch.
 - **Neue Optik ab Freigabe** (Interview): Ölgemälde-Bilder, die Strich für Strich skizziert und dann ausgemalt werden · zwei Stimmen (Erzähler + Bibelvers-Stimme «Hans») · Farbe erscheint als zufällige Farbflecken, die sich über das ganze Bild ausbreiten · ganze Untertitel · Wir-Form · Hook am Anfang · Gebet + Segen am Schluss · Endkarte mit Shop-Zeile · unabhängige Prüfung vor jedem Upload.
-- **Status heute:** Test der neuen Optik erstellt (315 Credits). Besitzer: Stimme «Hans» okay, Farbe soll **sanfter** und danach **flüssiger** erscheinen (zufällige Farbflecken, die sich ausbreiten) → eingebaut, Test v3 «Farbflecken» → danach: Farbe lief ruckelig («frame für frame») → Ruckeln behoben, Test «Test neue Optik v4 fluessig.mp4» (gratis gerendert). Playlist ist angelegt. Die Serie-Aufgabe ist **pausiert**, bis der Besitzer die neue Fassung freigibt (Abschnitt 1).
+- **Status heute:** Test der neuen Optik erstellt (315 Credits). Besitzer: Stimme «Hans» okay, Farbe soll **sanfter** und danach **flüssiger** erscheinen (zufällige Farbflecken, die sich ausbreiten) → eingebaut, Test v3 «Farbflecken» → danach: Farbe lief ruckelig («frame für frame») → Ruckeln behoben, Test «Test neue Optik v4 fluessig.mp4» (gratis gerendert). Playlist ist angelegt. **Freigabe durch den Besitzer am 21.12.2026 abends** («das ist nun gut so, Task fortführen wie geplant»): die Serie-Aufgabe ist **eingeschaltet** (Abschnitt 1). Nächste Folge: Folge 5, Mi 23.12.2026.
 - ElevenLabs-Credits: **85'632 übrig** (35'605 von 121'237 verbraucht, Stand 21.12.2026 nach den Tests, Erneuerung 14.01.2027).
 
 ---------------------------------------------------------------------------------------------------
 
 ## 1. Freigabe-Schalter (so geht die Serie weiter)
 
-Der Besitzer wollte: *«erst nach deiner Freigabe der Tests»*. Bis dahin ist die Serie-Aufgabe ausgeschaltet.
+Der Besitzer wollte: *«erst nach deiner Freigabe der Tests»*. **Freigabe erfolgt am 21.12.2026 abends** (nach Test v4: «das ist nun gut so, Task fortführen wie geplant»). Der folgende Ablauf ist erledigt und bleibt als Anleitung für künftige Neustarts stehen.
 
-1. Besitzer schreibt «freigegeben» (oder nennt weitere Änderungen). Stand 21.12. abends: Stimme «Hans» ist bestätigt; die Farbeinführung als Farbflecken ist umgesetzt und läuft flüssig (Test v4) und wartet auf sein «freigegeben».
+1. Besitzer schreibt «freigegeben» (oder nennt weitere Änderungen). Stand 21.12. abends: Stimme «Hans» ist bestätigt; die Farbeinführung als Farbflecken ist umgesetzt und läuft flüssig (Test v4) und ist **freigegeben** (21.12.2026 abends); Schritte 2 und 3 sind erledigt.
 2. Claude setzt den neuen Prompt (Abschnitt 11) bei der Aufgabe **«Northloom Serie – Folge Mi+Sa+So»** (`trig_014Sf9PhCPcQViX4B2Dxxzo5`, täglich 10:47) und schaltet sie ein (`update_trigger enabled=true`).
 3. Die nächste Folge ist **Folge 5, Mittwoch 23.12.2026**. Ist die Freigabe nach 10:47 am 23.12. eingetroffen, löst Claude die Aufgabe einmal von Hand aus (`fire_trigger`) und meldet dem Besitzer, dass die Folge später erscheint.
 4. Wird der Test abgelehnt: Stil/Stimme anpassen, **neuen Test nur nach Rückfrage** (Credits).
@@ -94,7 +94,7 @@ Die Spalte «Vorher» ist der Stand bis Folge 4. «Umsetzung» sagt, wie es im A
 | Zu langes Kapitel | **Nachtrag 21.12. (ersetzt die erste Antwort):** passt ein Kapitel in der gewohnten Art (ganze Verse + Erklärung) nicht in 8–12 Min, wird es in **2 oder mehr Teile** geteilt – aber die Folgen sollen **möglichst lang** sein, damit es **weniger Teile** gibt | Regel: höchstens **760 Wörter Bibeltext** pro Folge (≈ 12 Min); darüber wird das Kapitel in gleich lange Teile (Anzahl = aufgerundet Wörter ÷ 760) geteilt; Schnitt an Abschnittsgrenzen (Abschnitt 3, Punkt 2) |
 | Feiertage | **Spezialfolge am Feiertag** | wie bisher laut Plan (Weihnachten 24.12., Karfreitag, Ostern, Auffahrt, Pfingsten, Bettag, Erntedank, Reformationstag, Advent) |
 | Kontrolle | **Unabhängige Kontrolle** | zweiter Agent prüft vor jedem Upload (Abschnitt 7), danach automatischer Upload |
-| Start | **Erst nach Freigabe der Tests** | Abschnitt 1 |
+| Start | **Erst nach Freigabe der Tests** (erfolgt am 21.12.2026 abends) | Abschnitt 1 |
 
 ---------------------------------------------------------------------------------------------------
 
@@ -317,16 +317,16 @@ Quelle: `northloom/longform/plan_year1.json` (Zeilen: Folge, Datum, Wochentag, T
 Bestehende Aufgaben (21.12.2026):
 | Aufgabe | ID | Stand |
 |---|---|---|
-| Northloom Serie – Folge Mi+Sa+So | `trig_014Sf9PhCPcQViX4B2Dxxzo5` | **pausiert** bis zur Freigabe, danach täglich 10:47 |
+| Northloom Serie – Folge Mi+Sa+So | `trig_014Sf9PhCPcQViX4B2Dxxzo5` | **eingeschaltet seit 21.12.2026 abends** (Freigabe), täglich 10:47, neuer Prompt unten, Modell claude-opus-5-5 |
 | Daily credits and performance report | `trig_01UJyTA4jvrLDbYXJJQ5GKWF` | täglich 08:07, nur Credits (Rechnung seit 21.12. abends: Summe der Plan-Credits, Mittel 7'000 pro Folge) |
 | Northloom Desktop-Ablage | `trig_01EGbANjEDZA3qFtcXaozHAm` | pausiert (Computer nicht erreichbar, `device_absent`). Prompt soll zusätzlich diese Anleitung als «Northloom YouTube Automatisierung.md» in den PC-Ordner kopieren: Änderung am 21.12. **abgelehnt** (`needs_device_approval`, nur im Claude-Desktop-App-Chat auf dem Computer freigebbar); bis dahin steckt die Anleitung im Backup-Dokument (Abschnitt 4.9) |
 | Einmalig: Folge 4 hochladen | `trig_01C6PMdNrcxgQbraCBqLohUV` | feuert Di 22.12.2026 09:15 (Zürich), danach erledigt |
 
 Gelöscht am 21.12.2026 (Besitzer: nur die YouTube-Serie bleibt): Producer (Werbevideos), Poster, Montags-Recherche, Erinnerung Meta-App Produkt-Markierung.
 
-**Prompt der Serie-Aufgabe nach der Freigabe** (Einzeiler-Verweis, damit dieses Dokument die einzige Quelle bleibt):
+**Prompt der Serie-Aufgabe (gilt seit der Freigabe am 21.12.2026)** (Verweis auf dieses Dokument, damit es die einzige Quelle bleibt):
 
-> Du produzierst die nächste Folge der YouTube-Serie «Die Geschichte von Jesus» für den Shop Northloom (Besitzer Sandro Dias Bravo; mit ihm Deutsch sprechen, Schweizer Schreibweise «ss», nie «ß»). Dieser Task läuft bereits nach Zeitplan (täglich 10:47, Folgen Mi/Sa/So und an Spezial-Tagen laut Plan); erstelle oder biete keine weiteren geplanten Tasks an. Der Besitzer hat die Produktion freigegeben: Credits dürfen dafür ausgegeben werden, aber nichts bezahlen. Es wird NICHTS ausser der YouTube-Folge gepostet. Lies im Repo facelessvoiceover/Short-Videos (normalerweise /home/claude/short-videos, nur main, `git pull --ff-only`) die Datei `northloom/longform/YOUTUBE_AUTOMATION.md` **komplett** und führe Abschnitt 4 (Ablauf) genau aus, inklusive unabhängiger Prüfung (Abschnitt 7). Heute keine Planzeile mit Status «geplant»: still beenden. Am Ende per SendUserMessage: Titel, YouTube-Link, Veröffentlichungszeit, Thumbnail gesetzt?, verbrauchte und übrige Credits, wie viele Folgen noch möglich sind, Probleme.
+> Du produzierst die nächste Folge der YouTube-Serie «Die Geschichte von Jesus» für den Shop Northloom (Besitzer Sandro Dias Bravo; mit ihm Deutsch sprechen, Schweizer Schreibweise «ss», nie «ß»). Dieser Task läuft bereits nach Zeitplan (täglich 10:47, Folgen Mi/Sa/So und an Spezial-Tagen laut Plan); erstelle oder biete keine weiteren geplanten Tasks an. Der Besitzer hat die Produktion am 21.12.2026 freigegeben (neue Optik: Ölgemälde mit Farbflecken, zweite Stimme Hans, Untertitel, Teilung langer Kapitel, Staffeln im Wechsel): Credits dürfen dafür ausgegeben werden, aber nichts bezahlen. Es wird NICHTS ausser der YouTube-Folge gepostet. Lies im Repo facelessvoiceover/Short-Videos (normalerweise /home/claude/short-videos, nur main, `git pull --ff-only`) die Datei `northloom/longform/YOUTUBE_AUTOMATION.md` **komplett** und führe Abschnitt 4 (Ablauf) genau aus, inklusive unabhängiger Prüfung (Abschnitt 7), Playlist (Abschnitt 4.8, ID PLRX3wy7r1Acc) und Rendern mit `"style": "oil"`. Nie einen ElevenLabs-Generierungsaufruf wiederholen (kostet doppelt). Heute keine Planzeile mit Status «geplant»: still beenden. Bei einem Problem, das den Upload verhindert (Credits zu knapp, Prüfung nicht bestanden, Windsor-Tageslimit): nichts umgehen, den Besitzer per PushNotification informieren. Am Ende per SendUserMessage: Titel, YouTube-Link, Veröffentlichungszeit, Thumbnail gesetzt?, in Playlist?, verbrauchte und übrige Credits, wie viele Folgen noch möglich sind, Probleme.
 
 ---------------------------------------------------------------------------------------------------
 
@@ -340,7 +340,7 @@ Gelöscht am 21.12.2026 (Besitzer: nur die YouTube-Serie bleibt): Producer (Werb
 - `episode2.py`: Option `"style": "oil"` (Skizze Strich für Strich, dann Ölgemälde), Untertitel pro Szene (`"subs"`), vierte Endkarten-Zeile `end.l4`.
 - `make_scene.py` (Sprachteile verbinden + Untertitel aus ElevenLabs-Wortzeiten), `dl.py` (Download-Hilfe, war bisher nur im Arbeitsordner).
 - `plan_year1.json` neu aufgebaut (Staffel 1 Rest, Staffel 2 Lukas, Spezialfolgen unverändert).
-- Serie-Aufgabe **pausiert** bis zur Freigabe der Tests.
+- Serie-Aufgabe **pausiert** bis zur Freigabe der Tests (Freigabe: siehe unten, 21.12. abends).
 - Windsor-Prüfung: es gab noch keine Playlist; Windsor kann keine anlegen.
 
 **21.12.2026 (abends, Rückmeldung des Besitzers nach dem ersten Test)**
@@ -354,6 +354,8 @@ Gelöscht am 21.12.2026 (Besitzer: nur die YouTube-Serie bleibt): Producer (Werb
 - **Plan neu gerechnet** (`plan_year1.json`, 120 Zeilen): Staffel 2 = 43 Folgen (bis 25.04.2027), Staffel 3 = 53 Folgen (bis 29.08.2027); Credits pro Zeile aus den Bibelwörtern (5'700 / 7'000 / 8'500).
 - **Tagesbericht-Prompt** angepasst (Summe der Plan-Credits statt Anzahl × 5'700; Mittel 7'000).
 - **Dokumente**: README_NEUE_SESSION.md, TASKS.md, README.md, Backup nachgeführt. PC-Ordner: Computer aus der Cloud nicht erreichbar, siehe Abschnitt 11.
+- **Farbe in drei Runden angepasst:** zwei Stufen (v2) → zufällige Farbflecken (v3) → flüssig statt ruckelnd, jedes Videobild berechnet (v4).
+- **FREIGABE (Besitzer, 21.12.2026 abends): «das ist nun gut so, Task fortführen wie geplant».** Serie-Aufgabe `trig_014Sf9PhCPcQViX4B2Dxxzo5` mit dem kurzen Prompt (Abschnitt 11) eingeschaltet; Folge 5 «Adam und Eva» am Mi 23.12.2026.
 
 ---------------------------------------------------------------------------------------------------
 
@@ -410,4 +412,4 @@ Gelöscht am 21.12.2026 (Besitzer: nur die YouTube-Serie bleibt): Producer (Werb
 - **Test v2 (sanfte Farbe):** Skizze Strich für Strich → graue Untermalung → sepiafarbene Untermalung → Farben; Übergang mind. 10 s. Kontrollbogen mit Standbildern geprüft, Wasserfarben-Stil unverändert (Regressionsprüfung an Folge 4). `check.py` «ALLES OK».
 - **Test v3 (Farbflecken):** Skizze Strich für Strich → erste Farbflecken ca. 1 s nach Beginn der Einblendung (an verschiedenen Stellen), weitere tauchen auf und wachsen zusammen → Bild nach ca. 10 s komplett. Kontrollbogen mit 9 Standbildern und 3 Standbildern aus dem fertigen Video geprüft; Video 37,6 s, 1920×1080, 30 fps, h264 + aac, 4,6 MB, Render 26 s; Wasserfarben-Stil (Folge 4) unverändert. `check.py` «ALLES OK». Beobachtung: helle Bildteile (weisse Kleider) wirken in der Mitte der Einblendung kurz wie «Löcher», das ist normal.
 - **Test v4 (flüssig):** gleiche Optik wie v3, aber jedes Videobild einzeln berechnet. Gemessen am fertigen mp4 (Bild-zu-Bild-Differenz): vorher 261 von 361 Bildern identisch, jetzt ändert sich die Farbe in jedem Bild, bis sie fertig ist. Video 37,6 s, 1920×1080, 30 fps, h264 + aac, Render 38 s. `check.py` «ALLES OK».
-- Offen für den Besitzer: Gefällt ihm die sanfte Einblendung? Untertitel-Grösse und Box? Dann Freigabe der Serie («freigegeben»).
+- **Ergebnis: Besitzer gibt Test v4 frei** («das ist nun gut so, Task fortführen wie geplant», 21.12.2026 abends). Serie-Aufgabe mit neuem Prompt eingeschaltet. Folge 5 ist der erste echte Lauf der ganzen neuen Pipeline (zwei Stimmen, `make_scene.py`, Ölgemälde, Untertitel, Teilung); falls etwas hakt, meldet der Lauf per PushNotification, die Korrektur kommt in Abschnitt 13.
