@@ -32,7 +32,8 @@
 - Shop ads are discontinued (no more videos, no posting). Producer and Poster tasks were deleted. Nothing is posted
   automatically except the YouTube episode itself: NO teaser clips, NO Instagram carousel, NO Facebook reel, NO TikTok,
   NO quiz comments. The teaser/TEASERS.md/TikTok rules below are archive until the owner says otherwise.
-- Folge 3 + 4 were produced late on 21 Dec 2026 (Folge 3 publishes 21 Dec 16:00, Folge 4 22 Dec 16:00).
+- Folge 3 + 4 were produced late on 21 Dec 2026. Windsor allows only ONE YouTube upload per day (resets 09:00 Zurich time):
+  Folge 3 was uploaded on 21 Dec (publishes 21 Dec 16:00), Folge 4 follows on 22 Dec after 09:00 (publishes 22 Dec 16:00).
 
 ## Publishing (owner, 14 Dec 2026)
 - Episodes appear every WEDNESDAY, SATURDAY and SUNDAY (owner, 15 Dec 2026; before: Wed + Sun), plus the special

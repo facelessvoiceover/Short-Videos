@@ -1,6 +1,6 @@
 # Northloom – BACKUP Gesamtdokumentation
 
-Stand: 16.12.2026 11:05 (Europe/Zurich). Automatisch erzeugt aus dem Repo `facelessvoiceover/Short-Videos` (`northloom/make_backup.py`).
+Stand: 21.12.2026 13:08 (Europe/Zurich). Automatisch erzeugt aus dem Repo `facelessvoiceover/Short-Videos` (`northloom/make_backup.py`).
 Dieses Dokument ist die Sicherung: geht etwas verloren (Chat, Aufgaben, Repo), lässt sich damit alles neu aufbauen.
 
 ## So baust du alles neu auf (Kurzanleitung)
@@ -30,13 +30,27 @@ Dieses Dokument ist die Sicherung: geht etwas verloren (Chat, Aufgaben, Repo), l
 
 ## Northloom – Übergabe für eine neue Claude-Session
 
-Stand: **Dienstag, 15. Dezember 2026, 21:30 (Europe/Zurich)**. Geschrieben von Claude am Ende der Session, in der
+Stand: **Dienstag, 15. Dezember 2026, 21:30 (Europe/Zurich)**; Änderungen vom **21.12.2026** stehen im Kasten direkt darunter und gehen allem anderen vor. Geschrieben von Claude am Ende der Session, in der
 Shop, Werbe-Videos, YouTube-Serie, Facebook, Instagram-Shop, TikTok und das dunkle Shop-Design eingerichtet wurden.
 Backup dieses Wissens: `northloom/BACKUP_GESAMTDOKUMENTATION.md` (auch auf dem PC im Ordner «Nortloom Videos»).
 
 > **An die neue Session:** Lies dieses Dokument ganz, bevor du etwas tust. Es ersetzt alle älteren Notizen.
 > Danach: Abschnitt 1 «Erste Schritte» abarbeiten. Sprich mit dem Besitzer **Deutsch** (Schweizer Schreibweise:
 > «ss», nie «ß»), kurz und direkt («Bring me facts, what to do, how to do. Be direct»).
+
+---
+
+### NEU 21.12.2026 – Betrieb geändert (geht allem anderen in diesem Dokument vor)
+
+Anweisung des Besitzers (21.12.2026): «nur Folge 3 und Folge 4 nachholen, sämtliche Werbungen werden eingestellt und nicht länger erstellt. Bei den Folgen darauf achten, dass der Titel ersichtlich wird. Es wird nichts mehr automatisch gepostet fürs erste ausser die Folgen auf YouTube. Demnach die Tasks löschen.»
+
+1. **Werbung ist eingestellt.** Keine Werbe-Videos mehr erstellen oder posten (`plan.csv`, `QUEUE.md`, `PRODUCER.md`, Abschnitt 7 und 9 sind nur noch Archiv). Die Aufgaben **Northloom producer** (trig_01CYVG9F3DMeZsERRn21o4kN) und **Northloom poster** (trig_01E9ZVbB2woigYNcw8m3CqNd) wurden am 21.12.2026 **gelöscht** – nicht neu anlegen, ausser der Besitzer verlangt es.
+2. **Automatisch läuft nur noch die YouTube-Folge** (Aufgabe «Northloom Serie», täglich 10:47, Folge laut `plan_year1.json`, Upload privat mit `publish_at` 16:00). Teaser-Clips, Instagram-Karussell, Facebook-Reel, TikTok und Quiz-Auflösungen: **nichts mehr posten.**
+3. **Titel muss ersichtlich sein** (Folge 1 + 2 waren fehlerhaft: Titelkarte nur ~1 s lesbar, Text schwarz). Ursache und Fix: `episode2.py` – Textkarten hatten eine leere helle Maske (Farbschicht schwarz), Titelkarte wurde Strich für Strich gezeichnet und war nur ~1 s lesbar. Jetzt: Titelkarte 9 s (gezeichnet bis 2,2 s, Farbe bis 3,2 s, lesbar bis 7,5 s), Endkarte «Nächste Folge» ebenso 9 s, zu lange Zeilen verkleinern sich automatisch. Neu: `longform/make_thumb.py` (Thumbnail mit grossem Titel). Prüfung vor jedem Upload: `python3 northloom/longform/episode2.py episode.json 4,6,8` (Vorschaubilder `prev_*.jpg`) und Thumbnail ansehen. Details in `longform/SERIES.md`.
+4. **Folge 3 und 4 nachgeholt** (am 21.12. produziert): Folge 3 «Tiere und Menschen – Gottes Ebenbild» (https://www.youtube.com/watch?v=VfTYAjetaUo, erscheint **Mo 21.12. 16:00**), Folge 4 «Der siebte Tag und der Garten Eden» (fertig im Repo `longform/J1F04/`; Windsor erlaubt nur **1 YouTube-Upload pro Tag**, der Upload von Folge 3 hat den 21.12. verbraucht → Folge 4 wird am **22.12. ab 09:15** hochgeladen, `publish_at` **22.12. 16:00**; Stand/Link siehe `plan_year1.json`). Folge 1 + 2 haben noch die alte, schlecht lesbare Titelkarte (nicht ersetzt; Ersetzen = neuer Upload/neue URL, nur auf Wunsch).
+5. **Offen / Entscheid des Besitzers:** Aufgabe «Northloom Serie» enthält noch die Schritte Teaser + `TEASERS.md` + optional TikTok → auf Wunsch kürzen. Weitere Aufgaben (Montags-Recherche, Erinnerung Meta-App, Desktop-Ablage [pausiert, PC nicht erreichbar], Tagesbericht) laufen unverändert, bis der Besitzer etwas anderes sagt.
+6. **Kosten:** Folge 3 = 5'556 Credits (Sprache 2'896 + 14 Bilder × 190), Folge 4 = 5'663 (Sprache 3'003 + 2'660). Ohne Werbung braucht der Rest bis zur Erneuerung (14.01.2027) nur noch die Folgen (~5'600–6'100 pro Folge).
+7. **Selbsttest:** `python3 northloom/check.py` braucht in einer frischen Session `pip install --break-system-packages "rembg[cpu]"` (sonst schlägt «render_ad.py: Standbilder» fehl).
 
 ---
 
@@ -163,7 +177,7 @@ Video-Links:
 
 ---
 
-### 5. Wochenrhythmus (alles Zürich-Zeit)
+### 5. Wochenrhythmus (alles Zürich-Zeit) – ab 21.12.2026 laufen Producer (05:11) und Poster (07:07/19:07) nicht mehr, siehe Kasten oben
 
 | Zeit | Mo | Di | Mi | Do | Fr | Sa | So |
 |---|---|---|---|---|---|---|---|
@@ -185,8 +199,8 @@ Nächste Termine: **Mi 16.12.2026** Folge 2 «Himmel, Meer, Land und Sterne», *
 
 | Name | ID | Wann |
 |---|---|---|
-| Northloom producer | trig_01CYVG9F3DMeZsERRn21o4kN | täglich 05:11 (macht die Zeilen des Tages aus plan.csv; ohne Zeile still) |
-| Northloom poster | trig_01E9ZVbB2woigYNcw8m3CqNd | täglich 07:07 + 19:07 |
+| ~~Northloom producer~~ **gelöscht 21.12.2026** | trig_01CYVG9F3DMeZsERRn21o4kN | (war täglich 05:11) |
+| ~~Northloom poster~~ **gelöscht 21.12.2026** | trig_01E9ZVbB2woigYNcw8m3CqNd | (war täglich 07:07 + 19:07) |
 | Northloom Serie – Folge Mi+Sa+So | trig_014Sf9PhCPcQViX4B2Dxxzo5 | täglich 10:47 (Folge an Mi, Sa, So und Spezial-Tagen laut Plan; sonst still) |
 | Northloom Desktop-Ablage | trig_01EGbANjEDZA3qFtcXaozHAm | täglich 07:41 (braucht den PC) |
 | Daily credits and performance report | trig_01UJyTA4jvrLDbYXJJQ5GKWF | täglich 08:07 (Credits + Zahlen der letzten 7 Tage) |
@@ -276,7 +290,7 @@ Produkt-Link auf TikTok: TikTok Shop gibt es in der Schweiz nicht; Links im Text
 - Meta-Anmeldefenster öffnen sich als Popup **ausserhalb** der Chrome-Tabgruppe – Claude sieht sie nicht; der Besitzer bedient sie.
 ---
 
-### 12. Kosten & Stand (15.12.2026, 11:40)
+### 12. Kosten & Stand (15.12.2026, 11:40; Stand 21.12.2026 siehe Kasten oben: nach Folge 3 + 4 ca. 86'000 Credits übrig)
 
 - Kosten pro Werbe-Video ab 16.12.: ~400–450 Credits (3 Aufnahmen). Pro Folge ~6'100 (ohne Rabatt).
 - **ElevenLabs: 102'490 Credits übrig** (18'747 von 121'237 verbraucht), Erneuerung **Do 14.01.2027, 14:38**. Heute verbraucht: 1'887 für 5 Werbe-Videos.
@@ -340,6 +354,7 @@ Spezialfolgen erlaubt (Serie täglich 10:47) · Plan auf Mi + Sa + So + täglich
 - **Repo-Schreiben:** nur per PR (REST); Branch-Löschen blockiert; nie Historie umschreiben.
 - **Shopify-Admin-Seiten** im Chrome: die App «Facebook & Instagram» läuft in einem iframe – `get_page_text` liefert nichts, mit Screenshots arbeiten.
 - **Meta Commerce Manager:** Katalog-Auswahl dort scheitert («erfüllt die Anforderungen an Shops nicht») – Shop-Einrichtung nur über die Shopify-App «Facebook & Instagram» → «Einrichtung starten».
+- **YouTube über Windsor:** nur **1 Upload pro Tag** im Gratis-Plan (Zähler wird täglich um Mitternacht Pacific = 09:00 Zürich zurückgesetzt). Zwei Folgen am selben Tag gehen nicht; die zweite am nächsten Tag nach 09:00 hochladen (`publish_at` frei wählbar).
 - **Einmal-Erinnerungen** (`send_later`) feuern in die Session, die sie angelegt hat – in einer neuen Session neu anlegen, wenn gewünscht.
 
 ---
@@ -376,7 +391,9 @@ Bei **jeder** Änderung am Ablauf oder jeder Optimierung (Aufgabe, Regel, Skript
 
 # 2. Alle geplanten Aufgaben mit Volltext (TASKS.md)
 
-## Northloom – geplante Aufgaben (Stand 15.12.2026, 21:30)
+## Northloom – geplante Aufgaben (Stand 15.12.2026, 21:30; **21.12.2026: Producer und Poster gelöscht**, siehe unten)
+
+> **21.12.2026 (Besitzer):** Werbung eingestellt, nichts wird mehr automatisch gepostet ausser den YouTube-Folgen. Die Aufgaben «Northloom producer» (Abschnitt 1) und «Northloom poster» (Abschnitt 2) sind gelöscht; ihre Texte unten bleiben nur als Archiv und dürfen nicht neu angelegt werden, ausser der Besitzer verlangt es. Die Schritte «Teaser / TEASERS.md / TikTok» der Aufgabe «Northloom Serie» sind ebenfalls nicht mehr gewollt (Kürzung wartet auf das Ja des Besitzers).
 
 Die Aufgaben laufen in Anthropics Cloud, unabhängig von jeder Chat-Session. Eine neue Session muss sie NICHT neu
 anlegen: zuerst `list_triggers` aufrufen und vergleichen. Nur wenn eine fehlt, mit `create_trigger` aus dem Text
@@ -385,8 +402,8 @@ unten neu anlegen (gleicher Name, gleicher Zeitplan, gleiche Konnektoren, Text 1
 
 | Name | ID | Zeitplan (Europe/Zurich) | Modell | Konnektoren |
 |---|---|---|---|---|
-| Northloom producer | trig_01CYVG9F3DMeZsERRn21o4kN | täglich 05:11 (`CRON_TZ=Europe/Zurich 11 5 * * *`) | claude-sonnet-5-5 | Graphify, Claude_Docs, Cloudflare, Windsor, ElevenLabs, Claude_Code_Remote |
-| Northloom poster | trig_01E9ZVbB2woigYNcw8m3CqNd | täglich 07:07 und 19:07 (`7 7,19 * * *`) | claude-sonnet-5-5 | wie Producer |
+| ~~Northloom producer~~ (gelöscht 21.12.2026) | trig_01CYVG9F3DMeZsERRn21o4kN | täglich 05:11 (`CRON_TZ=Europe/Zurich 11 5 * * *`) | claude-sonnet-5-5 | Graphify, Claude_Docs, Cloudflare, Windsor, ElevenLabs, Claude_Code_Remote |
+| ~~Northloom poster~~ (gelöscht 21.12.2026) | trig_01E9ZVbB2woigYNcw8m3CqNd | täglich 07:07 und 19:07 (`7 7,19 * * *`) | claude-sonnet-5-5 | wie Producer |
 | Northloom Serie – Folge Mi+Sa+So | trig_014Sf9PhCPcQViX4B2Dxxzo5 | täglich 10:47 (`47 10 * * *`), Folge an Mi/Sa/So + Spezial-Tagen laut plan_year1.json, sonst still | claude-opus-5-5 | Shopify, Graphify, Claude_Docs, Cloudflare, Windsor, Firecrawl, ElevenLabs, Claude_Code_Remote, Context7, Apify |
 | Northloom Desktop-Ablage | trig_01EGbANjEDZA3qFtcXaozHAm | täglich 07:41 (`41 7 * * *`), braucht den PC (Ordner `C:\Users\sandr\Desktop\Nortloom Videos`) | claude-opus-5-5 | wie Serie |
 | Daily credits and performance report | trig_01UJyTA4jvrLDbYXJJQ5GKWF | täglich 08:07 (`7 8 * * *`) | claude-sonnet-5-5 | wie Producer |
@@ -412,7 +429,7 @@ Wer macht was:
 
 ---
 
-### 1. Northloom producer
+### 1. Northloom producer (GELÖSCHT 21.12.2026 – nur Archiv)
 
 ```
 You are the unattended Northloom producer. This recurring scheduled task already exists (it runs at 05:11 Europe/Zurich); do not create, change or offer any scheduled task. Nobody is watching and nobody can answer: never ask a question, decide and act. The owner (Sandro, shop Northloom, northloom-ch.com) approved on 14 Dec 2026 that this task makes the daily faith ads (shop advertising), spends ElevenLabs credits for them (about 400-450 per video) and queues them for posting. They are posted as Instagram Reels and Facebook Reels (page «Northloom Shop») by the poster task, and uploaded to TikTok by hand once a week (TT cell "wöchentlich"). OWNER RULE (15 Dec 2026): ads run EVERY day, Wednesdays, Saturdays and Sundays included (the YouTube episodes on those days do not replace them). The horror ShortFactory is retired: never make horror content. Never write an @handle in post texts (on Instagram it links to a stranger's account). Speed matters: the Northloom poster posts the 07:00 video at 07:07, so finish and merge the 07:00 video first. Report with one PushNotification (load it with ToolSearch) and as your final message, in German (Swiss spelling, "ss" not "ß").
@@ -432,7 +449,7 @@ You are the unattended Northloom producer. This recurring scheduled task already
 7. Report (push under 200 characters plus the full final message): per video the id, slot, title, link; ElevenLabs credits left (account_get_usage again) and the reset date (next_character_count_reset_unix in Europe/Zurich). On any failure: the exact error, what was spent, what is left undone. The Northloom poster task posts the queue; never post anything yourself.
 ```
 
-### 2. Northloom poster
+### 2. Northloom poster (GELÖSCHT 21.12.2026 – nur Archiv)
 
 ```
 You are the Northloom poster. This recurring scheduled task already exists (it runs at 07:07 and 19:07 Europe/Zurich); do not create, change or offer any scheduled task. Nobody is watching and nobody can answer: never ask a question. The owner (Sandro, shop Northloom) pre-authorized the posts listed in northloom/QUEUE.md and northloom/longform/TEASERS.md of the repo; post nothing that is not listed there. Spend no ElevenLabs credits. Report in German (Swiss spelling, "ss" not "ß"). Send one PushNotification (load it with ToolSearch) only when something was posted, commented, missed or went wrong; when nothing is due, end silently without any message. The horror ShortFactory is retired: never post from posts/QUEUE.md.
@@ -670,6 +687,23 @@ Shopping is approved, the poster also tags that product on the Reel (in the app,
 - Cost measured 14 Dec 2026: speech ≈ 7.5 credits per second of narration; image 95 (MCP discount) / 190 (full).
   Episode ≈ 4,400 credits with discount, ≈ 6,100 without.
 
+### Title must be visible (owner, 21 Dec 2026 – Folge 1 and 2 were wrong)
+- The title card shows series name, EPISODE TITLE big, and «Folge N · Bibelstelle», fully readable for >= 4 s (card is 9 s:
+  drawn by 2.2 s, colour by 3.2 s, readable until the wipe at 7.5 s). The end card «Nächste Folge» is 9 s as well.
+- Cause of the old bug (fixed in `episode2.py`): text cards have a flat background, the «bright» mask was empty, the colour
+  layer turned black and the title was only legible ~1 s. Long lines now shrink automatically.
+- Before every upload: `python3 northloom/longform/episode2.py episode.json 4,6,8` and look at `prev_4.jpg`, `prev_6.jpg`, `prev_8.jpg`
+  (title readable, not black, not cut off); after rendering extract a still at ~5 s and one from the end card.
+- Thumbnail (also title big and readable): `python3 northloom/longform/make_thumb.py <scene image> thumb.jpg "Folge N" "<title>" "<Bibelstelle> – einfach erklärt" [mirror]`
+  (pick a scene image with the subject on the right, or use `mirror`), then look at it before upload.
+
+### Status 21 Dec 2026 (owner): ads stopped, only YouTube episodes are automatic
+- Shop ads are discontinued (no more videos, no posting). Producer and Poster tasks were deleted. Nothing is posted
+  automatically except the YouTube episode itself: NO teaser clips, NO Instagram carousel, NO Facebook reel, NO TikTok,
+  NO quiz comments. The teaser/TEASERS.md/TikTok rules below are archive until the owner says otherwise.
+- Folge 3 + 4 were produced late on 21 Dec 2026. Windsor allows only ONE YouTube upload per day (resets 09:00 Zurich time):
+  Folge 3 was uploaded on 21 Dec (publishes 21 Dec 16:00), Folge 4 follows on 22 Dec after 09:00 (publishes 22 Dec 16:00).
+
 ### Publishing (owner, 14 Dec 2026)
 - Episodes appear every WEDNESDAY, SATURDAY and SUNDAY (owner, 15 Dec 2026; before: Wed + Sun), plus the special
   episodes on their holiday dates; upload 16:00 Swiss time (the one free Windsor YouTube upload of the day). Shop ads
@@ -730,8 +764,8 @@ Alles läuft über geplante Claude-Aufgaben; dieses Repo enthält Pläne, Wartes
 ### Was automatisch passiert (Europe/Zurich)
 | Zeit | Aufgabe | Was |
 |---|---|---|
-| täglich 05:11 | Northloom producer | macht die Werbe-Videos des Tages aus `northloom/plan.csv` (ElevenLabs-Stimme + `northloom/render_ad.py`), legt sie in `media/` und `northloom/QUEUE.md` |
-| täglich 07:07 + 19:07 | Northloom poster | postet `QUEUE.md` als Instagram-Reel (Titelbild `northloom/assets/reel_cover.jpg`) + Facebook-Reel, Serien-Ausschnitte aus `northloom/longform/TEASERS.md` als Instagram-Karussell + Facebook-Reel, Quiz-Auflösung als Kommentar |
+| ~~täglich 05:11~~ gelöscht 21.12.2026 | ~~Northloom producer~~ | (Werbung eingestellt) macht die Werbe-Videos des Tages aus `northloom/plan.csv` (ElevenLabs-Stimme + `northloom/render_ad.py`), legt sie in `media/` und `northloom/QUEUE.md` |
+| ~~täglich 07:07 + 19:07~~ gelöscht 21.12.2026 | ~~Northloom poster~~ | (nichts wird mehr gepostet ausser YouTube-Folgen) postete `QUEUE.md` als Instagram-Reel (Titelbild `northloom/assets/reel_cover.jpg`) + Facebook-Reel, Serien-Ausschnitte aus `northloom/longform/TEASERS.md` als Instagram-Karussell + Facebook-Reel, Quiz-Auflösung als Kommentar |
 | täglich 07:41 | Northloom Desktop-Ablage | kopiert neue lange Folgen und das Backup-Dokument auf den PC (`C:\Users\sandr\Desktop\Nortloom Videos`) |
 | täglich 08:07 | Daily credits and performance report | ElevenLabs-Credits, Warteschlangen, Zahlen der letzten 7 Tage (Push) |
 | täglich 10:47 (Folge Mi/Sa/So + Feiertage) | Northloom Serie | produziert die YouTube-Folge «Die Geschichte von Jesus» (`northloom/longform/episode2.py`), Upload für 16:00, Ausschnitt für 19:07 |
@@ -747,3 +781,5 @@ Alles läuft über geplante Claude-Aufgaben; dieses Repo enthält Pläne, Wartes
 ### Feste Regeln
 Nichts bezahlen · Bestellungen bestätigt der Besitzer · Bibelverse wortgetreu Luther 1912, «ss» statt «ß» · kein @-Handle in Texten ·
 KI-Kennzeichnung an · nie einen ElevenLabs-Aufruf wiederholen · Repo nur per kurzem Branch + PR (REST) · nach jeder Änderung Dokumente + Backup aktualisieren.
+
+**Stand 21.12.2026 (Besitzer):** Werbung eingestellt; Producer und Poster gelöscht; automatisch läuft nur noch die YouTube-Folge (Aufgabe «Northloom Serie»). Titel muss in jeder Folge gut lesbar sein (Titelkarte 9 s, Thumbnail mit grossem Titel: `northloom/longform/make_thumb.py`). Windsor erlaubt nur **1 YouTube-Upload pro Tag** (Zähler springt täglich um 09:00 Zürich-Zeit zurück).
