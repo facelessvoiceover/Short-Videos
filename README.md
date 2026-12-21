@@ -7,8 +7,8 @@ Alles läuft über geplante Claude-Aufgaben; dieses Repo enthält Pläne, Wartes
 ## Was automatisch passiert (Europe/Zurich)
 | Zeit | Aufgabe | Was |
 |---|---|---|
-| täglich 05:11 | Northloom producer | macht die Werbe-Videos des Tages aus `northloom/plan.csv` (ElevenLabs-Stimme + `northloom/render_ad.py`), legt sie in `media/` und `northloom/QUEUE.md` |
-| täglich 07:07 + 19:07 | Northloom poster | postet `QUEUE.md` als Instagram-Reel (Titelbild `northloom/assets/reel_cover.jpg`) + Facebook-Reel, Serien-Ausschnitte aus `northloom/longform/TEASERS.md` als Instagram-Karussell + Facebook-Reel, Quiz-Auflösung als Kommentar |
+| ~~täglich 05:11~~ gelöscht 21.12.2026 | ~~Northloom producer~~ | (Werbung eingestellt) macht die Werbe-Videos des Tages aus `northloom/plan.csv` (ElevenLabs-Stimme + `northloom/render_ad.py`), legt sie in `media/` und `northloom/QUEUE.md` |
+| ~~täglich 07:07 + 19:07~~ gelöscht 21.12.2026 | ~~Northloom poster~~ | (nichts wird mehr gepostet ausser YouTube-Folgen) postete `QUEUE.md` als Instagram-Reel (Titelbild `northloom/assets/reel_cover.jpg`) + Facebook-Reel, Serien-Ausschnitte aus `northloom/longform/TEASERS.md` als Instagram-Karussell + Facebook-Reel, Quiz-Auflösung als Kommentar |
 | täglich 07:41 | Northloom Desktop-Ablage | kopiert neue lange Folgen und das Backup-Dokument auf den PC (`C:\Users\sandr\Desktop\Nortloom Videos`) |
 | täglich 08:07 | Daily credits and performance report | ElevenLabs-Credits, Warteschlangen, Zahlen der letzten 7 Tage (Push) |
 | täglich 10:47 (Folge Mi/Sa/So + Feiertage) | Northloom Serie | produziert die YouTube-Folge «Die Geschichte von Jesus» (`northloom/longform/episode2.py`), Upload für 16:00, Ausschnitt für 19:07 |
@@ -24,3 +24,5 @@ Alles läuft über geplante Claude-Aufgaben; dieses Repo enthält Pläne, Wartes
 ## Feste Regeln
 Nichts bezahlen · Bestellungen bestätigt der Besitzer · Bibelverse wortgetreu Luther 1912, «ss» statt «ß» · kein @-Handle in Texten ·
 KI-Kennzeichnung an · nie einen ElevenLabs-Aufruf wiederholen · Repo nur per kurzem Branch + PR (REST) · nach jeder Änderung Dokumente + Backup aktualisieren.
+
+**Stand 21.12.2026 (Besitzer):** Werbung eingestellt; Producer und Poster gelöscht; automatisch läuft nur noch die YouTube-Folge (Aufgabe «Northloom Serie»). Titel muss in jeder Folge gut lesbar sein (Titelkarte 9 s, Thumbnail mit grossem Titel: `northloom/longform/make_thumb.py`). Windsor erlaubt nur **1 YouTube-Upload pro Tag** (Zähler springt täglich um 09:00 Zürich-Zeit zurück).
