@@ -66,7 +66,7 @@ Konnektoren: **ElevenLabs**, **Windsor.ai for Social Media** (YouTube), **Claude
 | Shopify | Shop «Northloom», Admin-Handle `northloom-ch`, `vmr11i-sr.myshopify.com`, Domain `northloom-ch.com`, CHF |
 | YouTube | Kanal @northloom-ch – Windsor-Konto-ID **174106**, telefon-verifiziert (eigene Thumbnails). **Nur 1 Upload pro Tag** über Windsor (Zähler springt um 09:00 Zürich-Zeit zurück) |
 | Playlist | «Die Geschichte von Jesus», ID **`PLRX3wy7r1Acc`** (https://www.youtube.com/playlist?list=PLRX3wy7r1Acc) |
-| ElevenLabs | Plan «creator», 121'237 Credits/Monat, Erneuerung **Do 14.01.2027**. Erzähler **Toni V. Brant `tmYF5Z1Yc5mCe9XaxNwf`**, Bibelverse **Hans `Ww469mKooWKdMb51iYZD`**, Modell **`eleven_v4`**, Bilder `gpt-image-2.5-sunburst` (190 Credits) |
+| ElevenLabs | Plan «creator», 121'237 Credits/Monat, Erneuerung **Do 14.01.2027**. Erzähler **Toni V. Brant `tmYF5Z1Yc5mCe9XaxNwf`**, Bibelverse **Hans `Ww469mKooWKdMb51iYZD`**, Modell **`eleven_v4`**, Bilder `gpt-image-2.5-sunburst` (Standard medium = 63 Credits, high = 190 nur für detailreiche Szenen) |
 | Instagram / Facebook / TikTok | @northloom.ch (Windsor 17841453736579788) · Seite «Northloom Shop» (Windsor 1511398055392948) · @northloom.ch (Windsor `_000P5-sNEGKnCY59VqTSE0RkiQGco2PiT09`) – **zurzeit keine automatischen Posts** |
 | Meta | Business-Portfolio 1487562320175294, Katalog 2643000889549823, Pixel 1723122095895117 |
 | Firecrawl | Gratis-Plan, 1'000 Credits/Monat, Erneuerung 11.01.2027 |

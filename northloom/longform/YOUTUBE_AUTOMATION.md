@@ -152,7 +152,7 @@ Voraussetzung: Repo `/home/claude/short-videos` (sonst klonen, nur `main`, `git 
 ### 4.3 Generieren (kostet Credits, **jeder Aufruf genau einmal**)
 1. `creative_create_flow` → `flow_id`.
 2. Pro Sprachteil `creative_generate_speech`: `model_id eleven_v4`, `generations_count 1`, Stimme je `voice`. ≈ **7,5 Credits pro Sekunde**.
-3. Pro Szene `creative_generate_image`: `gpt-image-2.5-sunburst`, Standardgrösse 1280×720, **190 Credits** (Rabattplätze sind aufgebraucht). Prompt = Szenenbeschreibung + Stil-Suffix (Abschnitt 5).
+3. Pro Szene `creative_generate_image`: `gpt-image-2.5-sunburst`, Standardgrösse 1280×720, Qualität **medium = 63 Credits** (Standard), **high = 190** nur für detailreiche Schlüsselszenen (Rabattplätze sind aufgebraucht). Prompt = Szenenbeschreibung + Stil-Suffix (Abschnitt 5).
 4. Status mit `creative_get_flow_run_status` (flow_id + session_ids, **max. 20 Session-IDs pro Aufruf**, also Sprache und Bilder getrennt abfragen, `_save_result_to_file` setzen), bis `all_completed`. Meldung «concurrency limit … retrying» ist normal, **nicht** neu aufrufen.
 5. Herunterladen: `python3 northloom/longform/dl.py <status.json> <ordner> <mp3|png> <id1,id2,…>`.
 6. Pro Szene Sprachteile zusammenfügen und Untertitel bauen:
@@ -360,7 +360,7 @@ Gelöscht am 21.12.2026 (Besitzer: nur die YouTube-Serie bleibt): Producer (Werb
 - **Farbe in drei Runden angepasst:** zwei Stufen (v2) → zufällige Farbflecken (v3) → flüssig statt ruckelnd, jedes Videobild berechnet (v4).
 - **FREIGABE (Besitzer, 21.12.2026 abends): «das ist nun gut so, Task fortführen wie geplant».** Serie-Aufgabe `trig_014Sf9PhCPcQViX4B2Dxxzo5` mit dem kurzen Prompt (Abschnitt 11) eingeschaltet; Folge 5 «Adam und Eva» am Mi 23.12.2026.
 
-**21.12.2026 (spät, Besitzer: Aufgaben in Code umwandeln, Tokens sparen)** – `northloom/nl.py` (Plan, Verse, Skriptprüfung vor dem Bezahlen, Sperre gegen doppelte Generierung, Download, Schnitt, Render, Prüfungen, PR, Upload-Daten, Planstatus), `ABLAUF_KURZ.md`, `desktop_ablage.ps1`; Prompts von Serie und Tagesbericht gekürzt. Test: `python3 northloom/test/test_nl.py` (0 Credits). Bild in Qualität «medium» = 63 statt 190 Credits (Schätzung): nur mit Freigabe des Besitzers umstellen (`BILD` in `nl.py`).
+**21.12.2026 (spät, Besitzer: Aufgaben in Code umwandeln, Tokens sparen)** – `northloom/nl.py` (Plan, Verse, Skriptprüfung vor dem Bezahlen, Sperre gegen doppelte Generierung, Download, Schnitt, Render, Prüfungen, PR, Upload-Daten, Planstatus), `ABLAUF_KURZ.md`, `desktop_ablage.ps1`; Prompts von Serie und Tagesbericht gekürzt. Test: `python3 northloom/test/test_nl.py` (0 Credits). **Bildqualität (Besitzer nach Vergleichsbild, gleicher Abend):** Standard «medium» (63 Credits), «high» (190) nur für wichtige, detailreiche Szenen wie den Turm von Babel (`"qualitaet":"high"` pro Szene, üblich höchstens 4 pro Folge); Ersatzbilder immer «high». Planwerte der Credits bleiben vorerst, bis Folge 5 gemessen ist.
 
 ---------------------------------------------------------------------------------------------------
 

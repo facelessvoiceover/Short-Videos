@@ -76,7 +76,11 @@ else:
         self.assertIn("@-Handle", out); self.assertIn("erlaubt sind 12", out)
 
     def test_kein_doppelkauf(self):
-        self.nl("skript", "J1F05", "--rest", "85632")
+        k = lambda: json.loads(self.nl("skript", "J1F05", "--rest", "85632"))["credits_geschaetzt"]
+        vorher = k()
+        self.s["02"]["qualitaet"] = "high"
+        (self.o / "new_scenes.json").write_text(json.dumps(self.s, ensure_ascii=False))
+        self.assertEqual(k() - vorher, 127)
         z = [json.loads(l) for l in self.nl("auftrag", "J1F05", "--flow", "f").splitlines()]
         self.assertEqual(len(z), 24); self.assertTrue(all(x["args"]["generations_count"] == 1 for x in z))
         zwei = self.nl("auftrag", "J1F05", "--flow", "f")
@@ -84,7 +88,10 @@ else:
         self.assertIn("24/24", self.nl("session", "J1F05", *[f"{x['id']}=s_{x['id']}" for x in z]))
         self.assertIn("ALLE AUFTRÄGE", self.nl("auftrag", "J1F05", "--flow", "f"))
         self.assertEqual([len(json.loads(l)["ids"]) for l in self.nl("status", "J1F05").splitlines()], [16, 8])
-        self.assertEqual(self.nl("auftrag", "J1F05", "--flow", "f", "--bild-neu", "03").count('"tool"'), 1)
+        q = {x["id"]: x["args"]["model_parameters"]["quality"] for x in z if x["id"].endswith("_bild")}
+        self.assertEqual((q.pop("02_bild"), set(q.values())), ("high", {"medium"}))
+        neu = json.loads(self.nl("auftrag", "J1F05", "--flow", "f", "--bild-neu", "03").splitlines()[0])
+        self.assertEqual((neu["id"], neu["args"]["model_parameters"]["quality"]), ("03_bild", "high"))
         self.nl("session", "J1F05", "03_bild=neu")
         self.nl("auftrag", "J1F05", "--flow", "f", "--bild-neu", "03", code=1)
 

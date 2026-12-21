@@ -1,6 +1,6 @@
 # Northloom – BACKUP Gesamtdokumentation
 
-Stand: 21.12.2026 22:10 (Europe/Zurich). Automatisch erzeugt aus dem Repo `facelessvoiceover/Short-Videos` (`northloom/make_backup.py`).
+Stand: 21.12.2026 22:27 (Europe/Zurich). Automatisch erzeugt aus dem Repo `facelessvoiceover/Short-Videos` (`northloom/make_backup.py`).
 Dieses Dokument ist die Sicherung: geht etwas verloren (Chat, Aufgaben, Repo), lässt sich damit alles neu aufbauen.
 
 ## So baust du alles neu auf (Kurzanleitung)
@@ -98,7 +98,7 @@ Konnektoren: **ElevenLabs**, **Windsor.ai for Social Media** (YouTube), **Claude
 | Shopify | Shop «Northloom», Admin-Handle `northloom-ch`, `vmr11i-sr.myshopify.com`, Domain `northloom-ch.com`, CHF |
 | YouTube | Kanal @northloom-ch – Windsor-Konto-ID **174106**, telefon-verifiziert (eigene Thumbnails). **Nur 1 Upload pro Tag** über Windsor (Zähler springt um 09:00 Zürich-Zeit zurück) |
 | Playlist | «Die Geschichte von Jesus», ID **`PLRX3wy7r1Acc`** (https://www.youtube.com/playlist?list=PLRX3wy7r1Acc) |
-| ElevenLabs | Plan «creator», 121'237 Credits/Monat, Erneuerung **Do 14.01.2027**. Erzähler **Toni V. Brant `tmYF5Z1Yc5mCe9XaxNwf`**, Bibelverse **Hans `Ww469mKooWKdMb51iYZD`**, Modell **`eleven_v4`**, Bilder `gpt-image-2.5-sunburst` (190 Credits) |
+| ElevenLabs | Plan «creator», 121'237 Credits/Monat, Erneuerung **Do 14.01.2027**. Erzähler **Toni V. Brant `tmYF5Z1Yc5mCe9XaxNwf`**, Bibelverse **Hans `Ww469mKooWKdMb51iYZD`**, Modell **`eleven_v4`**, Bilder `gpt-image-2.5-sunburst` (Standard medium = 63 Credits, high = 190 nur für detailreiche Szenen) |
 | Instagram / Facebook / TikTok | @northloom.ch (Windsor 17841453736579788) · Seite «Northloom Shop» (Windsor 1511398055392948) · @northloom.ch (Windsor `_000P5-sNEGKnCY59VqTSE0RkiQGco2PiT09`) – **zurzeit keine automatischen Posts** |
 | Meta | Business-Portfolio 1487562320175294, Katalog 2643000889549823, Pixel 1723122095895117 |
 | Firecrawl | Gratis-Plan, 1'000 Credits/Monat, Erneuerung 11.01.2027 |
@@ -695,7 +695,7 @@ Voraussetzung: Repo `/home/claude/short-videos` (sonst klonen, nur `main`, `git 
 #### 4.3 Generieren (kostet Credits, **jeder Aufruf genau einmal**)
 1. `creative_create_flow` → `flow_id`.
 2. Pro Sprachteil `creative_generate_speech`: `model_id eleven_v4`, `generations_count 1`, Stimme je `voice`. ≈ **7,5 Credits pro Sekunde**.
-3. Pro Szene `creative_generate_image`: `gpt-image-2.5-sunburst`, Standardgrösse 1280×720, **190 Credits** (Rabattplätze sind aufgebraucht). Prompt = Szenenbeschreibung + Stil-Suffix (Abschnitt 5).
+3. Pro Szene `creative_generate_image`: `gpt-image-2.5-sunburst`, Standardgrösse 1280×720, Qualität **medium = 63 Credits** (Standard), **high = 190** nur für detailreiche Schlüsselszenen (Rabattplätze sind aufgebraucht). Prompt = Szenenbeschreibung + Stil-Suffix (Abschnitt 5).
 4. Status mit `creative_get_flow_run_status` (flow_id + session_ids, **max. 20 Session-IDs pro Aufruf**, also Sprache und Bilder getrennt abfragen, `_save_result_to_file` setzen), bis `all_completed`. Meldung «concurrency limit … retrying» ist normal, **nicht** neu aufrufen.
 5. Herunterladen: `python3 northloom/longform/dl.py <status.json> <ordner> <mp3|png> <id1,id2,…>`.
 6. Pro Szene Sprachteile zusammenfügen und Untertitel bauen:
@@ -903,7 +903,7 @@ Gelöscht am 21.12.2026 (Besitzer: nur die YouTube-Serie bleibt): Producer (Werb
 - **Farbe in drei Runden angepasst:** zwei Stufen (v2) → zufällige Farbflecken (v3) → flüssig statt ruckelnd, jedes Videobild berechnet (v4).
 - **FREIGABE (Besitzer, 21.12.2026 abends): «das ist nun gut so, Task fortführen wie geplant».** Serie-Aufgabe `trig_014Sf9PhCPcQViX4B2Dxxzo5` mit dem kurzen Prompt (Abschnitt 11) eingeschaltet; Folge 5 «Adam und Eva» am Mi 23.12.2026.
 
-**21.12.2026 (spät, Besitzer: Aufgaben in Code umwandeln, Tokens sparen)** – `northloom/nl.py` (Plan, Verse, Skriptprüfung vor dem Bezahlen, Sperre gegen doppelte Generierung, Download, Schnitt, Render, Prüfungen, PR, Upload-Daten, Planstatus), `ABLAUF_KURZ.md`, `desktop_ablage.ps1`; Prompts von Serie und Tagesbericht gekürzt. Test: `python3 northloom/test/test_nl.py` (0 Credits). Bild in Qualität «medium» = 63 statt 190 Credits (Schätzung): nur mit Freigabe des Besitzers umstellen (`BILD` in `nl.py`).
+**21.12.2026 (spät, Besitzer: Aufgaben in Code umwandeln, Tokens sparen)** – `northloom/nl.py` (Plan, Verse, Skriptprüfung vor dem Bezahlen, Sperre gegen doppelte Generierung, Download, Schnitt, Render, Prüfungen, PR, Upload-Daten, Planstatus), `ABLAUF_KURZ.md`, `desktop_ablage.ps1`; Prompts von Serie und Tagesbericht gekürzt. Test: `python3 northloom/test/test_nl.py` (0 Credits). **Bildqualität (Besitzer nach Vergleichsbild, gleicher Abend):** Standard «medium» (63 Credits), «high» (190) nur für wichtige, detailreiche Szenen wie den Turm von Babel (`"qualitaet":"high"` pro Szene, üblich höchstens 4 pro Folge); Ersatzbilder immer «high». Planwerte der Credits bleiben vorerst, bis Folge 5 gemessen ist.
 
 ---------------------------------------------------------------------------------------------------
 
@@ -986,7 +986,7 @@ Nur bei einem Problem in `YOUTUBE_AUTOMATION.md` nachschlagen (mit grep, nicht g
 7. `nl bauen J` **im Hintergrund** starten (rendert ca. 10 Min) → `nl pruefen J` bis `ok:true`.
 8. Zweiter Agent (frischer Kontext) bekommt nur `kontrollbogen.jpg` und `new_scenes.json`. Er prüft, was Code nicht kann:
    Titel/Endkarte lesbar · Gesichter sauber · keine Schrift im Bild · bekleidet · Jesus nie mit Gesicht · keine Gewalt im Detail ·
-   Botschaft im Zentrum, keine Konfession, Hook, Gebet + Segen. Schlechtes Bild: einmal `nl auftrag J --flow <id> --bild-neu NN` (190 Credits).
+   Botschaft im Zentrum, keine Konfession, Hook, Gebet + Segen. Schlechtes Bild (wird in high ersetzt): einmal `nl auftrag J --flow <id> --bild-neu NN` (190 Credits).
    Bleibt ein Fehler: nicht hochladen, Push an den Besitzer.
 9. `nl repo "J: <Titel>" --folge J --zusatz "<Commit-Attribution>" --fuss "<PR-Attribution>"` → `sha`.
 10. `nl upload J --sha <sha> --sicht-ok` → Aufruf **einmal** ausführen. Tageslimit: Push, Ende.
@@ -999,6 +999,9 @@ Nur bei einem Problem in `YOUTUBE_AUTOMATION.md` nachschlagen (mit grep, nicht g
 - Nur die Planstelle. Teil 1 endet «Wie es weitergeht, hörst du in der nächsten Folge», Teil 2 beginnt «Letztes Mal …».
 - Schweizer «ss», Wir-Form (kein «du» ausser im Schluss), ruhig-andächtig, keine Konfession, keine Polemik, kein @.
 - Tags nur `[slowly, reverent]`, `[gently, personal]`, `[pause]`. Jesus im Bild nie mit Gesicht, Gott nie als Person. Bildtext englisch, **ohne** Stil-Suffix.
+- **Bildqualität:** Standard «medium» (63 Credits), nichts angeben. `"qualitaet":"high"` (190) nur bei Szenen, wo viele feine Details zählen:
+  Menschenmengen, grosse Bauwerke oder viele kleine Figuren (Turmbau zu Babel, Arche mit Tieren, Tempel, Speisung der 5000) und der Höhepunkt der Folge
+  (z. B. Kreuzigung, Auferstehung). Üblich 0–4 pro Folge. Landschaften und Szenen mit 1–3 Personen bleiben medium.
 
 ```json
 new_scenes.json: {"01":{"img":"…","parts":[{"voice":"narr","vo":"[slowly, reverent] …"},{"voice":"vers","vo":"«…»"}]}}
