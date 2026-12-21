@@ -12,8 +12,8 @@ alle Vorgaben aus dem Interview, alle Änderungen sowie alle Fehler und Korrektu
 
 - Es wird **nichts mehr automatisch gepostet ausser der YouTube-Folge** (Besitzer, 21.12.2026). Keine Werbung, keine Teaser, kein Instagram/Facebook/TikTok.
 - Rhythmus: **Mittwoch, Samstag, Sonntag 16:00 Uhr (Schweizer Zeit)** plus Spezialfolgen an Feiertagen. Die Serie-Aufgabe läuft täglich 10:47, produziert am Folgentag die Folge und lädt sie privat mit Termin 16:00 hoch.
-- **Neue Optik ab Freigabe** (Interview): Ölgemälde-Bilder, die Strich für Strich skizziert und dann ausgemalt werden · zwei Stimmen (Erzähler + Bibelvers-Stimme «Hans») · Farbe erscheint langsam in zwei Stufen · ganze Untertitel · Wir-Form · Hook am Anfang · Gebet + Segen am Schluss · Endkarte mit Shop-Zeile · unabhängige Prüfung vor jedem Upload.
-- **Status heute:** Test der neuen Optik erstellt (315 Credits). Besitzer: Stimme «Hans» okay, Farbe soll **sanfter** erscheinen → eingebaut, neuer Test «Test neue Optik v2 sanfte Farbe.mp4» (gratis gerendert). Playlist ist angelegt. Die Serie-Aufgabe ist **pausiert**, bis der Besitzer die neue Fassung freigibt (Abschnitt 1).
+- **Neue Optik ab Freigabe** (Interview): Ölgemälde-Bilder, die Strich für Strich skizziert und dann ausgemalt werden · zwei Stimmen (Erzähler + Bibelvers-Stimme «Hans») · Farbe erscheint als zufällige Farbflecken, die sich über das ganze Bild ausbreiten · ganze Untertitel · Wir-Form · Hook am Anfang · Gebet + Segen am Schluss · Endkarte mit Shop-Zeile · unabhängige Prüfung vor jedem Upload.
+- **Status heute:** Test der neuen Optik erstellt (315 Credits). Besitzer: Stimme «Hans» okay, Farbe soll **sanfter** und danach **flüssiger** erscheinen (zufällige Farbflecken, die sich ausbreiten) → eingebaut, neuer Test «Test neue Optik v3 Farbflecken.mp4» (gratis gerendert). Playlist ist angelegt. Die Serie-Aufgabe ist **pausiert**, bis der Besitzer die neue Fassung freigibt (Abschnitt 1).
 - ElevenLabs-Credits: **85'632 übrig** (35'605 von 121'237 verbraucht, Stand 21.12.2026 nach den Tests, Erneuerung 14.01.2027).
 
 ---------------------------------------------------------------------------------------------------
@@ -22,7 +22,7 @@ alle Vorgaben aus dem Interview, alle Änderungen sowie alle Fehler und Korrektu
 
 Der Besitzer wollte: *«erst nach deiner Freigabe der Tests»*. Bis dahin ist die Serie-Aufgabe ausgeschaltet.
 
-1. Besitzer schreibt «freigegeben» (oder nennt weitere Änderungen). Stand 21.12. abends: Stimme «Hans» ist bestätigt; die sanftere Farbeinführung ist umgesetzt und wartet auf sein «freigegeben».
+1. Besitzer schreibt «freigegeben» (oder nennt weitere Änderungen). Stand 21.12. abends: Stimme «Hans» ist bestätigt; die Farbeinführung als Farbflecken ist umgesetzt (Test v3) und wartet auf sein «freigegeben».
 2. Claude setzt den neuen Prompt (Abschnitt 11) bei der Aufgabe **«Northloom Serie – Folge Mi+Sa+So»** (`trig_014Sf9PhCPcQViX4B2Dxxzo5`, täglich 10:47) und schaltet sie ein (`update_trigger enabled=true`).
 3. Die nächste Folge ist **Folge 5, Mittwoch 23.12.2026**. Ist die Freigabe nach 10:47 am 23.12. eingetroffen, löst Claude die Aufgabe einmal von Hand aus (`fire_trigger`) und meldet dem Besitzer, dass die Folge später erscheint.
 4. Wird der Test abgelehnt: Stil/Stimme anpassen, **neuen Test nur nach Rückfrage** (Credits).
@@ -57,7 +57,7 @@ Die Spalte «Vorher» ist der Stand bis Folge 4. «Umsetzung» sagt, wie es im A
 | Thema | Antwort | Vorher | Umsetzung |
 |---|---|---|---|
 | Bildstil | **Malerisch / Ölgemälde** | Tusche + Aquarell auf Papier | neuer Bild-Prompt (Abschnitt 5), Renderer `"style": "oil"` |
-| Farbeinführung | **sanft, nicht zu schnell, ein Augenschmaus** (Besitzer, Nachtrag 21.12.) | Farbe blühte in ca. 8 s auf | zwei Stufen: erst eine weiche, warme Untermalung (einfarbig), dann die echten Farben darüber; ganz weiche Übergänge ohne Kante; Farbeinführung dauert **mind. 10 s** und füllt die zweite Hälfte des Sprechtexts (bei 30 s Szene ca. 15 s) |
+| Farbeinführung | **sanft, nicht zu schnell, ein Augenschmaus** (Besitzer, Nachtrag 21.12.) | Farbe blühte in ca. 8 s auf | v2: zwei Stufen (Untermalung, dann Farbe). **v3 (Besitzer, 21.12. abends, flüssiger einmischen): Farbflecken tauchen an zufälligen Stellen zu verschiedenen Zeiten auf (ca. 11 Startpunkte pro Bild) und breiten sich mit unregelmässigem, weichem Rand über das ganze Bild aus, bis es komplett farbig ist.** Am Rand jedes Flecks läuft eine helle, warme Untermalung kurz voraus (wie eingemischt). Die Flecken sind pro Szene zufällig (Startwert = Szenennummer), die Fläche wächst gleichmässig. Farbeinführung dauert **mind. 10 s** und füllt die zweite Hälfte des Sprechtexts (bei 30 s Szene ca. 15 s) |
 | Personen | **Mit Gesicht; Jesus nie** | von hinten / klein | Menschen normal mit sichtbaren, freundlichen Gesichtern, **bekleidet** (einfache lange Gewänder, keine Nacktheit). **Jesus nie mit Gesicht**: nur von hinten, von weitem, als Licht oder Silhouette. Gott (Vater, Geist) nie als Person: Licht, Wolke, Wirkung. |
 | Animation | **Strich für Strich** (bleibt) | Strich für Strich | beim Ölgemälde wird die Skizze (Hauptkonturen) Strich für Strich gezeichnet, danach blüht das fertige Gemälde auf (getestet) |
 | Bildtext | **Ganze Untertitel** | keine | alles Gesprochene als Untertitel eingebrannt (Wortzeiten kommen gratis von ElevenLabs, siehe Abschnitt 4.4) |
@@ -346,6 +346,7 @@ Gelöscht am 21.12.2026 (Besitzer: nur die YouTube-Serie bleibt): Producer (Werb
 **21.12.2026 (abends, Rückmeldung des Besitzers nach dem ersten Test)**
 - **Playlist** vom Besitzer angelegt: «Die Geschichte von Jesus», ID `PLRX3wy7r1Acc`, Folge 1–3 sind drin (geprüft per Windsor `get_data`, `youtube_add_video_to_playlist` meldete «already in playlist», Firecrawl-Abruf der Playlist-Seite). Folge 4 kommt nach dem Upload am 22.12. dazu; Link steht in `youtube.txt` jeder Folge.
 - **Ölgemälde: Farbe sanfter einführen** («ein Augenschmaus»): `episode2.py` blendet die Farbe in **zwei Stufen** ein (graue, dann sepiafarbene Untermalung, danach die Farben), Übergang mind. ca. 10 s statt vorher ca. 8 s; Wasserfarben-Stil unverändert. Testclip v2 dem Besitzer geschickt.
+- **Farbe als Flecken (zweite Rückmeldung, gleicher Abend):** Besitzer: «die Farbe soll flüssiger eingemischt werden, am besten indem Farbflecken zufällig auftauchen und sich über das ganze Bild verbreiten». `episode2.py`: neue Funktion `patch_arrival()` (Ankunftszeit-Karte: ca. 11 zufällige Startpunkte mit eigener Startzeit und Geschwindigkeit, Rand durch Rauschen verformt, Rang-Abgleich für gleichmässiges Wachstum); die Farbe läuft pro Pixel nach dieser Karte ein, die Untermalung (hell, warm) läuft knapp voraus. Testclip v3 dem Besitzer geschickt.
 - **Stimme Hans bestätigt** (Bibelverse).
 - **Teilungsregel** statt «Kernverse»: lange Kapitel werden auf 2 oder mehr Folgen verteilt, Folgen so lang wie möglich (Obergrenze 760 Bibelwörter ≈ 12 Min), damit es weniger Teile gibt.
 - **Staffeln im Wechsel** chronisch ↔ Jesus (Abschnitt 9): Staffel 2 Lukas (Jesus), Staffel 3 1. Mose 12–50 (chronisch), Staffel 4 Jesus (Johannes), Staffel 5 chronisch usw.
@@ -374,6 +375,7 @@ Gelöscht am 21.12.2026 (Besitzer: nur die YouTube-Serie bleibt): Producer (Werb
 | 21.12. | Beim Löschen von Aufgaben können die Chats ihrer früheren Läufe verschwinden | Verhalten der Plattform | dem Besitzer gesagt, er hat bestätigt |
 | 21.12. | Test neue Optik: Adam im Test-Bild mit freiem Oberkörper | Prompt ohne Kleidungsvorgabe | Suffix «modestly dressed … No nudity» |
 | 21.12. | Ölgemälde-Test v1: Farbe kam zu schnell (ca. 8 s) und zu hart | ein einziger Übergang mit schmaler Front | Zwei Stufen (Untermalung grau → sepia, dann Farbe), Front breiter, Übergang mind. ca. 10 s; Standbilder-Kontrollbogen geprüft |
+| 21.12. | Test v2: Besitzer will die Farbe «flüssiger eingemischt» | Übergang war ein globaler Schleier (Rauschen, ganzes Bild gleichzeitig) | v3: zufällige Farbflecken, die sich ausbreiten (`patch_arrival`). Zwischenstände verworfen: (a) Flecken fertig nach ca. 60 % der Zeit, weil die Ankunftszeiten ungleich verteilt waren → Rang-Abgleich; (b) dunkle graue «Rauch»-Ränder → Untermalung hell und warm; (c) S-Kurve der Zeit liess Anfang und Ende leer wirken → fast lineare Zeit |
 | 21.12. | Skizzenlinien zuerst zu unruhig, dann zu leer | Canny-Schwellen und Unschärfe | σ 2,2, Canny 22/70, kleine Linien ab 30 px behalten |
 | 21.12. | Untertitel schnitten mitten im Satz | erster Cue-Teiler nach Zeichenzahl | `make_scene.py`: Satz-Einheiten, Schnitt möglichst an Komma/Strichpunkt, kurze Nachbarn zusammenführen |
 | 21.12. | Untertitel-Cache brauchte viel Arbeitsspeicher (ca. 6 MB pro Cue) | alle Cues gleichzeitig im Speicher | Cache wird bei mehr als 3 Einträgen geleert |
@@ -404,4 +406,5 @@ Gelöscht am 21.12.2026 (Besitzer: nur die YouTube-Serie bleibt): Producer (Werb
 - Lautstärke Hans −20,6 dB (Mittel), Toni −19,5 dB: passt zusammen.
 - Rückmeldung des Besitzers: Stimme Hans in Ordnung; Farbe soll sanfter und langsamer einblenden.
 - **Test v2 (sanfte Farbe):** Skizze Strich für Strich → graue Untermalung → sepiafarbene Untermalung → Farben; Übergang mind. 10 s. Kontrollbogen mit Standbildern geprüft, Wasserfarben-Stil unverändert (Regressionsprüfung an Folge 4). `check.py` «ALLES OK».
+- **Test v3 (Farbflecken):** Skizze Strich für Strich → erste Farbflecken ca. 1 s nach Beginn der Einblendung (an verschiedenen Stellen), weitere tauchen auf und wachsen zusammen → Bild nach ca. 10 s komplett. Kontrollbogen mit 9 Standbildern und 3 Standbildern aus dem fertigen Video geprüft; Video 37,6 s, 1920×1080, 30 fps, h264 + aac, 4,6 MB, Render 26 s; Wasserfarben-Stil (Folge 4) unverändert. `check.py` «ALLES OK». Beobachtung: helle Bildteile (weisse Kleider) wirken in der Mitte der Einblendung kurz wie «Löcher», das ist normal.
 - Offen für den Besitzer: Gefällt ihm die sanfte Einblendung? Untertitel-Grösse und Box? Dann Freigabe der Serie («freigegeben»).
