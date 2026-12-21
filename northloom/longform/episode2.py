@@ -36,6 +36,34 @@ def smooth_noise(seed):
     return cv2.resize(acc, (W, H))
 
 
+def patch_arrival(seed, n=11):
+    """Oil style, owner 21 Dec 2026: colour appears as random patches that pop up at different moments and spread over the whole picture.
+    Returns an arrival-time map A in [0, 1] (H x W): a patch seed starts at its own random time, grows outwards at its own speed with an organic,
+    noise-warped edge, neighbouring patches merge; the last pixel is reached at 1.0."""
+    h, w = H // 4, W // 4
+    r = np.random.default_rng(seed + 7)
+    pts = []
+    for _ in range(600):                                          # random seeds, not too close to each other
+        if len(pts) >= n: break
+        p = (r.uniform(0.04, 0.96) * w, r.uniform(0.06, 0.94) * h)
+        if all((p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2 > (0.16 * w) ** 2 for q in pts): pts.append(p)
+    start = r.uniform(0.0, 0.5, len(pts)); start[int(np.argmin(start))] = 0.0
+    speed = r.uniform(0.75, 1.3, len(pts))
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    n1 = cv2.resize(smooth_noise(seed + 11), (w, h), interpolation=cv2.INTER_AREA)
+    n2 = cv2.resize(smooth_noise(seed + 23), (w, h), interpolation=cv2.INTER_AREA)
+    warp = 0.62 + 0.76 * n1                                       # lobes and fingers: the patch edge runs faster where the paper is "thirsty"
+    A = np.full((h, w), 1e9, np.float32)
+    for (px, py), s0, v in zip(pts, start, speed):
+        d = np.sqrt((xx - px) ** 2 + (yy - py) ** 2) * warp
+        A = np.minimum(A, s0 + d / (v * 0.9 * w))
+    A += 0.05 * (n2 - 0.5)                                        # ragged, watery rim
+    A = (A - A.min()) / (np.ptp(A) + 1e-6)
+    rk = np.argsort(np.argsort(A.ravel())).reshape(A.shape).astype(np.float32) / (A.size - 1)
+    A = 0.3 * A + 0.7 * rk                      # monotonic: same patch shapes, but the covered area grows evenly over the whole entry time
+    return cv2.resize(cv2.GaussianBlur(A, (0, 0), 1.5), (W, H), interpolation=cv2.INTER_CUBIC).astype(np.float32)
+
+
 def text_card(lines, tone=(221, 236, 245)):
     im = Image.new('RGB', (W, H), tuple(int(x) for x in tone[::-1])); d = ImageDraw.Draw(im)
     for t, s, y, it, col in lines:
@@ -91,8 +119,9 @@ class Scene:
             self.col = col
             # gentle colour entry (owner 21 Dec 2026): first a soft warm monochrome underpainting, then the colours follow slowly
             gw = cv2.cvtColor(gray, cv2.COLOR_GRAY2BGR).astype(np.float32) * np.array([0.80, 0.92, 1.0], np.float32)
-            self.under = np.clip(0.82 * gw + 0.18 * col.astype(np.float32) + 18, 0, 255).astype(np.uint8)
-            self.noise2 = smooth_noise(seed + 101)
+            under = 0.82 * gw + 0.18 * col.astype(np.float32) + 18
+            self.under = np.clip(0.5 * under + 0.5 * self.paper.astype(np.float32), 0, 255).astype(np.uint8)    # light, warm halo (no dark smoke)
+            self.arrival = patch_arrival(seed)        # colour patches: random spots that spread over the whole picture (owner 21 Dec 2026, 2nd feedback)
         else:
             bright = gray > np.percentile(gray, 85)
             # text cards have a flat background: ">" finds no pixel, tone becomes NaN and the colour layer turns BLACK
@@ -131,13 +160,14 @@ class Scene:
         if fin > 0: r = r + (1 - r) * np.float32(ease(fin))
         f = cv2.blendLinear(self.lines_img, self.paper, r, 1 - r)
         if c > 0 and self.oil:
-            # oil painting: soft underpainting blooms in first (wide soft fronts), the real colours follow slowly on top
-            c1 = min(c / 0.62, 1.0); c2 = max((c - 0.22) / 0.78, 0.0)
-            m = np.clip(ease(c1) * 2.0 - self.noise, 0, 1).astype(np.float32)       # front width 1.0 = very soft, no visible edge
+            # oil painting: colour patches pop up at random spots and flow over the whole picture; a soft warm underpainting runs just ahead
+            # of the colour at every patch rim, so the paint seems to be mixed in
+            p = 0.75 * c + 0.25 * ease(c); pu = min(p * 1.14, 1.0)     # nearly linear: patches show up from the first second and keep spreading until the end
+            su, sc_ = 0.12, 0.12
+            m = np.clip((pu * (1 + su) - self.arrival) / su, 0, 1).astype(np.float32)
             f = cv2.blendLinear(self.under, f, m, 1 - m)
-            if c2 > 0:
-                m = np.clip(ease(c2) * 2.0 - self.noise2, 0, 1).astype(np.float32)
-                f = cv2.blendLinear(self.col, f, m, 1 - m)
+            m = np.clip((p * (1 + sc_) - self.arrival) / sc_, 0, 1).astype(np.float32)
+            f = cv2.blendLinear(self.col, f, m, 1 - m)
         elif c > 0:
             # watercolour soaks in: soft fronts driven by smooth noise
             m = np.clip((ease(c) * 1.35 - self.noise) / 0.35, 0, 1).astype(np.float32)
