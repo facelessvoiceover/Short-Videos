@@ -89,6 +89,10 @@ class Scene:
             Lp = self.L[..., None]
             self.lines_img = np.clip(self.paper - (self.paper - INK) * Lp * 0.88, 0, 255).astype(np.uint8)
             self.col = col
+            # gentle colour entry (owner 21 Dec 2026): first a soft warm monochrome underpainting, then the colours follow slowly
+            gw = cv2.cvtColor(gray, cv2.COLOR_GRAY2BGR).astype(np.float32) * np.array([0.80, 0.92, 1.0], np.float32)
+            self.under = np.clip(0.82 * gw + 0.18 * col.astype(np.float32) + 18, 0, 255).astype(np.uint8)
+            self.noise2 = smooth_noise(seed + 101)
         else:
             bright = gray > np.percentile(gray, 85)
             # text cards have a flat background: ">" finds no pixel, tone becomes NaN and the colour layer turns BLACK
@@ -108,6 +112,7 @@ class Scene:
             ratio = np.clip(col.astype(np.float32) / np.maximum(tone, 1), 0, 1.05)
             wash = self.paper.astype(np.float32) * (1 - WASH + WASH * ratio)
             self.col = np.clip(wash - (wash - INK) * Lp * 0.88, 0, 255).astype(np.uint8)
+        self.oil = oil
         self.noise = smooth_noise(seed)
         self.dur, self.wipe, self.T0, self.T1, self.T2 = dur, wipe, 0.4, T1, T2
         self.rev = np.zeros((H // 2, W // 2), np.uint8); self.dink = 0; self.lastkey = None; self.last = None
@@ -125,7 +130,15 @@ class Scene:
         fin = min(max((t - (self.T1 - 0.3)) / 0.8, 0), 1)
         if fin > 0: r = r + (1 - r) * np.float32(ease(fin))
         f = cv2.blendLinear(self.lines_img, self.paper, r, 1 - r)
-        if c > 0:
+        if c > 0 and self.oil:
+            # oil painting: soft underpainting blooms in first (wide soft fronts), the real colours follow slowly on top
+            c1 = min(c / 0.62, 1.0); c2 = max((c - 0.22) / 0.78, 0.0)
+            m = np.clip(ease(c1) * 2.0 - self.noise, 0, 1).astype(np.float32)       # front width 1.0 = very soft, no visible edge
+            f = cv2.blendLinear(self.under, f, m, 1 - m)
+            if c2 > 0:
+                m = np.clip(ease(c2) * 2.0 - self.noise2, 0, 1).astype(np.float32)
+                f = cv2.blendLinear(self.col, f, m, 1 - m)
+        elif c > 0:
             # watercolour soaks in: soft fronts driven by smooth noise
             m = np.clip((ease(c) * 1.35 - self.noise) / 0.35, 0, 1).astype(np.float32)
             f = cv2.blendLinear(self.col, f, m, 1 - m)
@@ -188,8 +201,9 @@ segs.append((t, ('card', [(ti['series'], 64, 330, True, GOLD), (ti['episode'], 1
 for i, sc in enumerate(cfg['scenes']):
     d = dur(sc['audio'])
     L = LEAD_IN + d + TAIL + WIPE
-    T1 = LEAD_IN + 0.58 * d
-    T2 = LEAD_IN + 0.88 * d
+    T1 = LEAD_IN + (0.50 if STYLE == 'oil' else 0.58) * d       # oil: colour has the second half of the narration to arrive
+    T2 = LEAD_IN + (0.97 if STYLE == 'oil' else 0.88) * d
+    if STYLE == 'oil': T1 = max(min(T1, T2 - 10.0), 3.5)           # colour entry lasts at least ~10 s (owner: gentle, not too fast)
     if sc.get('subs'): SUBS[len(segs)] = json.load(open(sc['subs']))
     segs.append((t, ('img', sc['image']), L, T1, T2, (sc['audio'], t + LEAD_IN))); t += L
 e = cfg['end']
