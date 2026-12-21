@@ -18,7 +18,7 @@ Anweisung des Besitzers (21.12.2026): «nur Folge 3 und Folge 4 nachholen, sämt
 2. **Automatisch läuft nur noch die YouTube-Folge** (Aufgabe «Northloom Serie», täglich 10:47, Folge laut `plan_year1.json`, Upload privat mit `publish_at` 16:00). Teaser-Clips, Instagram-Karussell, Facebook-Reel, TikTok und Quiz-Auflösungen: **nichts mehr posten.**
 3. **Titel muss ersichtlich sein** (Folge 1 + 2 waren fehlerhaft: Titelkarte nur ~1 s lesbar, Text schwarz). Ursache und Fix: `episode2.py` – Textkarten hatten eine leere helle Maske (Farbschicht schwarz), Titelkarte wurde Strich für Strich gezeichnet und war nur ~1 s lesbar. Jetzt: Titelkarte 9 s (gezeichnet bis 2,2 s, Farbe bis 3,2 s, lesbar bis 7,5 s), Endkarte «Nächste Folge» ebenso 9 s, zu lange Zeilen verkleinern sich automatisch. Neu: `longform/make_thumb.py` (Thumbnail mit grossem Titel). Prüfung vor jedem Upload: `python3 northloom/longform/episode2.py episode.json 4,6,8` (Vorschaubilder `prev_*.jpg`) und Thumbnail ansehen. Details in `longform/SERIES.md`.
 4. **Folge 3 und 4 nachgeholt** (am 21.12. produziert): Folge 3 «Tiere und Menschen – Gottes Ebenbild» (https://www.youtube.com/watch?v=VfTYAjetaUo, erscheint **Mo 21.12. 16:00**), Folge 4 «Der siebte Tag und der Garten Eden» (fertig im Repo `longform/J1F04/`; Windsor erlaubt nur **1 YouTube-Upload pro Tag**, der Upload von Folge 3 hat den 21.12. verbraucht → Folge 4 wird am **22.12. ab 09:15** hochgeladen, `publish_at` **22.12. 16:00**; Stand/Link siehe `plan_year1.json`). Folge 1 + 2 haben noch die alte, schlecht lesbare Titelkarte (nicht ersetzt; Ersetzen = neuer Upload/neue URL, nur auf Wunsch).
-5. **Offen / Entscheid des Besitzers:** Aufgabe «Northloom Serie» enthält noch die Schritte Teaser + `TEASERS.md` + optional TikTok → auf Wunsch kürzen. Weitere Aufgaben (Montags-Recherche, Erinnerung Meta-App, Desktop-Ablage [pausiert, PC nicht erreichbar], Tagesbericht) laufen unverändert, bis der Besitzer etwas anderes sagt.
+5. **Weitere Aufgaben gelöscht (21.12.2026, Besitzer: «Jegliche Aufgaben löschen, die nicht mit der YouTube-Serie zu tun haben»):** «Northloom Montags-Recherche» (trig_017Vfwqw2mapFEuZavc7AXW7) und «Erinnerung Meta-App Produkt-Markierung» (trig_01UfjBvc9puteowawEKM7T1d). **Es bleiben:** «Northloom Serie» (täglich 10:47: Folge produzieren + hochladen), «Northloom Desktop-Ablage» (kopiert Folgen + Backup auf den PC; pausiert, PC nicht erreichbar), «Daily credits and performance report» (Credits + Zahlen; enthält noch Werbe-/Queue-Teile), Einmal-Auftrag «Folge 4 auf YouTube hochladen» (22.12. 09:15). **Offen (wartet auf das Ja des Besitzers):** Prompt von «Northloom Serie» kürzen – die Schritte Teaser-Clips, Instagram-Beitrag, `TEASERS.md` und TikTok entfernen.
 6. **Kosten:** Folge 3 = 5'556 Credits (Sprache 2'896 + 14 Bilder × 190), Folge 4 = 5'663 (Sprache 3'003 + 2'660). Ohne Werbung braucht der Rest bis zur Erneuerung (14.01.2027) nur noch die Folgen (~5'600–6'100 pro Folge).
 7. **Selbsttest:** `python3 northloom/check.py` braucht in einer frischen Session `pip install --break-system-packages "rembg[cpu]"` (sonst schlägt «render_ad.py: Standbilder» fehl).
 
@@ -31,7 +31,7 @@ Anweisung des Besitzers (21.12.2026): «nur Folge 3 und Folge 4 nachholen, sämt
 3. Jeden **Mittwoch, Samstag und Sonntag** (plus Spezial-Feiertage) erscheint auf **YouTube** eine lange Folge der Bibel-Serie **«Die Geschichte von Jesus»** (16:00), automatisch produziert.
 4. Ein **Ausschnitt** jeder Folge geht am selben Abend (19:07) auf **Instagram als Karussell-Beitrag** (nie Reel), **Facebook als Reel** und **TikTok** (TikTok von Hand).
 5. Alles Technische liegt im GitHub-Repo **`facelessvoiceover/Short-Videos`** (nur Branch `main`), Ordner **`northloom/`**.
-6. Sechs **geplante Aufgaben** in Anthropics Cloud machen die Arbeit (Producer, Poster, Serie, Desktop-Ablage, Tagesbericht, Montags-Recherche); ihre vollständigen Texte stehen in **`northloom/TASKS.md`**.
+6. **Geplante Aufgaben** in Anthropics Cloud machen die Arbeit (seit 21.12.2026 nur noch Serie, Desktop-Ablage, Tagesbericht; Producer, Poster, Montags-Recherche gelöscht); ihre vollständigen Texte stehen in **`northloom/TASKS.md`**.
 
 ---
 
@@ -174,7 +174,7 @@ Nächste Termine: **Mi 16.12.2026** Folge 2 «Himmel, Meer, Land und Sterne», *
 | Northloom Serie – Folge Mi+Sa+So | trig_014Sf9PhCPcQViX4B2Dxxzo5 | täglich 10:47 (Folge an Mi, Sa, So und Spezial-Tagen laut Plan; sonst still) |
 | Northloom Desktop-Ablage | trig_01EGbANjEDZA3qFtcXaozHAm | täglich 07:41 (braucht den PC) |
 | Daily credits and performance report | trig_01UJyTA4jvrLDbYXJJQ5GKWF | täglich 08:07 (Credits + Zahlen der letzten 7 Tage) |
-| Northloom Montags-Recherche | trig_017Vfwqw2mapFEuZavc7AXW7 | Montag 17:43 (Internet-Recherche + Zahlen → Vorschläge für 19:30) |
+| ~~Northloom Montags-Recherche~~ **gelöscht 21.12.2026** | trig_017Vfwqw2mapFEuZavc7AXW7 | (war Montag 17:43) |
 
 Zustände in `QUEUE.md`/`TEASERS.md`: `queued` → `claimed <Datum>` → `posted <id>` / `failed: <Fehler>` / `missed` / `skipped (nur Instagram)` / `manual` / `wöchentlich`. **Nur `queued` wird gepostet** – so gibt es keine Doppelposts. Wer von Hand postet, setzt vorher `claimed`, danach `posted <id>` (Poster ignoriert dann die Zeile).
 

@@ -12,7 +12,7 @@ Alles läuft über geplante Claude-Aufgaben; dieses Repo enthält Pläne, Wartes
 | täglich 07:41 | Northloom Desktop-Ablage | kopiert neue lange Folgen und das Backup-Dokument auf den PC (`C:\Users\sandr\Desktop\Nortloom Videos`) |
 | täglich 08:07 | Daily credits and performance report | ElevenLabs-Credits, Warteschlangen, Zahlen der letzten 7 Tage (Push) |
 | täglich 10:47 (Folge Mi/Sa/So + Feiertage) | Northloom Serie | produziert die YouTube-Folge «Die Geschichte von Jesus» (`northloom/longform/episode2.py`), Upload für 16:00, Ausschnitt für 19:07 |
-| Montag 17:43 | Northloom Montags-Recherche | Zahlen + Internet-Recherche → `northloom/research/<datum>.md` (Vorschläge ja/nein) |
+| ~~Montag 17:43~~ gelöscht 21.12.2026 | ~~Northloom Montags-Recherche~~ | Zahlen + Internet-Recherche → `northloom/research/<datum>.md` (Vorschläge ja/nein) |
 | Montag 19:30 | mit dem Besitzer | TikTok-Upload der Woche in TikTok Studio (Chrome), Vorschläge besprechen |
 
 ## Wichtige Dateien
