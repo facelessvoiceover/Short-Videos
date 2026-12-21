@@ -14,7 +14,7 @@ Nur bei einem Problem in `YOUTUBE_AUTOMATION.md` nachschlagen (mit grep, nicht g
 7. `nl bauen J` **im Hintergrund** starten (rendert ca. 10 Min) → `nl pruefen J` bis `ok:true`.
 8. Zweiter Agent (frischer Kontext) bekommt nur `kontrollbogen.jpg` und `new_scenes.json`. Er prüft, was Code nicht kann:
    Titel/Endkarte lesbar · Gesichter sauber · keine Schrift im Bild · bekleidet · Jesus nie mit Gesicht · keine Gewalt im Detail ·
-   Botschaft im Zentrum, keine Konfession, Hook, Gebet + Segen. Schlechtes Bild: einmal `nl auftrag J --flow <id> --bild-neu NN` (190 Credits).
+   Botschaft im Zentrum, keine Konfession, Hook, Gebet + Segen. Schlechtes Bild (wird in high ersetzt): einmal `nl auftrag J --flow <id> --bild-neu NN` (190 Credits).
    Bleibt ein Fehler: nicht hochladen, Push an den Besitzer.
 9. `nl repo "J: <Titel>" --folge J --zusatz "<Commit-Attribution>" --fuss "<PR-Attribution>"` → `sha`.
 10. `nl upload J --sha <sha> --sicht-ok` → Aufruf **einmal** ausführen. Tageslimit: Push, Ende.
@@ -27,6 +27,9 @@ Nur bei einem Problem in `YOUTUBE_AUTOMATION.md` nachschlagen (mit grep, nicht g
 - Nur die Planstelle. Teil 1 endet «Wie es weitergeht, hörst du in der nächsten Folge», Teil 2 beginnt «Letztes Mal …».
 - Schweizer «ss», Wir-Form (kein «du» ausser im Schluss), ruhig-andächtig, keine Konfession, keine Polemik, kein @.
 - Tags nur `[slowly, reverent]`, `[gently, personal]`, `[pause]`. Jesus im Bild nie mit Gesicht, Gott nie als Person. Bildtext englisch, **ohne** Stil-Suffix.
+- **Bildqualität:** Standard «medium» (63 Credits), nichts angeben. `"qualitaet":"high"` (190) nur bei Szenen, wo viele feine Details zählen:
+  Menschenmengen, grosse Bauwerke oder viele kleine Figuren (Turmbau zu Babel, Arche mit Tieren, Tempel, Speisung der 5000) und der Höhepunkt der Folge
+  (z. B. Kreuzigung, Auferstehung). Üblich 0–4 pro Folge. Landschaften und Szenen mit 1–3 Personen bleiben medium.
 
 ```json
 new_scenes.json: {"01":{"img":"…","parts":[{"voice":"narr","vo":"[slowly, reverent] …"},{"voice":"vers","vo":"«…»"}]}}

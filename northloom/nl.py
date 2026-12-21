@@ -21,8 +21,9 @@ STIL = ("Classical oil painting in the style of a 19th-century Bible illustratio
         "visible canvas texture, warm golden light, deep earthy colours, reverent peaceful mood. People are modestly "
         "dressed in simple long robes, with clearly visible kind faces. No nudity. No text, no letters, no frame, "
         "wide 16:9 landscape composition.")
-CR_SEK, CR_BILD, CR_FOLGE = 7.5, 190, 7000      # gemessen 21.12.2026
-BILD = {"quality": "high", "aspect_ratio": "16:9", "resolution": "1K"}   # "medium" kostet 63 statt 190 (Schätzung 21.12.2026); nur mit Freigabe des Besitzers
+CR_SEK, CR_FOLGE = 7.5, 7000      # gemessen 21.12.2026
+CR_QUAL = {"medium": 63, "high": 190}           # Besitzer 21.12.2026: medium ist Standard, high nur für wichtige, detailreiche Szenen
+MAX_HIGH = 4                                    # mehr als so viele high-Bilder pro Folge: Warnung
 WOERTER_SEK = 2.2                               # 130 Wörter = ca. 60 s
 KARTE, SZENE_EXTRA = 9.0, 0.7 + 1.2 + 1.5       # Sekunden, YOUTUBE_AUTOMATION.md Abschnitt 8
 MAX_SEK, MIN_SEK = 720, 480
@@ -222,6 +223,8 @@ def pruefe_skript(z, sz):
         if not s.get("img") or not s.get("parts"):
             fehler.append(f"{k}: img oder parts fehlt")
             continue
+        if qualitaet(s) not in CR_QUAL:
+            fehler.append(f"{k}: qualitaet muss medium oder high sein")
         for i, p in enumerate(s["parts"], 1):
             wo, vo = f"{k}/{i}", p["vo"]
             text = ohne_tags(vo)
@@ -257,13 +260,16 @@ def pruefe_skript(z, sz):
         warn.append("kein Gebet am Schluss gefunden")
     if not 8 <= len(sz) <= 18:
         warn.append(f"{len(sz)} Szenen (üblich 8–18)")
+    hoch = sum(qualitaet(s) == "high" for _, s in sz)
+    if hoch > MAX_HIGH:
+        warn.append(f"{hoch} Bilder in high (üblich höchstens {MAX_HIGH}): nur wo nötig")
     sprech = len(alles) / WOERTER_SEK
     dauer = sprech + 2 * KARTE + SZENE_EXTRA * len(sz)
     if dauer > MAX_SEK:
         fehler.append(f"geschätzt {dauer / 60:.1f} Min, erlaubt sind 12: Erklärung kürzen")
     elif dauer < MIN_SEK:
         warn.append(f"geschätzt nur {dauer / 60:.1f} Min (Ziel 8–12)")
-    return fehler, warn, len(alles), dauer, round(sprech * CR_SEK + CR_BILD * len(sz))
+    return fehler, warn, len(alles), dauer, round(sprech * CR_SEK + sum(CR_QUAL.get(qualitaet(s), 190) for _, s in sz))
 
 
 def skript(a):
@@ -285,11 +291,16 @@ def skript(a):
 
 # ---------------------------------------------------------------- ElevenLabs-Aufträge mit Doppelkauf-Sperre
 
-def alle_jobs(sz):
+def qualitaet(s):
+    return s.get("qualitaet", "medium")
+
+
+def alle_jobs(sz, ersatz=False):
     for k, s in sz:
         for i, p in enumerate(s["parts"], 1):
             yield f"{k}_{i}", "creative_generate_speech", dict(prompt=p["vo"], model_id="eleven_v4", voice_id=STIMMEN[p["voice"]])
-        yield f"{k}_bild", "creative_generate_image", dict(prompt=f"{s['img'].rstrip('. ')}. {STIL}", model_id="gpt-image-2.5-sunburst", model_parameters=BILD)
+        yield f"{k}_bild", "creative_generate_image", dict(prompt=f"{s['img'].rstrip('. ')}. {STIL}", model_id="gpt-image-2.5-sunburst", 
+                                                         model_parameters={"quality": "high" if ersatz else qualitaet(s), "aspect_ratio": "16:9", "resolution": "1K"})
 
 
 def auftrag(a):
@@ -308,7 +319,7 @@ def auftrag(a):
         if alt.get("ersatz"):
             raise Fehler("Dieses Bild wurde schon einmal ersetzt (Regel: höchstens einmal).")
         jobs[f"{a.bild_neu}_bild"] = {"session": None, "ersatz": True, "alt": alt["session"], "vorher": alt.get("credits", 0)}
-        neue = [j for j in alle_jobs(szenen(o)) if j[0] == f"{a.bild_neu}_bild"]
+        neue = [j for j in alle_jobs(szenen(o), ersatz=True) if j[0] == f"{a.bild_neu}_bild"]     # Ersatz immer in high
     else:
         neue = [j for j in alle_jobs(szenen(o)) if j[0] not in jobs][:a.anzahl]
         for k, *_ in neue:
