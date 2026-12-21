@@ -1,6 +1,8 @@
 """Long-form renderer v2 (owner feedback 14 Dec 2026): no pencil pre-sketch. Per scene the line drawing is drawn
 stroke by stroke in a soft dark brown (not harsh black), then transparent watercolor blooms into it while the warm
 paper stays visible; soft paper wipe between scenes. Images: ink line + light watercolor, generated in colour.
+Interview 21 Dec 2026: optional  "style": "oil"  in episode.json = oil-painting scenes (ink sketch drawn stroke by stroke on paper,
+then the finished painting blooms in); optional "subs": "<scene>.subs.json" per scene = burned-in subtitles (see make_scene.py).
 Usage: python3 episode2.py [episode.json] [preview_seconds,...] [noaudio]"""
 import json, subprocess, sys, numpy as np, cv2
 from PIL import Image, ImageDraw, ImageFont
@@ -11,6 +13,7 @@ FONT = '/home/claude/short-videos/northloom/fonts/CG600.ttf'
 FONT_I = '/home/claude/short-videos/northloom/fonts/CG500i.ttf'
 args = [a for a in sys.argv[1:]]
 cfg = json.load(open(next((a for a in args if a.endswith('.json')), 'episode.json')))
+STYLE = cfg.get('style', 'watercolor')           # 'watercolor' (Folge 1-4) or 'oil' (new look, owner interview 21 Dec 2026)
 rng = np.random.default_rng(3)
 INK = np.array([40, 46, 58], np.float32)            # BGR dark warm brown, softer than black
 WASH = 0.8                                          # watercolour strength (1 = as generated)
@@ -44,11 +47,11 @@ def text_card(lines, tone=(221, 236, 245)):
     return cv2.cvtColor(np.array(im), cv2.COLOR_RGB2BGR)
 
 
-def stroke_path(lmask):
+def stroke_path(lmask, min_small=8):
     skel = skeletonize(lmask).astype(np.uint8)
     n, lab, st, ce = cv2.connectedComponentsWithStats(skel, connectivity=8)
     big = [i for i in range(1, n) if st[i, cv2.CC_STAT_AREA] >= 250]
-    small = [i for i in range(1, n) if 8 <= st[i, cv2.CC_STAT_AREA] < 250]
+    small = [i for i in range(1, n) if min_small <= st[i, cv2.CC_STAT_AREA] < 250]
     focus = ce[max(big, key=lambda i: st[i, cv2.CC_STAT_AREA])] if big else np.array([W / 2, H / 2])
     comps = sorted(big, key=lambda i: np.linalg.norm(ce[i] - focus)) + sorted(small, key=lambda i: (ce[i][1] // 150, ce[i][0]))
     nb = [(-1, -1), (-1, 0), (-1, 1), (0, -1), (0, 1), (1, -1), (1, 0), (1, 1)]
@@ -74,27 +77,37 @@ def ease(x): return 0.5 - 0.5 * np.cos(np.pi * min(max(x, 0.0), 1.0))
 
 class Scene:
     """col: final colour image (BGR, W x H). t: draw lines in [T0,T1], bloom colour in [T1-0.3, T2], hold, wipe."""
-    def __init__(self, col, dur, T1, T2, wipe=1.5, seed=0):
+    def __init__(self, col, dur, T1, T2, wipe=1.5, seed=0, oil=False):
         col = cv2.resize(col, (W, H), interpolation=cv2.INTER_CUBIC)
         gray = cv2.cvtColor(col, cv2.COLOR_BGR2GRAY)
-        bright = gray > np.percentile(gray, 85)
-        # text cards have a flat background: ">" finds no pixel, tone becomes NaN and the colour layer turns BLACK
-        # (bug in Folge 1 and 2, title card unreadable, fixed 21 Dec 2026)
-        if not bright.any(): bright = gray >= np.percentile(gray, 85)
-        tone = np.median(col[bright], axis=0).astype(np.float32)
-        self.paper = PAPER
-        bh = cv2.morphologyEx(gray, cv2.MORPH_BLACKHAT, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (9, 9))).astype(np.float32)
-        dark = np.clip((170 - gray.astype(np.float32)) / 90, 0, 1)
-        L = np.clip(bh / 55, 0, 1) * np.clip(dark * 1.6, 0, 1)
-        L[L < 0.12] = 0
-        self.L = cv2.GaussianBlur(L, (0, 0), 0.6)
-        self.path = stroke_path(L > 0.35) // 2
-        Lp = self.L[..., None]
-        self.lines_img = np.clip(self.paper - (self.paper - INK) * Lp * 0.88, 0, 255).astype(np.uint8)
-        # watercolour layer moved onto our warm paper and kept light, then our soft ink lines on top
-        ratio = np.clip(col.astype(np.float32) / np.maximum(tone, 1), 0, 1.05)
-        wash = self.paper.astype(np.float32) * (1 - WASH + WASH * ratio)
-        self.col = np.clip(wash - (wash - INK) * Lp * 0.88, 0, 255).astype(np.uint8)
+        if oil:
+            # oil painting: only the main contours are drawn as ink sketch on paper, the finished painting then blooms in unchanged
+            ed = cv2.dilate(cv2.Canny(cv2.GaussianBlur(gray, (0, 0), 2.2), 22, 70), np.ones((3, 3), np.uint8))
+            self.L = cv2.GaussianBlur(ed.astype(np.float32) / 255, (0, 0), 0.6)
+            self.paper = PAPER
+            self.path = stroke_path(self.L > 0.35, 30) // 2
+            Lp = self.L[..., None]
+            self.lines_img = np.clip(self.paper - (self.paper - INK) * Lp * 0.88, 0, 255).astype(np.uint8)
+            self.col = col
+        else:
+            bright = gray > np.percentile(gray, 85)
+            # text cards have a flat background: ">" finds no pixel, tone becomes NaN and the colour layer turns BLACK
+            # (bug in Folge 1 and 2, title card unreadable, fixed 21 Dec 2026)
+            if not bright.any(): bright = gray >= np.percentile(gray, 85)
+            tone = np.median(col[bright], axis=0).astype(np.float32)
+            self.paper = PAPER
+            bh = cv2.morphologyEx(gray, cv2.MORPH_BLACKHAT, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (9, 9))).astype(np.float32)
+            dark = np.clip((170 - gray.astype(np.float32)) / 90, 0, 1)
+            L = np.clip(bh / 55, 0, 1) * np.clip(dark * 1.6, 0, 1)
+            L[L < 0.12] = 0
+            self.L = cv2.GaussianBlur(L, (0, 0), 0.6)
+            self.path = stroke_path(L > 0.35) // 2
+            Lp = self.L[..., None]
+            self.lines_img = np.clip(self.paper - (self.paper - INK) * Lp * 0.88, 0, 255).astype(np.uint8)
+            # watercolour layer moved onto our warm paper and kept light, then our soft ink lines on top
+            ratio = np.clip(col.astype(np.float32) / np.maximum(tone, 1), 0, 1.05)
+            wash = self.paper.astype(np.float32) * (1 - WASH + WASH * ratio)
+            self.col = np.clip(wash - (wash - INK) * Lp * 0.88, 0, 255).astype(np.uint8)
         self.noise = smooth_noise(seed)
         self.dur, self.wipe, self.T0, self.T1, self.T2 = dur, wipe, 0.4, T1, T2
         self.rev = np.zeros((H // 2, W // 2), np.uint8); self.dink = 0; self.lastkey = None; self.last = None
@@ -128,6 +141,43 @@ class Scene:
 def dur(f): return float(subprocess.check_output(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f]))
 
 
+SUBS = {}          # segment index -> list of subtitle cues [start, end, text] (seconds from scene audio start)
+SUB_CACHE = {}
+
+
+def sub_band(text):
+    """Subtitle as a dark rounded box with cream text at the bottom of the picture: returns (y0, alpha HxWx1, bgr)."""
+    if text in SUB_CACHE: return SUB_CACHE[text]
+    size = 46; f = ImageFont.truetype(FONT, size); probe = ImageDraw.Draw(Image.new('RGB', (10, 10)))
+    words, lines, cur = text.split(), [], ''
+    for w in words:
+        t = (cur + ' ' + w).strip()
+        if probe.textlength(t, font=f) > W - 420 and cur: lines.append(cur); cur = w
+        else: cur = t
+    lines.append(cur)
+    lh = size + 14; bw = int(max(probe.textlength(l, font=f) for l in lines)) + 80; bh = lh * len(lines) + 36
+    x0, y0 = (W - bw) // 2, H - 70 - bh
+    im = Image.new('RGBA', (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    d.rounded_rectangle((x0, y0, x0 + bw, y0 + bh), 22, fill=(24, 20, 17, 170))
+    for i, l in enumerate(lines):
+        d.text(((W - probe.textlength(l, font=f)) / 2, y0 + 18 + i * lh), l, font=f, fill=(250, 243, 228, 255))
+    a = np.array(im)[max(y0 - 4, 0):]
+    res = (max(y0 - 4, 0), a[..., 3:4].astype(np.float32) / 255, a[..., 2::-1].astype(np.float32))
+    if len(SUB_CACHE) > 3: SUB_CACHE.clear()      # keep memory small: only the current cue is needed
+    SUB_CACHE[text] = res
+    return res
+
+
+def with_subs(fr, cues, ta):
+    for a, b, text in cues:
+        if a - 0.1 <= ta < b:
+            y0, al, rgb = sub_band(text)
+            al = al * np.float32(max(0.0, min(1, (ta - (a - 0.1)) / 0.15, (b - ta) / 0.15)))
+            out = fr.copy(); out[y0:] = (fr[y0:].astype(np.float32) * (1 - al) + rgb * al).astype(np.uint8)
+            return out
+    return fr
+
+
 LEAD_IN, TAIL, WIPE = 0.7, 1.2, 1.5
 segs = []
 t = 0.0
@@ -140,10 +190,13 @@ for i, sc in enumerate(cfg['scenes']):
     L = LEAD_IN + d + TAIL + WIPE
     T1 = LEAD_IN + 0.58 * d
     T2 = LEAD_IN + 0.88 * d
+    if sc.get('subs'): SUBS[len(segs)] = json.load(open(sc['subs']))
     segs.append((t, ('img', sc['image']), L, T1, T2, (sc['audio'], t + LEAD_IN))); t += L
 e = cfg['end']
 END_DUR = 9.0     # end card: drawn by 2.2 s, colour by 3.2 s, readable until the wipe starts at 7.5 s (before: readable only ~1.5 s)
-segs.append((t, ('card', [(e['l1'], 58, 360, True, GOLD), (e['l2'], 104, 450, False, DARK), (e['l3'], 52, 640, True, DARK)]), END_DUR, 2.2, 3.2, None)); t += END_DUR
+end_lines = [(e['l1'], 58, 330, True, GOLD), (e['l2'], 104, 420, False, DARK), (e['l3'], 52, 610, True, DARK)]
+if e.get('l4'): end_lines.append((e['l4'], 46, 740, True, GOLD))    # optional shop line, owner interview 21 Dec 2026
+segs.append((t, ('card', end_lines), END_DUR, 2.2, 3.2, None)); t += END_DUR
 TOTAL = t
 print('total', round(TOTAL, 1), 's')
 
@@ -168,7 +221,7 @@ def pad(total):
 def build(s, i):
     kind, arg = s[1]
     col = text_card(arg) if kind == 'card' else cv2.imread(arg)
-    return Scene(col, s[2], s[3], s[4], WIPE, seed=i)
+    return Scene(col, s[2], s[3], s[4], WIPE, seed=i, oil=(STYLE == 'oil' and kind == 'img'))
 
 
 preview = next(([float(x) for x in a.split(',')] for a in args if a[0].isdigit()), None)
@@ -178,6 +231,7 @@ if preview:
             if s[0] <= pt < s[0] + s[2]:
                 sc = build(s, i); f = None
                 for fi in range(int((pt - s[0]) * FPS) + 1): f = sc.frame(fi / FPS)
+                if SUBS.get(i): f = with_subs(f, SUBS[i], pt - s[0] - LEAD_IN)
                 cv2.imwrite(f'prev_{pt:.0f}.jpg', f, [cv2.IMWRITE_JPEG_QUALITY, 85])
     sys.exit()
 
@@ -195,7 +249,10 @@ frame_no = 0
 for i, s in enumerate(segs):
     sc = build(s, i)
     nfr = int(round((s[0] + s[2]) * FPS)) - frame_no
-    for fi in range(nfr): p.stdin.write(sc.frame(fi / FPS).tobytes())
+    for fi in range(nfr):
+        fr = sc.frame(fi / FPS)
+        if SUBS.get(i): fr = with_subs(fr, SUBS[i], fi / FPS - LEAD_IN)
+        p.stdin.write(fr.tobytes())
     frame_no += nfr
     print('scene done', round(s[0] + s[2], 1), flush=True)
 p.stdin.close(); p.wait(); print('done', cfg['out'])

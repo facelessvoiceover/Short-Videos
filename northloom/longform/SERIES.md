@@ -1,5 +1,9 @@
 # YouTube series «Die Geschichte von Jesus» – rules (owner, 14 Dec 2026)
 
+> **21 Dec 2026: the master guide is now `YOUTUBE_AUTOMATION.md`** (interview with the owner: oil-painting look, second voice for Bible verses, full subtitles,
+> we-form, hook, prayer + blessing, one chapter per episode, themed seasons, independent check before upload). Where this file disagrees, `YOUTUBE_AUTOMATION.md` wins.
+> Folge 1–4 (watercolour, one voice) stay as they are; everything below about watercolour/Toni-only is the archive for those.
+
 - Runs 5–10 years. Chronological through the whole Bible, starting at 1. Mose 1 (roadmap: Claude Sheet
   "Northloom YouTube-Serie", sheet "Fahrplan 10 Jahre"; year 1 detail: plan_year1.json and sheet "Jahr 1 (2027)").
 - One coherent passage per episode, never mix books in one episode. Bible quotes word for word from
