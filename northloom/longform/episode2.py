@@ -151,7 +151,10 @@ class Scene:
         k = int(N * min(max((t - self.T0) / (self.T1 - self.T0), 0), 1))
         c = min(max((t - (self.T1 - 0.3)) / (self.T2 - self.T1 + 0.3), 0), 1)
         wipe_t = t - (self.dur - self.wipe)
-        key = (k, round(c * FPS * 2), wipe_t > 0 and round(wipe_t * FPS))
+        # cache key: during the colour entry EVERY video frame is computed (owner 21 Dec 2026: the colour spread must run smoothly, not
+        # in steps; the old key round(c*FPS*2) changed only ~6 times per second, so 4 of 5 frames were identical copies)
+        anim = (self.T1 - 0.3) <= t <= self.T2 + 1.0 / FPS
+        key = (k, round(t * FPS) if anim else None, wipe_t > 0 and round(wipe_t * FPS))
         if key == self.lastkey: return self.last
         for p in self.path[self.dink:k:2]: cv2.circle(self.rev, (int(p[1]), int(p[0])), 3, 255, -1)
         self.dink = max(self.dink, k)
