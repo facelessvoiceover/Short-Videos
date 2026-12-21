@@ -1,6 +1,6 @@
 # Northloom – geplante Aufgaben (Stand 15.12.2026, 21:30; **21.12.2026: Producer und Poster gelöscht**, siehe unten)
 
-> **21.12.2026 (Besitzer):** Werbung eingestellt, nichts wird mehr automatisch gepostet ausser den YouTube-Folgen. Die Aufgaben «Northloom producer» (Abschnitt 1) und «Northloom poster» (Abschnitt 2) sind gelöscht; ihre Texte unten bleiben nur als Archiv und dürfen nicht neu angelegt werden, ausser der Besitzer verlangt es. Die Schritte «Teaser / TEASERS.md / TikTok» der Aufgabe «Northloom Serie» sind ebenfalls nicht mehr gewollt (Kürzung wartet auf das Ja des Besitzers).
+> **21.12.2026 (Besitzer):** Werbung eingestellt, nichts wird mehr automatisch gepostet ausser den YouTube-Folgen. Die Aufgaben «Northloom producer» (Abschnitt 1), «Northloom poster» (Abschnitt 2) und «Northloom Montags-Recherche» (Abschnitt 6) sowie die Einmal-Erinnerung «Meta-App Produkt-Markierung» sind gelöscht; ihre Texte unten bleiben nur als Archiv und dürfen nicht neu angelegt werden, ausser der Besitzer verlangt es. Die Schritte «Teaser / TEASERS.md / TikTok» der Aufgabe «Northloom Serie» sind ebenfalls nicht mehr gewollt (Kürzung wartet auf das Ja des Besitzers).
 
 Die Aufgaben laufen in Anthropics Cloud, unabhängig von jeder Chat-Session. Eine neue Session muss sie NICHT neu
 anlegen: zuerst `list_triggers` aufrufen und vergleichen. Nur wenn eine fehlt, mit `create_trigger` aus dem Text
@@ -14,7 +14,7 @@ unten neu anlegen (gleicher Name, gleicher Zeitplan, gleiche Konnektoren, Text 1
 | Northloom Serie – Folge Mi+Sa+So | trig_014Sf9PhCPcQViX4B2Dxxzo5 | täglich 10:47 (`47 10 * * *`), Folge an Mi/Sa/So + Spezial-Tagen laut plan_year1.json, sonst still | claude-opus-5-5 | Shopify, Graphify, Claude_Docs, Cloudflare, Windsor, Firecrawl, ElevenLabs, Claude_Code_Remote, Context7, Apify |
 | Northloom Desktop-Ablage | trig_01EGbANjEDZA3qFtcXaozHAm | täglich 07:41 (`41 7 * * *`), braucht den PC (Ordner `C:\Users\sandr\Desktop\Nortloom Videos`) | claude-opus-5-5 | wie Serie |
 | Daily credits and performance report | trig_01UJyTA4jvrLDbYXJJQ5GKWF | täglich 08:07 (`7 8 * * *`) | claude-sonnet-5-5 | wie Producer |
-| Northloom Montags-Recherche | trig_017Vfwqw2mapFEuZavc7AXW7 | Montag 17:43 (`CRON_TZ=Europe/Zurich 43 17 * * 1`) | claude-opus-5-5 | wie Serie |
+| ~~Northloom Montags-Recherche~~ (gelöscht 21.12.2026) | trig_017Vfwqw2mapFEuZavc7AXW7 | Montag 17:43 (`CRON_TZ=Europe/Zurich 43 17 * * 1`) | claude-opus-5-5 | wie Serie |
 
 Alle mit Push-Benachrichtigung (ausser Desktop-Ablage), Freigabe-Modus «auto».
 Einmal-Erinnerungen (feuern in die Chat-Session, die sie angelegt hat, und erledigen sich danach selbst):
@@ -136,7 +136,7 @@ Send the user (Sandro, shop Northloom) a short daily report in German (Swiss spe
 6. Send ONE PushNotification (load it with ToolSearch): "ElevenLabs: <left> Credits übrig (≈ <videos_possible> Videos), Erneuerung <date>." plus one line with the views of the last 7 days per platform. Give the full report as your final message.
 ```
 
-## 6. Northloom Montags-Recherche (Mo 17:43, vor der TikTok-Sitzung 19:30)
+## 6. Northloom Montags-Recherche (GELÖSCHT 21.12.2026 – nur Archiv) (Mo 17:43, vor der TikTok-Sitzung 19:30)
 
 ```
 Du bist der Recherche-Assistent für den Shop Northloom (Besitzer: Sandro Dias Bravo, Schweiz; mit ihm Deutsch sprechen, Schweizer Schreibweise «ss» statt «ß», kurze Fakten statt langer Texte). Diese Aufgabe läuft bereits jeden Montag um 17:43 Europe/Zurich; erstelle, ändere oder biete keine geplanten Aufgaben an. Niemand schaut zu: stelle keine Fragen. Gib kein Geld aus, verbrauche keine ElevenLabs-Credits, poste nichts und ändere nichts an Konten, Shop oder Aufgaben. Um 19:30 ist die wöchentliche TikTok-Sitzung mit Sandro; dein Bericht ist die Grundlage dafür, er entscheidet dort, was umgesetzt wird.
