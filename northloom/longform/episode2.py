@@ -4,13 +4,14 @@ paper stays visible; soft paper wipe between scenes. Images: ink line + light wa
 Interview 21 Dec 2026: optional  "style": "oil"  in episode.json = oil-painting scenes (ink sketch drawn stroke by stroke on paper,
 then the finished painting blooms in); optional "subs": "<scene>.subs.json" per scene = burned-in subtitles (see make_scene.py).
 Usage: python3 episode2.py [episode.json] [preview_seconds,...] [noaudio]"""
-import json, subprocess, sys, numpy as np, cv2
+import json, os, subprocess, sys, numpy as np, cv2
 from PIL import Image, ImageDraw, ImageFont
 from skimage.morphology import skeletonize
 
 W, H, FPS = 1920, 1080, 30
-FONT = '/home/claude/short-videos/northloom/fonts/CG600.ttf'
-FONT_I = '/home/claude/short-videos/northloom/fonts/CG500i.ttf'
+FONTS = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'fonts')      # works wherever the repo is cloned
+FONT = os.path.join(FONTS, 'CG600.ttf')
+FONT_I = os.path.join(FONTS, 'CG500i.ttf')
 args = [a for a in sys.argv[1:]]
 cfg = json.load(open(next((a for a in args if a.endswith('.json')), 'episode.json')))
 STYLE = cfg.get('style', 'watercolor')           # 'watercolor' (Folge 1-4) or 'oil' (new look, owner interview 21 Dec 2026)

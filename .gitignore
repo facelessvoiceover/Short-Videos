@@ -6,3 +6,13 @@ assets/*/*.png
 assets/*/*.mp3
 assets/*/*.wav
 __pycache__/
+# Arbeitsdateien einer Folge (nl.py); gen.json bleibt drin (Beleg gegen doppelte Generierung)
+northloom/longform/J1*/a/
+northloom/longform/J1*/i/
+northloom/longform/J1*/p/
+northloom/longform/J1*/prev_*.jpg
+northloom/longform/J1*/kontrollbogen.jpg
+northloom/longform/J1*/mix.f32
+northloom/longform/J1*/pruefung.json
+northloom/longform/J1*/upload.json
+northloom/longform/J1*/status*.json

@@ -3,7 +3,8 @@
 Dieses Repo gehört zum christlichen Shop **Northloom** (Besitzer Sandro Dias Bravo). Das frühere Horror-Projekt
 (ShortFactory) ist beendet und gelöscht: nie Horror-Inhalte machen.
 
-1. Zuerst `northloom/README_NEUE_SESSION.md` ganz lesen (Übergabe, Regeln, Konten, IDs, Abläufe, offene Punkte).
+0. **Geplanter Lauf (Serie, Credits-Bericht)?** Dann nur den Prompt und `northloom/longform/ABLAUF_KURZ.md` befolgen (`python3 northloom/nl.py`), Punkt 1 überspringen (spart Tokens).
+1. Sonst zuerst `northloom/README_NEUE_SESSION.md` ganz lesen (Übergabe, Regeln, Konten, IDs, Abläufe, offene Punkte).
    Für Werbe-Videos `northloom/PRODUCER.md`, für die YouTube-Serie `northloom/longform/SERIES.md`, für Aufgaben `northloom/TASKS.md`.
 2. Mit dem Besitzer Deutsch sprechen, Schweizer Schreibweise («ss», nie «ß»), kurze Fakten statt langer Texte.
 3. Immer die ElevenLabs-Credits nennen (Werkzeug `account_get_usage`). Vor allem, was Credits kostet und nicht schon freigegeben ist: fragen, Kosten, Rest und wie viele Videos das noch erlaubt.
