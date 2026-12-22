@@ -13,6 +13,7 @@ import { erstellePruefer } from './pruefer.js';
 import { erstelleArchiv, erstelleSalon } from './verlauf.js';
 import { erstelleShop } from './shop.js';
 import { erstelleAnalyst } from './analyst.js';
+import { erstelleShorts } from './shorts.js';
 import { erstelleCommunity } from './community.js';
 import { START, budgetGrund, kosten } from './konto.js';
 import { bereit } from './hochladen.js';
@@ -27,7 +28,7 @@ const TEAM = [...ROLLEN, ...NEUE, ...RAEUME];
 const S = 'Claude Code Remote', $ = id => document.getElementById(id), setz = (id, t) => { $(id).textContent = t; };
 const neu = (n, t, k) => { const e = document.createElement(n); if (t != null) e.textContent = t; if (k) e.className = k; return e; };
 const WORT = { pause: 'Hat Pause', arbeitet: 'Arbeitet', fertig: 'Fertig', problem: 'Meldet ein Problem', stumm: 'Keine Meldung mehr', bald: 'Kommt bald', wartet: 'Wartet auf dein OK' };
-const z = { events: null, aufgaben: null, folgen: [], wahl: null, beispiel: null, mcp: null, werkzeuge: null, beschaeftigt: false, fehler: '', db: null, auftraege: [], ergebnisse: {}, rest: null, pakete: [], kaeufe: [], uploads: {}, weiter: {}, berichte: {}, zahlen: null, analyse: null, konto: null, sample: null, shoplog: [], shopauftraege: [], vorschlaege: [], laden: null, antworten: {} };
+const z = { events: null, aufgaben: null, folgen: [], wahl: null, beispiel: null, mcp: null, werkzeuge: null, beschaeftigt: false, fehler: '', db: null, auftraege: [], ergebnisse: {}, rest: null, pakete: [], kaeufe: [], uploads: {}, weiter: {}, berichte: {}, zahlen: null, analyse: null, konto: null, sample: null, shoplog: [], shopauftraege: [], vorschlaege: [], laden: null, antworten: {}, shorts: [] };
 const tausend = n => String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g, "'");
 const wann = t => { const d = new Date(t); if (isNaN(d)) return ''; const heute = tag(new Date()), morgen = tag(Date.now() + 864e5), x = tag(d);
   return `${x === heute ? 'heute' : x === morgen ? 'morgen' : new Intl.DateTimeFormat('de-CH', { timeZone: 'Europe/Zurich', weekday: 'short', day: 'numeric', month: 'numeric' }).format(d)} ${uhr(d)}`; };
@@ -236,7 +237,8 @@ const shopAufgabe = () => z.aufgaben?.find(istShop);
 const shop = erstelleShop($('shop'), { ...gemeinsam, log: () => z.shoplog, shopauftraege: () => z.shopauftraege, vorschlaege: () => z.vorschlaege, aufgabe: () => (kann('fire_trigger') ? shopAufgabe() : null), sample: () => z.sample, setzeStand: p => { const n = { punkte: p.map(([titel, text]) => ({ titel, text })), zeit: new Date().toISOString() }; if (JSON.stringify(n.punkte) !== JSON.stringify(z.laden?.punkte)) z.db?.doc('laden/stand').set(n).catch(() => {}); z.laden = n; } });
 const analyst = erstelleAnalyst($('analyst'), { ...gemeinsam, berichte: () => z.berichte, analyse: () => z.analyse, setzeAnalyse: w => { z.analyse = w; } });
 const community = erstelleCommunity($('community'), { ...gemeinsam, antworten: () => z.antworten, sample: () => z.sample });
-const PLATZ = { shop: ['shop', shop], analyse: ['analyst', analyst], community: ['community', community], chef: ['chef', chef], salon: ['galerie', salon], upload: ['publisher', publisher], plan: ['kalender', kalender], schnitt: ['cutter', cutter], studio: ['studio', studio], skript: ['autor', autor], credits: ['buchhalter', buchhalter], pruefung: ['pruefer', pruefer] };
+const shorts = erstelleShorts($('shorts'), { ...gemeinsam, shorts: () => z.shorts, uploads: () => z.uploads });
+const PLATZ = { shorts: ['shorts', shorts], shop: ['shop', shop], analyse: ['analyst', analyst], community: ['community', community], chef: ['chef', chef], salon: ['galerie', salon], upload: ['publisher', publisher], plan: ['kalender', kalender], schnitt: ['cutter', cutter], studio: ['studio', studio], skript: ['autor', autor], credits: ['buchhalter', buchhalter], pruefung: ['pruefer', pruefer] };
 let arbeitWahl = '';
 function zeigeArbeit() {
   const w = PLATZ[z.wahl] ? z.wahl : ''; if (w === arbeitWahl) return; if (arbeitWahl === 'schnitt') cutter.halte(); arbeitWahl = w;
@@ -266,7 +268,7 @@ nimm('db').then(db => {
   hoer('videos', l => publisher.termine(Object.fromEntries(l.map(d => [d.id, d])))); hoer('auftraege', l => { z.auftraege = l.sort((a, b) => (a.zeit < b.zeit ? -1 : 1)); }); hoer('pakete', l => { z.pakete = l; }); hoer('kaeufe', l => { z.kaeufe = l.sort((a, b) => (a.zeit < b.zeit ? -1 : 1)); }); hoer('uploads', l => { z.uploads = Object.fromEntries(l.map(d => [d.id, d])); }); hoer('weiter', l => { z.weiter = Object.fromEntries(l.map(d => [d.id, d])); });
   hoer('ergebnisse', l => { z.ergebnisse = Object.fromEntries(l.map(d => [d.id, d])); });
   hoer('berichte', l => { z.berichte = Object.fromEntries(l.map(d => [d.id, d])); }); hoer('zahlen', l => { z.zahlen = l.find(d => d.id === 'youtube') || z.zahlen; z.analyse = l.find(d => d.id === 'analyse') || z.analyse; });
-  hoer('shopauftraege', l => { z.shopauftraege = l.sort((a, b) => (a.zeit < b.zeit ? -1 : 1)); }); hoer('vorschlaege', l => { z.vorschlaege = l; }); hoer('antworten', l => { z.antworten = Object.fromEntries(l.map(d => [d.id, d])); }); hoer('laden', l => { z.laden = l.find(d => d.punkte) || z.laden; });
+  hoer('shopauftraege', l => { z.shopauftraege = l.sort((a, b) => (a.zeit < b.zeit ? -1 : 1)); }); hoer('shorts', l => { z.shorts = l; }); hoer('vorschlaege', l => { z.vorschlaege = l; }); hoer('antworten', l => { z.antworten = Object.fromEntries(l.map(d => [d.id, d])); }); hoer('laden', l => { z.laden = l.find(d => d.punkte) || z.laden; });
   db.collection('shoplog').orderBy('zeit', 'desc').limit(300).onSnapshot(s => { z.shoplog = s.docs.map(d => ({ ...d.data(), id: d.id })); if (arbeitWahl === 'shop') arbeitNeu(); }, () => {});
   const warte = setTimeout(() => { z.fehler = 'Die Meldungen des Teams laden noch'; zeichne(); }, 10e3);
   db.collection('events').orderBy('zeit', 'desc').limit(60).onSnapshot(s => { if (s.metadata?.fromCache && !z.events) return; clearTimeout(warte); z.fehler = ''; z.events = s.docs.map(d => d.data()); zeichne(); regal(); },

@@ -1,0 +1,8 @@
+import test from 'node:test'; import assert from 'node:assert/strict';
+import { fenster, uploadSperre, freierTag, pruefeAusschnitt, laenge } from './shorts.js';
+const P = [{ id: 'J1F05', label: 'Folge 5', datum: '2026-12-23' }, { id: 'J1F06', label: 'Folge 6', datum: '2026-12-26', uhrzeit: '09:00' }, { id: 'J1F07', label: 'Folge 7', datum: '2026-12-24', gestrichen: true }];
+test('Upload-Tag beginnt um 9 Uhr Zürich', () => { assert.equal(fenster('2026-12-23T07:59:00Z'), '2026-12-22'); assert.equal(fenster('2026-12-23T08:01:00Z'), '2026-12-23'); });
+test('Folge hat Vorrang, auch bei Vorproduktion, gestrichene zählt nicht', () => { assert.match(uploadSperre(P, {}, '2026-12-23T10:00:00Z'), /Folge 5/); assert.match(uploadSperre(P, {}, '2026-12-25T10:00:00Z'), /Folge 6/); assert.equal(uploadSperre(P, {}, '2026-12-24T10:00:00Z'), ''); });
+test('Zweiter Upload am gleichen Tag gesperrt, freigegebener nicht', () => { const z = '2026-12-24T09:00:00Z'; assert.match(uploadSperre(P, { a: { zustand: 'unklar', zeit: z } }, '2026-12-24T20:00:00Z'), /schon/); assert.equal(uploadSperre(P, { a: { zustand: 'frei', zeit: z } }, '2026-12-24T20:00:00Z'), ''); assert.equal(uploadSperre(P, { a: { zustand: 'da', zeit: z } }, '2026-12-25T07:00:00Z').includes('schon'), true); });
+test('Freier Tag überspringt Folgen', () => { assert.equal(freierTag(P, '2026-12-23'), '2026-12-24'); });
+test('Ausschnitt', () => { const s = [{ a: 0, b: 10 }, { a: 10.5, b: 30 }, { a: 31, b: 70 }]; assert.equal(laenge(s, 0, 1), 31.05); assert.deepEqual(pruefeAusschnitt(s, 0, 1, 'Was ist das?'), []); assert.equal(pruefeAusschnitt(s, 0, 2, 'ß').length, 3); assert.equal(pruefeAusschnitt(s, 1, 0, 'abc').length, 1); });

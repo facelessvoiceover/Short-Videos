@@ -581,6 +581,66 @@ def paket(a):
     print(f"Paket: northloom/longform/{a.folge}/paket.json ({(o / 'paket.json').stat().st_size / 1e6:.1f} MB)")
 
 
+def short_saetze(folge):
+    """Alle Sätze der fertigen Folge mit ihrer Zeit im Video."""
+    import short as sh
+    o, sz = LONG / folge, szenen(LONG / folge)
+    if all(datei(o, art, k).exists() for k, _ in sz for art in ("mp3", "subs")):
+        m = material(o, sz)
+        return sh.aus_material(lies(o / "schnitt.json") if (o / "schnitt.json").exists() else sn.standard(m), m), True
+    s, e = dict(sz), lies(o / "episode.json")
+    reihe = [(k, s[k].get("vo") or " ".join(p["vo"] for p in s[k]["parts"]) if k in s else None) for k in (Path(x["audio"]).stem for x in e["scenes"])]
+    zeit = [int(a) * 60 + int(b) for a, b in re.findall(r"^(\d+):(\d\d) ", yt_lesen(o / "youtube.txt")[1], re.M)][1:]
+    mp4 = o / f"{folge}.mp4"
+    return sh.aus_video(mp4, reihe, folge, zeit, dauer(mp4)), False
+
+
+def pruefe_short(s, i, j, name):
+    import short as sh
+    f = []
+    if type(i) is not int or type(j) is not int or not 0 <= i <= j < len(s):
+        return ["Ausschnitt gibt es nicht"]
+    if not sh.KURZ <= sh.laenge(s, i, j) <= sh.LANG:
+        f.append(f"{sh.laenge(s, i, j):.0f} Sekunden, erlaubt sind {sh.KURZ} bis {sh.LANG}")
+    if not isinstance(name, str) or not 3 <= len(name.strip()) <= 60 or re.search(r"[ß@<>\n]", name):
+        f.append("Titel: 3 bis 60 Zeichen, ohne ß, @ und spitze Klammern")
+    return f
+
+
+def short(a):
+    """Short einer fertigen Folge: Vorschlag oder gewählter Ausschnitt, gerendert als short.mp4. 0 Credits."""
+    import short as sh
+    o, z = LONG / a.folge, zeile(a.folge)
+    if not (o / f"{a.folge}.mp4").exists():
+        raise Fehler(f"{a.folge}: fertiges Video fehlt")
+    s, genau = short_saetze(a.folge)
+    alt = lies(o / "short.json") if (o / "short.json").exists() else {}
+    i, j = (a.von, a.bis) if a.von is not None and a.bis is not None else (alt["von"], alt["bis"]) if alt else sh.vorschlag(s) or (None, None)
+    if i is None:
+        raise Fehler(f"{a.folge}: kein passender Ausschnitt gefunden, --von und --bis angeben")
+    name = (a.titel or alt.get("titel") or sh.name(s, i, titel(z))).strip()
+    fehler = pruefe_short(s, i, j, name)
+    if fehler:
+        raise Fehler("Short: " + "; ".join(fehler))
+    lang = sh.rendere(o / f"{a.folge}.mp4", o / "short.mp4", s, i, j, name, f"{label(z)}, {titel(z)}", genau)
+    schreib(o / "short.json", {"folge": a.folge, "von": i, "bis": j, "titel": name, "dauer": lang, "genau": genau, "saetze": [[x["szene"], x["a"], x["b"], x["text"]] for x in s]})
+    fehler = pruefe_mp4(o / "short.mp4", lang)
+    if fehler:
+        raise Fehler("Short: " + "; ".join(fehler))
+    print(f"Short: Satz {i} bis {j}, {lang} s, {(o / 'short.mp4').stat().st_size / 1e6:.1f} MB: {' '.join(x['text'] for x in s[i:j + 1])}")
+
+
+def pruefe_mp4(p, soll):
+    v = lauf(["ffprobe", "-v", "error", "-show_entries", "stream=codec_type,width,height", "-of", "csv=p=0", p]).stdout
+    laut = re.search(r"max_volume: (-?[\d.]+)", lauf(["ffmpeg", "-hide_banner", "-i", p, "-vn", "-af", "volumedetect", "-f", "null", "-"]).stderr)
+    return [t for ok, t in (("1080,1920" in v, "nicht 1080x1920"), ("audio" in v, "ohne Ton"), (abs(dauer(p) - soll) < 0.5, f"Länge {dauer(p):.1f} statt {soll}"), (laut and float(laut[1]) > -20, "zu leise")) if not ok]
+
+
+def SHORT_SCHRITTE(folge):
+    return [f"Werkzeug Artifact, genau ein Aufruf: action \"publish\", asset true, file_path = voller Pfad von northloom/longform/{folge}/short.mp4, url = Adresse des Büros (steht in der Aufgabe) → Asset-ID",
+            f'ArtifactData set collection "shorts" doc_id "{folge}": Inhalt = northloom/longform/{folge}/short.json, saetze als Liste von {{"k":Szene,"a":Zahl,"b":Zahl,"t":Text}}, dazu "asset":"<Asset-ID>","sha":"<sha aus nl repo>","zeit":"<UTC>"']
+
+
 def dauer(p):
     return float(lauf(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", p]).stdout)
 
@@ -991,7 +1051,7 @@ def plan_auftrag(a):
     if hashlib.sha256(roh.encode()).hexdigest() != a.sha256:
         raise Fehler("Prüfsumme stimmt nicht: Auftrag nicht genau übernommen. Nichts geändert.")
     auf, e, daten = json.loads(roh), einstellungen(), lies(PLAN)
-    if not re.fullmatch(r"[\w-]{6,40}", str(auf.get("nr"))) or set(auf) - {"nr", "aenderungen", "freigabe", "thumb", "stopp", "schnitt", "ersatz", "hochgeladen", "budget"}:
+    if not re.fullmatch(r"[\w-]{6,40}", str(auf.get("nr"))) or set(auf) - {"nr", "aenderungen", "freigabe", "thumb", "stopp", "schnitt", "ersatz", "hochgeladen", "budget", "short"}:
         raise Fehler("Auftrag hat ein unbekanntes Format. Nichts geändert.")
     if auf["nr"] in e["auftraege"]:
         raise Fehler(f"Auftrag {auf['nr']} ist schon ausgeführt. Nichts geändert.")
@@ -1032,6 +1092,16 @@ def plan_auftrag(a):
                 x[CREDITS] = round(verbraucht(lies(LONG / f / "gen.json"))) or x[CREDITS]
         schreib(LONG / f / "stand.json", {"frei": list(SCHRITTE)})
         pfade += [PLAN, LONG / f / "stand.json"]
+    if "short" in auf:
+        x = auf["short"]
+        f = str(x.get("folge")) if isinstance(x, dict) else ""
+        if not re.fullmatch(r"J1[FS]\d\d+", f) or not (LONG / f / f"{f}.mp4").exists():
+            raise Fehler("Short: Folge nicht gefunden")
+        fehler = pruefe_short(short_saetze(f)[0], x.get("von"), x.get("bis"), x.get("titel"))
+        if fehler:
+            raise Fehler("Short: " + "; ".join(fehler))
+        schreib(LONG / f / "short.json", {"folge": f, "von": x["von"], "bis": x["bis"], "titel": x["titel"].strip()})
+        danach = [f"nl short {f}", f'nl repo "{f}: Short aus dem Büro" {EINST.relative_to(ROOT)} northloom/longform/{f}/short.mp4 northloom/longform/{f}/short.json', *SHORT_SCHRITTE(f)]
     if auf.get("aenderungen"):
         zeilen = [z for z in daten if isinstance(z, list) and len(z) > STATUS and re.fullmatch(r"\d{4}-\d\d-\d\d", str(z[DATUM]))]
         kopf = [z for z in daten if not any(z is x for x in zeilen)]
@@ -1076,6 +1146,10 @@ def main():
     x.add_argument("--weiter", metavar="J1F05", type=lambda t: t if re.fullmatch(r"J1[FS]\d\d+", t) else p.error(f"Folge {t}?"))
     b(halt, "nach einem Schritt: weiter oder auf den Besitzer warten").add_argument("schritt", choices=(*SCHRITTE, "budget"))
     b(paket, "Datei fürs Büro: Bilder, Ton, Untertitel, Texte")
+    x = b(short, "Short aus der fertigen Folge, 0 Credits")
+    x.add_argument("--von", type=int)
+    x.add_argument("--bis", type=int)
+    x.add_argument("--titel")
     x = s.add_parser("material", help="Bilder und Ton pro Szene behalten")
     x.set_defaults(f=lambda a: material_speichern(a.folge))
     x.add_argument("folge")
