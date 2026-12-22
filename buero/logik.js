@@ -8,12 +8,12 @@ export const ROLLEN = [
   { id: 'pruefung', name: 'Prüfer', job: 'Kontrolliert Bild und Botschaft' },
   { id: 'upload', name: 'Publisher', job: 'Lädt die Folge auf YouTube' },
 ];
-/** Neue Agenten: haben ihren Platz im Loft, arbeiten aber erst ab einer späteren Etappe. */
+/** Neue Agenten: arbeiten auf Klick und melden sich nicht aus der Serie. */
 export const NEUE = [
   { id: 'shorts', name: 'Shorts-Macher', job: 'Macht aus fertigen Folgen kurze Hochformat-Clips' },
-  { id: 'analyse', name: 'Analyst', job: 'Findet heraus, welche Themen und Titel gut laufen' },
-  { id: 'community', name: 'Community', job: 'Liest YouTube-Kommentare und schlägt Antworten vor' },
-  { id: 'shop', name: 'Shop-Betreuer', job: 'Behält Bestellungen und Produkte im Shop im Blick' },
+  { id: 'analyse', name: 'Analyst', job: 'Zeigt, wie der Kanal läuft und wo Zuschauer aussteigen' },
+  { id: 'community', name: 'Community', job: 'Liest YouTube-Kommentare und beantwortet sie mit dir' },
+  { id: 'shop', name: 'Shop-Betreuer', job: 'Führt den Shop: Bestellungen, Preise, Produkte, Aufträge' },
 ];
 const MIN = 60e3, STUMM = 45 * MIN, SPERRE = 60 * MIN, TZ = 'Europe/Zurich';
 const TAGE = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
@@ -21,6 +21,7 @@ const TAGE = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
 export const tag = t => new Intl.DateTimeFormat('sv-SE', { timeZone: TZ, dateStyle: 'short' }).format(t);
 export const uhr = t => new Intl.DateTimeFormat('de-CH', { timeZone: TZ, hour: '2-digit', minute: '2-digit' }).format(t);
 export const istAusfuehrer = a => /büro-ausführer/i.test(a?.name || '');
+export const istShop = a => /northloom shop-auftrag/i.test(a?.name || '');
 export const istSerie = a => /northloom serie/i.test(a?.name || '');
 
 /** Meldungen des neusten Laufs, zeitlich sortiert. Ungültige und künftige Zeiten zählen nicht. */

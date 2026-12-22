@@ -7,7 +7,7 @@ import { offeneFehler, urteil } from './pruefer.js';
 
 const TAG = 864e5;
 /** Liste von {titel, text, ziel}: ziel ist der Arbeitsplatz, an dem es weitergeht. Reine Berechnung. */
-export function wartetAufMich({ plan = [], events = [], pakete = [], auftraege = [], ergebnisse = {}, berichte = {}, jetzt = new Date() }) {
+export function wartetAufMich({ plan = [], events = [], pakete = [], auftraege = [], ergebnisse = {}, berichte = {}, laden = null, jetzt = new Date() }) {
   const l = [], name = id => { const f = plan.find(x => x.id === id); return f ? `${f.label} «${f.titel}»` : id; }, s = ableiten(events, jetzt);
   const rolle = Object.entries(s.rollen).find(([, r]) => ['problem', 'stumm'].includes(r.zustand));
   if (rolle) l.push({ titel: rolle[1].zustand === 'problem' ? 'Problem in der Produktion' : 'Keine Meldung mehr', text: [name(s.folge), rolle[1].text].filter(Boolean).join(': '), ziel: rolle[0] });
@@ -15,6 +15,7 @@ export function wartetAufMich({ plan = [], events = [], pakete = [], auftraege =
   const gesehen = new Set(); for (const e of [...events].sort((a, b) => (a.zeit < b.zeit ? 1 : -1))) { if (!e.folge || gesehen.has(e.folge)) continue; gesehen.add(e.folge); const f = plan.find(x => x.id === e.folge); if (e.zustand === 'wartet' && e.schritt === 'upload' && !(f && Date.parse(zuerich(f.datum, zeitVon(f))) < jetzt - 14 * TAG)) l.push({ titel: 'Folge freigeben', text: `${name(e.folge)} liegt privat auf YouTube.`, ziel: 'upload' }); }
   for (const p of pakete) { const x = { budget: ['Budgetgrenze erreicht', p.grund || 'Es wurde noch nichts bezahlt.', 'credits'], skript: ['Skript ansehen', 'Danach entstehen Bilder und Stimme.', 'skript'], bilder: ['Bilder und Stimme ansehen', 'Danach entsteht das Video.', 'studio'], schnitt: ['Fertiges Video hochladen', 'Es liegt bereit und geht erst nach deinem Klick auf YouTube.', 'upload'] }[p.stand]; if (x) l.push({ titel: x[0], text: `${name(p.id)}. ${x[1]}`, ziel: x[2] }); }
   const a = auftraege.at(-1), r = a && ergebnisse[a.id]; if (r && !r.ok && jetzt - Date.parse(a.zeit) < 2 * TAG) l.push({ titel: 'Auftrag abgelehnt', text: r.grund || 'Ohne Begründung', ziel: a.inhalt?.schnitt ? 'schnitt' : a.inhalt?.ersatz ? 'studio' : a.inhalt?.thumb ? 'upload' : a.inhalt?.budget ? 'credits' : 'plan' });
+  for (const x of laden?.punkte || []) l.push({ titel: `Shop: ${x.titel}`, text: x.text, ziel: 'shop' });
   return l;
 }
 /** Zeitpunkt der nächsten Veröffentlichung laut Plan, null wenn nichts mehr kommt. */

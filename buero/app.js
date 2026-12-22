@@ -1,5 +1,5 @@
 // Verbindet Daten (geplante Aufgaben, Meldungen), Bedienung und Szene. Fremde Werte nur mit textContent.
-import { ROLLEN, NEUE, ableiten, sperre, leseZeitplan, baueZeitplan, klartext, naechste, istSerie, istAusfuehrer, laeuftAufgabe, tag, uhr } from './logik.js';
+import { ROLLEN, NEUE, ableiten, sperre, leseZeitplan, baueZeitplan, klartext, naechste, istSerie, istAusfuehrer, istShop, laeuftAufgabe, tag, uhr } from './logik.js';
 import { wende, produktion, auftragstext } from './plan.js';
 import { erstellePublisher, WINDSOR } from './publisher.js';
 import { erstelleKalender } from './kalender.js';
@@ -11,6 +11,9 @@ import { erstelleAutor } from './autor.js';
 import { erstelleBuchhalter } from './buchhalter.js';
 import { erstellePruefer } from './pruefer.js';
 import { erstelleArchiv, erstelleSalon } from './verlauf.js';
+import { erstelleShop } from './shop.js';
+import { erstelleAnalyst } from './analyst.js';
+import { erstelleCommunity } from './community.js';
 import { START, budgetGrund, kosten } from './konto.js';
 import { bereit } from './hochladen.js';
 import { licht } from './licht.js';
@@ -24,7 +27,7 @@ const TEAM = [...ROLLEN, ...NEUE, ...RAEUME];
 const S = 'Claude Code Remote', $ = id => document.getElementById(id), setz = (id, t) => { $(id).textContent = t; };
 const neu = (n, t, k) => { const e = document.createElement(n); if (t != null) e.textContent = t; if (k) e.className = k; return e; };
 const WORT = { pause: 'Hat Pause', arbeitet: 'Arbeitet', fertig: 'Fertig', problem: 'Meldet ein Problem', stumm: 'Keine Meldung mehr', bald: 'Kommt bald', wartet: 'Wartet auf dein OK' };
-const z = { events: null, aufgaben: null, folgen: [], wahl: null, beispiel: null, mcp: null, werkzeuge: null, beschaeftigt: false, fehler: '', db: null, auftraege: [], ergebnisse: {}, rest: null, pakete: [], kaeufe: [], uploads: {}, weiter: {}, berichte: {}, zahlen: null, konto: null };
+const z = { events: null, aufgaben: null, folgen: [], wahl: null, beispiel: null, mcp: null, werkzeuge: null, beschaeftigt: false, fehler: '', db: null, auftraege: [], ergebnisse: {}, rest: null, pakete: [], kaeufe: [], uploads: {}, weiter: {}, berichte: {}, zahlen: null, analyse: null, konto: null, sample: null, shoplog: [], shopauftraege: [], vorschlaege: [], laden: null, antworten: {} };
 const tausend = n => String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g, "'");
 const wann = t => { const d = new Date(t); if (isNaN(d)) return ''; const heute = tag(new Date()), morgen = tag(Date.now() + 864e5), x = tag(d);
   return `${x === heute ? 'heute' : x === morgen ? 'morgen' : new Intl.DateTimeFormat('de-CH', { timeZone: 'Europe/Zurich', weekday: 'short', day: 'numeric', month: 'numeric' }).format(d)} ${uhr(d)}`; };
@@ -68,7 +71,7 @@ function zeichne() {
   const stand = ableiten(z.beispiel || z.events || [], new Date());
   szene?.setze(stand); klang.arbeit(stand.laeuft);
   const jetztig = stand.problem ? 'problem' : stand.ende ? 'ende' : 'offen'; if (letzte === 'offen' && jetztig !== 'offen' && (z.events || z.beispiel)) { klang.zeichen(jetztig); if (jetztig === 'ende' && stand.rollen.upload.zustand === 'fertig') klang.glocke(); } if (z.events || z.beispiel) letzte = jetztig;
-  for (const r of NEUE) { const b = schilder[r.id]; b.dataset.z = 'bald'; b.setAttribute('aria-pressed', z.wahl === r.id); b.setAttribute('aria-label', `${r.name}: kommt bald`); }
+  for (const r of NEUE) { const b = schilder[r.id], da = !!PLATZ[r.id]; b.dataset.z = da ? 'raum' : 'bald'; b.setAttribute('aria-pressed', z.wahl === r.id); b.setAttribute('aria-label', da ? r.name : `${r.name}: kommt bald`); }
   for (const r of ROLLEN) { const b = schilder[r.id], x = stand.rollen[r.id].zustand; b.dataset.z = x; b.textContent = ['problem', 'stumm', 'wartet'].includes(x) ? `${r.name} !` : r.name; b.setAttribute('aria-pressed', z.wahl === r.id); b.setAttribute('aria-label', `${r.name}: ${WORT[x]}`); }
   const offenes = wartet(); for (const r of RAEUME) { const b = schilder[r.id]; b.dataset.z = r.id === 'chef' && offenes.length ? 'wartet' : 'raum'; b.setAttribute('aria-pressed', z.wahl === r.id); if (r.id === 'chef') { b.textContent = offenes.length ? `${r.name} ${offenes.length}` : r.name; b.setAttribute('aria-label', `${r.name}: ${offenes.length ? `${offenes.length} offen` : 'nichts offen'}`); } }
   const wer = ROLLEN.find(r => ['arbeitet', 'problem', 'stumm'].includes(stand.rollen[r.id].zustand)), titel = stand.titel ? `«${stand.titel}»` : stand.folge;
@@ -81,12 +84,12 @@ function zeichne() {
   else if (!z.events && z.fehler) { setz('lage', 'Stand unbekannt'); setz('lage2', z.fehler); }
   else { setz('lage', 'Alle haben Pause'); setz('lage2', serie?.enabled && serie.next_run_at ? `Nächster Start der Serie ${wann(serie.next_run_at)}` : serie ? 'Die Serie ist pausiert' : ''); }
   const r = TEAM.find(x => x.id === z.wahl); $('karte').hidden = !r;
-  if (r) { const zimmer = RAEUME.includes(r), x = zimmer ? { zustand: 'pause', text: '' } : stand.rollen[r.id] || { zustand: 'bald', text: 'Arbeitet noch nicht mit. Kommt in einer späteren Etappe.' }; setz('kname', r.name); setz('kjob', zimmer ? r.job : `${RAUM[r.id].name}. ${r.job}`); setz('kzustand', zimmer ? '' : WORT[x.zustand] + (x.zeit ? `, letzte Meldung ${uhr(x.zeit)}` : '')); $('kzustand').className = ['problem', 'stumm'].includes(x.zustand) ? 'rot' : ''; setz('ktext', x.text); }
+  if (r) { const zimmer = RAEUME.includes(r), selbst = zimmer || !!PLATZ[r.id], x = selbst ? { zustand: 'pause', text: '' } : stand.rollen[r.id] || { zustand: 'bald', text: 'Arbeitet noch nicht mit. Kommt in einer späteren Etappe.' }; setz('kname', r.name); setz('kjob', zimmer ? r.job : `${RAUM[r.id].name}. ${r.job}`); setz('kzustand', selbst ? '' : WORT[x.zustand] + (x.zeit ? `, letzte Meldung ${uhr(x.zeit)}` : '')); $('kzustand').className = ['problem', 'stumm'].includes(x.zustand) ? 'rot' : ''; setz('ktext', x.text); }
   zeichneAufgaben(); zeichneFolgen(); zeigeArbeit();
 }
 $('kzu').onclick = () => waehle(null);
 const nebenan = s => () => waehle(RUNDGANG[(RUNDGANG.indexOf(z.wahl) + s + RUNDGANG.length) % RUNDGANG.length]);
-const wartet = () => wartetAufMich({ plan: plan(), events: z.events || [], pakete: pakete.liste(), auftraege: z.auftraege, ergebnisse: z.ergebnisse, berichte: z.berichte });
+const wartet = () => wartetAufMich({ plan: plan(), events: z.events || [], pakete: pakete.liste(), auftraege: z.auftraege, ergebnisse: z.ergebnisse, berichte: z.berichte, laden: z.laden });
 let bilder = []; const setzeUhr = () => szene?.naechsteFolge(naechsterTermin(plan()));
 $('kvor').onclick = nebenan(1); $('kback').onclick = nebenan(-1);
 const kann = w => !!z.mcp && (!z.werkzeuge || z.werkzeuge.has(w));
@@ -94,7 +97,7 @@ function knopf(text, warum, tat, haupt) { const b = neu('button', text, haupt &&
 let bildAufgaben = '';
 function zeichneAufgaben() {
   if (!z.aufgaben) return;
-  const jetzt = new Date(), daten = z.aufgaben.filter(a => !istAusfuehrer(a)).map(a => ({ a, s: sperre(a, z.events, jetzt) }));
+  const jetzt = new Date(), daten = z.aufgaben.filter(a => !istAusfuehrer(a) && !istShop(a)).map(a => ({ a, s: sperre(a, z.events, jetzt) }));
   // nur bei echter Änderung neu bauen, sonst verlieren Knöpfe den Fokus
   const bild = JSON.stringify([daten.map(({ a, s }) => [a.id, a.name, a.enabled, a.cron_expression, a.next_run_at, a.last_run?.status, a.last_run?.finished_at, s]), z.beschaeftigt, tag(jetzt), z.werkzeuge?.size]);
   if (bild === bildAufgaben) return; bildAufgaben = bild;
@@ -229,7 +232,11 @@ const daten = () => ({ berichte: z.berichte, events: z.events || [], auftraege: 
 const salon = erstelleSalon($('galerie'), e => erstelleGalerie(e, { folgen: () => bilder }), e => erstelleArchiv(e, { ...gemeinsam, daten, bilder: () => bilder, gehe: (id, folge) => { if (folge) pruefer.waehle(folge); waehle(id); } }));
 const regal = () => szene?.archiv(salon.ordner().map(o => [o.id, o.zustand]));
 const chef = erstelleChef($('chef'), { liste: wartet, gehe: (id, folge) => { if (id === 'pruefung' && folge) pruefer.waehle(folge); waehle(id); }, name: id => TEAM.find(r => r.id === id).name });
-const PLATZ = { chef: ['chef', chef], salon: ['galerie', salon], upload: ['publisher', publisher], plan: ['kalender', kalender], schnitt: ['cutter', cutter], studio: ['studio', studio], skript: ['autor', autor], credits: ['buchhalter', buchhalter], pruefung: ['pruefer', pruefer] };
+const shopAufgabe = () => z.aufgaben?.find(istShop);
+const shop = erstelleShop($('shop'), { ...gemeinsam, log: () => z.shoplog, shopauftraege: () => z.shopauftraege, vorschlaege: () => z.vorschlaege, aufgabe: () => (kann('fire_trigger') ? shopAufgabe() : null), sample: () => z.sample, setzeStand: p => { const n = { punkte: p.map(([titel, text]) => ({ titel, text })), zeit: new Date().toISOString() }; if (JSON.stringify(n.punkte) !== JSON.stringify(z.laden?.punkte)) z.db?.doc('laden/stand').set(n).catch(() => {}); z.laden = n; } });
+const analyst = erstelleAnalyst($('analyst'), { ...gemeinsam, berichte: () => z.berichte, analyse: () => z.analyse, setzeAnalyse: w => { z.analyse = w; } });
+const community = erstelleCommunity($('community'), { ...gemeinsam, antworten: () => z.antworten, sample: () => z.sample });
+const PLATZ = { shop: ['shop', shop], analyse: ['analyst', analyst], community: ['community', community], chef: ['chef', chef], salon: ['galerie', salon], upload: ['publisher', publisher], plan: ['kalender', kalender], schnitt: ['cutter', cutter], studio: ['studio', studio], skript: ['autor', autor], credits: ['buchhalter', buchhalter], pruefung: ['pruefer', pruefer] };
 let arbeitWahl = '';
 function zeigeArbeit() {
   const w = PLATZ[z.wahl] ? z.wahl : ''; if (w === arbeitWahl) return; if (arbeitWahl === 'schnitt') cutter.halte(); arbeitWahl = w;
@@ -258,11 +265,14 @@ nimm('db').then(db => {
   const hoer = (n, tu) => db.collection(n).onSnapshot(s => { tu(s.docs.map(d => ({ id: d.id, ...d.data() }))); arbeitNeu(); }, () => {});
   hoer('videos', l => publisher.termine(Object.fromEntries(l.map(d => [d.id, d])))); hoer('auftraege', l => { z.auftraege = l.sort((a, b) => (a.zeit < b.zeit ? -1 : 1)); }); hoer('pakete', l => { z.pakete = l; }); hoer('kaeufe', l => { z.kaeufe = l.sort((a, b) => (a.zeit < b.zeit ? -1 : 1)); }); hoer('uploads', l => { z.uploads = Object.fromEntries(l.map(d => [d.id, d])); }); hoer('weiter', l => { z.weiter = Object.fromEntries(l.map(d => [d.id, d])); });
   hoer('ergebnisse', l => { z.ergebnisse = Object.fromEntries(l.map(d => [d.id, d])); });
-  hoer('berichte', l => { z.berichte = Object.fromEntries(l.map(d => [d.id, d])); }); hoer('zahlen', l => { z.zahlen = l.find(d => d.id === 'youtube') || z.zahlen; });
+  hoer('berichte', l => { z.berichte = Object.fromEntries(l.map(d => [d.id, d])); }); hoer('zahlen', l => { z.zahlen = l.find(d => d.id === 'youtube') || z.zahlen; z.analyse = l.find(d => d.id === 'analyse') || z.analyse; });
+  hoer('shopauftraege', l => { z.shopauftraege = l.sort((a, b) => (a.zeit < b.zeit ? -1 : 1)); }); hoer('vorschlaege', l => { z.vorschlaege = l; }); hoer('antworten', l => { z.antworten = Object.fromEntries(l.map(d => [d.id, d])); }); hoer('laden', l => { z.laden = l.find(d => d.punkte) || z.laden; });
+  db.collection('shoplog').orderBy('zeit', 'desc').limit(300).onSnapshot(s => { z.shoplog = s.docs.map(d => ({ ...d.data(), id: d.id })); if (arbeitWahl === 'shop') arbeitNeu(); }, () => {});
   const warte = setTimeout(() => { z.fehler = 'Die Meldungen des Teams laden noch'; zeichne(); }, 10e3);
   db.collection('events').orderBy('zeit', 'desc').limit(60).onSnapshot(s => { if (s.metadata?.fromCache && !z.events) return; clearTimeout(warte); z.fehler = ''; z.events = s.docs.map(d => d.data()); zeichne(); regal(); },
     () => { clearTimeout(warte); z.events = null; z.fehler = 'Keine Verbindung zu den Meldungen. Seite neu laden.'; zeichne(); });
 });
+nimm('sample').then(s => { z.sample = s; if (s) arbeitNeu(); });
 nimm('mcp').then(async mcp => {
   await planDa;
   if (!mcp) { setz('creditszeit', 'Hier nicht verfügbar'); return melde('Aufgaben sind hier nicht verfügbar. Öffne die Seite auf claude.ai mit deinem Konto.'); }
