@@ -2,10 +2,11 @@
 const hier = new Set(), ich = Math.random().toString(36).slice(2), warte = ms => new Promise(f => setTimeout(f, ms));
 const frisch = async tat => { for (let i = 0; ; i++) { const s = await tat(); if (!s.metadata?.fromCache) return s; if (i > 3) throw new Error('Stand nicht bestätigt'); await warte(500); } };
 /** Führt vormerken(langsam) allein aus: im selben Tab über hier, zwischen Tabs über acquire. Ergebnis {ok} oder {ok: false, grund}.
- *  Die Sperre gilt 20 Sekunden. Wer mit dem Vormerken länger als frist braucht (zwei Uhren, eine steht im Ruhezustand still), sendet nicht, zurueck() räumt den eigenen Eintrag weg. */
-export async function allein(db, name, vormerken, { frist = 12000, zurueck, spaet = 'Die Verbindung war zu langsam, vorsichtshalber wurde nichts gesendet. Bitte nochmals versuchen.' } = {}) {
+ *  Die Sperre gilt 20 Sekunden. Wer mit dem Vormerken länger als frist braucht (zwei Uhren, eine steht im Ruhezustand still), sendet nicht, zurueck() räumt den eigenen Eintrag weg.
+ *  Gehört das Senden selbst zu vormerken(), prüft es langsam() davor, und schluss ist false. */
+export async function allein(db, name, vormerken, { frist = 12000, schluss = true, zurueck, spaet = 'Die Verbindung war zu langsam, vorsichtshalber wurde nichts gesendet. Bitte nochmals versuchen.' } = {}) {
   const start = performance.now(), los = Date.now(), langsam = () => Math.max(performance.now() - start, Date.now() - los) > frist, nein = grund => ({ ok: false, grund }); if (hier.has(name)) return nein('Läuft gerade schon.'); hier.add(name);
-  try { const a = await db.doc(`sperren/${name.replace(/[^\w-]/g, '-')}`).acquire({ holder: ich, ttlMs: 20000 }); if (!a.acquired) return nein('Ein anderes Fenster ist gerade dran. Bitte kurz warten.'); const g = await vormerken(langsam); if (g) return nein(g); if (langsam()) { await zurueck?.()?.catch?.(() => {}); return nein(spaet); } return { ok: true }; }
+  try { const a = await db.doc(`sperren/${name.replace(/[^\w-]/g, '-')}`).acquire({ holder: ich, ttlMs: 20000 }); if (!a.acquired) return nein('Ein anderes Fenster ist gerade dran. Bitte kurz warten.'); const g = await vormerken(langsam); if (g) return nein(g); if (schluss && langsam()) { await zurueck?.()?.catch?.(() => {}); return nein(spaet); } return { ok: true }; }
   catch { return nein('Das Büro konnte es nicht vormerken.'); } finally { hier.delete(name); }
 }
 /** Dokument für einen einzigen Aufruf reservieren. Steht dort schon etwas anderes als «frei», wird nichts geschrieben. */

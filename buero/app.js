@@ -23,7 +23,7 @@ import { licht } from './licht.js';
 import { RAUM, RUNDGANG } from './grundriss.js';
 import { stimmung } from './wetter.js';
 import { allein, liesFrisch } from './sperre.js';
-import { erstelleChef, erstelleGalerie, haengt, uploadOffen, verpasst, wartetAufMich, naechsterTermin } from './chef.js';
+import { erstelleChef, erstelleGalerie, haengt, uploadOffen, jung, verpasst, wartetAufMich, naechsterTermin } from './chef.js';
 import { erstelleKlang } from './klang.js';
 
 const RAEUME = [{ id: 'chef', name: 'Chefzimmer', job: 'Dein Zimmer: alles, was auf dich wartet' }, { id: 'salon', name: 'Salon', job: 'Kamin, Bilder und Archiv aller Folgen. Hier ruht sich das Team aus.' }, { id: 'kueche', name: 'Küche', job: 'Hier trinkt das Team Kaffee.' }];
@@ -72,7 +72,7 @@ tageslicht(); setInterval(tageslicht, 60e3);
 $('ton').onclick = () => { ton = !ton; ton ? klang.an() : klang.aus(); $('ton').setAttribute('aria-pressed', ton); setz('ton', ton ? 'Ton aus' : 'Ton an'); };
 
 // ---- Anzeige
-function waehle(id) { const war = z.wahl, zurueck = !id && war && document.activeElement?.closest('#karte'); z.wahl = id; szene?.waehle(id); zeichne(); if (zurueck) for (const e of [schilder[war], $('zurueck'), $('ton')]) { e.focus({ preventScroll: true }); if (document.activeElement === e && e.checkVisibility({ visibilityProperty: true })) break; } }
+function waehle(id) { const war = z.wahl, zurueck = !id && war && document.activeElement?.closest('#karte,#arbeit,#chat'); z.wahl = id; szene?.waehle(id); zeichne(); if (zurueck) for (const e of [schilder[war], $('zurueck'), $('ton')]) { e.focus({ preventScroll: true }); if (document.activeElement === e && e.checkVisibility({ visibilityProperty: true })) break; } }
 addEventListener('keydown', e => { if (e.key === 'Escape' && z.wahl && !document.querySelector('dialog[open]') && !e.target.closest?.('input,textarea,select')) waehle(null); });
 /** Was in den neuen Zimmern offen ist: Bestellungen, Kommentare, fertige Shorts. */
 const offen5 = () => ({ shop: z.laden?.offen || 0, community: z.kommentare?.offen || 0, shorts: z.shorts.filter(s => s.asset && !(z.uploads[`${s.id}-short`]?.zustand && z.uploads[`${s.id}-short`].zustand !== 'frei')).length });
@@ -163,7 +163,7 @@ async function starten(id) {
     await lies().catch(() => {}); return '';
   } catch (e) { fehler = e; return 'Fehler'; } };
     // nur die Serie braucht die Sperre im Speicher: ein doppelter Start kostet dort Credits
-    const frei = istSerie(a) ? await allein(z.db, `start-${id}`, tat) : (g => ({ ok: !g, grund: g }))(await tat(() => false)); if (fehler) throw fehler; return frei.ok ? 'Gestartet' : `Nicht gestartet: ${frei.grund}`; });
+    const frei = istSerie(a) ? await allein(z.db, `start-${id}`, tat, { schluss: false }) : (g => ({ ok: !g, grund: g }))(await tat(() => false)); if (fehler) throw fehler; return frei.ok ? 'Gestartet' : `Nicht gestartet: ${frei.grund}`; });
 }
 async function schalten(a) {
   const an = !a.enabled;
@@ -185,7 +185,10 @@ async function planen(a) {
 
 // ---- Arbeitsplätze: Publisher ändert YouTube direkt, der Planer schickt Aufträge an den Ausführer
 const gilt = () => z.auftraege.filter(a => z.ergebnisse[a.id]?.ok === true);
-const plan = () => wende(z.folgen, gilt().filter(a => !z.enthalten.includes(a.id)).flatMap(a => a.inhalt?.aenderungen || []));
+const plan = () => {
+  const neu = gilt().filter(a => !z.enthalten.includes(a.id)), l = wende(z.folgen, neu.flatMap(a => a.inhalt?.aenderungen || [])), v = Object.fromEntries(neu.flatMap(a => (a.inhalt?.hochgeladen ? [[a.inhalt.hochgeladen.folge, a.inhalt.hochgeladen.video_id]] : [])));
+  return l.map(f => (v[f.id] && !f.video ? { ...f, video: v[f.id] } : f));   // im Büro eingetragen, folgen.json weiss es noch nicht
+};
 const freigabe = () => gilt().findLast(a => a.inhalt?.freigabe)?.inhalt.freigabe || 'auto';
 const grenze = () => gilt().findLast(a => a.inhalt?.budget)?.inhalt.budget || START;
 const offen = () => z.auftraege.find(a => !z.ergebnisse[a.id] && Date.now() - Date.parse(a.zeit) < 30 * 6e4);
@@ -235,7 +238,7 @@ const serie = () => z.aufgaben?.find(istSerie);
 const weiterWarum = () => !z.db ? 'Der Speicher des Büros ist hier nicht verfügbar.' : !kann('fire_trigger') || !serie() ? 'Die Serie lässt sich hier nicht starten.' : !JSON.stringify(serie()).includes('WEITER <J>') ? 'Noch gesperrt: Die Serie ist noch nicht auf «Weiter» eingestellt.' : laeuftAufgabe(serie()) ? 'Die Serie läuft gerade.' : offen() ? 'Ein Auftrag läuft noch.' : '';
 async function weitermachen(folge, inhalt, titel, text) {
   const p = z.pakete.find(x => x.id === folge), alt = z.weiter[folge]; if (!p || weiterWarum() || !await frage({ titel, text, ja: inhalt.neu ? 'Neu schreiben' : 'Weitermachen' }) || weiterWarum()) return;
-  const doc = z.db.doc(`weiter/${folge}`), frei = await allein(z.db, `weiter-${folge}`, async () => { const s = await liesFrisch(doc), d = s.exists ? s.data() : null; if (d?.asset === p.asset && !(d.zeit === alt?.zeit && still(p))) return `${folge} läuft schon weiter.`; await doc.set({ asset: p.asset, zeit: new Date().toISOString() }); return ''; });
+  const doc = z.db.doc(`weiter/${folge}`), frei = await allein(z.db, `weiter-${folge}`, async () => { const s = await liesFrisch(doc), d = s.exists ? s.data() : null; if (d?.asset === p.asset && !(d.zeit === alt?.zeit && still(p))) return `${folge} läuft schon weiter.`; await doc.set({ asset: p.asset, zeit: new Date().toISOString() }); return ''; }, { zurueck: () => doc.set(alt ? { asset: alt.asset || '', zeit: alt.zeit } : { asset: '', zeit: new Date().toISOString() }) });
   if (!frei.ok) return melde(`Nicht gestartet: ${frei.grund}`);
   try { await z.mcp.callTool(S, 'fire_trigger', { trigger_id: serie().id, text: `WEITER ${folge}\n${JSON.stringify(inhalt)}` }, { cache: false }); melde(`${folge} läuft weiter.`); }
   catch (e) { if (KEINSTART.includes(e?.code)) { doc.set({ asset: '', zeit: new Date().toISOString() }).catch(() => {}); melde(`Nicht gestartet. ${fehlertext(e)}`); } else melde('Unklar, ob gestartet wurde. Nicht nochmals starten, zuerst den letzten Lauf der Serie prüfen.'); }
@@ -253,11 +256,13 @@ const studio = erstelleStudio($('studio'), { ...gemeinsam, kaeufe: () => z.kaeuf
 const buchhalter = erstelleBuchhalter($('buchhalter'), { ...gemeinsam, konto: () => z.konto, berichte: () => z.berichte, kaeufe: () => z.kaeufe, grenze, zahlen: () => z.zahlen, setzeZahlen: w => { z.zahlen = w; } });
 const autor = erstelleAutor($('autor'), { ...gemeinsam, neuSchreiben: (folge, x) => weitermachen(folge, { neu: true, ...x }, 'Skript neu schreiben lassen?', `${x.szene ? `Nur Szene ${+x.szene}` : 'Ganzes Skript'}: ${x.wunsch}`) });
 const pruefer = erstellePruefer($('pruefer'), { plan, berichte: () => z.berichte });
-const hochladen = () => bereit({ ...gemeinsam, offen: () => (!urteil() ? [] : plan().filter(f => uploadOffen(f, { ...z, videos: publisher.videos() }))), berichte: () => z.berichte, uploads, alleUploads: () => z.uploads, videos: () => publisher.videos(), trage: (folge, u) => sendeAuftrag({ hochgeladen: { folge, video_id: u.video_id } }, 'In den Plan eintragen?', `${folge} gilt danach als erledigt und wird nicht nochmals produziert.`), meldung: melde, neu: () => arbeitNeu() });
+const hochladen = () => bereit({ ...gemeinsam, offen: () => (!urteil() ? [] : plan().filter(f => jung(f) && uploadOffen(f, { ...z, videos: publisher.videos() }))), berichte: () => z.berichte, uploads, alleUploads: () => z.uploads, videos: () => publisher.videos(), trage: (folge, u) => sendeAuftrag({ hochgeladen: { folge, video_id: u.video_id } }, 'In den Plan eintragen?', `${folge} gilt danach als erledigt und wird nicht nochmals produziert.`), meldung: melde, neu: () => arbeitNeu() });
 const publisher = erstellePublisher($('publisher'), { bereit: hochladen, mcp: () => z.mcp, db: () => z.db, plan, wartet: idWartet, frage, fehlertext, schalter, warum, sende: sendeAuftrag, thumbs: () => gilt().filter(a => a.inhalt?.thumb).map(a => ({ ...a.inhalt.thumb, nr: a.id, sha: z.ergebnisse[a.id].sha })), geaendert: () => zeichne() });
 const erledigt = id => (plan().find(f => f.id === id)?.datum || '9') < tag(new Date()) || !!z.events?.some(e => e.folge === id);
 /** Nur urteilen, wenn alles gelesen ist, was eine Spur der Folge zeigen könnte, und gerade kein Lauf arbeitet. */
-const urteil = () => !!z.events && ['uploads', 'pakete', 'videos', 'berichte'].every(n => z.da.has(n)) && !(serie() && laeuftAufgabe(serie()));
+const urteil = () => !!z.events && ['uploads', 'pakete', 'videos', 'berichte'].every(n => z.da.has(n)) && !(serie() && laeuftAufgabe(serie())) && (z.youtubeDa || !plan().some(f => { const x = { ...z, videos: null }; return verpasst(f, x) || uploadOffen(f, x); }) || (frageYoutube(), false));
+/** Fehlt eine Folge, zuerst die Liste von YouTube lesen: Vielleicht ist das Video längst da. Ist sie nicht lesbar, gilt der Stand des Büros. */
+function frageYoutube() { if (z.mcp && !z.youtubeLauf) z.youtubeLauf = publisher.hole().catch(() => {}).finally(() => { z.youtubeDa = true; zeichne(); arbeitNeu(); }); }
 const istVerpasst = f => !!f && urteil() && verpasst(f, { ...z, videos: publisher.videos() });
 const kalender = erstelleKalender($('kalender'), { plan, erledigt, verpasst: istVerpasst, rest: () => z.rest, warum, sende: sendeAuftrag, stand: auftragsstand });
 const daten = () => ({ berichte: z.berichte, events: z.events || [], auftraege: z.auftraege, ergebnisse: z.ergebnisse, kaeufe: z.kaeufe, uploads: z.uploads });
