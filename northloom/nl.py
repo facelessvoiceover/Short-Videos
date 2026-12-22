@@ -11,6 +11,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import abend as ab
 import schnitt as sn
 
 ROOT = Path(os.environ.get("NL_ROOT") or Path(__file__).resolve().parent.parent)
@@ -1141,6 +1142,13 @@ def plan_auftrag(a):
 
 # ---------------------------------------------------------------- Befehle
 
+def abend(a):
+    """Abendmeldung: Text für die Push und der Merkzettel fürs Büro. push leer = keine Nachricht senden."""
+    p = [{"id": kennung(z), "label": label(z), "datum": z[DATUM], "video": (url(z) or "").split("v=")[-1]} for z in plan() if not gestrichen(z)]
+    r = ab.meldung(plan=p, jetzt=jetzt(), **ab.lies(a.ordner))
+    zeige(push=r["text"], danach={"tool": "ArtifactData", "args": {"action": "set", "url": "<Adresse des Büros aus der Aufgabe>", "collection": "meldungen", "doc_id": "stand", "data": r["stand"]}})
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     s = p.add_subparsers(required=True)
@@ -1196,6 +1204,9 @@ def main():
     x.set_defaults(f=plan_auftrag)
     x.add_argument("datei")
     x.add_argument("--sha256", required=True)
+    x = s.add_parser("abend", help="Abendmeldung aus gelesenen Daten rechnen")
+    x.set_defaults(f=abend)
+    x.add_argument("ordner")
     a = p.parse_args()
     try:
         return int(a.f(a) or 0)

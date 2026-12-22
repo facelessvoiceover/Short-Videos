@@ -62,5 +62,5 @@ export function erstelleStudio(wurzel, ctx) {
     if (z.m) { const m = neu('p', z.m); m.setAttribute('role', 'status'); teile.push(m); }
     teile.push(...(l.length && z.d ? [ctx.weiter(z.folge, 'bilder')].filter(Boolean) : []), ctx.stopp('bilder'), ...ctx.stand()); wurzel.replaceChildren(...teile);
   }
-  return { zeige: zeichne, ruhig: () => !z.tut && !(document.activeElement?.matches('input,textarea,select') && wurzel.contains(document.activeElement)) };
+  return { frei: () => (z.tut ? 'Im Studio läuft gerade etwas.' : ''), async vorbereiten(t) { if (z.folge !== t.folge || !z.d) await oeffne(t.folge); z.k = t.szene; z.m = ''; if (t.bild) z.text = t.bild; zeichne(); }, zeige: zeichne, ruhig: () => !z.tut && !(document.activeElement?.matches('input,textarea,select') && wurzel.contains(document.activeElement)) };
 }

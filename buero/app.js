@@ -13,8 +13,10 @@ import { erstellePruefer } from './pruefer.js';
 import { erstelleArchiv, erstelleSalon } from './verlauf.js';
 import { erstelleShop } from './shop.js';
 import { erstelleAnalyst } from './analyst.js';
-import { erstelleShorts } from './shorts.js';
-import { erstelleCommunity } from './community.js';
+import { erstelleShorts, freierTag, laenge, pruefeAusschnitt } from './shorts.js';
+import { erstelleCommunity, pruefeAntwort } from './community.js';
+import { erstelleChat } from './chat.js';
+import { suchePlan } from './wissen.js';
 import { START, budgetGrund, kosten } from './konto.js';
 import { bereit } from './hochladen.js';
 import { licht } from './licht.js';
@@ -89,7 +91,7 @@ function zeichne() {
   else { setz('lage', 'Alle haben Pause'); setz('lage2', serie?.enabled && serie.next_run_at ? `Nächster Start der Serie ${wann(serie.next_run_at)}` : serie ? 'Die Serie ist pausiert' : ''); }
   const r = TEAM.find(x => x.id === z.wahl); $('karte').hidden = !r;
   if (r) { const zimmer = RAEUME.includes(r), selbst = zimmer || !!PLATZ[r.id], x = selbst ? { zustand: 'pause', text: '' } : stand.rollen[r.id] || { zustand: 'bald', text: 'Arbeitet noch nicht mit. Kommt in einer späteren Etappe.' }; setz('kname', r.name); setz('kjob', zimmer ? r.job : `${RAUM[r.id].name}. ${r.job}`); setz('kzustand', selbst ? '' : WORT[x.zustand] + (x.zeit ? `, letzte Meldung ${uhr(x.zeit)}` : '')); $('kzustand').className = ['problem', 'stumm'].includes(x.zustand) ? 'rot' : ''; setz('ktext', x.text); }
-  zeichneAufgaben(); zeichneFolgen(); zeigeArbeit();
+  zeichneAufgaben(); zeichneFolgen(); zeigeArbeit(); chat.waehle(z.wahl);
 }
 $('kzu').onclick = () => waehle(null);
 const nebenan = s => () => waehle(RUNDGANG[(RUNDGANG.indexOf(z.wahl) + s + RUNDGANG.length) % RUNDGANG.length]);
@@ -176,8 +178,9 @@ const grenze = () => gilt().findLast(a => a.inhalt?.budget)?.inhalt.budget || ST
 const offen = () => z.auftraege.find(a => !z.ergebnisse[a.id] && Date.now() - Date.parse(a.zeit) < 30 * 6e4);
 const ausfuehrer = () => z.aufgaben?.find(istAusfuehrer);
 const warum = () => !z.db ? 'Der Speicher des Büros ist hier nicht verfügbar.' : !kann('fire_trigger') ? 'Dein Konto erlaubt das hier nicht.' : !ausfuehrer() ? 'Senden ist noch gesperrt: Der Büro-Ausführer ist noch nicht eingerichtet.' : offen() ? 'Ein Auftrag läuft noch. Bitte auf die Rückmeldung warten.' : '';
-async function sendeAuftrag(inhalt, titel, text) {
-  if (warum() || !await frage({ titel, text, ja: 'Übernehmen' }) || warum()) return false;
+/** bestaetigt: Die Karte im Chat hat Alt und Neu schon gezeigt, der Klick darauf ist die Zusage. */
+async function sendeAuftrag(inhalt, titel, text, bestaetigt = false) {
+  if (warum() || !bestaetigt && !await frage({ titel, text, ja: 'Übernehmen' }) || warum()) return false;
   const jetzt = new Date(), nr = `${jetzt.toISOString().slice(0, 16).replace(/\D/g, '')}-${crypto.randomUUID().slice(0, 6)}`, a = await auftragstext(nr, inhalt);
   try { await z.db.doc(`auftraege/${nr}`).set({ inhalt, sha: a.sha, zeit: jetzt.toISOString() }); } catch { melde('Nicht gesendet: Der Auftrag liess sich nicht speichern.'); return false; }
   try { await z.mcp.callTool(S, 'fire_trigger', { trigger_id: ausfuehrer().id, text: a.text }, { cache: false }); return nr; }
@@ -231,7 +234,8 @@ const autor = erstelleAutor($('autor'), { ...gemeinsam, neuSchreiben: (folge, x)
 const pruefer = erstellePruefer($('pruefer'), { plan, berichte: () => z.berichte });
 const hochladen = () => bereit({ ...gemeinsam, uploads, trage: (folge, u) => sendeAuftrag({ hochgeladen: { folge, video_id: u.video_id } }, 'In den Plan eintragen?', `${folge} gilt danach als erledigt und wird nicht nochmals produziert.`), meldung: melde, neu: () => arbeitNeu() });
 const publisher = erstellePublisher($('publisher'), { bereit: hochladen, mcp: () => z.mcp, db: () => z.db, plan, wartet: idWartet, frage, fehlertext, schalter, warum, sende: sendeAuftrag, thumbs: () => gilt().filter(a => a.inhalt?.thumb).map(a => ({ ...a.inhalt.thumb, nr: a.id, sha: z.ergebnisse[a.id].sha })), geaendert: () => zeichne() });
-const kalender = erstelleKalender($('kalender'), { plan, erledigt: id => (plan().find(f => f.id === id)?.datum || '9') < tag(new Date()) || !!z.events?.some(e => e.folge === id), rest: () => z.rest, warum, sende: sendeAuftrag, stand: auftragsstand });
+const erledigt = id => (plan().find(f => f.id === id)?.datum || '9') < tag(new Date()) || !!z.events?.some(e => e.folge === id);
+const kalender = erstelleKalender($('kalender'), { plan, erledigt, rest: () => z.rest, warum, sende: sendeAuftrag, stand: auftragsstand });
 const daten = () => ({ berichte: z.berichte, events: z.events || [], auftraege: z.auftraege, ergebnisse: z.ergebnisse, kaeufe: z.kaeufe, uploads: z.uploads });
 const salon = erstelleSalon($('galerie'), e => erstelleGalerie(e, { folgen: () => bilder }), e => erstelleArchiv(e, { ...gemeinsam, daten, bilder: () => bilder, gehe: (id, folge) => { if (folge) pruefer.waehle(folge); waehle(id); } }));
 const regal = () => szene?.archiv(salon.ordner().map(o => [o.id, o.zustand]));
@@ -242,6 +246,29 @@ const analyst = erstelleAnalyst($('analyst'), { ...gemeinsam, berichte: () => z.
 const community = erstelleCommunity($('community'), { ...gemeinsam, antworten: () => z.antworten, sample: () => z.sample, setzeOffen: n => { if (n === z.kommentare?.offen) return; z.kommentare = { offen: n }; z.db?.doc('laden/kommentare').set({ offen: n, zeit: new Date().toISOString() }).catch(() => {}); zeichne(); } });
 const shorts = erstelleShorts($('shorts'), { ...gemeinsam, shorts: () => z.shorts, uploads: () => z.uploads });
 const PLATZ = { shorts: ['shorts', shorts], shop: ['shop', shop], analyse: ['analyst', analyst], community: ['community', community], chef: ['chef', chef], salon: ['galerie', salon], upload: ['publisher', publisher], plan: ['kalender', kalender], schnitt: ['cutter', cutter], studio: ['studio', studio], skript: ['autor', autor], credits: ['buchhalter', buchhalter], pruefung: ['pruefer', pruefer] };
+
+// ---- Chat: Stand der Zimmer einsammeln, Karten ausführen
+const gelesen = new Set(), WARTET = { studio: ['bilder', 'schnitt'], schnitt: ['schnitt', 'bilder'] };
+const HOLE = { upload: () => publisher.hole(), community: () => community.hole(), analyse: () => analyst.hole(), shop: () => shop.chat.hole() };
+async function welt(agent) {
+  await HOLE[agent]?.(); const jetzt = new Date(), p = plan(), pk = [];
+  for (const x of pakete.liste().filter(y => WARTET[agent]?.includes(y.stand))) { const d = await pakete.hole(x.id); pk.push({ id: x.id, label: d.label, titel: d.titel, stand: x.stand, szenen: Object.keys(d.szenen).sort(), kapitel: d.kapitel || {} }); }
+  return { plan: p, heute: tag(jetzt), jetzt, tag: t => tag(new Date(t)), uhr: t => uhr(new Date(t)), erledigt, grenze: grenze(), rest: z.rest, konto: z.konto, berichte: z.berichte, wartet: wartet(), kosten: kosten(p, z.berichte, z.kaeufe, nr => ergebnis(nr) === 'ok'),
+    videos: publisher.daten(), gelesen, shorts: shorts.daten(), frei: freierTag(p, tag(Date.now() + 864e5)), laenge, pruefeAusschnitt, kommentare: community.daten(), pruefeAntwort, analyse: z.analyse, pakete: pk, ...shop.chat.daten(), produkttexte: shop.chat.texte };
+}
+async function lies1(agent, name, a) {
+  if (name === 'folgen_suchen') return suchePlan(plan(), a.suche);
+  if (name === 'produkt_lesen') return shop.chat.liesText(String(a.produkt || ''));
+  if (name === 'saetze_lesen') { const d = await shorts.saetze(String(a.folge || '')); return d && d.saetze.map((s, i) => `${i}: ${s.t}`).join('\n'); }
+  if (name === 'video_lesen') { const v = publisher.daten()?.find(x => x.id === a.video); if (v) gelesen.add(v.id); return v && { titel: v.titel, beschreibung: v.beschreibung }; }
+}
+const RAUMTAT = { upload: publisher, community, shorts, studio, schnitt: cutter };
+const chat = erstelleChat($('chat'), { sample: () => z.sample, db: () => z.db, team: id => TEAM.find(r => r.id === id), welt, lies: lies1, redet: id => szene?.redet(id),
+  frisch: async (agent, name, a) => { if (agent === 'shop') { await shop.chat.hole(); await shop.chat.frisch(name, String(a.produkt || '')); } if (name === 'ausschnitt_aendern') await shorts.saetze(a.folge); },
+  warum: k => (k.agent === 'shop' ? shop.chat.warum(k.name) : k.direkt ? warum() : !z.db || !z.mcp ? 'Hier nicht verfügbar' : RAUMTAT[k.agent].frei?.() || ''),
+  tue: async (k, tat) => { if (k.agent === 'shop') return shop.chat.tue(tat); const nr = await sendeAuftrag(tat, '', '', true); return nr ? { zustand: 'da', nr } : { zustand: 'unklar', grund: 'Der Start ist nicht bestätigt. Sieh unter «Letzte Aufträge» nach.' }; },
+  oeffne: async (agent, tat) => { waehle(agent); await RAUMTAT[agent].vorbereiten(tat); $('arbeit').scrollIntoView({ block: 'start', behavior: ruhig ? 'auto' : 'smooth' }); },
+  lage: nr => ({ art: ergebnis(nr), grund: z.ergebnisse[nr]?.grund }) });
 let arbeitWahl = '';
 function zeigeArbeit() {
   const w = PLATZ[z.wahl] ? z.wahl : ''; if (w === arbeitWahl) return; if (arbeitWahl === 'schnitt') cutter.halte(); arbeitWahl = w;
@@ -269,7 +296,7 @@ nimm('db').then(db => {
   z.db = db;
   const hoer = (n, tu) => db.collection(n).onSnapshot(s => { tu(s.docs.map(d => ({ id: d.id, ...d.data() }))); arbeitNeu(); }, () => {});
   hoer('videos', l => publisher.termine(Object.fromEntries(l.map(d => [d.id, d])))); hoer('auftraege', l => { z.auftraege = l.sort((a, b) => (a.zeit < b.zeit ? -1 : 1)); }); hoer('pakete', l => { z.pakete = l; }); hoer('kaeufe', l => { z.kaeufe = l.sort((a, b) => (a.zeit < b.zeit ? -1 : 1)); }); hoer('uploads', l => { z.uploads = Object.fromEntries(l.map(d => [d.id, d])); }); hoer('weiter', l => { z.weiter = Object.fromEntries(l.map(d => [d.id, d])); });
-  hoer('ergebnisse', l => { z.ergebnisse = Object.fromEntries(l.map(d => [d.id, d])); });
+  hoer('ergebnisse', l => { z.ergebnisse = Object.fromEntries(l.map(d => [d.id, d])); chat.setze([]); }); hoer('chats', l => chat.setze(l));
   hoer('berichte', l => { z.berichte = Object.fromEntries(l.map(d => [d.id, d])); }); hoer('zahlen', l => { z.zahlen = l.find(d => d.id === 'youtube') || z.zahlen; z.analyse = l.find(d => d.id === 'analyse') || z.analyse; });
   hoer('shopauftraege', l => { z.shopauftraege = l.sort((a, b) => (a.zeit < b.zeit ? -1 : 1)); }); hoer('shorts', l => { z.shorts = l; zeichne(); }); hoer('vorschlaege', l => { z.vorschlaege = l; }); hoer('antworten', l => { z.antworten = Object.fromEntries(l.map(d => [d.id, d])); }); hoer('laden', l => { z.laden = l.find(d => d.punkte) || z.laden; z.kommentare = l.find(d => d.id === 'kommentare') || z.kommentare; zeichne(); });
   db.collection('shoplog').orderBy('zeit', 'desc').limit(300).onSnapshot(s => { z.shoplog = s.docs.map(d => ({ ...d.data(), id: d.id })); if (arbeitWahl === 'shop') arbeitNeu(); }, () => {});
@@ -277,7 +304,7 @@ nimm('db').then(db => {
   db.collection('events').orderBy('zeit', 'desc').limit(60).onSnapshot(s => { if (s.metadata?.fromCache && !z.events) return; clearTimeout(warte); z.fehler = ''; z.events = s.docs.map(d => d.data()); zeichne(); regal(); },
     () => { clearTimeout(warte); z.events = null; z.fehler = 'Keine Verbindung zu den Meldungen. Seite neu laden.'; zeichne(); });
 });
-nimm('sample').then(s => { z.sample = s; if (s) arbeitNeu(); });
+nimm('sample').then(s => { z.sample = s; if (s) { arbeitNeu(); chat.zeige(); } });
 nimm('mcp').then(async mcp => {
   await planDa;
   if (!mcp) { setz('creditszeit', 'Hier nicht verfügbar'); return melde('Aufgaben sind hier nicht verfügbar. Öffne die Seite auf claude.ai mit deinem Konto.'); }

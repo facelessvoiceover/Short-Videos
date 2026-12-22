@@ -1,6 +1,6 @@
 // Arbeitsplatz Shop-Betreuer: Übersicht, Produkte, Preise, Rückgängig, Rabattcodes, freie Aufträge. Schreibt nur nach Klick.
 import { neu, knopf, feld, eingabe, reihe } from './dom.js';
-import { SHOPIFY, erstelleLaden } from './laden.js';
+import { Nein, SHOPIFY, erstelleLaden } from './laden.js';
 import { plane, kurz, spanne, marge, geld, leseGeld, waechter, zusammen, WAS, pruefeRabatt, rabattVerlust } from './ladenregeln.js';
 import { tag, uhr } from './logik.js';
 import { zuerich } from './termin.js';
@@ -25,7 +25,8 @@ export function zuHtml(text) {
 export function erstelleShop(wurzel, ctx) {
   const z = { p: null, koll: [], best: [], rabatte: [], pub: '', stand: null, laedt: '', m: '', fehler: '', arbeit: '', sicht: 'start', filter: 'alle', suche: '', n: SEITE, wahl: new Set(), plan: null, offen: null, wohin: 'start' };
   const laden = erstelleLaden({ ...ctx, onlineshop: () => z.pub });
-  async function lade() {
+  let lauf = null; const lade = () => (lauf ||= ladeJetzt().finally(() => { lauf = null; }));
+  async function ladeJetzt() {
     if (z.laedt || z.arbeit || !ctx.mcp()) return; z.laedt = 'Shop wird gelesen …'; z.fehler = ''; zeichne();
     try {
       const [p, r] = await Promise.all([laden.produkte(), laden.rest()]); z.p = p; z.shop = (r.shop?.myshopifyDomain || '').split('.')[0]; z.koll = r.collections.nodes; z.best = r.orders.nodes; z.rabatte = r.discountNodes.nodes.filter(x => x.discount.__typename === 'DiscountCodeBasic'); z.pub = r.publications.nodes.find(x => x.channels.nodes.some(c => c.handle === 'online_store'))?.id || '';
@@ -143,12 +144,16 @@ export function erstelleShop(wurzel, ctx) {
   }
 
   // ---- Rabattcodes
+  async function legeAn(r) {
+    if (gesperrt()) return { zustand: 'nicht', grund: gesperrt() }; z.arbeit = 'Code wird angelegt …'; z.ergebnis = null; zeichne();
+    try { await laden.rabatt({ ...r, bis: zuerich(r.bis, '23:59') }); z.m = `Code ${r.code} gilt jetzt.`; return { zustand: 'da' }; } catch (e) { z.m = e.message; return { zustand: e instanceof Nein ? 'nicht' : 'unklar', grund: e.message }; } finally { z.arbeit = ''; zeichne(); lade(); }
+  }
   function rabatt() {
     const teile = kopfzeile('Rabattcodes', 'start'), f = neu('form', null, 'kasten'), c = eingabe('text', '', { maxLength: 20, placeholder: 'NEU10' }), p = eingabe('number', 10, { min: 1, max: 90 }), b = eingabe('date', tag(Date.now() + 14 * 864e5)), m = neu('p', '', 'rot'), ja = neu('button', 'Code anlegen', 'haupt'); f.noValidate = true; ja.disabled = !!gesperrt(); m.setAttribute('role', 'status');
     f.append(neu('h3', 'Neuer Code'), reihe(feld('Code', c), feld('Rabatt in Prozent', p), feld('Gültig bis', b)), neu('p', 'Gilt ab sofort für alle Produkte, einmal pro Kunde, auch zusammen mit Gratisversand.', 'leise'), m, reihe(ja));
     f.onsubmit = async e => {
       e.preventDefault(); const r = { code: c.value.trim().toUpperCase(), prozent: Number(p.value), bis: b.value }, x = pruefeRabatt(r, tag(new Date())); if (x.length) { m.textContent = x.join(' '); return; } const u = rabattVerlust(z.p, r.prozent); if (u && !await ctx.frage({ titel: `${r.prozent} % Rabatt?`, text: `Damit verkaufst du ${zahl(u)} unter dem Einkaufspreis.`, ja: 'Trotzdem anlegen' })) return;
-      if (gesperrt()) return; z.arbeit = 'Code wird angelegt …'; z.ergebnis = null; zeichne(); try { await laden.rabatt({ ...r, bis: zuerich(r.bis, '23:59') }); z.m = `Code ${r.code} gilt jetzt.`; } catch (e2) { z.m = e2.message; } finally { z.arbeit = ''; zeichne(); lade(); }
+      legeAn(r);
     }; teile.push(f);
     const ul = neu('ul', null, 'zahlen'); for (const { id, discount: d } of z.rabatte) { const li = neu('li'); li.append(neu('strong', d.codes?.nodes?.[0]?.code || d.title), neu('span', `${{ ACTIVE: 'Gilt', EXPIRED: 'Abgelaufen', SCHEDULED: 'Geplant' }[d.status] || d.status}${d.endsAt ? `, bis ${tag(new Date(d.endsAt)).split('-').reverse().join('.')}` : ''}`, 'leise')); if (d.status === 'ACTIVE') li.append(reihe(knopf('Beenden', async () => { if (gesperrt()) return; z.arbeit = 'Wird beendet …'; zeichne(); try { await laden.rabattAus(id); z.m = 'Code beendet.'; } catch (e) { z.m = e.message; } finally { z.arbeit = ''; zeichne(); lade(); } }, { warum: gesperrt() }))); ul.append(li); }
     teile.push(z.rabatte.length ? ul : neu('p', 'Noch kein Code.', 'leise')); return teile;
@@ -158,10 +163,10 @@ export function erstelleShop(wurzel, ctx) {
   const laeuft = () => ctx.shopauftraege().find(a => !a.fertig && Date.now() - Date.parse(a.zeit) < 45 * 6e4);
   const auftragWarum = () => !ctx.db() || !ctx.mcp() ? 'Hier nicht verfügbar' : !ctx.aufgabe() ? 'Die Aufgabe «Northloom Shop-Auftrag» fehlt noch.' : (ctx.aufgabe().mcp_connections && !ctx.aufgabe().mcp_connections.some(c => /shopify/i.test(c.name))) ? 'Der Aufgabe «Northloom Shop-Auftrag» fehlen noch die Verbindungen Shopify und Firecrawl. Trage sie in ihren Einstellungen ein.' : laeuft() ? 'Ein Auftrag läuft noch.' : '';
   async function auftrag(art, text) {
-    if (auftragWarum() || !text) return; const nr = laden.neueNr(), d = ctx.db().doc(`shopauftraege/${nr}`), e = { art, text: text.slice(0, 1500), zeit: new Date().toISOString(), zustand: 'gesendet' };
-    try { await d.set(e); } catch { z.m = 'Nicht gesendet: Der Auftrag liess sich nicht speichern.'; return zeichne(); }
+    if (auftragWarum() || !text) return { zustand: 'nicht', grund: auftragWarum() }; let aus = { zustand: 'da' }; const nr = laden.neueNr(), d = ctx.db().doc(`shopauftraege/${nr}`), e = { art, text: text.slice(0, 1500), zeit: new Date().toISOString(), zustand: 'gesendet' };
+    try { await d.set(e); } catch { z.m = 'Nicht gesendet: Der Auftrag liess sich nicht speichern.'; zeichne(); return { zustand: 'nicht', grund: z.m }; }
     try { await ctx.mcp().callTool('Claude Code Remote', 'fire_trigger', { trigger_id: ctx.aufgabe().id, text: `SHOP ${nr}\n${JSON.stringify({ art, text: e.text })}` }, { cache: false }); z.m = 'Auftrag läuft. Das Ergebnis erscheint hier.'; z.auftrag = ''; }
-    catch (x) { const klar = ctx.sicherNichts(x); d.set({ ...e, ...(klar && { fertig: e.zeit, ok: false }), antwort: klar ? 'Nicht gestartet.' : 'Unklar, ob gestartet wurde.' }).catch(() => {}); z.m = klar ? `Nicht gestartet. ${ctx.fehlertext(x)}` : 'Unklar, ob gestartet wurde. Bitte nicht nochmals senden, zuerst abwarten.'; } zeichne();
+    catch (x) { const klar = ctx.sicherNichts(x); d.set({ ...e, ...(klar && { fertig: e.zeit, ok: false }), antwort: klar ? 'Nicht gestartet.' : 'Unklar, ob gestartet wurde.' }).catch(() => {}); z.m = klar ? `Nicht gestartet. ${ctx.fehlertext(x)}` : 'Unklar, ob gestartet wurde. Bitte nicht nochmals senden, zuerst abwarten.'; aus = { zustand: klar ? 'nicht' : 'unklar', grund: z.m }; } zeichne(); return aus;
   }
   function auftragsblatt() {
     const teile = kopfzeile('Auftrag geben', 'start'), f = neu('form', null, 'kasten'), t = eingabe('textarea', z.auftrag ?? '', { rows: 5, maxLength: 1500, placeholder: 'z. B. Schreibe die Versandseite neu und erkläre die Lieferzeit einfacher.' }), w = auftragWarum(), ja = neu('button', 'Auftrag starten', 'haupt'); t.oninput = () => { z.auftrag = t.value; }; ja.disabled = !!w; f.onsubmit = e => { e.preventDefault(); auftrag('frei', t.value.trim()); };
@@ -172,5 +177,17 @@ export function erstelleShop(wurzel, ctx) {
     if (!z.p) { wurzel.replaceChildren(neu('h2', 'Dein Shop'), ...meldungen(), ...(!ctx.mcp() ? [neu('p', 'Hier nicht verfügbar.', 'leise')] : [])); if (ctx.mcp() && !z.laedt && !z.fehler) queueMicrotask(lade); return; }
     const t = { start, liste, plan, produkt: einProdukt, neu: neue, rabatt, auftrag: auftragsblatt }[z.sicht](); wurzel.replaceChildren(t[0], ...meldungen(), ...t.slice(1));
   }
-  return { zeige: zeichne, ruhig: () => !z.arbeit && ['start', 'neu', 'auftrag'].includes(z.sicht) && !wurzel.contains(document.activeElement?.closest?.('input,textarea')) };
+  const texte = new Map(), id = nr => `gid://shopify/Product/${nr}`;
+  /** Für den Chat: Stand, frisches Nachlesen vor der Karte und vor dem Ausführen, dann derselbe Weg wie im Formular. */
+  const chat = {
+    hole: async () => { if (!z.stand) await lade(); }, daten: () => (z.stand ? { produkte: z.p, bestellungen: offene().length } : { produkte: null }), texte,
+    async liesText(nr) { const p = z.p?.find(x => x.id === id(nr)); if (!p) return null; const d = await laden.produkt(p.id), t = zuText(d.descriptionHtml), r = { titel: d.title, text: t.text, fremd: t.fremd }; texte.set(p.id, r); return r; },
+    async frisch(name, nr) { const p = z.p?.find(x => x.id === id(nr)); if (!p) return; if (name === 'preis_aendern') p.varianten = await laden.frisch(p.id); if (name === 'text_aendern') await chat.liesText(nr); },
+    warum: name => (name === 'auftrag_geben' ? auftragWarum() : gesperrt()),
+    async tue(t) {
+      if (t.rabatt) return legeAn(t.rabatt); if (t.auftrag) return auftrag(t.auftrag.art, t.auftrag.text); if (gesperrt()) return { zustand: 'nicht', grund: gesperrt() };
+      const r = t.preis ? await preise('Preis geändert', t.preis, [t.id]) : await produkte('Text geändert', { ...(t.text.titel && { title: t.text.titel }), ...(t.text.text && { descriptionHtml: zuHtml(t.text.text) }) }, [t.id]); texte.delete(t.id); zeichne(); lade(); return r?.[0] || { zustand: 'nicht', grund: 'Nichts geändert.' };
+    },
+  };
+  return { chat, zeige: zeichne, ruhig: () => !z.arbeit && ['start', 'neu', 'auftrag'].includes(z.sicht) && !wurzel.contains(document.activeElement?.closest?.('input,textarea')) };
 }

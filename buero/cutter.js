@@ -97,5 +97,5 @@ export function erstelleCutter(wurzel, ctx) {
     }
     teile.push(ctx.stopp('schnitt'), ...ctx.stand()); wurzel.replaceChildren(...teile); if (el) { male(); zeit(); document.fonts?.ready.then(male); wurzel.querySelector('.streifen [aria-pressed=true]')?.scrollIntoView({ block: 'nearest', inline: 'center' }); }
   }
-  return { zeige: zeichne, halte, ruhig: () => !z.spielt && !(document.activeElement?.matches('input,textarea,select') && wurzel.contains(document.activeElement)) };
+  return { async vorbereiten(t) { if (z.folge !== t.folge || !z.d) await oeffne(t.folge); const i = z.l?.clips.findIndex(c => c.szene === t.szene) ?? -1; if (i < 0) return; const c = S.zeiten(z.l).clips[i]; halte(); z.i = i; z.t = c.start + (c.weiter ? 0 : 1.6); zeichne(); }, zeige: zeichne, halte, ruhig: () => !z.spielt && !(document.activeElement?.matches('input,textarea,select') && wurzel.contains(document.activeElement)) };
 }

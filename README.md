@@ -35,3 +35,4 @@ Private Claude-Seite: zeigt die Agenten in einer Villa mit eigenen Zimmern, den 
 Publisher ändert Termin und Texte auf YouTube erst nach Klick. Planer schickt Aufträge, `nl.py plan` prüft sie und schreibt `plan_year1.json` und `longform/einstellungen.json` (Freigabe auto/warten, Uhrzeit, Vorproduktion).
 Buchhalter zeigt Kosten und Reichweite (`nl.py` stoppt über 9'000 Credits pro Folge oder unter 10'000 Reserve), Prüfer die Checkliste (`nl.py bericht`), das Archiv im Salon jede Folge mit Ablauf.
 Shop-Betreuer, Community, Analyst und Shorts-Macher arbeiten auf Klick: Shop führen (mit Rückgängig), Kommentare beantworten, Zahlen lesen, Shorts aus fertigen Folgen (`nl.py short`, 0 Credits) hochladen.
+Chat mit jedem Agenten und im Chefzimmer (`buero/chat.js`, Regeln `buero/chatregeln.js`): Claude schlägt vor, der Code prüft und zeigt eine Karte, ausgeführt wird nur nach Klick. Abends rechnet `nl.py abend` (`northloom/abend.py`) höchstens eine Push-Nachricht.

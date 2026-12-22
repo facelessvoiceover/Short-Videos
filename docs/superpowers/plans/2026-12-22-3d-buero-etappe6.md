@@ -1,6 +1,6 @@
 # 3D-Büro Etappe 6 (Agenten schreiben, Push): Umsetzungsplan
 
-Status: wartet auf Freigabe (22.12.2026). Umsetzung direkt in der Sitzung (superpowers:executing-plans).
+Status: gebaut am 22.12.2026. Offen: Zusammenführen und Aufgabe «Northloom Abendmeldung» anlegen (frühestens 23.12. 17:00). Umsetzung direkt in der Sitzung (superpowers:executing-plans).
 
 **Ziel:** Mit jedem Agenten schreiben und Aktionen per Satz vorbereiten. Abends eine Push-Nachricht, wenn etwas offen ist.
 **Konzept:** `docs/superpowers/specs/2026-12-22-3d-buero-ausbau-design.md`
@@ -54,18 +54,18 @@ Status: wartet auf Freigabe (22.12.2026). Umsetzung direkt in der Sitzung (super
 - Gemerkt wird in `meldungen/stand`, damit nichts doppelt kommt. Fällt eine Quelle aus, steht das im Text statt einer Null.
 
 ## Teil A: Chat (geht sofort)
-- [ ] 1. `buero/chatregeln.js`: erlaubte Aktionen, Prüfung, Karte alt/neu, Zuständigkeit. Tests zuerst, auch mit Fallen: erfundene Folge, Preis unter Einkauf, Anweisung in einem Kommentar.
-- [ ] 2. `buero/wissen.js`: Stand pro Agent als kurzer Text, ohne Kundendaten. Tests.
-- [ ] 3. `buero/chat.js`: Verlauf, laufende Antwort, Abbrechen, Karte, Fehler ohne Textverlust, ab 360 px, hell und dunkel.
-- [ ] 4. An alle elf Agenten anschliessen, Chef-Chat mit Weiterleitung. Der Agent im 3D-Bild wendet sich beim Antworten zu dir.
+- [x] 1. `buero/chatregeln.js`: erlaubte Aktionen, Prüfung, Karte alt/neu, Zuständigkeit. Tests zuerst, auch mit Fallen: erfundene Folge, Preis unter Einkauf, Anweisung in einem Kommentar.
+- [x] 2. `buero/wissen.js`: Stand pro Agent als kurzer Text, ohne Kundendaten. Tests.
+- [x] 3. `buero/chat.js`: Verlauf, laufende Antwort, Abbrechen, Karte, Fehler ohne Textverlust, ab 360 px, hell und dunkel.
+- [x] 4. An alle elf Agenten anschliessen, Chef-Chat mit Weiterleitung. Der Agent im 3D-Bild wendet sich beim Antworten zu dir.
 
 ## Teil B: Abendmeldung (Code sofort, Aufgabe erst nach Folge 5)
-- [ ] 5. `nl.py abend` mit Tests: nichts Neues, Bestellung, Wiederholung nach 3 Tagen, Sonntag, fehlende Quelle, unter 200 Zeichen am Werktag.
-- [ ] 6. Prompt in `TASKS.md` 3d. Aufgabe anlegen, sobald der Branch auf main ist (frühestens 23.12. 17:00).
+- [x] 5. `nl.py abend` mit Tests: nichts Neues, Bestellung, Wiederholung nach 3 Tagen, Sonntag, fehlende Quelle, unter 200 Zeichen am Werktag.
+- [ ] 6. Prompt in `TASKS.md` 3d (steht). Aufgabe anlegen, sobald der Branch auf main ist (frühestens 23.12. 17:00).
 
 ## Teil C: Abschluss
-- [ ] 7. Browser-Tests: kein Schreibzugriff ohne Klick, Doppelklick führt einmal aus, veraltete Karte verfällt, Claude nicht erreichbar.
-- [ ] 8. Alle bisherigen Tests, Dokumente, Backup, Seite aktualisieren. Zusammenführen nie zwischen 09:45 und 16:00.
+- [x] 7. Browser-Tests: kein Schreibzugriff ohne Klick, Doppelklick führt einmal aus, veraltete Karte verfällt, Claude nicht erreichbar.
+- [x] 8. Alle bisherigen Tests, Dokumente, Backup, Seite aktualisieren. Zusammenführen nie zwischen 09:45 und 16:00.
 
 ## Kosten
 0 ElevenLabs-Credits, 0 Franken. Claude-Limit: eine kurze Anfrage pro Chat-Nachricht, ein kurzer Lauf pro Abend.

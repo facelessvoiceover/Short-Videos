@@ -16,7 +16,8 @@ export async function windsor(ctx, x) {
 /** ctx: gemeinsam plus analyse() | null, setzeAnalyse(w) */
 export function erstelleAnalyst(wurzel, ctx) {
   const z = { laedt: false, m: '', folge: '', kurven: {} };
-  async function lade() {
+  let lauf = null; const lade = () => (lauf ||= ladeJetzt().finally(() => { lauf = null; }));   // wer mitten im Laden fragt, wartet auf dasselbe Ergebnis
+  async function ladeJetzt() {
     if (z.laedt || !ctx.mcp()) return; z.laedt = true; z.m = ''; zeichne();
     try {
       const [v, t, q] = [await windsor(ctx, { fields: ['video', 'video_title', 'video_description', 'views', 'average_view_percentage'] }), await windsor(ctx, { fields: ['video', 'date', 'views'] }), await windsor(ctx, { fields: ['traffic_source', 'traffic_source_detail', 'views'] })];
@@ -56,5 +57,5 @@ export function erstelleAnalyst(wurzel, ctx) {
     }
     if (z.m) { const m = neu('p', z.m, 'rot'); m.setAttribute('role', 'status'); t.push(m, reihe(knopf('Nochmals laden', lade))); } else if (z.laedt) t.push(neu('p', 'Wird geladen …', 'leise')); else if (alt && ctx.mcp()) queueMicrotask(lade); else if (!a) t.push(neu('p', 'Hier nicht verfügbar.', 'leise')); wurzel.replaceChildren(...t);
   }
-  return { zeige: zeichne };
+  return { hole: async () => { if (!ctx.analyse()) await lade(); }, zeige: zeichne };
 }

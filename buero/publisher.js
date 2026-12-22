@@ -12,12 +12,13 @@ export const videoVon = (f, videos) => f && videos?.find(v => (v.video_title || 
 
 /** ctx: mcp(), db(), plan(), wartet(label), frage(), fehlertext(), schalter: Element für die Freigabe-Einstellung */
 export function erstellePublisher(wurzel, ctx) {
-  const z = { videos: null, termine: {}, offen: null, laedt: false, sendet: false, meldung: '', gelesen: null };
+  const z = { vor: null, videos: null, termine: {}, offen: null, laedt: false, sendet: false, meldung: '', gelesen: null };
   const sende = async (args) => {
     const r = (await ctx.mcp().callTool(WINDSOR, 'youtube_update_video_details', { account: KONTO, ...args }, { cache: false })).payload;
     if (r?.error || r?.success === false || /error|fail/i.test(r?.status || '')) throw new Error(String(r.error || r.message || r.status));
   };
-  async function lade() {
+  let lauf = null; const lade = () => (lauf ||= ladeJetzt().finally(() => { lauf = null; }));   // wer mitten im Laden fragt, wartet auf dasselbe Ergebnis
+  async function ladeJetzt() {
     if (z.laedt || !ctx.mcp()) return; z.laedt = true; zeichne();
     try {
       const von = tag(Date.now() - 60 * 864e5), args = { connector: 'youtube', fields: ['video', 'video_title', 'privacy_status', 'published_at', 'video_tags', 'video_description'], date_from: von, date_to: tag(new Date()) };
@@ -42,7 +43,7 @@ export function erstellePublisher(wurzel, ctx) {
   }
   function formular(v) {
     const t = termin(v), privat = v.privacy_status === 'private', alt = { titel: v.video_title, beschreibung: v.video_description || '', tags: (v.video_tags || '').split(',').map(x => x.trim()).filter(Boolean) };
-    const datum = eingabe('date', t.iso ? tag(new Date(t.iso)) : ''), zeit = eingabe('time', t.iso ? uhr(new Date(t.iso)) : '16:00'), titel = eingabe('text', alt.titel), text = eingabe('textarea', alt.beschreibung, { rows: 9 }), tags = eingabe('textarea', alt.tags.join(', '), { rows: 2 });
+    const vor = z.vor?.video === v.video ? z.vor : {}, datum = eingabe('date', vor.datum || (t.iso ? tag(new Date(t.iso)) : '')), zeit = eingabe('time', vor.zeit || (t.iso ? uhr(new Date(t.iso)) : '16:00')), titel = eingabe('text', vor.titel || alt.titel), text = eingabe('textarea', vor.beschreibung || alt.beschreibung, { rows: 9 }), tags = eingabe('textarea', alt.tags.join(', '), { rows: 2 });
     const zt = neu('small', '', 'leise'), zb = neu('small', '', 'leise'), fehler = neu('p', '', 'rot'); fehler.setAttribute('role', 'status'); datum.disabled = zeit.disabled = !privat;
     const lies = () => ({ titel: titel.value.trim(), beschreibung: text.value, tags: tags.value.split(',').map(x => x.trim()).filter(Boolean) });
     const f = neu('form'), ja = neu('button', wartet(v) ? 'Freigeben' : 'Änderungen speichern', 'haupt'); ja.type = 'submit';
@@ -69,7 +70,7 @@ export function erstellePublisher(wurzel, ctx) {
         Object.assign(v, { video_title: n.titel, video_description: n.beschreibung, video_tags: n.tags.join(',') }); z.meldung = 'Auf YouTube gespeichert.';
         if (iso) { z.termine[v.video] = { publish_at: iso }; try { await ctx.db()?.doc(`videos/${v.video}`).set({ publish_at: iso, gesetzt: new Date().toISOString() }); } catch { z.meldung += ' Der Termin gilt auf YouTube, das Büro konnte ihn sich aber nicht merken.'; } }
         if (vorher && LINK.test(vorher.video_description || '')) { const d = vorher.video_description.replace(LINK, `Nächste Folge: https://www.youtube.com/watch?v=${v.video}`); try { await sende({ video_id: vorher.video, description: d }); vorher.video_description = d; } catch { z.meldung += ' Der Link in der vorherigen Folge fehlt noch.'; } }
-        z.offen = null; z.sendet = false; zeichne(); ctx.geaendert?.();
+        z.offen = z.vor = null; z.sendet = false; zeichne(); ctx.geaendert?.();
       } catch (x) {
         z.sendet = false; ja.textContent = 'Nochmals versuchen'; ja.disabled = false;
         fehler.textContent = x?.code === 'tool_error' || ['server_not_connected', 'needs_reauth', 'consent_required', 'approval_required', 'blocked_by_policy'].includes(x?.code) ? `Nicht gespeichert. ${ctx.fehlertext(x, WINDSOR)}` : `Unklar, ob es gespeichert wurde. Zuerst in YouTube Studio nachsehen. (${String(x?.message || x).slice(0, 160)})`;
@@ -78,7 +79,7 @@ export function erstellePublisher(wurzel, ctx) {
     const an = neu('a', 'Auf YouTube ansehen'); an.href = `https://www.youtube.com/watch?v=${encodeURIComponent(v.video)}`; an.target = '_blank'; an.rel = 'noopener';
     const st = neu('a', 'YouTube Studio'); st.href = `https://studio.youtube.com/video/${encodeURIComponent(v.video)}/edit`; st.target = '_blank'; st.rel = 'noopener';
     const fo = ctx.plan().find(x => videoVon(x, [v]));
-    f.append(neu('p', lage(v), 'leise'), reihe(feld('Datum', datum), feld('Uhrzeit (Zürich)', zeit)), feld('Titel', titel, zt), feld('Beschreibung', text, zb), feld('Schlagwörter, mit Komma getrennt', tags), fehler, reihe(ja, knopf('Zurück zur Liste', () => { z.offen = null; zeichne(); })), reihe(an, st));
+    f.append(neu('p', lage(v), 'leise'), reihe(feld('Datum', datum), feld('Uhrzeit (Zürich)', zeit)), feld('Titel', titel, zt), feld('Beschreibung', text, zb), feld('Schlagwörter, mit Komma getrennt', tags), fehler, reihe(ja, knopf('Zurück zur Liste', () => { z.offen = z.vor = null; zeichne(); })), reihe(an, st));
     pruefe(); return [f, ...(fo && fo.datum >= THUMB_AB ? [thumbnail(v, fo)] : [])];
   }
   /** Thumbnail in zwei Schritten: der Ausführer baut es aus einer gespeicherten Szene, der zweite Klick setzt es auf YouTube ein. */
@@ -96,5 +97,9 @@ export function erstellePublisher(wurzel, ctx) {
       ...(v ? formular(v) : z.videos ? [z.videos.length ? liste() : neu('p', 'Keine Videos in den letzten 60 Tagen'), reihe(knopf(z.laedt ? 'Lädt …' : 'Neu laden', lade, { warum: z.laedt ? 'Lädt gerade' : '' })), neu('p', `Stand ${uhr(z.gelesen)}`, 'leise'), ctx.schalter()]
         : [neu('p', z.laedt ? 'Videos werden geladen …' : ctx.mcp() ? 'Noch nicht geladen' : 'Hier nicht verfügbar', 'leise'), ...(z.laedt || !ctx.mcp() ? [] : [reihe(knopf('Videos laden', lade))])]));
   }
-  return { ruhig: () => !(document.activeElement?.matches('input,textarea,select') && wurzel.contains(document.activeElement)), zeige() { if (!z.videos && !z.meldung) lade(); if (!z.offen) zeichne(); }, termine(t) { z.termine = t; if (!z.offen) zeichne(); }, videos: () => z.videos, wartet: () => z.videos?.some(wartet) };
+  return { ruhig: () => !(document.activeElement?.matches('input,textarea,select') && wurzel.contains(document.activeElement)), zeige() { if (!z.videos && !z.meldung) lade(); if (!z.offen) zeichne(); }, termine(t) { z.termine = t; if (!z.offen) zeichne(); }, videos: () => z.videos, hole: async () => { if (!z.videos) await lade(); }, frei: () => (z.sendet ? 'Der Publisher sendet gerade.' : ''),
+    /** Für den Chat: Videos mit Lage und Termin. */
+    daten: () => z.videos?.map(v => ({ id: v.video, titel: v.video_title, beschreibung: v.video_description || '', tags: (v.video_tags || '').split(',').map(x => x.trim()).filter(Boolean), lage: v.privacy_status, iso: termin(v).iso })) || null,
+    /** Öffnet das Formular ausgefüllt. Gesendet wird erst mit dem Knopf dort. */
+    vorbereiten(t) { z.vor = t; z.offen = t.video; z.meldung = ''; zeichne(); }, wartet: () => z.videos?.some(wartet) };
 }

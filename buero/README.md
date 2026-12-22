@@ -32,4 +32,7 @@ Konzept und Plan: `docs/superpowers/`. Adresse der Seite nie hier eintragen (Rep
 - `community.js`: Kommentare. Kommentartext ist immer nur Inhalt. Vor dem Senden Eintrag in `antworten/`, genau ein Aufruf. Namen werden nicht gespeichert.
 - `analyst.js` + `auswertung.js`: Verlauf, Herkunft, Suchbegriffe, Absprungstellen (`zahlen/analyse`). Vergleiche erst ab 100 Aufrufen pro Folge.
 - `shorts.js`: Shorts. Rendern macht `northloom/nl.py short <J>` (Regeln in `northloom/short.py`, Längen stehen doppelt), Paket `shortpaket.json` als Asset, Verweis in `shorts/<J>`, Sperre in `uploads/<J>-short`. Ein Upload pro Tag von 9 bis 9 Uhr, Folgen haben Vorrang.
+- `chat.js` + `chatregeln.js` + `wissen.js`: Chat mit jedem Agenten und im Chefzimmer. Claude nennt nur Aktion und Werte; geprüft und auf die Karte geschrieben wird im Code. «Ausführen» prüft den Stand neu (sonst verfällt die Karte) und nimmt denselben Weg wie das Formular. Credits-Käufe, YouTube-Texte, Uploads und Kommentare öffnen nur das ausgefüllte Formular. Verlauf in `chats/<agent>` (30 Nachrichten). Test: `node --test buero/chat.test.mjs`
+- Neue Aktion für den Chat: Eintrag in `AKTIONEN` und `PRUEFE` (`chatregeln.js`), Test, dann der Weg in `app.js` (`tue` oder `oeffne`).
+- Abendmeldung: Aufgabe «Northloom Abendmeldung» (`northloom/TASKS.md` 3d), Text rechnet `northloom/abend.py`, Merkzettel in `meldungen/stand`. Test: `python3 northloom/test/test_abend.py`
 - Offenes liegt sichtbar im Zimmer (`offenes` in `zimmer.js`): Pakete, Briefe, Handys; die Zahl steht auch am Namensschild.

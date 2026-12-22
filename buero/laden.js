@@ -77,5 +77,5 @@ export function erstelleLaden(ctx) {
     try { return await schreib('rabatt', { d: { title: code, code, startsAt: new Date().toISOString(), endsAt: bis, context: { all: 'ALL' }, appliesOncePerCustomer: true, combinesWith: { shippingDiscounts: true }, customerGets: { value: { percentage: prozent / 100 }, items: { all: true } } } }); }
     catch (e) { if (e instanceof Nein) throw e; const da = await lies('code', { code }).then(r => r.codeDiscountNodeByCode, () => null); if (da) return da; throw new Error('Unklar, ob der Code angelegt ist. Zuerst neu laden.'); }
   }
-  return { produkte, varianten, produkt, rest: () => lies('rest'), setzeVarianten, setzeProdukt, viele, nimmZurueck, rabatt, rabattAus: id => schreib('rabattAus', { id }), neueNr };
+  return { produkte, varianten, frisch, produkt, rest: () => lies('rest'), setzeVarianten, setzeProdukt, viele, nimmZurueck, rabatt, rabattAus: id => schreib('rabattAus', { id }), neueNr };
 }

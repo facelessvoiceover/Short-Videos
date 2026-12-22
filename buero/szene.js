@@ -114,12 +114,14 @@ export function erstelleSzene(canvas, { beiWahl, beiWisch, ruhig = false, datum 
     while (f.weg.length && rest > 0) { const z = ORT[f.weg[0]], l = d.set(...z).sub(g.position).length(); if (l <= rest) { g.position.set(...z); f.letzter = f.weg.shift(); f.naechster = f.weg[0] || null; rest -= l; f.schritt += l; } else { g.position.addScaledVector(d, rest / l); f.schritt += rest; dreh(g, Math.atan2(d.x, d.z), 1 - Math.exp(-9 * dt)); rest = 0; } }
     return true;
   }
+  /** Wer dir im Chat antwortet, dreht den Kopf zu dir. */
+  const zuDir = f => { if (!f.redet) return undefined; const w = Math.atan2(kamera.position.x - f.g.position.x, kamera.position.z - f.g.position.z) - f.g.rotation.y; return T.MathUtils.clamp(Math.atan2(Math.sin(w), Math.cos(w)), -1.1, 1.1); };
   function bewege(f, id, dt, t) {
     const g = f.g, geht = laufe(f, f.art === 'bringt' ? TEMPO * 1.15 : TEMPO, dt), r = RAUM[id], weich = ruhig ? 1 : 1 - Math.exp(-6 * dt);
     if (geht) { pose(f, { geht: 1, art: f.art === 'bringt' ? 'bringt' : 'geht' }, t, dt, ruhig); return; }
     if (f.art === 'bringt') { const nach = f.ziel.slice(2), rz = RAUM[nach]; dreh(g, rz.d + Math.PI, weich); pose(f, { art: 'bringt' }, t, dt, ruhig); f.gibt = (f.gibt || 0) + dt; if (f.gibt > 0.7) { f.gibt = 0; f.g.updateMatrixWorld(true); flug = { von: f.rumpf.localToWorld(new T.Vector3(0, 0.2, 0.36)), nach: mappenort(nach), t: 0 }; mappe.position.copy(flug.von); leben.abgegeben(); wenden(); } return; }
-    const platz = f.platz; if (platz) { dreh(g, platz.b, weich); pose(f, { art: platz.art, allein: platz.art === 'reden' && !f.freund, sitzt: platz.sitzt, blick: f.freund && platz.sitzt ? (platz.p[0] + platz.p[2] * 1.3 < ORT[`p:${f.freund}`][0] + ORT[`p:${f.freund}`][2] * 1.3 ? 0.6 : -0.6) * (Math.abs(Math.sin(platz.b)) > 0.7 ? -1 : 1) : undefined }, t, dt, ruhig); return; }
-    dreh(g, r.d + r.a[2], weich); const winkt = f.gruss > 0 && f.art !== 'arbeit'; if (f.gruss > 0) f.gruss -= dt; pose(f, { art: f.art, sitzt: r.a[3] && f.art !== 'ruft', winkt }, t, dt, ruhig);
+    const platz = f.platz; if (platz) { dreh(g, platz.b, weich); pose(f, { art: platz.art, allein: platz.art === 'reden' && !f.freund, sitzt: platz.sitzt, blick: f.redet ? zuDir(f) : f.freund && platz.sitzt ? (platz.p[0] + platz.p[2] * 1.3 < ORT[`p:${f.freund}`][0] + ORT[`p:${f.freund}`][2] * 1.3 ? 0.6 : -0.6) * (Math.abs(Math.sin(platz.b)) > 0.7 ? -1 : 1) : undefined }, t, dt, ruhig); return; }
+    dreh(g, r.d + r.a[2], weich); const winkt = f.gruss > 0 && f.art !== 'arbeit'; if (f.gruss > 0) f.gruss -= dt; pose(f, { art: f.art, sitzt: r.a[3] && f.art !== 'ruft', winkt, blick: zuDir(f) }, t, dt, ruhig);
   }
 
   // ---- Mauern im Weg ausblenden, beim Blick in ein unteres Zimmer das ganze Obergeschoss
@@ -162,7 +164,7 @@ export function erstelleSzene(canvas, { beiWahl, beiWisch, ruhig = false, datum 
   groesse();
   return {
     setze(s) { const neu = !stand; stand = s; if (neu) denke(true); wenden(); const f = s.rollen.upload?.zustand === 'fertig' ? s.lauf : null; if (f && letzteFolge === '' && !ruhig) garten.laeute(); letzteFolge = f || ''; },
-    waehle, zurueck: () => fahre(ueberblick()), tageslicht, schilder: cb => { schilderRuf = cb; dreckig = true; }, zahlen: () => renderer.info.render, offenes: n => { innen.offenes(n); dreckig = true; }, bilder: l => { innen.bilder(l); dreckig = true; }, archiv: l => { innen.archiv(l); dreckig = true; }, naechsteFolge: t => { naechste = t; if (haus.uhr(datum(), naechste)) dreckig = true; },
+    waehle, redet: id => { for (const k of AGENTEN) figuren[k].redet = k === id; dreckig = true; }, zurueck: () => fahre(ueberblick()), tageslicht, schilder: cb => { schilderRuf = cb; dreckig = true; }, zahlen: () => renderer.info.render, offenes: n => { innen.offenes(n); dreckig = true; }, bilder: l => { innen.bilder(l); dreckig = true; }, archiv: l => { innen.archiv(l); dreckig = true; }, naechsteFolge: t => { naechste = t; if (haus.uhr(datum(), naechste)) dreckig = true; },
     pruefe: { figuren, kamera, haus, steuer, guete: () => guete, denke, katze },
   };
 }

@@ -19,7 +19,8 @@ export const sortiere = (l, stand) => [...l].sort((a, b) => (!!stand[a.comment_i
 /** ctx: gemeinsam plus antworten() {id: {zustand}}, sample() */
 export function erstelleCommunity(wurzel, ctx) {
   const z = { l: null, zeit: 0, laedt: false, m: '', offen: '', text: {}, sperre: new Set(), ki: '' };
-  async function lade() {
+  let lauf = null; const lade = () => (lauf ||= ladeJetzt().finally(() => { lauf = null; }));   // wer mitten im Laden fragt, wartet auf dasselbe Ergebnis
+  async function ladeJetzt() {
     if (z.laedt || !ctx.mcp()) return; z.laedt = true; z.m = ''; zeichne();
     try { const [l, v] = [await windsor(ctx, { fields: ['comment_id', 'comment_video_id', 'comment_published_at', 'comment_text', 'comment_author', 'comment_reply_count', 'comment_like_count'] }), await windsor(ctx, { fields: ['video', 'video_title', 'views'] })]; const da = new Set(); z.l = l.filter(c => c.comment_id && !da.has(c.comment_id) && da.add(c.comment_id)); z.videos = v; z.zeit = Date.now(); }
     catch (e) { z.m = ctx.fehlertext(e, WINDSOR); } finally { z.laedt = false; zeichne(); }
@@ -51,5 +52,6 @@ export function erstelleCommunity(wurzel, ctx) {
     if (z.l) { const n = z.l.filter(c => !st[c.comment_id]).length; queueMicrotask(() => ctx.setzeOffen(n)); const ul = neu('ul', null, 'kommentare'); t.push(neu('p', z.l.length ? `${n} offen, ${z.l.length} insgesamt` : 'Noch keine Kommentare. Neue erscheinen hier.')); for (const c of sortiere(z.l, st).slice(0, 60)) ul.append(karte(c)); t.push(ul, neu('p', `Gelesen ${uhr(new Date(z.zeit))}. Du siehst nur veröffentlichte Kommentare.`, 'leise')); }
     if (z.laedt) t.push(neu('p', 'Wird geladen …', 'leise')); else if (!ctx.mcp()) t.push(neu('p', 'Hier nicht verfügbar.', 'leise')); else if (z.l || z.m) { t.push(reihe(knopf('Neu laden', lade))); if (z.l && Date.now() - z.zeit > STUNDE && !z.offen && !z.m) queueMicrotask(lade); } else queueMicrotask(lade); wurzel.replaceChildren(...t);
   }
-  return { zeige: zeichne, ruhig: () => !z.offen };
+  return { zeige: zeichne, ruhig: () => !z.offen, hole: async () => { if (!z.l) await lade(); }, daten: () => z.l?.filter(c => !ctx.antworten()[c.comment_id] && !z.sperre.has(c.comment_id)).map(c => ({ id: c.comment_id, video: titel(c), text: String(c.comment_text || '') })) || null,
+    vorbereiten(t) { z.offen = t.kommentar; z.text[t.kommentar] = t.text; z.m = ''; zeichne(); } };
 }
