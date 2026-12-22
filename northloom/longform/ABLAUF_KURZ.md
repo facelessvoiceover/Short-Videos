@@ -3,7 +3,7 @@
 `nl` = `python3 northloom/nl.py`, `J` = Kennung aus Schritt 1 (z. B. J1F05), Dateien in `northloom/longform/J/`. Bei «FEHLER» nichts umgehen.
 Nur bei einem Problem in `YOUTUBE_AUTOMATION.md` nachschlagen (mit grep, nicht ganz lesen).
 
-1. `nl heute` → «KEINE FOLGE»: still beenden. `plan_verlaengern:true`: am Schluss melden.
+1. `nl heute` → «KEINE FOLGE»: still beenden. `plan_verlaengern:true`: am Schluss melden. Folge fällig: zuerst `pip install --break-system-packages opencv-python-headless scikit-image pillow numpy`.
 2. `account_get_usage` → Rest = character_limit − character_count. Unter `mindest_credits`: Push an den Besitzer, Ende.
 3. `nl vers "<stelle>"` → `new_scenes.json` und `meta.json` schreiben (Regeln unten).
 4. `nl skript J --rest <Rest>` bis `ok:true` (gratis; prüft auch, ob der Container rendern kann, und nennt sonst den pip-Befehl). Warnungen beheben, wo sie stimmen.
