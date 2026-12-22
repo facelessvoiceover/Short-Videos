@@ -14,12 +14,12 @@ export function erstelleCutter(wurzel, ctx) {
     try {
       const d = await ctx.pakete.hole(folge); if (z.folge !== folge) return; if (!Object.keys(d.szenen).length) throw new Error('Diese Folge hat noch keine Bilder und keinen Ton.');
       const e = await ctx.db()?.doc(`entwuerfe/${folge}`).get().catch(() => null), gut = l => l && !S.pruefe(l, d.szenen).fehler.length ? structuredClone(l) : null;
-      z.d = d; z.l = gut(e?.exists ? e.data()?.liste : null) || gut(d.schnitt) || S.standard(d.szenen);
+      z.d = d; const w = e?.exists ? e.data() : null; z.l = gut(w?.liste && S.passeAn(w.liste, d.szenen, w.dauern)) || gut(d.schnitt) || S.standard(d.szenen);
       await Promise.all(Object.entries(d.szenen).map(async ([k, s]) => { const b = new Image(); b.src = s.bild; await b.decode().catch(() => {}); bilder.set(k, b); }));
     } catch (x) { z.fehler = `Folge nicht lesbar: ${String(x?.message || x).slice(0, 160)}`; } finally { if (z.folge === folge) { z.laedt = false; zeichne(); } }
   }
   function aendere(neuL, merken = true) { if (neuL === z.l) return; halte(); if (merken) z.zurueck = [...z.zurueck.slice(-40), z.l]; z.l = neuL; z.i = Math.min(z.i, z.l.clips.length - 1); z.t = Math.min(z.t, S.zeiten(z.l).gesamt); speichere(); zeichne(); }
-  function speichere() { clearTimeout(sicher); const f = z.folge, l = z.l; sicher = setTimeout(() => ctx.db()?.doc(`entwuerfe/${f}`).set({ liste: structuredClone(l), zeit: new Date().toISOString() }).catch(() => { z.fehler = 'Der Entwurf liess sich nicht speichern.'; }), 800); }
+  function speichere() { clearTimeout(sicher); const f = z.folge, l = z.l, dauern = Object.fromEntries(Object.entries(M()).map(([k, s]) => [k, s.dauer])); sicher = setTimeout(() => ctx.db()?.doc(`entwuerfe/${f}`).set({ liste: structuredClone(l), dauern, zeit: new Date().toISOString() }).catch(() => { z.fehler = 'Der Entwurf liess sich nicht speichern.'; }), 800); }
 
   // ---- Vorschau
   function male() {

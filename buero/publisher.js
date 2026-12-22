@@ -3,29 +3,31 @@ import { neu, knopf, feld, eingabe, reihe } from './dom.js';
 import { zuerich, pruefeTermin, pruefeTexte } from './termin.js';
 import { zeitVon } from './plan.js';
 import { tag, uhr, datenAb } from './logik.js';
+import { antwortFehler } from './sperre.js';
 
 export const WINDSOR = 'Windsor.ai for Social Media';
 const REPO = 'facelessvoiceover/Short-Videos', THUMB_AB = '2026-12-24';          // ab hier speichert nl.py die Szenenbilder
 const KONTO = '174106', LINK = /^Nächste Folge:.*$/m;
 const lang = t => new Intl.DateTimeFormat('de-CH', { timeZone: 'Europe/Zurich', weekday: 'short', day: 'numeric', month: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit' }).format(new Date(t));
-export const videoVon = (f, videos) => f && videos?.find(v => (v.video_title || '').trim().endsWith(`, ${f.label}`));
+export const videoVon = (f, videos) => f && (videos?.find(v => f.video && v.video === f.video) || videos?.find(v => (v.video_title || '').trim().endsWith(`, ${f.label}`)));
 
 /** ctx: mcp(), db(), plan(), wartet(label), frage(), fehlertext(), schalter: Element für die Freigabe-Einstellung */
 export function erstellePublisher(wurzel, ctx) {
   const z = { vor: null, videos: null, termine: {}, offen: null, laedt: false, sendet: false, meldung: '', gelesen: null };
   const sende = async (args) => {
     const r = (await ctx.mcp().callTool(WINDSOR, 'youtube_update_video_details', { account: KONTO, ...args }, { cache: false })).payload;
-    if (r?.error || r?.success === false || /error|fail/i.test(r?.status || '')) throw new Error(String(r.error || r.message || r.status));
+    const f = antwortFehler(r); if (f) throw new Error(f);
   };
   let lauf = null; const lade = () => (lauf ||= ladeJetzt().finally(() => { lauf = null; }));   // wer mitten im Laden fragt, wartet auf dasselbe Ergebnis
   async function ladeJetzt() {
     if (z.laedt || !ctx.mcp()) return; z.laedt = true; zeichne();
-    try {
+    try { z.videos = await hole(); z.gelesen = new Date(); z.meldung = ''; } catch (e) { z.meldung = ctx.fehlertext(e, WINDSOR); } finally { z.laedt = false; zeichne(); }
+  }
+  async function hole() {
       const von = datenAb(), args = { connector: 'youtube', fields: ['video', 'video_title', 'privacy_status', 'published_at', 'video_tags', 'video_description'], date_from: von, date_to: tag(new Date()) };
       let r; for (let i = 0; i < 6; i++) { r = (await ctx.mcp().callTool(WINDSOR, 'get_data', args, { cache: false })).payload; if (r?.status !== 'pending') break; }
       if (!Array.isArray(r?.data)) throw new Error(r?.status === 'pending' ? 'Windsor braucht länger. Später nochmals laden.' : 'Unerwartete Antwort von Windsor');
-      z.videos = r.data.filter(v => v.video && v.video_title).sort((a, b) => (a.published_at < b.published_at ? 1 : -1)); z.gelesen = new Date(); z.meldung = '';
-    } catch (e) { z.meldung = ctx.fehlertext(e, WINDSOR); } finally { z.laedt = false; zeichne(); }
+      return r.data.filter(v => v.video && v.video_title).sort((a, b) => (a.published_at < b.published_at ? 1 : -1));
   }
   /** Bekannter Termin: zuerst was hier gesetzt wurde, sonst laut Plan. */
   function termin(v) {
@@ -49,7 +51,7 @@ export function erstellePublisher(wurzel, ctx) {
     const f = neu('form'), ja = neu('button', wartet(v) ? 'Freigeben' : 'Änderungen speichern', 'haupt'); ja.type = 'submit';
     const terminNeu = () => privat && datum.value && (!t.iso || datum.value !== tag(new Date(t.iso)) || zeit.value !== uhr(new Date(t.iso)));
     const pruefe = () => { const n = lies(), schon = pruefeTexte(alt), l = pruefeTexte(n).filter(x => !schon.includes(x));   // Altlasten blockieren den Termin nicht
-      zt.textContent = `${n.titel.length} von 100 Zeichen`; zb.textContent = `${n.beschreibung.length} von 5000 Zeichen`;
+      zt.textContent = `${n.titel.length} von 100 Zeichen`; zb.textContent = `${new TextEncoder().encode(n.beschreibung).length} von 5000`;
       if (terminNeu()) { const p = pruefeTermin(zuerich(datum.value, zeit.value), v); if (!p.ok) l.unshift(p.grund); } fehler.textContent = l.join(' '); ja.disabled = !!l.length || z.sendet; return l; };
     f.oninput = pruefe;
     f.onsubmit = async e => {
@@ -63,12 +65,16 @@ export function erstellePublisher(wurzel, ctx) {
       const frei = wartet(v) && iso, p = ctx.plan(), i = p.findIndex(x => videoVon(x, [v])), vorher = frei && i > 0 ? videoVon(p[i - 1], z.videos) : null;
       if (vorher && LINK.test(vorher.video_description || '')) was.push(`Dazu kommt der Link in «${vorher.video_title.split(' | ')[0]}»`);
       if (!await ctx.frage({ titel: frei ? 'Folge freigeben?' : 'Auf YouTube ändern?', text: was.join('\n'), ja: frei ? 'Freigeben' : 'Ändern' })) return;
-      if (iso && !pruefeTermin(iso, v).ok) return pruefe();
       z.sendet = true; ja.disabled = true; ja.textContent = 'Wird gesendet …'; fehler.textContent = '';
+      if (iso) {                                               // Liste kann alt sein: Ist das Video inzwischen öffentlich?
+        let jetzt; try { jetzt = (await hole()).find(x => x.video === v.video); } catch { jetzt = null; }
+        const p1 = jetzt ? pruefeTermin(iso, jetzt) : { ok: false, grund: 'Der Stand auf YouTube ist gerade nicht lesbar.' }; if (jetzt) v.privacy_status = jetzt.privacy_status;
+        if (!p1.ok) { z.sendet = false; ja.textContent = 'Nochmals versuchen'; ja.disabled = false; fehler.textContent = `Nicht gespeichert. ${p1.grund}`; return; }
+      }
       try {
         await sende({ video_id: v.video, ...args });
         Object.assign(v, { video_title: n.titel, video_description: n.beschreibung, video_tags: n.tags.join(',') }); z.meldung = 'Auf YouTube gespeichert.';
-        if (iso) { z.termine[v.video] = { publish_at: iso }; try { await ctx.db()?.doc(`videos/${v.video}`).set({ publish_at: iso, gesetzt: new Date().toISOString() }); } catch { z.meldung += ' Der Termin gilt auf YouTube, das Büro konnte ihn sich aber nicht merken.'; } }
+        if (iso) { z.termine[v.video] = { publish_at: iso }; try { await ctx.db()?.doc(`videos/${v.video}`).set({ publish_at: iso, ...(p[i] && { folge: p[i].id }), gesetzt: new Date().toISOString() }); } catch { z.meldung += ' Der Termin gilt auf YouTube, das Büro konnte ihn sich aber nicht merken.'; } }
         if (vorher && LINK.test(vorher.video_description || '')) { const d = vorher.video_description.replace(LINK, `Nächste Folge: https://www.youtube.com/watch?v=${v.video}`); try { await sende({ video_id: vorher.video, description: d }); vorher.video_description = d; } catch { z.meldung += ' Der Link in der vorherigen Folge fehlt noch.'; } }
         z.offen = z.vor = null; z.sendet = false; zeichne(); ctx.geaendert?.();
       } catch (x) {
@@ -86,9 +92,9 @@ export function erstellePublisher(wurzel, ctx) {
   function thumbnail(v, fo) {
     const box = neu('div', null, 'kasten'), ordner = `northloom/longform/${fo.id}`, szene = eingabe('number', 3, { min: 1, max: 30 }), text = eingabe('text', fo.titel, { maxLength: 80 }), sp = eingabe('checkbox', ''), m = neu('p', '', 'leise'), w = ctx.warum(), fertig = ctx.thumbs().findLast(t => t.folge === fo.id);
     const bilder = neu('a', 'Szenenbilder ansehen'); bilder.href = `https://github.com/${REPO}/tree/main/${ordner}/szenen`; bilder.target = '_blank'; bilder.rel = 'noopener'; const l = neu('label', ' Bild spiegeln'); l.prepend(sp);
-    box.append(neu('h3', 'Thumbnail'), bilder, reihe(feld('Szene Nr.', szene), feld('Text', text)), l, reihe(knopf('Thumbnail bauen', async () => { const n = +szene.value; if (!(n >= 1 && n <= 30) || !text.value.trim()) { m.textContent = 'Szene und Text prüfen.'; return; } if (await ctx.sende({ thumb: { folge: fo.id, szene: String(n).padStart(2, '0'), titel: text.value.trim(), spiegeln: sp.checked } }, 'Thumbnail bauen?', `Szene ${n}, Text «${text.value.trim()}». Auf YouTube ändert sich erst etwas, wenn du es danach einsetzt.`)) m.textContent = 'Wird gebaut. Öffne das Video in ein paar Minuten nochmals.'; }, { warum: w })), ...(w ? [neu('p', w, 'leise')] : []), m);
+    box.append(neu('h3', 'Thumbnail'), bilder, reihe(feld('Szene Nr.', szene), feld('Text', text)), l, reihe(knopf('Thumbnail bauen', async () => { const n = +szene.value; if (!(Number.isInteger(n) && n >= 1 && n <= 30) || !text.value.trim()) { m.textContent = 'Szene und Text prüfen.'; return; } if (await ctx.sende({ thumb: { folge: fo.id, szene: String(n).padStart(2, '0'), titel: text.value.trim(), spiegeln: sp.checked } }, 'Thumbnail bauen?', `Szene ${n}, Text «${text.value.trim()}». Auf YouTube ändert sich erst etwas, wenn du es danach einsetzt.`)) m.textContent = 'Wird gebaut. Öffne das Video in ein paar Minuten nochmals.'; }, { warum: w })), ...(w ? [neu('p', w, 'leise')] : []), m);
     if (/^[0-9a-f]{40}$/.test(fertig?.sha || '')) { const u = `https://raw.githubusercontent.com/${REPO}/${fertig.sha}/${ordner}/thumb.jpg`, a = neu('a', `Fertiges Thumbnail ansehen («${fertig.titel}»)`); a.href = u; a.target = '_blank'; a.rel = 'noopener';
-      const b = knopf('Auf YouTube einsetzen', async () => { if (z.sendet || !await ctx.frage({ titel: 'Thumbnail ersetzen?', text: 'Das bisherige Thumbnail wird auf YouTube ersetzt.', ja: 'Ersetzen' })) return; z.sendet = true; b.disabled = true; try { const r = (await ctx.mcp().callTool(WINDSOR, 'youtube_update_video_thumbnail', { account: KONTO, video_id: v.video, image_url: u }, { cache: false })).payload; if (r?.error || r?.success === false) throw new Error(String(r.error || r.message)); m.textContent = 'Thumbnail ist eingesetzt.'; } catch (x) { m.textContent = `Nicht bestätigt. In YouTube Studio nachsehen. ${ctx.fehlertext(x, WINDSOR)}`; } finally { z.sendet = false; b.disabled = false; } }, { haupt: true }); box.append(a, reihe(b)); }
+      const b = knopf('Auf YouTube einsetzen', async () => { if (z.sendet || !await ctx.frage({ titel: 'Thumbnail ersetzen?', text: 'Das bisherige Thumbnail wird auf YouTube ersetzt.', ja: 'Ersetzen' })) return; z.sendet = true; b.disabled = true; try { const r = (await ctx.mcp().callTool(WINDSOR, 'youtube_update_video_thumbnail', { account: KONTO, video_id: v.video, image_url: u }, { cache: false })).payload; const f1 = antwortFehler(r); if (f1) throw new Error(f1); m.textContent = 'Thumbnail ist eingesetzt.'; } catch (x) { m.textContent = `Nicht bestätigt. In YouTube Studio nachsehen. ${ctx.fehlertext(x, WINDSOR)}`; } finally { z.sendet = false; b.disabled = false; } }, { haupt: true }); box.append(a, reihe(b)); }
     return box;
   }
   function zeichne() {

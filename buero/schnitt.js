@@ -35,6 +35,11 @@ export function pruefe(l, m) {
   return { fehler: f, warnungen: w };
 }
 
+/** Neue Aufnahme einer Szene: Ihre alten Schnittpunkte und Untertitel stimmen nicht mehr. Der erste Teil bekommt die ganze neue Länge, die übrigen fallen weg. dauern: Längen, für die die Liste gemacht wurde. */
+export function passeAn(l, m, dauern) {
+  const neu = new Set(Object.keys(m).filter(k => dauern?.[k] != null && Math.abs(dauern[k] - m[k].dauer) > 0.02)); if (!neu.size) return l; const n = structuredClone(l), da = new Set();
+  n.clips = n.clips.filter(c => { if (!neu.has(c.szene)) return true; if (da.has(c.szene)) return false; da.add(c.szene); c.von = 0; c.bis = r2(m[c.szene].dauer); delete c.texte; return true; }); return n;
+}
 // ---- Bearbeiten: gibt immer eine neue Liste zurück
 /** Rastet auf Satzpausen ein, damit nie mitten im Wort geschnitten wird. */
 export function raste(t, s) { return r2([0, ...s.cues.slice(1).map(c => Math.max(0, c[0] - 0.03)), s.dauer].reduce((a, b) => (Math.abs(b - t) < Math.abs(a - t) ? b : a))); }

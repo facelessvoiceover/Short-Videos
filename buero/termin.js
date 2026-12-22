@@ -20,8 +20,8 @@ export function pruefeTexte({ titel, beschreibung, tags }) {
   const f = [], t = titel.trim(), alles = [titel, beschreibung, ...tags].join(' ');
   if (!t) f.push('Der Titel fehlt.');
   if (t.length > 100) f.push(`Der Titel hat ${t.length} Zeichen, erlaubt sind 100.`);
-  if (beschreibung.length > 5000) f.push(`Die Beschreibung hat ${beschreibung.length} Zeichen, erlaubt sind 5000.`);
-  if (/[<>]/.test(titel + beschreibung)) f.push('YouTube erlaubt die Zeichen < und > nicht.');
+  const lang = new TextEncoder().encode(beschreibung).length; if (lang > 5000) f.push(`Die Beschreibung ist zu lang: ${lang} von 5000 (Umlaute zählen doppelt).`);
+  if (/[<>]/.test(alles)) f.push('YouTube erlaubt die Zeichen < und > nicht.');
   if (/@/.test(titel + beschreibung)) f.push('Bitte ohne @.');
   if (/ß/.test(alles)) f.push('Bitte «ss» statt «ß».');
   if (!beschreibung.includes('northloom-ch.com')) f.push('In der Beschreibung fehlt northloom-ch.com.');

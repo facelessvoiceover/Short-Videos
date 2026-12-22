@@ -22,7 +22,8 @@ import { bereit } from './hochladen.js';
 import { licht } from './licht.js';
 import { RAUM, RUNDGANG } from './grundriss.js';
 import { stimmung } from './wetter.js';
-import { erstelleChef, erstelleGalerie, wartetAufMich, naechsterTermin } from './chef.js';
+import { allein, liesFrisch } from './sperre.js';
+import { erstelleChef, erstelleGalerie, haengt, wartetAufMich, naechsterTermin } from './chef.js';
 import { erstelleKlang } from './klang.js';
 
 const RAEUME = [{ id: 'chef', name: 'Chefzimmer', job: 'Dein Zimmer: alles, was auf dich wartet' }, { id: 'salon', name: 'Salon', job: 'Kamin, Bilder und Archiv aller Folgen. Hier ruht sich das Team aus.' }, { id: 'kueche', name: 'Küche', job: 'Hier trinkt das Team Kaffee.' }];
@@ -30,7 +31,7 @@ const TEAM = [...ROLLEN, ...NEUE, ...RAEUME];
 const S = 'Claude Code Remote', $ = id => document.getElementById(id), setz = (id, t) => { $(id).textContent = t; };
 const neu = (n, t, k) => { const e = document.createElement(n); if (t != null) e.textContent = t; if (k) e.className = k; return e; };
 const WORT = { pause: 'Hat Pause', arbeitet: 'Arbeitet', fertig: 'Fertig', problem: 'Meldet ein Problem', stumm: 'Keine Meldung mehr', bald: 'Kommt bald', wartet: 'Wartet auf dein OK' };
-const z = { events: null, aufgaben: null, folgen: [], wahl: null, beispiel: null, mcp: null, werkzeuge: null, beschaeftigt: false, fehler: '', db: null, auftraege: [], ergebnisse: {}, rest: null, pakete: [], kaeufe: [], uploads: {}, weiter: {}, berichte: {}, zahlen: null, analyse: null, konto: null, sample: null, shoplog: [], shopauftraege: [], vorschlaege: [], laden: null, antworten: {}, shorts: [] };
+const z = { da: new Set(), termine: {}, enthalten: [], events: null, aufgaben: null, folgen: [], wahl: null, beispiel: null, mcp: null, werkzeuge: null, beschaeftigt: false, fehler: '', db: null, auftraege: [], ergebnisse: {}, rest: null, pakete: [], kaeufe: [], uploads: {}, weiter: {}, berichte: {}, zahlen: null, analyse: null, konto: null, sample: null, shoplog: [], shopauftraege: [], vorschlaege: [], laden: null, antworten: {}, shorts: [] };
 const tausend = n => String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g, "'");
 const wann = t => { const d = new Date(t); if (isNaN(d)) return ''; const heute = tag(new Date()), morgen = tag(Date.now() + 864e5), x = tag(d);
   return `${x === heute ? 'heute' : x === morgen ? 'morgen' : new Intl.DateTimeFormat('de-CH', { timeZone: 'Europe/Zurich', weekday: 'short', day: 'numeric', month: 'numeric' }).format(d)} ${uhr(d)}`; };
@@ -95,7 +96,7 @@ function zeichne() {
 }
 $('kzu').onclick = () => waehle(null);
 const nebenan = s => () => waehle(RUNDGANG[(RUNDGANG.indexOf(z.wahl) + s + RUNDGANG.length) % RUNDGANG.length]);
-const wartet = () => wartetAufMich({ plan: plan(), events: z.events || [], pakete: pakete.liste(), auftraege: z.auftraege, ergebnisse: z.ergebnisse, berichte: z.berichte, laden: z.laden });
+const wartet = () => wartetAufMich({ plan: plan(), events: z.events || [], pakete: pakete.liste(), auftraege: z.auftraege, ergebnisse: z.ergebnisse, berichte: z.berichte, laden: z.laden, termine: z.termine, weiter: z.weiter, laeuft: !z.events || !!(serie() && laeuftAufgabe(serie())) });
 let bilder = []; const setzeUhr = () => szene?.naechsteFolge(naechsterTermin(plan()));
 $('kvor').onclick = nebenan(1); $('kback').onclick = nebenan(-1);
 const kann = w => !!z.mcp && (!z.werkzeuge || z.werkzeuge.has(w));
@@ -130,7 +131,10 @@ function frage({ titel, text = '', warn = '', ja, plan }) {
 const fehlertext = (e, S1 = S) => ({ server_not_connected: `«${S1}» ist nicht verbunden. Prüfe claude.ai, Einstellungen, Konnektoren.`, needs_reauth: `«${S1}» neu verbinden: claude.ai, Einstellungen, Konnektoren.`, consent_required: `Die Seite braucht deine Erlaubnis für «${S1}».`, approval_required: 'Diese Aktion wurde nicht erlaubt.', blocked_by_policy: 'Dein Konto erlaubt diese Aktion hier nicht.' })[e?.code] || `Fehler: ${String(e?.message || e).slice(0, 200)}`;
 const melde = t => setz('ameldung', t);
 function uebernimm(p) { if (!Array.isArray(p?.data)) throw new Error('Unerwartete Antwort der Aufgabenliste'); z.aufgaben = p.data.filter(a => !a.ended_reason); }
-async function lies() { uebernimm((await z.mcp.callTool(S, 'list_triggers', { limit: 50 }, { cache: false })).payload); return z.aufgaben; }
+async function lies() {                                       // alle Seiten: auch bei vielen erledigten Aufgaben darf die Serie nie fehlen
+  const alle = []; let cursor; for (let i = 0; i < 10; i++) { const p = (await z.mcp.callTool(S, 'list_triggers', { limit: 100, ...(cursor && { cursor }) }, { cache: false })).payload; if (!Array.isArray(p?.data)) { uebernimm(p); break; } alle.push(...p.data); cursor = p.next_cursor; if (!cursor) break; }
+  uebernimm({ data: alle }); return z.aufgaben;
+}
 async function tu(arbeit) {
   if (z.beschaeftigt) return; z.beschaeftigt = true; zeichne();
   try { melde(await arbeit() || ''); } catch (e) { melde(fehlertext(e)); try { await lies(); } catch { /* alter Stand bleibt */ } } finally { z.beschaeftigt = false; zeichne(); }
@@ -172,7 +176,7 @@ async function planen(a) {
 
 // ---- Arbeitsplätze: Publisher ändert YouTube direkt, der Planer schickt Aufträge an den Ausführer
 const gilt = () => z.auftraege.filter(a => z.ergebnisse[a.id]?.ok === true);
-const plan = () => wende(z.folgen, gilt().flatMap(a => a.inhalt?.aenderungen || []));
+const plan = () => wende(z.folgen, gilt().filter(a => !z.enthalten.includes(a.id)).flatMap(a => a.inhalt?.aenderungen || []));
 const freigabe = () => gilt().findLast(a => a.inhalt?.freigabe)?.inhalt.freigabe || 'auto';
 const grenze = () => gilt().findLast(a => a.inhalt?.budget)?.inhalt.budget || START;
 const offen = () => z.auftraege.find(a => !z.ergebnisse[a.id] && Date.now() - Date.parse(a.zeit) < 30 * 6e4);
@@ -181,10 +185,12 @@ const warum = () => !z.db ? 'Der Speicher des Büros ist hier nicht verfügbar.'
 /** bestaetigt: Die Karte im Chat hat Alt und Neu schon gezeigt, der Klick darauf ist die Zusage. */
 async function sendeAuftrag(inhalt, titel, text, bestaetigt = false) {
   if (warum() || !bestaetigt && !await frage({ titel, text, ja: 'Übernehmen' }) || warum()) return false;
+  const vorher = async () => { const l = (await liesFrisch(z.db.collection('auftraege').orderBy('zeit', 'desc').limit(1))).docs[0]; if (!l || Date.now() - Date.parse(l.data().zeit) > 30 * 6e4) return ''; return (await z.db.doc(`ergebnisse/${l.id}`).get()).exists ? '' : 'Ein Auftrag läuft noch.'; };
   const jetzt = new Date(), nr = `${jetzt.toISOString().slice(0, 16).replace(/\D/g, '')}-${crypto.randomUUID().slice(0, 6)}`, a = await auftragstext(nr, inhalt);
-  try { await z.db.doc(`auftraege/${nr}`).set({ inhalt, sha: a.sha, zeit: jetzt.toISOString() }); } catch { melde('Nicht gesendet: Der Auftrag liess sich nicht speichern.'); return false; }
+  const frei = await allein(z.db, 'auftrag', async () => { const g = await vorher(); if (!g) await z.db.doc(`auftraege/${nr}`).set({ inhalt, sha: a.sha, zeit: jetzt.toISOString() }); return g; }); if (!frei.ok) { melde(`Nicht gesendet: ${frei.grund}`); return false; }
+  setTimeout(arbeitNeu, 30 * 6e4 + 1000);
   try { await z.mcp.callTool(S, 'fire_trigger', { trigger_id: ausfuehrer().id, text: a.text }, { cache: false }); return nr; }
-  catch (e) { if (e?.code) z.db.doc(`ergebnisse/${nr}`).set({ ok: false, grund: `Start nicht möglich. ${fehlertext(e)}`, zeit: new Date().toISOString() }).catch(() => {}); return false; }
+  catch (e) { if (KEINSTART.includes(e?.code)) z.db.doc(`ergebnisse/${nr}`).set({ ok: false, grund: `Start nicht möglich. ${fehlertext(e)}`, zeit: new Date().toISOString() }).catch(() => {}); return false; }
 }
 function auftragsstand() {
   const l = z.auftraege.slice(-3).reverse(); if (!l.length) return []; const ul = neu('ul', null, 'entwurf');
@@ -211,28 +217,32 @@ const ergebnis = nr => z.ergebnisse[nr] ? (z.ergebnisse[nr].ok ? 'ok' : 'nein') 
 const uploads = () => Object.fromEntries(Object.entries(z.uploads).filter(([, u]) => u.zustand !== 'frei').map(([f, u]) => [f, { ...u, eingetragen: gilt().some(a => a.inhalt?.hochgeladen?.folge === f) }]));
 const pakete = erstellePakete(() => {});
 /** Eine Folge, die schon weiterläuft oder auf YouTube ist, liegt auf keinem Arbeitsplatz mehr. */
-const setzePakete = () => pakete.setze(z.pakete.map(p => ({ ...p, stand: z.weiter[p.id]?.asset === p.asset ? 'unterwegs' : uploads()[p.id]?.eingetragen ? 'fertig' : p.stand })));
+/** «Weiter» geklickt, aber der Lauf kam nie an oder brach ab: Die Folge darf nochmals gestartet werden. */
+const still = p => !!z.events && !(serie() && laeuftAufgabe(serie())) && haengt(p, z.weiter[p.id], z.events);
+const setzePakete = () => pakete.setze(z.pakete.map(p => ({ ...p, stand: z.weiter[p.id]?.asset === p.asset && !still(p) ? 'unterwegs' : uploads()[p.id]?.eingetragen ? 'fertig' : p.stand })));
 const serie = () => z.aufgaben?.find(istSerie);
 const weiterWarum = () => !z.db ? 'Der Speicher des Büros ist hier nicht verfügbar.' : !kann('fire_trigger') || !serie() ? 'Die Serie lässt sich hier nicht starten.' : !JSON.stringify(serie()).includes('WEITER <J>') ? 'Noch gesperrt: Die Serie ist noch nicht auf «Weiter» eingestellt.' : laeuftAufgabe(serie()) ? 'Die Serie läuft gerade.' : offen() ? 'Ein Auftrag läuft noch.' : '';
 async function weitermachen(folge, inhalt, titel, text) {
-  const p = z.pakete.find(x => x.id === folge); if (!p || weiterWarum() || !await frage({ titel, text, ja: inhalt.neu ? 'Neu schreiben' : 'Weitermachen' }) || weiterWarum() || z.weiter[folge]?.asset === p.asset) return;
-  const doc = z.db.doc(`weiter/${folge}`); try { await doc.set({ asset: p.asset, zeit: new Date().toISOString() }); } catch { return melde('Nicht gestartet: Der Klick liess sich nicht vormerken.'); }
+  const p = z.pakete.find(x => x.id === folge), alt = z.weiter[folge]; if (!p || weiterWarum() || !await frage({ titel, text, ja: inhalt.neu ? 'Neu schreiben' : 'Weitermachen' }) || weiterWarum()) return;
+  const doc = z.db.doc(`weiter/${folge}`), frei = await allein(z.db, `weiter-${folge}`, async () => { const s = await liesFrisch(doc), d = s.exists ? s.data() : null; if (d?.asset === p.asset && !(d.zeit === alt?.zeit && still(p))) return `${folge} läuft schon weiter.`; await doc.set({ asset: p.asset, zeit: new Date().toISOString() }); return ''; });
+  if (!frei.ok) return melde(`Nicht gestartet: ${frei.grund}`);
   try { await z.mcp.callTool(S, 'fire_trigger', { trigger_id: serie().id, text: `WEITER ${folge}\n${JSON.stringify(inhalt)}` }, { cache: false }); melde(`${folge} läuft weiter.`); }
-  catch (e) { if (NICHTS.includes(e?.code)) { doc.set({ asset: '', zeit: new Date().toISOString() }).catch(() => {}); melde(`Nicht gestartet. ${fehlertext(e)}`); } else melde('Unklar, ob gestartet wurde. Nicht nochmals starten, zuerst den letzten Lauf der Serie prüfen.'); }
+  catch (e) { if (KEINSTART.includes(e?.code)) { doc.set({ asset: '', zeit: new Date().toISOString() }).catch(() => {}); melde(`Nicht gestartet. ${fehlertext(e)}`); } else melde('Unklar, ob gestartet wurde. Nicht nochmals starten, zuerst den letzten Lauf der Serie prüfen.'); }
 }
 function weiter(folge, schritt) {
-  if (pakete.stand(folge)?.stand !== schritt) return null; const w = weiterWarum(), f = plan().find(x => x.id === folge), box = neu('div', null, 'kasten');
-  box.append(neu('h3', schritt === 'budget' ? 'Trotzdem produzieren?' : 'Alles gut?'), reihe(taste(schritt === 'budget' ? 'Diese Folge erlauben' : 'Weiter produzieren', () => weitermachen(folge, {}, 'Weiter produzieren?', schritt !== 'bilder' ? `Jetzt entstehen Bilder und Stimme. Das kostet laut Plan rund ${tausend(f?.credits || 7000)} ElevenLabs-Credits${z.rest == null ? '' : `, übrig sind ${tausend(z.rest)}`}.` : 'Jetzt entsteht das Video. Das kostet keine weiteren Credits.'), { haupt: true, warum: w })), ...(w ? [neu('p', w, 'leise')] : [])); return box;
+  if (pakete.stand(folge)?.stand !== schritt) return null; const w = weiterWarum(), f = plan().find(x => x.id === folge), box = neu('div', null, 'kasten'), steht = still(z.pakete.find(x => x.id === folge));
+  if (steht) box.append(neu('p', `Seit deinem letzten Klick kam keine Meldung. Sieh zuerst bei claude.ai im letzten Lauf der Serie nach, was passiert ist.`, 'rot'));
+  box.append(neu('h3', steht ? 'Geprüft, nochmals starten?' : schritt === 'budget' ? 'Trotzdem produzieren?' : 'Alles gut?'), reihe(taste(schritt === 'budget' ? 'Diese Folge erlauben' : 'Weiter produzieren', () => weitermachen(folge, {}, 'Weiter produzieren?', schritt !== 'bilder' ? `Jetzt entstehen Bilder und Stimme. Das kostet laut Plan rund ${tausend(f?.credits || 7000)} ElevenLabs-Credits${z.rest == null ? '' : `, übrig sind ${tausend(z.rest)}`}.` : 'Jetzt entsteht das Video. Das kostet keine weiteren Credits.'), { haupt: true, warum: w })), ...(w ? [neu('p', w, 'leise')] : [])); return box;
 }
-const NICHTS = ['server_not_connected', 'needs_reauth', 'consent_required', 'approval_required', 'blocked_by_policy'];
-const gemeinsam = { mcp: () => z.mcp, db: () => z.db, pakete, plan, frage, fehlertext, sende: sendeAuftrag, warum, stopp, stand: auftragsstand, weiter, weiterWarum, rest: () => z.rest, ergebnis, sicherNichts: e => NICHTS.includes(e?.code) };
+const NICHTS = ['server_not_connected', 'needs_reauth', 'consent_required', 'approval_required', 'blocked_by_policy'], KEINSTART = [...NICHTS, 'tool_error'];
+const gemeinsam = { gelesen: n => z.da.has(n), mcp: () => z.mcp, db: () => z.db, pakete, plan, frage, fehlertext, sende: sendeAuftrag, warum, stopp, stand: auftragsstand, weiter, weiterWarum, rest: () => z.rest, ergebnis, sicherNichts: e => NICHTS.includes(e?.code) };
 const budget = (folge, preis) => { const f = kosten(plan(), z.berichte, z.kaeufe, nr => ergebnis(nr) === 'ok').find(x => x.id === folge); return budgetGrund({ gesamt: (f?.summe || 0) + preis, offen: preis, rest: z.rest }, grenze()); };
 const cutter = erstelleCutter($('cutter'), gemeinsam);
 const studio = erstelleStudio($('studio'), { ...gemeinsam, kaeufe: () => z.kaeufe, budget });
 const buchhalter = erstelleBuchhalter($('buchhalter'), { ...gemeinsam, konto: () => z.konto, berichte: () => z.berichte, kaeufe: () => z.kaeufe, grenze, zahlen: () => z.zahlen, setzeZahlen: w => { z.zahlen = w; } });
 const autor = erstelleAutor($('autor'), { ...gemeinsam, neuSchreiben: (folge, x) => weitermachen(folge, { neu: true, ...x }, 'Skript neu schreiben lassen?', `${x.szene ? `Nur Szene ${+x.szene}` : 'Ganzes Skript'}: ${x.wunsch}`) });
 const pruefer = erstellePruefer($('pruefer'), { plan, berichte: () => z.berichte });
-const hochladen = () => bereit({ ...gemeinsam, uploads, alleUploads: () => z.uploads, videos: () => publisher.videos(), trage: (folge, u) => sendeAuftrag({ hochgeladen: { folge, video_id: u.video_id } }, 'In den Plan eintragen?', `${folge} gilt danach als erledigt und wird nicht nochmals produziert.`), meldung: melde, neu: () => arbeitNeu() });
+const hochladen = () => bereit({ ...gemeinsam, berichte: () => z.berichte, uploads, alleUploads: () => z.uploads, videos: () => publisher.videos(), trage: (folge, u) => sendeAuftrag({ hochgeladen: { folge, video_id: u.video_id } }, 'In den Plan eintragen?', `${folge} gilt danach als erledigt und wird nicht nochmals produziert.`), meldung: melde, neu: () => arbeitNeu() });
 const publisher = erstellePublisher($('publisher'), { bereit: hochladen, mcp: () => z.mcp, db: () => z.db, plan, wartet: idWartet, frage, fehlertext, schalter, warum, sende: sendeAuftrag, thumbs: () => gilt().filter(a => a.inhalt?.thumb).map(a => ({ ...a.inhalt.thumb, nr: a.id, sha: z.ergebnisse[a.id].sha })), geaendert: () => zeichne() });
 const erledigt = id => (plan().find(f => f.id === id)?.datum || '9') < tag(new Date()) || !!z.events?.some(e => e.folge === id);
 const kalender = erstelleKalender($('kalender'), { plan, erledigt, rest: () => z.rest, warum, sende: sendeAuftrag, stand: auftragsstand });
@@ -290,14 +300,14 @@ $('beispiel').onclick = () => { beispiel(true); $('buehne').scrollIntoView({ blo
 // ---- Start
 zeichne(); starteSzene();
 fetch('galerie.json').then(r => r.json()).then(l => { bilder = l; szene?.bilder(l); if (arbeitWahl === 'salon') salon.zeige(); }).catch(() => {});
-const planDa = fetch('folgen.json').then(r => r.json()).then(f => { z.folgen = f; zeichne(); arbeitNeu(); }).catch(() => { $('folgen').replaceChildren(neu('li', 'Folgenplan nicht lesbar')); });
+const planDa = fetch('folgen.json').then(r => r.json()).then(f => { z.folgen = f.folgen; z.enthalten = f.enthalten; zeichne(); arbeitNeu(); }).catch(() => { $('folgen').replaceChildren(neu('li', 'Folgenplan nicht lesbar')); });
 const nimm = n => window.claude?.use ? window.claude.use(n).catch(() => null) : Promise.resolve(null);
 nimm('db').then(db => {
   if (!db) { z.fehler = 'Die Meldungen des Teams sind hier nicht verfügbar'; return zeichne(); }
   z.db = db;
-  const hoer = (n, tu) => db.collection(n).onSnapshot(s => { tu(s.docs.map(d => ({ id: d.id, ...d.data() }))); arbeitNeu(); }, () => {});
-  hoer('videos', l => publisher.termine(Object.fromEntries(l.map(d => [d.id, d])))); hoer('auftraege', l => { z.auftraege = l.sort((a, b) => (a.zeit < b.zeit ? -1 : 1)); }); hoer('pakete', l => { z.pakete = l; }); hoer('kaeufe', l => { z.kaeufe = l.sort((a, b) => (a.zeit < b.zeit ? -1 : 1)); }); hoer('uploads', l => { z.uploads = Object.fromEntries(l.map(d => [d.id, d])); }); hoer('weiter', l => { z.weiter = Object.fromEntries(l.map(d => [d.id, d])); });
-  hoer('ergebnisse', l => { z.ergebnisse = Object.fromEntries(l.map(d => [d.id, d])); chat.setze([]); }); hoer('chats', l => chat.setze(l));
+  const hoer = (n, tu) => db.collection(n).onSnapshot(s => { if (!s.metadata?.fromCache) z.da.add(n); tu(s.docs.map(d => ({ id: d.id, ...d.data() }))); arbeitNeu(); }, () => { z.da.delete(n); arbeitNeu(); });
+  hoer('videos', l => { z.termine = Object.fromEntries(l.map(d => [d.id, d])); publisher.termine(z.termine); }); hoer('auftraege', l => { z.auftraege = l.sort((a, b) => (a.zeit < b.zeit ? -1 : 1)); }); hoer('pakete', l => { z.pakete = l; }); hoer('kaeufe', l => { z.kaeufe = l.sort((a, b) => (a.zeit < b.zeit ? -1 : 1)); }); hoer('uploads', l => { z.uploads = Object.fromEntries(l.map(d => [d.id, d])); }); hoer('weiter', l => { z.weiter = Object.fromEntries(l.map(d => [d.id, d])); });
+  hoer('ergebnisse', l => { z.ergebnisse = Object.fromEntries(l.map(d => [d.id, d])); chat.setze(); }); hoer('chats', l => chat.setze(l));
   hoer('berichte', l => { z.berichte = Object.fromEntries(l.map(d => [d.id, d])); }); hoer('zahlen', l => { z.zahlen = l.find(d => d.id === 'youtube') || z.zahlen; z.analyse = l.find(d => d.id === 'analyse') || z.analyse; });
   hoer('shopauftraege', l => { z.shopauftraege = l.sort((a, b) => (a.zeit < b.zeit ? -1 : 1)); }); hoer('shorts', l => { z.shorts = l; zeichne(); }); hoer('vorschlaege', l => { z.vorschlaege = l; }); hoer('antworten', l => { z.antworten = Object.fromEntries(l.map(d => [d.id, d])); }); hoer('laden', l => { z.laden = l.find(d => d.punkte) || z.laden; z.kommentare = l.find(d => d.id === 'kommentare') || z.kommentare; zeichne(); });
   db.collection('shoplog').orderBy('zeit', 'desc').limit(300).onSnapshot(s => { z.shoplog = s.docs.map(d => ({ ...d.data(), id: d.id })); if (arbeitWahl === 'shop') arbeitNeu(); }, () => {});

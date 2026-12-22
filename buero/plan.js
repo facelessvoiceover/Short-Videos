@@ -1,7 +1,7 @@
 // Folgenplan ändern. Änderungen haben immer feste Werte. Dieselben Regeln stehen in northloom/nl.py (plan);
 // plan_beispiele.json prüft beide.
 import { zuerich } from './termin.js';
-const TAG = 864e5, FRUEH = '14:00';
+const TAG = 864e5, FRUEH = '14:00', SCHLECHT = /[ß@<>]/;
 export const plus = (datum, n) => new Date(Date.parse(datum) + n * TAG).toISOString().slice(0, 10);
 const wochentag = datum => new Date(datum).getUTCDay();
 export const istSpezial = f => f.id.startsWith('J1S');
@@ -18,6 +18,8 @@ export function wende(folgen, aenderungen) {
   }
   return [...m.values()].sort(nachDatum);
 }
+/** Erster Tag ab «ab», an dem keine Folge erscheint. */
+export function freierTag(plan, ab) { let d = ab; while (plan.some(p => !p.gestrichen && p.datum === d)) d = plus(d, 1); return d; }
 export function naechsteSpezial(folgen) { return `J1S${String(Math.max(0, ...folgen.filter(istSpezial).map(nr)) + 1).padStart(2, '0')}`; }
 
 /** Prüft den Plan nach den Änderungen. heute: 'JJJJ-MM-TT' in Zürich. */
@@ -29,6 +31,7 @@ export function pruefePlan(alt, aenderungen, heute) {
     else if (!f) fehler.push(`${id} steht nicht im Plan`);
     else if (!f.gestrichen && produktion(f) <= heute) fehler.push(`${f.label} ist schon in Produktion oder hochgeladen`);
   }
+  if (aenderungen.some(a => SCHLECHT.test([(a.neu || a).titel, (a.neu || a).stelle, (a.neu || a).botschaft].join(' ')))) fehler.push('Titel, Stelle und Botschaft bitte ohne ß, @, < und >');
   if (fehler.length) return { fehler, warnungen };
   const neu = wende(alt, aenderungen), aktiv = neu.filter(f => !f.gestrichen && f.datum >= heute), tage = new Map(), prod = new Map();
   for (const f of neu.filter(x => ids.has(x.id) && !x.gestrichen)) {

@@ -22,12 +22,26 @@ export function aenderung(v, was) {
   const vg = 'vergleich' in n ? n.vergleich : v.vergleich, pr = n.preis ?? v.preis;
   if (was.art === 'streich' && vg != null && vg <= pr) return { grund: 'Streichpreis nicht höher als der Preis' };
   if ((n.preis ?? v.preis) === v.preis && vg === v.vergleich) return null;
-  return { id: v.id, alt: [v.preis, v.vergleich], neu: [pr, vg] };
+  return { id: v.id, alt: [v.preis, v.vergleich], neu: [pr, vg], ...(v.kosten > 0 && { kosten: v.kosten }) };
 }
 export function plane(produkte, was) {
   const l = [], aus = [];
-  for (const p of produkte) { const v = [], g = {}; for (const x of p.varianten) { const a = aenderung(x, was); if (a?.grund) g[a.grund] = (g[a.grund] || 0) + 1; else if (a) v.push(a); } if (v.length) l.push({ id: p.id, titel: p.titel, v, kosten: Math.max(...p.varianten.map(x => x.kosten || 0)) }); for (const [t, n] of Object.entries(g)) aus.push(`${p.titel}: ${n} ${n === 1 ? 'Variante' : 'Varianten'} ${t}`); }
+  for (const p of produkte) { const v = [], g = {}; for (const x of p.varianten) { const a = aenderung(x, was); if (a?.grund) g[a.grund] = (g[a.grund] || 0) + 1; else if (a) v.push(a); } if (v.length) l.push({ id: p.id, titel: p.titel, v }); for (const [t, n] of Object.entries(g)) aus.push(`${p.titel}: ${n} ${n === 1 ? 'Variante' : 'Varianten'} ${t}`); }
   return { l, aus };
+}
+/** Neuer Preis ohne Gewinn: nicht höher als der Einkauf dieser Variante. Unveränderte Preise zählen nicht. */
+export const ohneGewinn = v => v.filter(x => x.kosten > 0 && x.neu[0] !== x.alt[0] && x.neu[0] <= x.kosten);
+/** Was vor dem Schreiben eine Rückfrage braucht: kein Gewinn mehr, oder ein Sprung, der nach Tippfehler aussieht. */
+export function bedenken(l) {
+  const t = [], g = l.filter(p => ohneGewinn(p.v).length), s = l.flatMap(p => p.v).filter(x => x.alt[0] > 0 && x.neu[0] !== x.alt[0] && (x.neu[0] >= x.alt[0] * 3 || x.neu[0] * 3 <= x.alt[0]));
+  if (g.length) t.push(`Ohne Gewinn: ${g.slice(0, 3).map(p => { const x = ohneGewinn(p.v)[0]; return `«${p.titel}» für ${geld(x.neu[0])}, Einkauf ${geld(x.kosten)}`; }).join('; ')}${g.length > 3 ? ` und ${g.length - 3} weitere Produkte` : ''}.`);
+  if (s.length) t.push(`Grosser Preissprung: ${geld(s[0].alt[0])} → ${geld(s[0].neu[0])}. Stimmt das Komma?`); return t;
+}
+/** Von der gezeigten Vorschau nur schreiben, was im Shop noch gleich steht. Einkaufspreise frisch. */
+export function wieGezeigt(v, jetzt) {
+  const m = new Map(jetzt.map(x => [x.id, x])), l = []; let fremd = 0;
+  for (const x of v) { const j = m.get(x.id); if (j && j.preis === x.neu[0] && j.vergleich === x.neu[1]) continue; if (!j || j.preis !== x.alt[0] || j.vergleich !== x.alt[1]) fremd++; else l.push({ id: x.id, alt: x.alt, neu: x.neu, ...(j.kosten > 0 && { kosten: j.kosten }) }); }
+  return { l, fremd };
 }
 const von_bis = l => { const a = Math.min(...l), b = Math.max(...l); return a === b ? geld(a) : `${geld(a)} bis ${geld(b)}`; };
 /** «9.90 → 12.90», bei mehreren Preisen als Spanne. */
@@ -58,7 +72,7 @@ export const eingabeVariante = x => ({ id: x.id, ...(x.alt[0] !== x.neu[0] && { 
 const norm = t => t.toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g, '');
 /** Probleme pro Produkt: id → Liste von {art, text}. Vorbei an Entwürfen, sie sind noch nicht zu sehen. */
 export function waechter(produkte) {
-  const r = {}, l = produkte.filter(p => p.status === 'ACTIVE'), dazu = (p, art, text) => (r[p.id] ||= []).push({ art, text }), titel = {};
+  const r = {}, l = produkte.filter(p => ['ACTIVE', 'UNLISTED'].includes(p.status)), dazu = (p, art, text) => (r[p.id] ||= []).push({ art, text }), titel = {};
   for (const p of l) {
     (titel[norm(p.titel)] ||= []).push(p); if (p.bestand <= 0) dazu(p, 'leer', 'Ausverkauft'); if (!p.varianten) continue;
     const verlust = p.varianten.filter(v => v.kosten > 0 && v.preis <= v.kosten).length, falsch = p.varianten.filter(v => v.vergleich != null && v.vergleich <= v.preis), offen = falsch.filter(v => v.vergleich === v.kosten).length, ohne = p.varianten.filter(v => !(v.kosten > 0)).length;

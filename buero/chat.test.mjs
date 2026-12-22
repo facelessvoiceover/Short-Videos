@@ -2,7 +2,7 @@ import test from 'node:test'; import assert from 'node:assert/strict'; import fs
 import { pruefe, veraltet, zustaendig, AKTIONEN, NAMEN } from './chatregeln.js';
 import { wissen, anfrage, suchePlan } from './wissen.js';
 import { pruefeAusschnitt, laenge } from './shorts.js'; import { pruefeAntwort } from './community.js'; import { tag, uhr } from './logik.js'; import { zuerich } from './termin.js';
-const plan = JSON.parse(fs.readFileSync(new URL('./folgen.json', import.meta.url))), jetzt = new Date('2026-12-22T11:00:00Z');
+const plan = JSON.parse(fs.readFileSync(new URL('./folgen.json', import.meta.url))).folgen, jetzt = new Date('2026-12-22T11:00:00Z');
 const v = (id, preis, kosten, vergleich = null) => ({ id: `gid://shopify/ProductVariant/${id}`, titel: 'V', preis, kosten, vergleich, bestand: 3 });
 const saetze = Array.from({ length: 12 }, (_, i) => ({ k: '01', a: i * 5, b: i * 5 + 4.5, t: `Satz ${i}.` }));
 const welt = x => ({ plan, heute: '2026-12-22', jetzt, tag: t => tag(new Date(t)), uhr: t => uhr(new Date(t)), erledigt: id => id <= 'J1F04', grenze: { folge: 9000, reserve: 10000 }, rest: 85569, konto: { rest: 85569, limit: 121237, reset: Date.parse('2027-01-14T10:00:00Z') }, kosten: [], berichte: {}, wartet: [], pruefeAusschnitt, laenge, pruefeAntwort,

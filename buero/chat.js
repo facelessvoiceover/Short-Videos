@@ -9,11 +9,17 @@ const FEHLER = { not_granted: 'Claude ist für diese Seite nicht erlaubt. Lade d
 
 /** ctx: sample(), db(), team(id) {name, job}, welt(agent), lies(agent, werkzeug, args), frisch(agent, name, args), warum(karte), tue(karte, tat), oeffne(agent, tat), lage(nr), redet(id|null) */
 export function erstelleChat(wurzel, ctx) {
-  const z = { wer: '', n: {}, entwurf: {}, m: {}, laeuft: null, gesperrt: '', tut: new Set(), leeren: '' };
+  const z = { wer: '', fern: {}, n: {}, entwurf: {}, m: {}, laeuft: null, gesperrt: '', tut: new Set(), leeren: '' };
   const text = eingabe('textarea', '', { rows: 2, maxLength: LANG }), senden = neu('button', 'Senden', 'haupt'), f = neu('form'), strom = neu('div', null, 'chatlog'), oben = neu('h2'), meldung = neu('p', '', 'rot'), leiste = reihe(senden), beschriftung = neu('span', 'Deine Nachricht'), feld = neu('label', null, 'feld');
-  feld.append(beschriftung, text); meldung.setAttribute('role', 'status'); strom.setAttribute('role', 'log'); strom.tabIndex = 0; strom.setAttribute('aria-label', 'Verlauf'); f.append(feld, leiste); wurzel.append(oben, strom, meldung, f);
+  feld.append(beschriftung, text); meldung.setAttribute('role', 'status'); strom.setAttribute('role', 'log'); strom.tabIndex = 0; strom.setAttribute('aria-label', 'Verlauf'); f.append(feld, leiste, neu('p', 'Antworten brauchen etwas von deinem Claude-Limit.', 'leise')); wurzel.append(oben, strom, meldung, f);
   const liste = wer => z.n[wer] || [];
-  const speichere = wer => { z.n[wer] = liste(wer).slice(-MAX); ctx.db()?.doc(`chats/${wer}`).set(JSON.parse(JSON.stringify({ n: z.n[wer] }))).catch(() => { z.m[wer] = 'Der Verlauf liess sich nicht speichern.'; zeichne(); }); };
+  /** Karten, die ein anderes Fenster schon erledigt hat, nie wieder auf «offen» setzen. Neue Nachrichten von dort bleiben. */
+  function mische(wer) {
+    const fern = z.fern[wer]; if (!fern) return; const k = new Map(fern.flatMap(x => x.karten || []).map(x => [x.id, x])), da = new Set(liste(wer).map(x => x.von + x.zeit)), seit = liste(wer)[0]?.zeit || '';
+    for (const x of liste(wer).flatMap(y => y.karten || [])) { const f1 = k.get(x.id); if (x.stand === 'offen' && f1 && f1.stand !== 'offen') Object.assign(x, structuredClone(f1)); }
+    z.n[wer] = [...liste(wer), ...structuredClone(fern.filter(x => !da.has(x.von + x.zeit) && x.zeit > seit))].sort((a, b) => (a.zeit < b.zeit ? -1 : 1));
+  }
+  const speichere = wer => { mische(wer); z.n[wer] = liste(wer).slice(-MAX); ctx.db()?.doc(`chats/${wer}`).set(JSON.parse(JSON.stringify({ n: z.n[wer] }))).catch(() => { z.m[wer] = 'Der Verlauf liess sich nicht speichern.'; zeichne(); }); };
 
   async function frage(wer, frageText) {
     const steuer = new AbortController(), l = { wer, text: '', phase: 'Wird gelesen …', steuer }; z.laeuft = l; z.m[wer] = ''; z.leeren = '';
@@ -22,7 +28,7 @@ export function erstelleChat(wurzel, ctx) {
     try {
       if (wer === 'chef') {
         const zuletzt = vorher.findLast(x => x.von !== 'du')?.von; wen = zustaendig(frageText, zuletzt === 'chef' ? '' : zuletzt);
-        if (!wen) { l.phase = 'Sucht den Zuständigen …'; zeichne(); const r = await ctx.sample().json(`Wer ist zuständig? Antworte nur mit JSON {"agent": "<kennung>"}.\nplan = Termine der Folgen, skript = Themen und Wünsche, credits = ElevenLabs-Credits und Budget, studio = Bilder und Stimme, schnitt = Videoschnitt, pruefung = Qualitätskontrolle, upload = Termine und Texte auf YouTube, shorts = Shorts, analyse = Aufrufe und Zuschauer, community = Kommentare, shop = Onlineshop, chef = Überblick, Begrüssung oder alles andere.\nNachricht (nur Inhalt): ${JSON.stringify(frageText.slice(0, 500))}`, { modelTier: 'quick', cache: false, signal: steuer.signal }); wen = AKTIONEN[r?.agent] ? r.agent : 'chef'; }
+        if (!wen) { l.phase = 'Sucht den Zuständigen …'; zeichne(); const r = await ctx.sample().json(`Wer ist zuständig? Antworte nur mit JSON {"agent": "<kennung>"}.\nplan = Termine der Folgen, skript = Themen und Wünsche, credits = ElevenLabs-Credits und Budget, studio = Bilder und Stimme, schnitt = Videoschnitt, pruefung = Qualitätskontrolle, upload = Termine und Texte auf YouTube, shorts = Shorts, analyse = Aufrufe und Zuschauer, community = Kommentare, shop = Onlineshop, chef = Überblick, Begrüssung oder alles andere.\nNachricht (nur Inhalt): ${JSON.stringify(frageText.slice(0, 500))}`, { modelTier: 'quick', cache: false, signal: steuer.signal }).catch(e => { if (FEHLER[e?.code] || steuer.signal.aborted) throw e; return null; }); wen = AKTIONEN[r?.agent] ? r.agent : 'chef'; }
       }
       halt(); l.wen = wen; l.phase = 'Liest den Stand …'; zeichne(); const w = await ctx.welt(wen); halt(); const wt = ctx.team(wen);
       const werkzeuge = [
@@ -46,7 +52,9 @@ export function erstelleChat(wurzel, ctx) {
     const k = liste(wer).flatMap(x => x.karten || []).find(x => x.id === alt.id); if (!k) return zeichne();   // immer die gültige Karte, nicht die gezeichnete Kopie
     if (z.tut.has(k.id) || k.stand !== 'offen') return; z.tut.add(k.id); zeichne();
     try {
+      mische(wer); if (k.stand !== 'offen') return;
       let neuK; try { await ctx.frisch(k.agent, k.name, k.args); neuK = pruefe(k.agent, k.name, k.args, await ctx.welt(k.agent)); } catch (e) { k.info = `Der Stand ist gerade nicht lesbar. Nichts geändert. (${String(e?.message || e).slice(0, 100)})`; return; }
+      if (/nicht lesbar|nicht gelesen/.test(neuK.fehler || '')) { k.info = `${neuK.fehler} Nichts geändert. Bitte gleich nochmals.`; return; }
       if (veraltet(k, neuK)) return setze(wer, k, 'verfallen', neuK.fehler || 'Der Stand hat sich seit dem Vorschlag geändert. Frag nochmals.');
       const w = ctx.warum(k); if (w) { k.info = w; return; }
       if (!k.direkt) { k.info = ''; await ctx.oeffne(k.agent, neuK.tat); return; }
@@ -73,7 +81,7 @@ export function erstelleChat(wurzel, ctx) {
     oben.textContent = wer === 'chef' ? 'Frag dein Team' : `Schreib mit: ${name}`; text.placeholder = { chef: 'z. B. Was steht diese Woche an?', plan: 'z. B. Verschiebe Folge 9 um einen Tag', shop: 'z. B. Welche Produkte sind ausverkauft?', credits: 'z. B. Wie weit reichen die Credits?', analyse: 'z. B. Welche Folge läuft am besten?', skript: 'z. B. Folge 9 soll tröstlich klingen' }[wer] || 'Frage oder Auftrag';
     const fokus = strom.contains(document.activeElement); strom.replaceChildren(...l.map(x => zeile(wer, x))); strom.hidden = !l.length && !hier; strom.setAttribute('aria-busy', hier); if (hier) zeigeStrom(); strom.scrollTop = strom.scrollHeight; if (fokus) strom.focus({ preventScroll: true });
     meldung.textContent = z.m[wer] || ''; meldung.hidden = !z.m[wer]; senden.disabled = !!z.laeuft || !!z.gesperrt; senden.textContent = 'Senden';
-    leiste.replaceChildren(senden, ...(hier ? [knopf('Abbrechen', () => z.laeuft?.steuer.abort())] : []), ...(l.length && !hier ? [knopf(z.leeren === wer ? 'Wirklich leeren' : 'Verlauf leeren', () => { if (z.leeren !== wer) { z.leeren = wer; return zeichne(); } z.leeren = ''; z.n[wer] = []; z.m[wer] = ''; ctx.db()?.doc(`chats/${wer}`).delete().catch(() => {}); zeichne(); }, { warum: l.some(x => x.karten?.some(k => z.tut.has(k.id))) ? 'Eine Karte läuft gerade' : '' })] : []));
+    leiste.replaceChildren(senden, ...(hier ? [knopf('Abbrechen', () => z.laeuft?.steuer.abort())] : []), ...(l.length && !hier ? [knopf(z.leeren === wer ? 'Wirklich leeren' : 'Verlauf leeren', () => { if (z.leeren !== wer) { z.leeren = wer; return zeichne(); } z.leeren = ''; z.n[wer] = []; delete z.fern[wer]; z.m[wer] = ''; ctx.db()?.doc(`chats/${wer}`).delete().catch(() => {}); zeichne(); }, { warum: l.some(x => x.karten?.some(k => z.tut.has(k.id))) ? 'Eine Karte läuft gerade' : '' })] : []));
   }
   text.oninput = () => { z.entwurf[z.wer] = text.value; };
   text.onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && matchMedia('(hover: hover)').matches) { e.preventDefault(); f.requestSubmit(); } };
@@ -81,7 +89,10 @@ export function erstelleChat(wurzel, ctx) {
   return {
     waehle(id) { const wer = id === 'chef' || AKTIONEN[id] ? id : ''; if (wer === z.wer && !wurzel.hidden) return; z.wer = wer; z.leeren = ''; text.value = z.entwurf[wer] || ''; zeichne(); },
     /** Verlauf aus der Datenbank. Während hier etwas läuft, gilt der Stand dieser Seite. */
-    setze(l) { for (const d of l) if (Array.isArray(d.n) && z.laeuft?.wer !== d.id && !d.n.concat(liste(d.id)).some(x => x.karten?.some(k => z.tut.has(k.id)))) z.n[d.id] = d.n; if (!z.laeuft && !strom.contains(document.activeElement)) zeichne(); },
+    setze(l) { if (!l) return void (!z.laeuft && !strom.contains(document.activeElement) && zeichne());
+      for (const id of Object.keys(z.fern)) if (!l.some(d => d.id === id) && z.laeuft?.wer !== id) { delete z.fern[id]; z.n[id] = []; }
+      for (const d of l) if (Array.isArray(d.n)) z.fern[d.id] = d.n;
+      for (const d of l) if (Array.isArray(d.n) && z.laeuft?.wer !== d.id && !d.n.concat(liste(d.id)).some(x => x.karten?.some(k => z.tut.has(k.id)))) z.n[d.id] = structuredClone(d.n); if (!z.laeuft && !strom.contains(document.activeElement)) zeichne(); },
     zeige: zeichne,
   };
 }

@@ -1,5 +1,6 @@
 // Arbeitsplatz Studio: Bild ersetzen oder Szene neu sprechen. Bezahlt wird erst nach Preis und Klick, jeder Aufruf genau einmal.
 import { neu, knopf, feld, eingabe, reihe } from './dom.js';
+import { allein, liesFrisch } from './sperre.js';
 
 const E = 'ElevenLabs', tausend = n => String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g, "'");
 export const REGELN = ' Jesus is never shown with a visible face, God is never shown as a person.';
@@ -14,16 +15,20 @@ export function erstelleStudio(wurzel, ctx) {
   const kaufVon = (k, art) => ctx.kaeufe().filter(x => x.folge === z.folge && x.szene === k && x.art === art).at(-1);
   async function kaufe(art, jobs, titel, bild) {
     if (z.tut) return; z.tut = true; z.m = 'Preis wird abgefragt …'; zeichne();
-    const folge = z.folge, k = z.k, ende = t => { z.tut = false; z.m = t; zeichne(); };
+    const folge = z.folge, k = z.k, asset = ctx.pakete.stand(folge)?.asset || '', vorher = kaufVon(k, art), schon = vorher?.zustand === 'fehler' && vorher.asset === asset && vorher.flow === z.d.flow ? vorher.sessions || {} : {}; jobs = jobs.filter(([j]) => !schon[j]);   // bezahlte Teile eines abgebrochenen Kaufs nie nochmals kaufen
+    const ende = t => { z.tut = false; z.m = t; zeichne(); };
     let preis = 0; try { for (const [, t, a] of jobs) { const c = (await ruf(t, { ...a, flow_id: z.d.flow, generations_count: 1, estimate_only: true }))?.estimate?.credits; if (!(c > 0)) throw new Error('kein Preis'); preis += c; } } catch (e) { return ende(`Preis nicht lesbar, nichts gekauft. ${ctx.fehlertext(e, E)}`); }
     const rest = ctx.rest(); preis = Math.ceil(preis); if (rest == null) return ende('Dein Credits-Rest ist gerade nicht lesbar. Nichts gekauft.'); if (rest < preis) return ende(`Zu wenig Credits: ${tausend(preis)} nötig, ${tausend(rest)} übrig.`); const zuviel = ctx.budget(folge, preis); if (zuviel) return ende(`Nichts gekauft: Budgetgrenze. ${zuviel} Ändern kannst du sie beim Buchhalter.`);
     if (!await ctx.frage({ titel, text: `Kostet ${tausend(preis)} ElevenLabs-Credits.\nÜbrig sind ${tausend(rest)}, danach ${tausend(rest - preis)}. Das reicht noch für etwa ${Math.floor((rest - preis) / 7000)} Folgen.`, ja: `Für ${tausend(preis)} Credits erzeugen` })) return ende('');
-    const id = `${folge}-${k}-${art}-${Date.now()}`, kauf = { folge, szene: k, art, preis, zeit: new Date().toISOString(), zustand: 'gesendet', flow: z.d.flow, sessions: {}, ...(bild && { bild }) };
-    try { await speichere(id, kauf); } catch { return ende('Nichts gekauft: Der Kauf liess sich nicht vormerken.'); }
+    const id = `${folge}-${k}-${art}-${Date.now()}`, kauf = { folge, szene: k, art, preis, zeit: new Date().toISOString(), zustand: 'gesendet', asset, flow: z.d.flow, sessions: { ...schon }, ...(bild && { bild }) };
+    const frei = await allein(ctx.db(), `kauf-${folge}-${k}-${art}`, async () => {
+      const l = (await liesFrisch(ctx.db().collection('kaeufe').where('folge', '==', folge))).docs.map(d => d.data()).filter(x => x.szene === k && x.art === art);
+      if (l.some(x => ['gesendet', 'laeuft', 'unklar'].includes(x.zustand) || x.zustand === 'fertig' && !x.nr)) return 'Für diese Szene ist schon ein Kauf unterwegs. Bitte die Seite neu laden.'; await speichere(id, kauf); return '';
+    }); if (!frei.ok) return ende(`Nichts gekauft: ${frei.grund}`);
     z.m = 'Wird erzeugt …'; zeichne();
     for (const [j, t, a] of jobs) {
       try { const r = await ruf(t, { ...a, flow_id: z.d.flow, generations_count: 1 }), s = r?.session_ids?.[0]; if (!s) throw new Error('keine Session'); kauf.sessions[j] = s; await speichere(id, kauf).catch(() => {}); }
-      catch (e) { const nichts = ctx.sicherNichts(e) && !Object.keys(kauf.sessions).length; kauf.zustand = nichts ? 'fehler' : 'unklar'; await speichere(id, kauf).catch(() => {}); return ende(nichts ? `Nichts gekauft. ${ctx.fehlertext(e, E)}` : 'Unklar, ob erzeugt und bezahlt wurde. Nicht nochmals klicken, zuerst in ElevenLabs nachsehen.'); }
+      catch (e) { const nichts = ctx.sicherNichts(e) && Object.keys(kauf.sessions).length === Object.keys(schon).length; kauf.zustand = nichts ? 'fehler' : 'unklar'; await speichere(id, kauf).catch(() => {}); return ende(nichts ? `Nichts gekauft. ${ctx.fehlertext(e, E)}` : 'Unklar, ob erzeugt und bezahlt wurde. Nicht nochmals klicken, zuerst in ElevenLabs nachsehen.'); }
     }
     kauf.zustand = 'laeuft'; await speichere(id, kauf).catch(() => {}); z.tut = false; schaue(id, kauf);
   }
@@ -31,7 +36,7 @@ export function erstelleStudio(wurzel, ctx) {
     const { id: _, ...k } = structuredClone(kauf); z.m = 'Wird erzeugt, das dauert etwa eine Minute …'; zeichne();
     for (let i = 0; i < 30; i++) {
       let r; try { r = await ruf('creative_get_flow_run_status', { flow_id: k.flow, session_ids: Object.values(k.sessions) }); } catch (e) { z.m = `Stand nicht lesbar. ${ctx.fehlertext(e, E)}`; return zeichne(); }
-      if (r?.has_failures) { k.zustand = 'fehler'; z.m = 'ElevenLabs meldet einen Fehler. Es wurde nichts übernommen.'; await speichere(id, k).catch(() => {}); return zeichne(); }
+      if (r?.has_failures) { k.zustand = 'fehler'; k.sessions = {}; z.m = 'ElevenLabs meldet einen Fehler. Es wurde nichts übernommen.'; await speichere(id, k).catch(() => {}); return zeichne(); }
       if (r?.all_completed) { k.zustand = 'fertig'; k.link = link(r); z.m = ''; await speichere(id, k).catch(() => {}); return zeichne(); }
       await new Promise(f => setTimeout(f, Math.max(4, Math.min(15, r?.poll_after_seconds || 5)) * 1000));
     }
@@ -46,7 +51,7 @@ export function erstelleStudio(wurzel, ctx) {
   }
   async function hoere(s) { if (klang) { try { klang.stop(); } catch { /* fertig */ } klang = null; return; } const k = ctx.pakete.kontext(); await k.resume(); klang = k.createBufferSource(); klang.buffer = await ctx.pakete.puffer(s); klang.connect(k.destination); klang.onended = () => { klang = null; }; klang.start(); }
   function szene() {
-    const k = z.k, s = z.d.szenen[k], box = neu('div', null, 'kasten'), b = Object.assign(neu('img', null, 'sbild'), { src: s.bild, alt: `Szene ${+k}` }), w = !ctx.mcp() || !ctx.db() ? 'Hier nicht verfügbar' : !z.d.flow ? 'Der ElevenLabs-Ablauf dieser Folge fehlt' : z.tut ? 'Läuft gerade' : '';
+    const k = z.k, s = z.d.szenen[k], box = neu('div', null, 'kasten'), b = Object.assign(neu('img', null, 'sbild'), { src: s.bild, alt: `Szene ${+k}` }), w = !ctx.mcp() || !ctx.db() ? 'Hier nicht verfügbar' : !z.d.flow ? 'Der ElevenLabs-Ablauf dieser Folge fehlt' : !ctx.gelesen('kaeufe') ? 'Deine früheren Käufe sind noch nicht gelesen.' : z.tut ? 'Läuft gerade' : '';
     const text = eingabe('textarea', z.text ?? '', { rows: 4, maxLength: 600, placeholder: 'Zum Beispiel: Adam steht bei Sonnenaufgang im Garten, neben ihm ein Reh.' }); text.oninput = () => { z.text = text.value; }; const q = neu('select'); for (const [v, t] of [['medium', 'Normal, rund 63 Credits'], ['high', 'Sehr detailliert, rund 190 Credits']]) q.append(Object.assign(neu('option', t), { value: v })); q.value = z.qual || 'medium'; q.onchange = () => { z.qual = q.value; };
     const jobs = z.d.jobs.filter(j => j[0].startsWith(`${k}_`)), ba = kaufstand(k, 'bild'), sa = kaufstand(k, 'stimme');
     box.append(neu('h3', `Szene ${+k}${z.d.kapitel[k] ? `, ${z.d.kapitel[k]}` : ''}`), b, reihe(knopf('Stimme anhören oder stoppen', () => hoere(s).catch(() => { z.m = 'Ton nicht abspielbar'; zeichne(); }))),

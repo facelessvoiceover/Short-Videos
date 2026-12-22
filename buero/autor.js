@@ -11,9 +11,9 @@ export function erstelleAutor(wurzel, ctx) {
   const z = { id: '', m: '', p: {} };
   function skripte() {
     return ctx.pakete.liste().filter(p => p.stand === 'skript').map(p => {
-      const box = neu('div', null, 'kasten'), d = z.p[p.id]; box.append(neu('h3', `${p.id}: Skript wartet auf dich`));
-      if (!d) { ctx.pakete.hole(p.id).then(x => { z.p[p.id] = x; zeige(); }).catch(() => { z.p[p.id] = { fehler: true }; zeige(); }); box.append(neu('p', 'Wird geladen …', 'leise')); return box; }
-      if (d.fehler) return box.append(neu('p', 'Zusammenfassung nicht lesbar.', 'rot')), box;
+      const box = neu('div', null, 'kasten'), d = z.p[p.asset]; box.append(neu('h3', `${p.id}: Skript wartet auf dich`));
+      if (!d) { ctx.pakete.hole(p.id).then(x => { z.p[p.asset] = x; zeige(); }).catch(() => { z.p[p.asset] = { fehler: true }; zeige(); }); box.append(neu('p', 'Wird geladen …', 'leise')); return box; }
+      if (d.fehler) return box.append(neu('p', 'Zusammenfassung nicht lesbar.', 'rot'), reihe(knopf('Nochmals laden', () => { delete z.p[p.asset]; zeige(); }))), box;
       const ol = neu('ol'); for (const k of Object.keys(d.kapitel).sort()) ol.append(neu('li', d.kapitel[k])); box.append(neu('p', `«${d.titel}», ${d.stelle}. ${d.woerter} Wörter, etwa ${Math.round(d.woerter / 130 + 1.5)} Minuten.`), ol);
       const was = neu('select'); was.append(Object.assign(neu('option', 'Ganzes Skript'), { value: '' })); for (const k of Object.keys(d.kapitel).sort()) was.append(Object.assign(neu('option', `Nur Szene ${+k}: ${d.kapitel[k]}`), { value: k }));
       const w = eingabe('textarea', '', { rows: 3, maxLength: 400, placeholder: 'Zum Beispiel: mehr Trost, weniger Hintergrundwissen' });
@@ -30,7 +30,7 @@ export function erstelleAutor(wurzel, ctx) {
       form.onsubmit = async e => {
         e.preventDefault(); const a = { id: f.id }, wunsch = Object.fromEntries([['ton', ton.value], ['laenge', lang.value], ['gedanke', ged.value.trim()]].filter(x => x[1]));
         if (titel.value.trim() !== f.titel) a.titel = titel.value.trim(); if (stelle.value.trim() !== (f.stelle || '')) a.stelle = stelle.value.trim(); if (JSON.stringify(wunsch) !== JSON.stringify(f.wunsch || {})) a.wunsch = wunsch;
-        const fehler = Object.keys(a).length < 2 ? 'Nichts geändert.' : 'titel' in a && !a.titel ? 'Der Titel fehlt.' : !stelle.value.trim() && !istSpezial(f) ? 'Die Bibelstelle fehlt.' : /ß/.test(titel.value) ? 'Bitte «ss» statt «ß».' : pruefePlan(ctx.plan(), [a], heute).fehler.join('. '); if (fehler) { z.m = fehler; m.textContent = fehler; return; }
+        const fehler = Object.keys(a).length < 2 ? 'Nichts geändert.' : 'titel' in a && !a.titel ? 'Der Titel fehlt.' : !stelle.value.trim() && !istSpezial(f) ? 'Die Bibelstelle fehlt.' : /[ß@<>]/.test(titel.value + stelle.value) ? 'Titel und Stelle bitte ohne ß, @, < und >.' : pruefePlan(ctx.plan(), [a], heute).fehler.join('. '); if (fehler) { z.m = fehler; m.textContent = fehler; return; }
         const text = [a.titel && `Titel: ${a.titel}`, a.stelle && `Stelle: ${a.stelle}. Prüfe, ob sie zur Reihenfolge passt.`, a.wunsch && `Wünsche: ${Object.values(wunsch).join('; ') || 'keine mehr'}`].filter(Boolean).join('\n'); if (await ctx.sende({ aenderungen: [a] }, `${f.label} ändern?`, text)) { z.m = ''; zeige(); }
       };
       const ja = neu('button', 'Übernehmen', 'haupt'), w = ctx.warum(); ja.disabled = !!w; const m = neu('p', z.m, 'rot'); m.setAttribute('role', 'status');

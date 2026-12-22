@@ -11,7 +11,7 @@ export const herkunft = zeilen => summe(zeilen, 'traffic_source', 'views').filte
 export const suchbegriffe = zeilen => summe(zeilen.filter(x => x.traffic_source === 'YT_SEARCH' && x.traffic_source_detail), 'traffic_source_detail', 'views').filter(x => x[1]).slice(0, 10);
 /** Kapitel aus der YouTube-Beschreibung: [Sekunden, Name]. */
 export const kapitel = text => [...String(text || '').matchAll(/^(?:(\d+):)?(\d{1,2}):(\d\d)\s+(.+)$/gm)].map(m => [(+m[1] || 0) * 3600 + +m[2] * 60 + +m[3], m[4].trim()]);
-export const uhrzeit = s => `${Math.floor(s / 60)}:${String(Math.round(s) % 60).padStart(2, '0')}`;
+export const uhrzeit = x => { const s = Math.round(x); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 /** Die grössten Abgänge zwischen zwei Messpunkten, mit Zeit und Kapitel. Die ersten 5 % zählen nicht: dort geht immer jemand. */
 export function abspruenge(kurve, sekunden, kap = [], n = 3) {
   const l = kurve.map(x => [+x.elapsed_video_time_ratio, +x.audience_watch_ratio]).filter(x => x.every(Number.isFinite)).sort((a, b) => a[0] - b[0]), r = [];
@@ -20,8 +20,8 @@ export function abspruenge(kurve, sekunden, kap = [], n = 3) {
 }
 /** Vergleich nur mit genug Aufrufen. Gezählt werden die ersten 7 Tage, sonst gewinnt immer die älteste Folge. Liegt der Start vor ab, fehlen diese Tage und die Folge zählt beim Start nicht mit. */
 export function vergleich(folgen, zeilen, ab = '') {
-  const l = folgen.map(f => { const t = zeilen.filter(x => x.video === f.video && +x.views > 0).map(x => x.date).sort()[0], ende = t && new Date(Date.parse(t) + 6 * 864e5).toISOString().slice(0, 10); return { ...f, woche: t ? zeilen.filter(x => x.video === f.video && x.date >= t && x.date <= ende).reduce((s, x) => s + (+x.views || 0), 0) : 0 }; });
+  const bis = zeilen.map(x => x.date).sort().at(-1) || '', l = folgen.map(f => { const t = zeilen.filter(x => x.video === f.video && +x.views > 0).map(x => x.date).sort()[0], ende = t && new Date(Date.parse(t) + 6 * 864e5).toISOString().slice(0, 10); return { ...f, voll: !!t && ende <= bis, woche: t ? zeilen.filter(x => x.video === f.video && x.date >= t && x.date <= ende).reduce((s, x) => s + (+x.views || 0), 0) : 0 }; });
   const gut = l.filter(f => f.views >= GENUG); if (gut.length < 2) return { genug: false, fehlt: l.filter(f => f.views < GENUG).length, gut };
   const m = (x, k) => x.reduce((s, f) => s + f[k], 0) / x.length, art = g => gut.filter(f => f.spezial === g), a = art(true), b = art(false);
-  return { genug: true, start: gut.filter(f => !f.datum || f.datum >= ab).sort((x, y) => y.woche - x.woche), treue: [...gut].sort((x, y) => y.prozent - x.prozent), art: a.length > 1 && b.length > 1 ? { spezial: m(a, 'prozent'), reihe: m(b, 'prozent') } : null };
+  return { genug: true, start: gut.filter(f => f.voll && (!f.datum || f.datum >= ab)).sort((x, y) => y.woche - x.woche), treue: [...gut].sort((x, y) => y.prozent - x.prozent), art: a.length > 1 && b.length > 1 ? { spezial: m(a, 'prozent'), reihe: m(b, 'prozent') } : null };
 }

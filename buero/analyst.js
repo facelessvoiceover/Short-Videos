@@ -57,5 +57,5 @@ export function erstelleAnalyst(wurzel, ctx) {
     }
     if (z.m) { const m = neu('p', z.m, 'rot'); m.setAttribute('role', 'status'); t.push(m, reihe(knopf('Nochmals laden', lade))); } else if (z.laedt) t.push(neu('p', 'Wird geladen …', 'leise')); else if (alt && ctx.mcp()) queueMicrotask(lade); else if (!a) t.push(neu('p', 'Hier nicht verfügbar.', 'leise')); wurzel.replaceChildren(...t);
   }
-  return { hole: async () => { if (!ctx.analyse()) await lade(); }, zeige: zeichne };
+  return { hole: async () => { if (!ctx.analyse() || Date.now() - Date.parse(ctx.analyse().zeit) > 432e5) await lade(); }, zeige: zeichne };
 }
