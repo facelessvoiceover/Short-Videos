@@ -235,5 +235,44 @@ case "$*" in *merge*) cd {t} && rm -rf w && git clone -q o.git w && cd w && git 
         for t in ("02: Stille", "03: Regie-Tag", "03: Untertitel weichen", "101 Zeichen", "@-Handle"):
             self.assertIn(t, out)
 
+    def test_budgetgrenze(self):
+        sys.path.insert(0, str(NL.parent)); import nl
+        for f in json.loads((NL.parent.parent / "buero/budget_beispiele.json").read_text()):
+            with self.subTest(f["name"]):
+                g = nl.budget_grund(f["gesamt"], f["offen"], f["rest"], f["grenze"]); self.assertEqual(bool(g), bool(f["stopp"])); self.assertIn(f["stopp"], g)
+        o = self.o; (o / "meta.json").write_text('{"kapitel":{"01":"Hook"}}')
+        k = json.loads(self.nl("skript", "J1F05", "--rest", "85632"))["credits_geschaetzt"]; (o / "gen.json").unlink()
+        self.assertEqual(json.loads(self.nl("skript", "J1F05", "--rest", str(k + 10000)))["ok"], True); (o / "gen.json").unlink()
+        for falsch in ({"folge": 9000}, {"folge": True, "reserve": 0}, {"folge": -1, "reserve": 0}, {"folge": "x", "reserve": 0}):
+            self.auftrag(code=1, budget=falsch)
+        self.nl("halt", "J1F05", "budget", code=1)
+        self.auftrag(budget={"folge": 1000, "reserve": 0})
+        out = json.loads(self.nl("skript", "J1F05", "--rest", "85632", code=1)); self.assertIn("deine Grenze pro Folge ist 1'000", out["budget"])
+        self.nl("auftrag", "J1F05", "--flow", "f", code=1)                                          # gestoppt heisst: nichts wird ausgegeben
+        h = json.loads(self.nl("halt", "J1F05", "budget").splitlines()[-1]); self.assertTrue(any('"stand":"budget","grund":"Die Folge kostet' in x for x in h["danach"]))
+        self.assertIn("KEINE FOLGE", self.nl("heute", code=3))
+        self.assertEqual(json.loads(self.nl("heute", "--weiter", "J1F05"))["weiter_ab"], "budget")
+        self.assertTrue(json.loads(self.nl("skript", "J1F05", "--rest", "85632"))["ok"])             # einmalig erlaubt
+        self.assertEqual(len(self.nl("auftrag", "J1F05", "--flow", "f").splitlines()), 24)
+        self.assertEqual(json.loads((o / "gen.json").read_text())["plan"], 5700)
+
+    def test_bericht_und_sicht(self):
+        self.test_bauen_bis_upload(); o = self.o
+        b = lambda *x: json.loads(self.nl("bericht", "J1F05", *x))["args"]["data"]
+        d = b(); self.assertEqual((d["gemessen"], d["szenen"], d["fehlt"], d["alt"], d["sicht"]), (126, [["01", 0, 126]], 0, False, []))
+        self.assertEqual({x[2] for x in d["punkte"]}, {"ok"}); self.assertEqual(len(d["punkte"]), 16); self.assertLess(len(json.dumps(d)), 4000)
+        alle = "titel gesichter schrift kleidung jesus gewalt botschaft konfession hook segen".split()
+        self.nl("sicht", "J1F05", "titel=ok", code=1); self.nl("sicht", "J1F05", *[f"{k}=ok" for k in alle[:-1]], "segen=fehler", code=1)
+        self.nl("sicht", "J1F05", *[f"{k}=ok" for k in alle[:-1]], "segen=fehler:Amen fehlt", code=1); self.assertEqual(b()["sicht"][-1], ["Gebet und Segen", "fehler", "Amen fehlt"])
+        (o / "upload.json").unlink(); p = json.loads(self.plan.read_text()); p[1][8] = "geplant"; self.plan.write_text(json.dumps(p))
+        self.assertIn("Sichtprüfung dieses Videos", self.nl("upload", "J1F05", "--sha", "a" * 40, "--sicht-ok", code=1))
+        with open(o / "J1F05.mp4", "ab") as f: f.write(b"x")
+        self.assertEqual((b()["alt"], b()["sicht_alt"]), (True, True))
+        # Alte Folge: Szenendateien fehlen, zählt nie als bestanden
+        __import__("shutil").rmtree(o / "a"); self.nl("pruefen", "J1F05", "--nachtraeglich"); d = b()
+        self.assertEqual((d["nachtraeglich"], sum(x[2] == "offen" for x in d["punkte"])), (True, 8)); self.nl("upload", "J1F05", "--sha", "a" * 40, "--sicht-ok", code=1)
+        (o / "youtube.txt").write_text("TITEL:\n" + "x" * 101 + "\n\nBESCHREIBUNG:\n@shop northloom-ch.com"); self.nl("pruefen", "J1F05", "--nachtraeglich", code=1)
+        self.assertEqual([x[1] for x in b()["punkte"] if x[2] == "fehler"], ["Titel höchstens 100 Zeichen", "Kein ß, kein @"])
+
 
 unittest.main()

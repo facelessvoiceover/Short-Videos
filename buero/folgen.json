@@ -1,4 +1,7 @@
 [
+{"id": "J1F01", "label": "Folge 1", "datum": "2026-12-14", "titel": "Am Anfang", "stelle": "1. Mose 1,1–5", "credits": 6100},
+{"id": "J1F02", "label": "Folge 2", "datum": "2026-12-16", "titel": "Himmel, Meer, Land und Sterne", "stelle": "1. Mose 1,6–19", "credits": 6100},
+{"id": "J1F03", "label": "Folge 3", "datum": "2026-12-19", "titel": "Tiere und Menschen – Gottes Ebenbild", "stelle": "1. Mose 1,20–31", "credits": 6100},
 {"id": "J1F04", "label": "Folge 4", "datum": "2026-12-20", "titel": "Der siebte Tag und der Garten Eden", "stelle": "1. Mose 2,1–17", "credits": 6100},
 {"id": "J1F05", "label": "Folge 5", "datum": "2026-12-23", "titel": "Adam und Eva", "stelle": "1. Mose 2,18–25", "credits": 5700},
 {"id": "J1S01", "label": "Spezialfolge 1", "datum": "2026-12-24", "titel": "Weihnachten", "stelle": "Lukas 2", "credits": 6100},

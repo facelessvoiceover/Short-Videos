@@ -42,6 +42,7 @@ fieldset{border:0;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:6px}legend{
 fieldset label:has(:checked){background:var(--tat);color:var(--auftat);border-color:var(--tat)}fieldset label:has(:focus-visible){outline:3px solid var(--tat);outline-offset:2px}fieldset input{position:absolute;opacity:0;inset:0}
 a{color:inherit}
 #arbeit summary::after{content:"+";margin-left:auto;font-size:22px;line-height:1}#arbeit details[open]>summary::after{content:"–"}#arbeit details{border-top:1px solid var(--linie)}
+.zahlen li{border-top:1px solid var(--linie);padding:9px 0;display:grid;gap:2px}.zahlen{font-variant-numeric:tabular-nums}.balken{display:grid;gap:14px;font-variant-numeric:tabular-nums}.balken li{display:grid;gap:5px}.balken p:first-child{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}.spur{height:10px;border-radius:0 4px 4px 0;background:var(--linie);overflow:hidden}.spur i{display:block;height:100%;background:var(--tat);border-radius:0 4px 4px 0}.spur .geschaetzt{background:repeating-linear-gradient(135deg,var(--tat) 0 3px,transparent 3px 7px)}#buchhalter .gross{font-size:26px}
 select{appearance:auto;background:var(--bg)!important}ol{margin:0;padding-left:22px}input[type=checkbox]{width:20px;height:20px;vertical-align:-4px}#arbeit input[type=range]{width:100%;min-height:44px;padding:0;border:0;accent-color:var(--tat)}
 .cbild,.sbild{width:100%;aspect-ratio:16/9;border-radius:12px;display:block;background:#f5ecdd;object-fit:cover}.czeit{align-self:center;font-variant-numeric:tabular-nums}.cplay{min-width:110px}
 .streifen{display:flex;gap:4px;overflow-x:auto;padding:4px;margin:0 -4px}.streifen button{flex:none;height:64px;padding:0;border-radius:8px;border:2px solid transparent;background-size:cover;background-position:center;position:relative}.streifen span,.galerie span{position:absolute;left:4px;bottom:4px;background:#2b241f;color:#fff;border-radius:6px;padding:0 6px;font-size:13px;line-height:20px}
@@ -58,7 +59,7 @@ select{appearance:auto;background:var(--bg)!important}ol{margin:0;padding-left:2
 <div id="wahl"><button id="ton" aria-pressed="false">Ton an</button><button id="zurueck">Ganze Villa</button></div></main>
 <aside id="tafel">
 <section id="karte" aria-live="polite" hidden><div><h2 id="kname"></h2><p id="kjob" class="leise"></p><p id="kzustand"></p><p id="ktext"></p></div><button id="kzu" aria-label="Karte schliessen">Schliessen</button><div class="reihe" id="kraum"><button id="kback">Voriger Raum</button><button id="kvor">Nächster Raum</button></div></section>
-<section id="arbeit" hidden><div id="publisher"></div><div id="kalender"></div><div id="cutter"></div><div id="studio"></div><div id="autor"></div><div id="chef"></div><div id="galerie"></div></section>
+<section id="arbeit" hidden><div id="publisher"></div><div id="kalender"></div><div id="cutter"></div><div id="studio"></div><div id="autor"></div><div id="buchhalter"></div><div id="chef"></div><div id="galerie"></div></section>
 <section><h2>Geplante Aufgaben</h2><p id="ameldung" class="leise" role="status">Wird geladen …</p><ul id="aufgaben"></ul></section>
 <section><h2>ElevenLabs-Credits</h2><p id="credits" class="gross">–</p><p id="creditszeit" class="leise">Wird geladen …</p></section>
 <section><h2>Nächste Folgen</h2><ul id="folgen"></ul></section>
