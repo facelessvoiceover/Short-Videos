@@ -13,7 +13,7 @@ Konzept und Plan: `docs/superpowers/`. Adresse der Seite nie hier eintragen (Rep
 - Figuren haben zwei Fassungen: fein im Zimmer, leicht aus der Ferne (`f.nah`, `groeber`). Ein Zeichenaufruf pro Figur.
 - `licht.js`: Tageslicht nach Zürcher Uhrzeit; `klang.js`: Geräusche, Regen, Donner, Glocke ohne Dateien
 - `chef.js`: Chefzimmer (alles, was auf den Besitzer wartet) und Bilder im Salon. `galerie.py` baut `galerie/` und `galerie.json` aus Plan und Thumbnails: nach jeder veröffentlichten Folge ausführen und Seite aktualisieren.
-- Grenzen: höchstens 250 Zeichenaufrufe, 450'000 sichtbare Dreiecke (dazu Schatten bei jedem zweiten Bild). Schwache Geräte zeigen weniger Details, nicht weniger Bilder.
+- Grenzen: höchstens 250 Zeichenaufrufe, 510'000 sichtbare Dreiecke (dazu Schatten bei jedem zweiten Bild). Schwache Geräte zeigen weniger Details, nicht weniger Bilder.
 - `app.js`, `index.html`: Daten und Bedienung; `dom.js`: kleine Helfer
 - `publisher.js` + `termin.js`: Termin, Texte, Freigabe und Thumbnail auf YouTube (Windsor), immer erst nach Klick und Rückfrage, nie automatisch wiederholt
 - `kalender.js` + `plan.js`: Folgenplan ändern. Regeln doppelt in `northloom/nl.py plan`; `plan_beispiele.json` prüft beide. Test: `node --test buero/plan.test.mjs`

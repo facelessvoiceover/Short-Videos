@@ -31,6 +31,7 @@ def offenes(db, plan, jetzt):
         video = next((p["video"] for p in plan if p["id"] == f), "")
         if e.get("zustand") == "wartet" and e.get("schritt") == "upload" and video not in videos and not alt(e.get("zeit"), jetzt, 14 * 24):
             l.append((f"frei:{f}", f"{n(f)} freigeben"))
+    l += [(f"verpasst:{p['id']}", f"{p['label']} wurde nicht produziert") for p in plan if p.get("verpasst")]
     for p in db["pakete"]:
         if p.get("stand") in PAKET and weiter.get(p["id"], {}).get("asset", "") != p.get("asset") and up.get(p["id"], {}).get("zustand", "frei") == "frei":
             l.append((f"paket:{p['id']}:{p['stand']}", f"{n(p['id'])}, {PAKET[p['stand']]}"))
@@ -62,7 +63,7 @@ def meldung(db, shop, plan, jetzt, youtube=None, credits=None):
     lesbar = all(db.get(k) is not None for k in SAMMLUNGEN)
     fehlt = [w for w, x in (("Büro", lesbar), ("Shop", shop is not None), ("YouTube", not sonntag or youtube is not None), ("Credits", not sonntag or credits is not None)) if not x]
     l = [*(offenes(db, plan, jetzt) if lesbar else []), *((f"quelle:{w}", "") for w in fehlt)]
-    faellig = [x for x in l if x[0] not in gemeldet or (heute - dt.date.fromisoformat(gemeldet[x[0]])).days >= WIEDER]
+    faellig = [x for x in l if x[0] not in gemeldet or alt(f"{gemeldet[x[0]]}T00:00:00+00:00", dt.datetime.combine(heute, dt.time(), dt.timezone.utc), WIEDER * 24 - 1)]
     # Bestellungen: nur Anzahl und Summe
     gut, bis = [b for b in shop or [] if not b.get("cancelledAt") and b.get("displayFinancialStatus") not in ("REFUNDED", "VOIDED")], stand.get("bestellt_bis")
     ab = zeit(bis) if bis else jetzt - dt.timedelta(days=1)
@@ -74,7 +75,7 @@ def meldung(db, shop, plan, jetzt, youtube=None, credits=None):
         if youtube is not None:
             von, zu = heute - dt.timedelta(days=8), heute - dt.timedelta(days=2)
             z = [y for y in youtube if von.isoformat() <= str(y.get("date")) <= zu.isoformat()]
-            s = lambda f: sum(int(y.get(f) or 0) for y in z)
+            s = lambda f: sum(int(float(y.get(f) or 0)) for y in z)
             abo = s("subscribers_gained") - s("subscribers_lost")
             w.append(f"{mehr(s('views'), 'Aufruf', 'Aufrufe')} und {abo:+d} {'Abo' if abs(abo) == 1 else 'Abos'} ({von.day}.{von.month}. bis {zu.day}.{zu.month}.)")
         if shop is not None:
@@ -128,8 +129,15 @@ def _json(p):
         roh = p.read_text(encoding="utf-8")
     except OSError:
         return None
+    return _text(roh)
+
+
+def _text(roh):
     try:
-        return json.loads(roh)
+        x = json.loads(roh)
+        if isinstance(x, list) and x and all(isinstance(y, dict) and y.get("type") == "text" and isinstance(y.get("text"), str) for y in x):
+            return _text("\n".join(y["text"] for y in x))         # so speichert das Werkzeug grosse Antworten
+        return x
     except ValueError:
         pass
     zeilen = []

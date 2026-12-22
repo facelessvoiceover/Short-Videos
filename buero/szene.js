@@ -19,12 +19,12 @@ const BLICK = {
   shop: [1.2, 1.75, 2.3, -0.05, 1.2, -0.6], shorts: [-0.6, 1.7, 2.1, 0.4, 1.2, -0.6], plan: [1.7, 1.8, 2.2, -0.3, 1.15, -0.6], chef: [1.6, 1.8, 2.3, -0.1, 1.0, -0.6], analyse: [-2.3, 1.65, 0.7, 0.1, 1.2, -0.6],
   upload: [-1.5, 1.8, 2.2, 0.45, 1.1, -0.6], community: [1.2, 1.75, 2.2, -0.05, 1.1, -0.7], salon: [-1.7, 1.8, 2.4, 0.75, 1.05, -1.0], kueche: [-1.5, 1.8, 2.3, 0.25, 1.05, -0.5],
 };
-export function erstelleSzene(canvas, { beiWahl, beiWisch, ruhig = false, datum = () => new Date() }) {
+export function erstelleSzene(canvas, { beiWahl, beiWisch, beiVerlust = () => {}, ruhig = false, datum = () => new Date() }) {
   const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true });
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFShadowMap; renderer.shadowMap.autoUpdate = false;
   renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05; renderer.localClippingEnabled = true;
   const szene = new T.Scene(), kamera = new T.PerspectiveCamera(28, 1, 0.5, 260);
-  const pm = new T.PMREMGenerator(renderer), raum = new RoomEnvironment(); szene.environment = pm.fromScene(raum, 0.04).texture; raum.dispose(); pm.dispose();
+  const umgebung = () => { const pm = new T.PMREMGenerator(renderer), raum = new RoomEnvironment(); szene.environment = pm.fromScene(raum, 0.04).texture; raum.dispose(); pm.dispose(); }; umgebung();
   const steuer = new OrbitControls(kamera, canvas); Object.assign(steuer, { enableDamping: !ruhig, minPolarAngle: 0.25, maxPolarAngle: 1.36, zoomSpeed: 0.7, rotateSpeed: 0.75 });
   const himmel = new T.HemisphereLight(0xffffff, 0xb08a60, 1), sonne = new T.DirectionalLight(0xffffff, 1), klein = Math.min(innerWidth, 1200) < 700;
   szene.add(sonne.target); const ZUR_SONNE = new T.Vector3(-17, 30, 24); sonne.castShadow = true; sonne.shadow.mapSize.setScalar(klein ? 2048 : 4096); sonne.shadow.bias = -0.0005; sonne.shadow.normalBias = 0.04; sonneAuf(0, 0, 0, 34, 26);
@@ -176,16 +176,20 @@ export function erstelleSzene(canvas, { beiWahl, beiWisch, ruhig = false, datum 
   const zuSehen = f => { const p = f.g.position, o = oben(p); f.wo = raumBei(p.x, p.z, o ? 1 : 0); return (ogDa || !o) && (!drin || !f.wo || f.wo === drin); };
 
   // ---- Bildschleife: jeder Bildschirmtakt ein Bild. Schwache Geräte zeigen weniger Details, nicht weniger Bilder
-  let vor = 0, nr = 0, langsam = 0, gemessen = 0;
+  let vor = 0, nr = 0, langsam = 0, gemessen = 0, vorher = 0, fest = false, imBild = true, weg = false;
   function messe(dt) {
-    if (ruhig || guete >= 3 || dt > 0.25) { langsam = gemessen = 0; return; } gemessen += dt; langsam++; if (gemessen < 2) return; const bps = langsam / gemessen; langsam = gemessen = 0;
-    if (bps < 45) { guete++; if (guete === 2) { sonne.shadow.mapSize.setScalar(1024); sonne.shadow.map?.dispose(); sonne.shadow.map = null; schattenNeu = true; } if (guete === 3) garten.sparen(); groesse(); }
+    if (ruhig || fest || guete >= 3 || dt > 0.25) { langsam = gemessen = 0; return; } gemessen += dt; langsam++; if (gemessen < 2) return; const bps = langsam / gemessen; langsam = gemessen = 0;
+    if (guete === 1 && bps >= 26 && bps < vorher * 1.1) { guete = 0; fest = true; return groesse(); }      // Stromsparmodus: das Gerät begrenzt auf 30 Bilder, weniger Schärfe hilft nicht
+    if (bps < 45) { vorher = bps; guete++; if (guete === 2) { sonne.shadow.mapSize.setScalar(1024); sonne.shadow.map?.dispose(); sonne.shadow.map = null; schattenNeu = true; } if (guete === 3) garten.sparen(); groesse(); }
   }
+  new IntersectionObserver(l => { imBild = l.at(-1).isIntersecting; dreckig = true; }).observe(canvas);
+  canvas.addEventListener('webglcontextlost', () => { weg = true; beiVerlust(true); });
+  canvas.addEventListener('webglcontextrestored', () => { weg = false; umgebung(); dreckig = schattenNeu = true; beiVerlust(false); });
   renderer.setAnimationLoop(ms => {
-    if (document.hidden) return; const roh = (ms - vor) / 1000, dt = Math.min(0.1, roh), t = ms / 1000; vor = ms; nr++; messe(roh);
+    if (document.hidden || !imBild || weg) return; const roh = (ms - vor) / 1000, dt = Math.min(0.1, roh), t = ms / 1000; vor = ms; nr++; messe(roh);
     const lange = Date.now() - zuletzt > 5000 && zuletzt; if (lange) denke(true); else if (nr % 30 === 0) denke(false); zuletzt = Date.now();   // nach langer Pause stehen alle sofort richtig
     if (fahrt) { fahrt.t = Math.min(1, fahrt.t + dt / 1.6); const p = fahrt.f(fahrt.t); kamera.position.set(...p.ort); steuer.target.set(...p.mitte); linse(fahrt.von + (fahrt.nach - fahrt.von) * fahrt.t); if (fahrt.t === 1) { fahrt = null; soll = zuvor = kamera.position.distanceTo(steuer.target); } dreckig = true; }
-    steuer.dampingFactor = 1 - Math.exp(-7 * dt); steuer.update(); if (drin && !fahrt) halteDrin(); const mauer = sicht(dt); if (ruhig && !dreckig && !mauer && !schattenNeu) return; dreckig = false;
+    steuer.dampingFactor = 1 - Math.exp(-7 * dt); steuer.update(); if (wahl && drin && !fahrt) halteDrin(); const mauer = sicht(dt); if (ruhig && !dreckig && !mauer && !schattenNeu) return; dreckig = false;
     for (const id of AGENTEN) { const f = figuren[id]; bewege(f, id, dt, t); f.g.visible = zuSehen(f); f.nah(!!drin || kamera.position.distanceTo(f.g.position) < 16); }
     const kg = laufe(katze, 1.1, dt); poseKatze(katze, kg, !kg && katze.ziel !== 'z:brunnen', t, dt, ruhig); katze.g.visible = zuSehen(katze);
     if (flug) { flug.t = Math.min(1, flug.t + dt * 2.2); mappe.position.lerpVectors(flug.von, flug.nach, flug.t); mappe.position.y += Math.sin(flug.t * Math.PI) * 0.12; if (flug.t === 1) flug = null; } const mz = mappe.visible && mappe.position.y > OG; if (mz && !ogDa) mappe.visible = false; else if (!mappe.visible && mappeBei && ogDa) mappe.visible = true;

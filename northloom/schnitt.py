@@ -86,12 +86,35 @@ def _text(t, n):
     return isinstance(t, str) and len(t) <= n and not any(z in t for z in "ß@[]<>")
 
 
+def passe_an(liste, dauern):
+    """Neu gesprochene Szenen (dauern: Szene -> neue Länge) laufen wieder ganz, ihre übrigen Teile fallen weg. Wie passeAn in buero/schnitt.js."""
+    aus, da = [], set()
+    for c in liste["clips"]:
+        if c["szene"] in dauern:
+            if c["szene"] in da:
+                continue
+            da.add(c["szene"])
+            c = {**{k: v for k, v in c.items() if k != "texte"}, "von": 0, "bis": dauern[c["szene"]]}
+        aus.append(c)
+    return {**liste, "clips": aus}
+
+
+def marken(paare):
+    """Kapitel aus (Sekunde, Name): YouTube zeigt sie nur, wenn sie bei 0:00 beginnen und jedes mindestens 10 s dauert."""
+    aus = []
+    for t, n in paare:
+        if not aus:
+            aus = [(0, n)] if t < 10 else [(0, "Titel"), (t, n)]
+        elif t - aus[-1][0] >= 10:
+            aus.append((t, n))
+    return aus or [(0, "Titel")]
+
+
 def kapitel(liste, material, namen):
-    """[(Sekunde, Name)]: jede Szene beim ersten Auftritt, YouTube verlangt mindestens 10 s Abstand."""
-    aus, da = [(0, "Titel")], set()
+    """[(Sekunde, Name)]: jede Szene beim ersten Auftritt."""
+    aus, da = [], set()
     for x, z in zip(liste["clips"], zeiten(liste, material)[0]):
         if x["szene"] in namen and x["szene"] not in da:
             da.add(x["szene"])
-            if len(aus) == 1 and z["start"] < 10 or z["start"] - aus[-1][0] >= 10:
-                aus.append((z["start"], namen[x["szene"]]))
-    return aus
+            aus.append((z["start"], namen[x["szene"]]))
+    return marken(aus)

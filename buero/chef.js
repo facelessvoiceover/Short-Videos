@@ -1,7 +1,7 @@
 // Chefzimmer: alles, was auf den Besitzer wartet, an einem Ort. Dazu Bildergalerie im Salon und nächster Termin.
 import { neu, knopf } from './dom.js';
-import { ableiten } from './logik.js';
-import { zeitVon } from './plan.js';
+import { ableiten, tag } from './logik.js';
+import { zeitVon, produktion } from './plan.js';
 import { zuerich } from './termin.js';
 import { offeneFehler, urteil } from './pruefer.js';
 
@@ -12,6 +12,11 @@ export function haengt(p, w, events, jetzt = new Date()) {
   const e = events.filter(x => x.folge === p.id && x.zeit > w.zeit).sort((a, b) => (a.zeit < b.zeit ? 1 : -1))[0]; return !e || !['ende', 'wartet'].includes(e.zustand) && jetzt - Date.parse(e.zeit) > 2 * 36e5;
 }
 /** Liste von {titel, text, ziel}: ziel ist der Arbeitsplatz, an dem es weitergeht. Reine Berechnung. */
+/** Produktionstag vorbei und nirgends eine Spur der Folge. */
+export function verpasst(f, { events = [], pakete = [], termine = {}, berichte = {}, jetzt = new Date() }) {
+  const heute = tag(jetzt), p = produktion(f); if (f.gestrichen || f.video || p >= heute || jetzt - Date.parse(p) > 21 * TAG) return false;
+  return !berichte[f.id] && !pakete.some(x => x.id === f.id) && !Object.values(termine).some(t => t.folge === f.id) && !events.some(e => e.folge === f.id && ['ende', 'wartet'].includes(e.zustand));
+}
 export function wartetAufMich({ plan = [], events = [], pakete = [], auftraege = [], ergebnisse = {}, berichte = {}, laden = null, termine = {}, weiter = {}, laeuft = false, jetzt = new Date() }) {
   const l = [], name = id => { const f = plan.find(x => x.id === id); return f ? `${f.label} «${f.titel}»` : id; }, s = ableiten(events, jetzt);
   const rolle = Object.entries(s.rollen).find(([, r]) => ['problem', 'stumm'].includes(r.zustand));
@@ -20,6 +25,7 @@ export function wartetAufMich({ plan = [], events = [], pakete = [], auftraege =
   const gesehen = new Set(); for (const e of [...events].sort((a, b) => (a.zeit < b.zeit ? 1 : -1))) { if (!e.folge || gesehen.has(e.folge)) continue; gesehen.add(e.folge); const f = plan.find(x => x.id === e.folge); if (e.zustand === 'wartet' && e.schritt === 'upload' && !Object.entries(termine).some(([v, t]) => t.folge === e.folge || f?.video === v) && !(f && Date.parse(zuerich(f.datum, zeitVon(f))) < jetzt - 14 * TAG)) l.push({ titel: 'Folge freigeben', text: `${name(e.folge)} liegt privat auf YouTube.`, ziel: 'upload' }); }
   for (const p of pakete) if (p.stand !== 'fertig' && !laeuft && haengt(p, weiter[p.id], events, jetzt)) l.push({ titel: 'Folge steht still', text: `${name(p.id)}: Seit dem letzten «Weiter» kam keine Meldung. Sieh in den letzten Lauf der Serie und starte dann nochmals.`, ziel: { budget: 'credits', skript: 'skript', bilder: 'studio' }[p.stand] || 'upload' });
   for (const p of pakete) if (!l.some(x => x.titel === 'Folge steht still' && x.text.startsWith(name(p.id)))) { const x = { budget: ['Budgetgrenze erreicht', p.grund || 'Es wurde noch nichts bezahlt.', 'credits'], skript: ['Skript ansehen', 'Danach entstehen Bilder und Stimme.', 'skript'], bilder: ['Bilder und Stimme ansehen', 'Danach entsteht das Video.', 'studio'], schnitt: ['Fertiges Video hochladen', 'Es liegt bereit und geht erst nach deinem Klick auf YouTube.', 'upload'] }[p.stand]; if (x) l.push({ titel: x[0], text: `${name(p.id)}. ${x[1]}`, ziel: x[2] }); }
+  for (const f of plan) if (!laeuft && verpasst(f, { events, pakete, termine, berichte, jetzt })) l.push({ titel: 'Folge verpasst', text: `${name(f.id)} wurde nicht produziert. Gib ihr beim Planer einen neuen Tag.`, ziel: 'plan', folge: f.id });
   const a = auftraege.at(-1), r = a && ergebnisse[a.id]; if (r && !r.ok && jetzt - Date.parse(a.zeit) < 2 * TAG) l.push({ titel: 'Auftrag abgelehnt', text: r.grund || 'Ohne Begründung', ziel: a.inhalt?.schnitt ? 'schnitt' : a.inhalt?.ersatz ? 'studio' : a.inhalt?.thumb ? 'upload' : a.inhalt?.budget ? 'credits' : 'plan' });
   for (const x of laden?.punkte || []) l.push({ titel: `Shop: ${x.titel}`, text: x.text, ziel: 'shop' });
   return l;

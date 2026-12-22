@@ -25,7 +25,7 @@ export function erstelleKalender(wurzel, ctx) {
     return [kopf, g];
   }
   function folge(f) {
-    const box = neu('form', null, 'kasten'), zu = knopf('Schliessen', () => { z.offen = null; z.art = ''; zeichne(); }), fest = ctx.erledigt(f.id) || (!f.gestrichen && produktion(f) <= heute());
+    const box = neu('form', null, 'kasten'), zu = knopf('Schliessen', () => { z.offen = null; z.art = ''; zeichne(); }), fest = !ctx.verpasst?.(f) && (ctx.erledigt(f.id) || (!f.gestrichen && produktion(f) <= heute()));
     box.append(neu('h3', `${f.label}: ${f.titel}`), neu('p', `${kurz(f.datum)} um ${zeitVon(f)}, ${f.stelle || 'ohne feste Stelle'}, rund ${tausend(f.credits)} Credits`, 'leise'));
     if (fest) { box.append(neu('p', 'Schon in Produktion oder hochgeladen. Den Termin änderst du beim Publisher.'), reihe(zu)); return box; }
     const datum = eingabe('date', f.datum), zeit = eingabe('time', zeitVon(f)), vor = eingabe('number', vorlaufVon(f), { min: 0, max: 7 }), fehler = neu('p', '', 'rot'), hin = neu('p', '', 'leise');

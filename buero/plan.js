@@ -18,6 +18,8 @@ export function wende(folgen, aenderungen) {
   }
   return [...m.values()].sort(nachDatum);
 }
+/** Heute in Produktion oder schon hochgeladen. Verpasste Folgen (Tag vorbei, kein Video) darf man verschieben. */
+export const gesperrt = (f, heute) => !f.gestrichen && (!!f.video || produktion(f) === heute);
 /** Erster Tag ab «ab», an dem keine Folge erscheint. */
 export function freierTag(plan, ab) { let d = ab; while (plan.some(p => !p.gestrichen && p.datum === d)) d = plus(d, 1); return d; }
 export function naechsteSpezial(folgen) { return `J1S${String(Math.max(0, ...folgen.filter(istSpezial).map(nr)) + 1).padStart(2, '0')}`; }
@@ -29,7 +31,8 @@ export function pruefePlan(alt, aenderungen, heute) {
     const id = a.neu?.id || a.id, f = vorher.get(id); ids.add(id);
     if (a.neu) { if (f) fehler.push(`${id} gibt es schon`); if (!/^J1S\d\d+$/.test(id) || !a.neu.titel?.trim()) fehler.push('Spezialfolge: Titel fehlt'); }
     else if (!f) fehler.push(`${id} steht nicht im Plan`);
-    else if (!f.gestrichen && produktion(f) <= heute) fehler.push(`${f.label} ist schon in Produktion oder hochgeladen`);
+    else if (gesperrt(f, heute)) fehler.push(`${f.label} ist schon in Produktion oder hochgeladen`);
+    if (a.id && 'stelle' in a && !istSpezial(a) && !/\d/.test(a.stelle)) fehler.push(`${id}: Die Bibelstelle braucht ein Kapitel, zum Beispiel 1. Mose 3`);
   }
   if (aenderungen.some(a => SCHLECHT.test([(a.neu || a).titel, (a.neu || a).stelle, (a.neu || a).botschaft].join(' ')))) fehler.push('Titel, Stelle und Botschaft bitte ohne ß, @, < und >');
   if (fehler.length) return { fehler, warnungen };

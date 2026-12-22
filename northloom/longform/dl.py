@@ -13,6 +13,8 @@ for n, gid in enumerate(ids, 1):
     if not l:
         print('missing link', n, gid); continue
     out = f'{outdir}/{n:02d}.{ext}'
-    r = subprocess.run(['curl', '-sS', '-L', '-o', out, '-w', '%{http_code} %{size_download}', l['download_url']], capture_output=True, text=True)
+    for u in filter(None, (l.get('download_url'), l.get('fallback_download_url'))):   # the CDN is blocked in some containers
+        r = subprocess.run(['curl', '-sS', '-L', '-o', out, '-w', '%{http_code} %{size_download}', u], capture_output=True, text=True)
+        if r.stdout.startswith('200'): break
     print(n, gid, r.stdout, r.stderr[:100]); ok += r.stdout.startswith('200')
 print('downloaded', ok, 'of', len(ids))

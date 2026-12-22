@@ -1,7 +1,8 @@
 {
  "heute": "2026-12-28",
  "folgen": [
-  {"id": "J1F07", "label": "Folge 7", "datum": "2026-12-27", "titel": "A", "stelle": "1. Mose 4", "credits": 7000},
+  {"id": "J1F06", "label": "Folge 6", "datum": "2026-12-26", "titel": "V", "stelle": "1. Mose 3", "credits": 7000},
+  {"id": "J1F07", "video": "AAAAAAAAAAA", "label": "Folge 7", "datum": "2026-12-27", "titel": "A", "stelle": "1. Mose 4", "credits": 7000},
   {"id": "J1F08", "label": "Folge 8", "datum": "2026-12-30", "titel": "B", "stelle": "1. Mose 5", "credits": 7000},
   {"id": "J1F09", "label": "Folge 9", "datum": "2027-01-02", "titel": "C", "stelle": "1. Mose 6", "credits": 7000},
   {"id": "J1S02", "label": "Spezialfolge 2", "datum": "2027-01-06", "titel": "S", "stelle": "Matthäus 2", "credits": 6100},
@@ -21,6 +22,9 @@
   {"name": "Vorlauf zu gross", "aenderungen": [{"id": "J1F10", "vorlauf": 8}], "ok": false},
   {"name": "Uhrzeit gibt es nicht (Sommerzeit)", "aenderungen": [{"id": "J1F10", "datum": "2027-03-28", "uhrzeit": "02:30"}], "ok": false},
   {"name": "Datum gibt es nicht", "aenderungen": [{"id": "J1F10", "datum": "2027-02-30"}], "ok": false},
+  {"name": "verpasste Folge nachholen", "aenderungen": [{"id": "J1F06", "datum": "2027-01-07"}], "ok": true, "plan": {"J1F06": ["2027-01-07", "16:00", "2027-01-07"]}},
+  {"name": "ß im Titel", "aenderungen": [{"id": "J1F08", "titel": "Strasse ß"}], "ok": false},
+  {"name": "Bibelstelle ohne Kapitel", "aenderungen": [{"id": "J1F08", "stelle": "Genesis"}], "ok": false},
   {"name": "Titel fehlt", "aenderungen": [{"neu": {"id": "J1S03", "datum": "2027-01-07", "titel": " ", "stelle": "", "botschaft": ""}}], "ok": false}
  ]
 }

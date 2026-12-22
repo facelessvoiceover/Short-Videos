@@ -23,7 +23,7 @@ import { licht } from './licht.js';
 import { RAUM, RUNDGANG } from './grundriss.js';
 import { stimmung } from './wetter.js';
 import { allein, liesFrisch } from './sperre.js';
-import { erstelleChef, erstelleGalerie, haengt, wartetAufMich, naechsterTermin } from './chef.js';
+import { erstelleChef, erstelleGalerie, haengt, verpasst, wartetAufMich, naechsterTermin } from './chef.js';
 import { erstelleKlang } from './klang.js';
 
 const RAEUME = [{ id: 'chef', name: 'Chefzimmer', job: 'Dein Zimmer: alles, was auf dich wartet' }, { id: 'salon', name: 'Salon', job: 'Kamin, Bilder und Archiv aller Folgen. Hier ruht sich das Team aus.' }, { id: 'kueche', name: 'Küche', job: 'Hier trinkt das Team Kaffee.' }];
@@ -38,17 +38,19 @@ const wann = t => { const d = new Date(t); if (isNaN(d)) return ''; const heute 
 
 // ---- Szene (fällt ohne 3D auf die Schilder als Liste zurück)
 let szene = null;
-const schilder = Object.fromEntries(TEAM.map(r => { const b = neu('button', r.name); b.onclick = () => waehle(z.wahl === r.id ? null : r.id); $('schilder').append(b); return [r.id, b]; }));
+/** Die Tippflächen sind grösser als die Schilder und überlappen: es gilt das Schild unter dem Finger. */
+const getippt = (e, id) => e.detail && Object.keys(schilder).find(i => { const q = schilder[i].getBoundingClientRect(); return schilder[i].style.visibility !== 'hidden' && e.clientX >= q.left && e.clientX <= q.right && e.clientY >= q.top && e.clientY <= q.bottom; }) || id;
+const schilder = Object.fromEntries(TEAM.map(r => { const b = neu('button', r.name); b.onclick = e => { const id = getippt(e, r.id); waehle(z.wahl === id ? null : id); }; $('schilder').append(b); return [r.id, b]; }));
 const ruhig = matchMedia('(prefers-reduced-motion: reduce)').matches;
+/** Ohne 3D stehen die Zimmer als Liste da. */
+const liste = (an, grund = '') => { $('buehne').classList.toggle('liste', an); $('ohne').hidden = !grund; setz('ohne', grund); };
 async function starteSzene() {
   try {
-    szene = (await import('./szene.js')).erstelleSzene($('bild'), { beiWahl: (id, folge) => { if (folge?.startsWith('#')) salon.archiv(folge.slice(1)); else if (folge) salon.bild(folge); if (id === z.wahl && folge) salon.zeige(); else waehle(id); }, beiWisch: s => nebenan(s)(), ruhig });
+    szene = (await import('./szene.js')).erstelleSzene($('bild'), { beiWahl: (id, folge) => { if (folge?.startsWith('#')) salon.archiv(folge.slice(1)); else if (folge) salon.bild(folge); if (id === z.wahl && folge) salon.zeige(); else waehle(id); }, beiWisch: s => nebenan(s)(), ruhig, beiVerlust: weg => liste(weg, weg ? '3D wurde vom Gerät angehalten. Kommt es nicht zurück, die Seite neu laden.' : '') });
     szene.schilder(ordneSchilder); tageslicht(); if (bilder.length) szene.bilder(bilder); regal(); setzeUhr();
-    szene.waehle(z.wahl); zeichne();
+    liste(false); szene.waehle(z.wahl); zeichne();
   } catch (e) {
-    console.warn(e); $('bild').hidden = $('zurueck').hidden = true;
-    Object.assign($('schilder').style, { position: 'absolute', inset: '120px 16px auto', display: 'flex', flexWrap: 'wrap', gap: '14px' });
-    for (const b of Object.values(schilder)) b.style.position = 'relative';
+    console.warn(e); $('bild').hidden = $('zurueck').hidden = true; szene = null; liste(true, '3D ist hier nicht verfügbar. Alle Zimmer öffnest du über die Namen.');
   }
 }
 // Schilder folgen der Kamera und weichen einander aus
@@ -59,7 +61,7 @@ function ordneSchilder(id, x, y, da, dt) {
   const fest = [];
   for (const [i, l] of Object.entries(lage).sort((a, b) => (b[0] === z.wahl) - (a[0] === z.wahl) || a[1].y - b[1].y)) {
     const s = schilder[i].style; if (!l.da || l.x < -20 || l.x > W + 20 || l.y < 0 || l.y > H) { s.visibility = 'hidden'; l.dy = null; continue; }
-    const px = Math.max(l.b / 2 + 4, Math.min(W - l.b / 2 - 4, l.x)); let py = Math.min(H - 70, l.y); for (let n = 0; n < 14; n++) { const f = fest.find(q => Math.abs(q.x - px) < (q.b + l.b) / 2 + 4 && Math.abs(q.y - py) < (q.h + l.h) / 2 + 3); if (!f) break; py = f.y + (f.h + l.h) / 2 + 3.5; }
+    const px = Math.max(l.b / 2 + 4, Math.min(W - l.b / 2 - 4, l.x)); let py = Math.min(H - 70, l.y); for (let n = 0; n < 14; n++) { const f = fest.find(q => Math.abs(q.x - px) < (q.b + l.b) / 2 + 4 && Math.abs(q.y - py) < (q.h + l.h) / 2 + 3); if (!f) break; const ab = (f.h + l.h) / 2 + 3.5; py = f.y + ab > H - l.h / 2 - 2 ? f.y - ab : f.y + ab; }
     fest.push({ x: px, y: py, b: l.b, h: l.h }); const dy = py - l.y; l.dy = l.dy === null || ruhig ? dy : l.dy + (dy - l.dy) * (1 - Math.exp(-8 * dt)); s.transform = `translate(${px}px,${l.y + l.dy}px) translate(-50%,-50%)`; s.visibility = '';
   }
 }
@@ -70,7 +72,8 @@ tageslicht(); setInterval(tageslicht, 60e3);
 $('ton').onclick = () => { ton = !ton; ton ? klang.an() : klang.aus(); $('ton').setAttribute('aria-pressed', ton); setz('ton', ton ? 'Ton aus' : 'Ton an'); };
 
 // ---- Anzeige
-function waehle(id) { z.wahl = id; szene?.waehle(id); zeichne(); }
+function waehle(id) { const war = z.wahl, zurueck = !id && war && document.activeElement?.closest('#karte'); z.wahl = id; szene?.waehle(id); zeichne(); if (zurueck) schilder[war].focus({ preventScroll: true }); }
+addEventListener('keydown', e => { if (e.key === 'Escape' && z.wahl && !document.querySelector('dialog[open]') && !e.target.closest?.('input,textarea,select')) waehle(null); });
 /** Was in den neuen Zimmern offen ist: Bestellungen, Kommentare, fertige Shorts. */
 const offen5 = () => ({ shop: z.laden?.offen || 0, community: z.kommentare?.offen || 0, shorts: z.shorts.filter(s => s.asset && !(z.uploads[`${s.id}-short`]?.zustand && z.uploads[`${s.id}-short`].zustand !== 'frei')).length });
 function zeichne() {
@@ -89,9 +92,10 @@ function zeichne() {
   else if (stand.ende && stand.rollen.upload.zustand === 'fertig') { setz('lage', 'Folge ist fertig'); setz('lage2', titel); }
   else if (serie && laeuftAufgabe(serie)) { setz('lage', 'Die Serie läuft'); setz('lage2', 'Noch keine Meldung vom Team'); }
   else if (!z.events && z.fehler) { setz('lage', 'Stand unbekannt'); setz('lage2', z.fehler); }
+  else if (!z.events && !z.beispiel) { setz('lage', 'Northloom Büro'); setz('lage2', 'Stand wird geladen …'); }
   else { setz('lage', 'Alle haben Pause'); setz('lage2', serie?.enabled && serie.next_run_at ? `Nächster Start der Serie ${wann(serie.next_run_at)}` : serie ? 'Die Serie ist pausiert' : ''); }
   const r = TEAM.find(x => x.id === z.wahl); $('karte').hidden = !r;
-  if (r) { const zimmer = RAEUME.includes(r), selbst = zimmer || !!PLATZ[r.id], x = selbst ? { zustand: 'pause', text: '' } : stand.rollen[r.id] || { zustand: 'bald', text: 'Arbeitet noch nicht mit. Kommt in einer späteren Etappe.' }; setz('kname', r.name); setz('kjob', zimmer ? r.job : `${RAUM[r.id].name}. ${r.job}`); setz('kzustand', selbst ? '' : WORT[x.zustand] + (x.zeit ? `, letzte Meldung ${uhr(x.zeit)}` : '')); $('kzustand').className = ['problem', 'stumm'].includes(x.zustand) ? 'rot' : ''; setz('ktext', x.text); }
+  if (r) { const zimmer = RAEUME.includes(r), los = stand.rollen[r.id], selbst = zimmer || !!PLATZ[r.id] && !['problem', 'stumm', 'wartet', 'arbeitet'].includes(los?.zustand), x = selbst ? { zustand: 'pause', text: '' } : los || { zustand: 'bald', text: 'Arbeitet noch nicht mit. Kommt in einer späteren Etappe.' }; setz('kname', r.name); setz('kjob', zimmer ? r.job : `${RAUM[r.id].name}. ${r.job}`); setz('kzustand', selbst ? '' : WORT[x.zustand] + (x.zeit ? `, letzte Meldung ${uhr(x.zeit)}` : '')); $('kzustand').className = ['problem', 'stumm'].includes(x.zustand) ? 'rot' : ''; setz('ktext', x.text); }
   zeichneAufgaben(); zeichneFolgen(); zeigeArbeit(); chat.waehle(z.wahl);
 }
 $('kzu').onclick = () => waehle(null);
@@ -119,6 +123,7 @@ function zeichneAufgaben() {
   }));
 }
 function zeichneFolgen() {
+  if (z.planFehler) return $('folgen').replaceChildren(neu('li', 'Folgenplan nicht lesbar. Bitte die Seite neu laden.', 'rot'));
   const l = naechste(plan(), z.events, new Date());
   $('folgen').replaceChildren(...l.map(f => { const li = neu('li'), d = neu('div'), [j, m, t] = f.datum.split('-'); li.append(neu('time', `${new Intl.DateTimeFormat('de-CH', { weekday: 'short' }).format(new Date(+j, m - 1, +t))} ${+t}.${+m}.`), d); d.append(neu('h3', f.titel), neu('p', [f.label, f.stelle].filter(Boolean).join(', '), 'leise')); return li; }));
 }
@@ -141,6 +146,7 @@ async function tu(arbeit) {
 }
 async function starten(id) {
   const a = z.aufgaben.find(x => x.id === id), s = sperre(a, z.events, new Date()); if (s.gesperrt) return;
+  if (istSerie(a) && z.planFehler) return melde('Nicht gestartet: Der Folgenplan ist nicht lesbar, die Kosten sind unbekannt. Bitte die Seite neu laden.');
   let text = 'Die Aufgabe läuft sofort los, zusätzlich zum Zeitplan.';
   if (istSerie(a)) { const f = naechste(plan(), z.events, new Date(), 20).find(x => produktion(x) === tag(new Date()));
     text = f ? `Heute im Plan: ${f.label} «${f.titel}». Das kostet laut Plan rund ${tausend(f.credits)} ElevenLabs-Credits.` : 'Laut Plan wird heute keine Folge produziert. Der Lauf beendet sich dann von selbst.'; }
@@ -245,7 +251,7 @@ const pruefer = erstellePruefer($('pruefer'), { plan, berichte: () => z.berichte
 const hochladen = () => bereit({ ...gemeinsam, berichte: () => z.berichte, uploads, alleUploads: () => z.uploads, videos: () => publisher.videos(), trage: (folge, u) => sendeAuftrag({ hochgeladen: { folge, video_id: u.video_id } }, 'In den Plan eintragen?', `${folge} gilt danach als erledigt und wird nicht nochmals produziert.`), meldung: melde, neu: () => arbeitNeu() });
 const publisher = erstellePublisher($('publisher'), { bereit: hochladen, mcp: () => z.mcp, db: () => z.db, plan, wartet: idWartet, frage, fehlertext, schalter, warum, sende: sendeAuftrag, thumbs: () => gilt().filter(a => a.inhalt?.thumb).map(a => ({ ...a.inhalt.thumb, nr: a.id, sha: z.ergebnisse[a.id].sha })), geaendert: () => zeichne() });
 const erledigt = id => (plan().find(f => f.id === id)?.datum || '9') < tag(new Date()) || !!z.events?.some(e => e.folge === id);
-const kalender = erstelleKalender($('kalender'), { plan, erledigt, rest: () => z.rest, warum, sende: sendeAuftrag, stand: auftragsstand });
+const kalender = erstelleKalender($('kalender'), { plan, erledigt, verpasst: f => !!z.events && verpasst(f, z), rest: () => z.rest, warum, sende: sendeAuftrag, stand: auftragsstand });
 const daten = () => ({ berichte: z.berichte, events: z.events || [], auftraege: z.auftraege, ergebnisse: z.ergebnisse, kaeufe: z.kaeufe, uploads: z.uploads });
 const salon = erstelleSalon($('galerie'), e => erstelleGalerie(e, { folgen: () => bilder }), e => erstelleArchiv(e, { ...gemeinsam, daten, bilder: () => bilder, gehe: (id, folge) => { if (folge) pruefer.waehle(folge); waehle(id); } }));
 const regal = () => szene?.archiv(salon.ordner().map(o => [o.id, o.zustand]));
@@ -298,9 +304,9 @@ function beispiel(an) {
 $('beispiel').onclick = () => { beispiel(true); $('buehne').scrollIntoView({ block: 'start' }); }; $('beispielstop').onclick = () => beispiel(false);
 
 // ---- Start
-zeichne(); starteSzene();
-fetch('galerie.json').then(r => r.json()).then(l => { bilder = l; szene?.bilder(l); if (arbeitWahl === 'salon') salon.zeige(); }).catch(() => {});
-const planDa = fetch('folgen.json').then(r => r.json()).then(f => { z.folgen = f.folgen; z.enthalten = f.enthalten; zeichne(); arbeitNeu(); }).catch(() => { $('folgen').replaceChildren(neu('li', 'Folgenplan nicht lesbar')); });
+window.bueroDa = true; zeichne(); starteSzene();
+fetch('galerie.json').then(r => r.ok ? r.json() : []).then(l => { bilder = l; szene?.bilder(l); if (arbeitWahl === 'salon') salon.zeige(); }).catch(() => {});
+const planDa = fetch('folgen.json', { signal: AbortSignal.timeout(12e3) }).then(r => r.ok ? r.json() : Promise.reject(r.status)).then(f => { if (!Array.isArray(f.folgen) || !Array.isArray(f.enthalten)) throw 0; z.folgen = f.folgen; z.enthalten = f.enthalten; zeichne(); arbeitNeu(); }).catch(() => { z.planFehler = true; zeichne(); });
 const nimm = n => window.claude?.use ? window.claude.use(n).catch(() => null) : Promise.resolve(null);
 nimm('db').then(db => {
   if (!db) { z.fehler = 'Die Meldungen des Teams sind hier nicht verfügbar'; return zeichne(); }
@@ -324,7 +330,7 @@ nimm('mcp').then(async mcp => {
     if (ev.type === 'error') { if (!ev.error?.retryable) setz('credits', '–'); return setz('creditszeit', fehlertext(ev.error, 'ElevenLabs')); }
     const c = ev.result?.payload, rest = c?.character_limit - c?.character_count; if (!Number.isFinite(rest)) return setz('creditszeit', 'Unerwartete Antwort von ElevenLabs');
     let r = rest, n = 0; for (const f of naechste(plan(), z.events, new Date(), 99)) { if (!(f.credits > 0) || r < f.credits) break; r -= f.credits; n++; }
-    z.konto = { rest, limit: c.character_limit, reset: (c.next_character_count_reset_unix || 0) * 1000 }; const erst = z.rest !== rest; z.rest = rest; if (erst && arbeitWahl === 'credits') arbeitNeu(); setz('credits', tausend(rest)); setz('creditszeit', `übrig von ${tausend(c.character_limit)}. Reicht laut Plan für ${n} ${n === 1 ? 'Folge' : 'Folgen'}.${c.next_character_count_reset_unix ? ` Neue Credits ${wann(c.next_character_count_reset_unix * 1000)}.` : ''}`);
+    z.konto = { rest, limit: c.character_limit, reset: (c.next_character_count_reset_unix || 0) * 1000 }; const erst = z.rest !== rest; z.rest = rest; if (erst && arbeitWahl === 'credits') arbeitNeu(); setz('credits', tausend(rest)); setz('creditszeit', `übrig von ${tausend(c.character_limit)}. ${z.planFehler ? '' : `Reicht laut Plan für ${n} ${n === 1 ? 'Folge' : 'Folgen'}.`}${c.next_character_count_reset_unix ? ` Neue Credits ${wann(c.next_character_count_reset_unix * 1000)}.` : ''}`);
   }, { refetchInterval: 600e3 });
   mcp.watchTool(S, 'list_triggers', { limit: 50 }, ev => {
     if (z.beschaeftigt) return;

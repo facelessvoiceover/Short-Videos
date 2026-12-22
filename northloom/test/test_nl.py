@@ -81,7 +81,7 @@ else:
         self.s["02"]["qualitaet"] = "high"
         (self.o / "new_scenes.json").write_text(json.dumps(self.s, ensure_ascii=False))
         self.assertEqual(k() - vorher, 127)
-        z = [json.loads(l) for l in self.nl("auftrag", "J1F05", "--flow", "f").splitlines()]
+        z = self.nl("auftrag", "J1F05", "--flow", "f").splitlines(); self.assertIn("nl repo", z.pop()); z = [json.loads(l) for l in z]
         self.assertEqual(len(z), 24); self.assertTrue(all(x["args"]["generations_count"] == 1 for x in z))
         zwei = self.nl("auftrag", "J1F05", "--flow", "f")
         self.assertTrue(zwei.startswith("UNKLAR")); self.assertNotIn('"tool"', zwei)
@@ -94,6 +94,12 @@ else:
         self.assertEqual((neu["id"], neu["args"]["model_parameters"]["quality"]), ("03_bild", "high"))
         self.nl("session", "J1F05", "03_bild=neu")
         self.nl("auftrag", "J1F05", "--flow", "f", "--bild-neu", "03", code=1)
+        # Stimme nur einmal neu und nur, wenn sie fehlt; neuer Container kauft nichts doppelt
+        s = lambda k, **x: self.nl("auftrag", "J1F05", "--flow", "f", "--stimme-neu", k, **x)
+        self.assertEqual(json.loads(s("02_2").splitlines()[0])["id"], "02_2"); s("02_2", code=1); s("02_bild", code=1); s("99_1", code=1)
+        self.nl("session", "J1F05", "02_2=n2"); s("02_2", code=1)
+        g = json.loads((self.o / "gen.json").read_text()); g["jobs"]["01_1"]["da"] = True; (self.o / "gen.json").write_text(json.dumps(g)); s("01_1", code=1)
+        self.assertIn("weiter mit Schritt 5", json.loads(self.nl("heute"))["angefangen"])
 
     def test_bauen_bis_upload(self):
         o = self.o
@@ -105,8 +111,9 @@ else:
         (o / "gen.json").write_text(json.dumps({"flow": "f", "jobs": {"01_1": {"session": "s", "da": True, "credits": 125.5}}}))
         self.nl("bauen", "J1F05")
         if os.environ.get("BOGEN"): __import__("shutil").copy(o / "kontrollbogen.jpg", os.environ["BOGEN"])
-        self.assertIn("0:09 Hook\n1:04 Zwei", (o / "youtube.txt").read_text())
+        self.assertIn("Kapitel:\n0:00 Hook\n1:04 Zwei", (o / "youtube.txt").read_text())
         p = json.loads(self.nl("pruefen", "J1F05")); self.assertEqual((p["ok"], p["warnungen"]), (True, []))
+        g = (o / "gen.json").read_text(); (o / "gen.json").write_text(g.replace('"da": true', '"da": false')); self.assertIn("zuerst «nl laden»", self.nl("bauen", "J1F05", code=1)); (o / "gen.json").write_text(g)
         # Repo: echtes git, gh als Attrappe, die den PR lokal merged
         t = Path(self.tmp.name)
         sh(f"git init -q --bare -b main {t}/o.git; git init -q -b main; git config user.email t@t; git config user.name t; "
@@ -116,6 +123,11 @@ else:
 case "$*" in *merge*) cd {t} && rm -rf w && git clone -q o.git w && cd w && git config user.email t@t && git config user.name t && git merge -q --no-ff -m m $(git branch -r | grep claude/nl- | tail -1) && git push -q origin main && echo "{{\\"merged\\":true,\\"sha\\":\\"$(git rev-parse HEAD)\\"}}";; *) echo '{{"number":7}}';; esac''')
         gh.chmod(gh.stat().st_mode | stat.S_IEXEC)
         pfad = f"{t}/bin:{os.environ['PATH']}"
+        # GitHub fällt aus: nichts verloren, zweiter Versuch geht
+        gut = gh.read_text(); gh.write_text('#!/bin/sh\ncase "$*" in *merge*) echo weg >&2; exit 1;; *) echo \'{"number":7}\';; esac'); self.env["NL_PAUSE"] = "0"
+        self.assertIn("Nichts verloren", self.nl("repo", "J1F05: Test", "--folge", "J1F05", PATH=pfad, code=1)); self.assertTrue((o / "J1F05.mp4").exists())
+        self.assertEqual(subprocess.run("git branch --show-current; git diff --cached --name-only", shell=True, cwd=self.r, capture_output=True, text=True).stdout, "main\n"); sh(f"git -C {t}/o.git branch | grep nl- | xargs git -C {t}/o.git branch -D"); gh.write_text(gut); __import__("time").sleep(1.1)
+        gh.write_text(gut.replace("*merge*)", f'*merge*) [ -e {t}/x ] || {{ touch {t}/x; exit 1; }};'))                        # einmal hängen, dann gut
         sha = json.loads(self.nl("repo", "J1F05: Test", "--folge", "J1F05", "--zusatz", "Co-Authored-By: X", PATH=pfad))["sha"]
         self.assertTrue((o / "J1F05.mp4").exists())
         # Upload: erst mit Sichtprüfung, nur einmal, nur vor 16:00
@@ -125,7 +137,10 @@ case "$*" in *merge*) cd {t} && rm -rf w && git clone -q o.git w && cd w && git 
         self.assertEqual((u["publish_at"], u["privacy_status"], u["tags"][5]), ("2026-12-23T16:00:00+01:00", "private", "1. Mose"))
         self.assertIn("NICHT wiederholen", self.nl("upload", "J1F05", "--sha", sha, "--sicht-ok", code=1))
         n = self.nl("nachher", "J1F05", "--video-id", "BBBBBBBBBBB", "--credits", "5800")
-        self.assertIn("Nächste Folge: https://www.youtube.com/watch?v=BBBBBBBBBBB\\n\\nShop", n)
+        self.assertIn("nl link J1F04 https://www.youtube.com/watch?v=BBBBBBBBBBB --text", n)
+        d = t / "d.json"; d.write_text(json.dumps([{"type": "text", "text": json.dumps({"data": [{"video": "AAAAAAAAAAA", "video_description": "Vom Besitzer.\nNächste Folge: alt\n\nShop"}]})}]))
+        ziel = "https://www.youtube.com/watch?v=BBBBBBBBBBB"; self.assertIn("Vom Besitzer.\\nNächste Folge: " + ziel + "\\n\\nShop", self.nl("link", "J1F04", ziel, "--text", str(d)))
+        d.write_text("{}"); self.nl("link", "J1F04", ziel, "--text", str(d), code=1); self.nl("link", "J1F04", "https://böse.ch", "--text", str(d), code=1)
         z = json.loads(self.plan.read_text())[1]
         self.assertEqual((z[7], z[8]), (5800, "veröffentlicht 23.12.2026 https://www.youtube.com/watch?v=BBBBBBBBBBB"))
         self.nl("repo", "Plan: J1F05", "northloom/longform/plan_year1.json", PATH=pfad)
@@ -143,7 +158,7 @@ case "$*" in *merge*) cd {t} && rm -rf w && git clone -q o.git w && cd w && git 
             with self.subTest(f["name"]):
                 einst.unlink(missing_ok=True)
                 vorher = json.dumps([[("Spezial " if "S" in x["id"] else "Folge ") + str(int(x["id"][3:])), x["datum"], "", "Spezial" if "S" in x["id"] else "Bibel", x["titel"], x["stelle"], "",
-                                      x["credits"], "geplant" if x["datum"] >= b["heute"] else "veröffentlicht https://y"] for x in b["folgen"]])
+                                      x["credits"], "veröffentlicht https://y" if x.get("video") else "geplant"] for x in b["folgen"]])
                 self.plan.write_text(vorher)
                 self.auftrag(code=0 if f["ok"] else 1, aenderungen=f["aenderungen"])
                 if not f["ok"]:
@@ -159,7 +174,11 @@ case "$*" in *merge*) cd {t} && rm -rf w && git clone -q o.git w && cd w && git 
         self.assertIn("schon ausgeführt", self.auftrag(code=1, freigabe="auto")); self.auftrag(code=1, nr="test-0002", befehl="x")
         self.assertEqual(json.loads(self.nl("heute"))["freigabe"], "warten")
         self.auftrag(nr="test-0003", aenderungen=[{"id": "J1S01", "gestrichen": True}])
-        self.assertIn("KEINE FOLGE", self.nl("heute", code=3, NL_JETZT="2026-12-24T10:47")); self.assertEqual(json.loads(self.nl("heute"))["naechste"][0], "T6")
+        self.auftrag(code=1, nr="test-0004", aenderungen=[{"id": "J1F06", "titel": "Strasse ß"}]); self.auftrag(code=1, nr="test-0004", aenderungen=[{"id": "J1F06", "stelle": "frei"}])
+        self.auftrag(code=1, nr="test-0004", freigabe="auto", hochgeladen={"folge": "J1F05", "video_id": "B" * 11}); self.auftrag(code=1, nr="test-0004", schnitt="x"); self.auftrag(code=1, nr="test-0004", ersatz=[1])
+        self.auftrag(code=1, nr="test-0004", aenderungen=[{"id": "J1F05", "gestrichen": True}]); (self.o / "stand.json").write_text('{"wartet":"skript"}'); self.auftrag(nr="test-0004", aenderungen=[{"id": "J1F05", "gestrichen": True}, {"neu": {"id": "J1S02", "datum": "2026-12-28", "titel": "Neu", "stelle": "", "uhrzeit": "18:00", "wunsch": {"ton": "froh"}}}])
+        self.assertEqual(json.loads((self.plan.parent / "einstellungen.json").read_text())["folgen"]["J1S02"], {"uhrzeit": "18:00", "wunsch": {"ton": "froh"}}); self.auftrag(nr="test-0005", aenderungen=[{"id": "J1F05", "gestrichen": False, "datum": "2026-12-29"}]); p = json.loads(self.plan.read_text()); self.plan.write_text(json.dumps([z if z[0] != 5 else [5, "2026-12-23", *z[2:]] for z in p])); (self.o / "stand.json").unlink()
+        self.assertIn("KEINE FOLGE", self.nl("heute", code=3, NL_JETZT="2026-12-24T10:47")); self.assertEqual(json.loads(self.nl("heute"))["naechste"][0], "Neu")
 
     def test_freigabe_und_uhrzeit(self):
         self.test_bauen_bis_upload(); o = self.o
@@ -197,7 +216,7 @@ case "$*" in *merge*) cd {t} && rm -rf w && git clone -q o.git w && cd w && git 
         self.assertTrue(out["danach"][0].startswith("nl bauen J1F05"))
         self.nl("bauen", "J1F05"); ep = json.loads((o / "episode.json").read_text())
         self.assertEqual([s["audio"] for s in ep["scenes"]], ["material/02.mp3", "material/01.mp3", "material/03.mp3"]); self.assertEqual(ep["scenes"][2]["cues"][1][2], "Neu")
-        self.assertIn("0:09 Zwei\n1:04 Hook", (o / "youtube.txt").read_text())
+        self.assertIn("Kapitel:\n0:00 Zwei\n1:04 Hook", (o / "youtube.txt").read_text())
         # Ersatz: ganze Szene, keine fremde Session, alte Kosten bleiben gezählt
         self.auftrag(code=1, nr="test-0002", ersatz={"folge": "J1F05", "sessions": {"02_1": "neu_1"}})
         q = json.loads(self.auftrag(nr="test-0003", ersatz={"folge": "J1F05", "sessions": {"03_bild": "neu_b"}, "bilder": {"03": "Ein Garten am Morgen"}}).splitlines()[0])
@@ -207,17 +226,22 @@ case "$*" in *merge*) cd {t} && rm -rf w && git clone -q o.git w && cd w && git 
         alt = (o / "material/03.jpg").read_bytes(); self.nl("laden", "J1F05", str(o / "status1.json")); self.nl("material", "J1F05")
         self.assertNotEqual(alt, (o / "material/03.jpg").read_bytes()); j = json.loads((o / "gen.json").read_text())["jobs"]["03_bild"]; self.assertEqual((j["credits"], j["vorher"]), (63, 100))
         self.assertEqual(json.loads((o / "new_scenes.json").read_text())["03"]["img"], "Ein Garten am Morgen")
+        self.assertEqual(json.loads((o / "stand.json").read_text())["wartet"], "bilder")
+        # Neue Stimme: nur diese Szene läuft wieder ganz
+        (o / "a").mkdir(exist_ok=True); sh(f"{FF}-f lavfi -i sine=300 -t 40 {o}/a/01.mp3"); (o / "a/01.subs.json").write_text("[[0,39,\"x\"]]"); self.nl("material", "J1F05"); c = json.loads((o / "schnitt.json").read_text())["clips"]
+        self.assertEqual([(x["szene"], x["von"]) for x in c], [("02", 0), ("01", 0), ("03", 0)]); self.assertAlmostEqual(c[1]["bis"], 40, 1); self.assertEqual(c[2]["texte"], {"1": "Neu"})
         # Hochgeladen aus dem Büro: Plan abgeschlossen, zweites Mal gesperrt
         self.auftrag(nr="test-0004", hochgeladen={"folge": "J1F05", "video_id": "BBBBBBBBBBB"})
         z = json.loads(self.plan.read_text())[1]; self.assertIn("hochgeladen aus dem Büro", z[8]); self.assertEqual(z[7], 2463)
-        self.auftrag(code=1, nr="test-0005", hochgeladen={"folge": "J1F05", "video_id": "CCCCCCCCCCC"}); self.assertIn("KEINE FOLGE", self.nl("heute", code=3))
+        self.auftrag(nr="test-0006", hochgeladen={"folge": "J1F05", "video_id": "BBBBBBBBBBB"}); self.auftrag(code=1, nr="test-0005", hochgeladen={"folge": "J1F05", "video_id": "CCCCCCCCCCC"}); self.assertIn("KEINE FOLGE", self.nl("heute", code=3))
 
     def test_buero_skript_weiter_und_wunsch(self):
         o, e = self.o, self.plan.parent / "einstellungen.json"; (o / "meta.json").write_text('{"kapitel":{"01":"Hook"}}')
         self.auftrag(stopp=["skript"]); self.auftrag(code=1, nr="test-0002", stopp=["alles"])
         self.assertIn('"halt":"skript"', self.nl("halt", "J1F05", "skript"))
         self.assertEqual(json.loads(self.nl("heute", "--weiter", "J1F05", "--neu"))["weiter_ab"], "skript neu")
-        self.nl("heute", "--weiter", "J1F05", code=1)
+        self.nl("heute", "--weiter", "J1F05", code=1); self.nl("heute", "--weiter", "J1F05", code=1, NL_JETZT="2026-12-23T12:30")
+        self.assertEqual(json.loads(self.nl("heute", "--weiter", "J1F05", NL_JETZT="2026-12-23T12:40"))["weiter_ab"], "skript neu"); self.nl("heute", "--weiter", "J1F05", code=1, NL_JETZT="2026-12-23T12:41")
         self.assertIn('"halt":"skript"', self.nl("halt", "J1F05", "skript"))                         # nach «neu» wartet es wieder
         self.assertEqual(json.loads(self.nl("heute", "--weiter", "J1F05", NL_JETZT="2026-12-24T18:00"))["folge"], "J1F05")
         self.assertEqual(self.nl("halt", "J1F05", "skript").strip(), "WEITER")
@@ -232,7 +256,7 @@ case "$*" in *merge*) cd {t} && rm -rf w && git clone -q o.git w && cd w && git 
         for x in ({"folge": "J1F05", "von": 0, "bis": 1, "titel": "abc"}, {"folge": "J1F04", "von": 0, "bis": 0, "titel": "abc"}, {"folge": "J1F04", "von": 0, "bis": 1, "titel": "Strasse ß"}, "x"):
             self.auftrag(code=1, short=x)
         d = json.loads(self.auftrag(short={"folge": "J1F04", "von": 0, "bis": 1, "titel": "Was ist Odem?"}))["danach"]
-        self.assertEqual(d[0], "nl short J1F04"); self.nl("short", "J1F04"); p = json.loads((o / "shortpaket.json").read_text())
+        self.assertEqual(d[0], "nl short J1F04"); self.assertIn("einstellungen.json northloom/longform/J1F04/short.mp4", self.nl("short", "J1F04")); p = json.loads((o / "shortpaket.json").read_text())
         self.assertEqual((p["von"], p["bis"], p["titel"], p["genau"], len(p["saetze"])), (0, 1, "Was ist Odem?", True, 2)); self.assertAlmostEqual(p["dauer"], 38.85, 1)
 
     def test_pruefen_findet_fehler(self):
@@ -263,7 +287,7 @@ case "$*" in *merge*) cd {t} && rm -rf w && git clone -q o.git w && cd w && git 
         self.assertIn("KEINE FOLGE", self.nl("heute", code=3))
         self.assertEqual(json.loads(self.nl("heute", "--weiter", "J1F05"))["weiter_ab"], "budget")
         self.assertTrue(json.loads(self.nl("skript", "J1F05", "--rest", "85632"))["ok"])             # einmalig erlaubt
-        self.assertEqual(len(self.nl("auftrag", "J1F05", "--flow", "f").splitlines()), 24)
+        self.assertEqual(len(self.nl("auftrag", "J1F05", "--flow", "f").splitlines()), 25)
         self.assertEqual(json.loads((o / "gen.json").read_text())["plan"], 5700)
 
     def test_bericht_und_sicht(self):

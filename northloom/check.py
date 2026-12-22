@@ -12,7 +12,7 @@ def check(name, cond, detail=''):
     ok &= bool(cond)
 
 
-for f in ['render_ad.py', 'bible/bible.py', 'longform/episode2.py', 'longform/make_post.py', 'longform/make_thumb.py', 'longform/make_scene.py', 'longform/dl.py', 'make_backup.py', 'nl.py', 'abend.py']:
+for f in ['render_ad.py', 'bible/bible.py', 'longform/episode2.py', 'longform/make_post.py', 'longform/make_thumb.py', 'longform/make_scene.py', 'longform/dl.py', 'make_backup.py', 'nl.py', 'abend.py', 'short.py', 'schnitt.py', '../buero/folgen.py', '../buero/galerie.py']:
     try:
         py_compile.compile(os.path.join(HERE, f), doraise=True); check(f'kompiliert: {f}', True)
     except py_compile.PyCompileError as e:
