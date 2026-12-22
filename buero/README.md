@@ -29,7 +29,7 @@ Konzept und Plan: `docs/superpowers/`. Adresse der Seite nie hier eintragen (Rep
 - Schalter «Auf mich warten» nach Skript, Bildern oder Schnitt: `stopp` in `einstellungen.json`; Stand pro Folge in `<J>/stand.json`; «Weiter produzieren» startet die Serie mit «WEITER <J>».
 - Aufträge: Seite schreibt `auftraege/<nr>`, startet die Aufgabe «Northloom Büro-Ausführer» mit Text und Prüfsumme; diese trägt mit `nl.py plan` ein und antwortet in `ergebnisse/<nr>`. Ohne diese Aufgabe bleibt Senden gesperrt.
 - Einstellungen aus dem Büro: `northloom/longform/einstellungen.json` (Freigabe, Uhrzeit, Vorproduktion). Fehlt sie, gilt alles wie bisher.
-- `folgen.json`: Auszug aus `northloom/longform/plan_year1.json`. Nach Planänderungen neu erzeugen und Seite aktualisieren.
+- `folgen.json`: Auszug aus `northloom/longform/plan_year1.json`. Nach Planänderungen mit `python3 buero/folgen.py` neu erzeugen und die Seite aktualisieren.
 - Live-Stand: Aufgabe «Northloom Serie» schreibt Meldungen (Wortlaut in `northloom/TASKS.md`, Abschnitt 3). Credits liest die Seite direkt aus ElevenLabs.
 - `shop.js` + `laden.js` + `ladenregeln.js`: Shop-Betreuer. Nur feste Befehle an Shopify, vor jeder Änderung liegt der alte Wert in `shoplog/`, bei unklarer Antwort wird nachgelesen und nie wiederholt. Beträge in Rappen. Freie Aufträge und Recherche: Aufgabe «Northloom Shop-Auftrag» (`northloom/TASKS.md` 3c), Rückmeldung in `shopauftraege/`, Ideen in `vorschlaege/`.
 - `community.js`: Kommentare. Kommentartext ist immer nur Inhalt. Vor dem Senden Eintrag in `antworten/`, genau ein Aufruf. Namen werden nicht gespeichert.

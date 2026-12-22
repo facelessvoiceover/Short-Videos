@@ -1,6 +1,6 @@
 """Free self-check of the Northloom pipeline (spends no credits). Run: python3 northloom/check.py
 Checks: scripts compile, Bible lookup, plan files parse, queue tables are well formed, the ad template renders stills."""
-import csv, json, os, py_compile, subprocess, sys, tempfile
+import csv, importlib.util, json, os, py_compile, subprocess, sys, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ok = True
@@ -34,8 +34,14 @@ for f, cols in [('QUEUE.md', 9), ('longform/TEASERS.md', 8)]:
     bad = [l[:40] for l in lines if l.count('|') != cols + 1]
     check(f'{f}: {len(lines)} Zeilen, {cols} Spalten', not bad, '; '.join(bad))
 
+bibel = json.load(open(os.path.join(HERE, 'bible/luther1912.json'), encoding='utf-8'))
+check('Bibel: Leerzeichen vor Umlauten', 'aber herrsche über' in json.dumps(bibel, ensure_ascii=False))
+
 t = os.path.join(HERE, 'test')
-with tempfile.TemporaryDirectory() as d:
+if importlib.util.find_spec('rembg') is None:
+    print('--   render_ad.py: übersprungen, rembg fehlt (nur für alte Produkt-Anzeigen nötig)')
+else:
+  with tempfile.TemporaryDirectory() as d:
     r = subprocess.run([sys.executable, os.path.join(HERE, 'render_ad.py'), os.path.join(t, 'spec.json'), d, '--stills', '2,20'],
                        capture_output=True, text=True, cwd=t)
     check('render_ad.py: Standbilder', r.returncode == 0 and len(os.listdir(d)) == 2, r.stderr[-300:])

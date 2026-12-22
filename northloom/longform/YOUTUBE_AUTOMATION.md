@@ -126,7 +126,7 @@ Voraussetzung: Repo `/home/claude/short-videos` (sonst klonen, nur `main`, `git 
 3. Dieses Dokument und `SERIES.md` lesen (Regeln, Stil). Spezialfolgen (Feiertag) haben Vorrang.
 
 ### 4.2 Skript schreiben (`new_scenes.json`)
-- Bibeltext **nur** mit `python3 northloom/bible/bible.py "<Stelle>"` (Luther 1912). Zählung prüfen (englisch gezählte Kapitel bei Psalmen/Jesaja), im Video Luther-Zählung nennen. `ß` immer als `ss`. Bekannte Tippfehler der Quelle: «uns blies» → «und blies», «um um» → «um».
+- Bibeltext **nur** mit `python3 northloom/bible/bible.py "<Stelle>"` (Luther 1912). Zählung prüfen (englisch gezählte Kapitel bei Psalmen/Jesaja), im Video Luther-Zählung nennen. `ß` immer als `ss`. Seit 22.12.2026 ist der Text mit zwei unabhängigen Ausgaben abgeglichen (fehlende Leerzeichen vor Ä/Ö/Ü, verstümmelte Wörter); bekannte Tippfehler bereinigt `nl vers`.
 - Nur diese eine Stelle (so, wie sie in `plan_year1.json` steht, bei Teilen nur die Verse dieses Teils), nie Bücher oder Kapitel mischen. Spezialfolgen: Hintergrund des Feiertags, Bibelzitate nur aus der genannten Stelle.
 - **Teile:** Steht in der Planzeile «(Teil 1/2)», dann nur diese Verse lesen, den Schnitt bei Bedarf auf die nächste Sinneinheit verschieben (Plan und Titel von Teil 2 anpassen) und die Folge auf höchstens **12 Min** halten (ca. 1'500 Wörter Gesamttext).
 - **Aufbau:**
@@ -186,8 +186,9 @@ Voraussetzung: Repo `/home/claude/short-videos` (sonst klonen, nur `main`, `git 
 1. `youtube_upload_video`: Konto **174106**, `video_url` = `https://raw.githubusercontent.com/facelessvoiceover/Short-Videos/<SHA des Merge-Commits>/northloom/longform/J1F<NN>/J1F<NN>.mp4`, Titel/Beschreibung aus `youtube.txt`, `privacy_status private`, `publish_at` = heute 16:00 Europe/Zurich (ISO mit Offset, z. B. `2026-12-23T16:00:00+01:00`), `category_id 27`, `made_for_kids false`, Tags: Bibel, Bibel erklärt, Lutherbibel, christlich, Die Geschichte von Jesus, <Buch>, <Thema>.
 2. `youtube_update_video_thumbnail` mit der raw-URL von `thumb.jpg` (Kanal ist verifiziert). Fehler nur notieren.
 3. **Playlist:** `youtube_add_video_to_playlist` (Konto 174106, Playlist-ID `PLRX3wy7r1Acc`, Video-ID).
-4. **Vorherige Folge ergänzen:** In der Beschreibung der vorherigen Folge die Zeile «Nächste Folge: <YouTube-Link>» ergänzen (`youtube_update_video_details`, Titel und Text aus deren `youtube.txt` plus die Zeile; Titel nie ändern).
-5. **Limit:** Scheitert der Upload am Tageslimit («1 upload a day»), **nicht umgehen**: Besitzer melden (Zähler springt um 09:00 Zürich-Zeit zurück).
+4. **Vorherige Folge ergänzen:** Beschreibung zuerst mit `get_data` von YouTube lesen, dann `nl link <vorherige> <url> --text <Datei>`: ersetzt nur die Zeile «Nächste Folge», Änderungen des Besitzers bleiben. Titel nie ändern.
+5. **Limit:** Scheitert der Upload am Tageslimit («1 upload a day»), **nicht umgehen**: Besitzer melden (Zähler springt um Mitternacht Pazifik-Zeit zurück: 09:00 Zürich, vom 14. bis 28.3.2027 schon um 08:00).
+6. **Windsor-Testphase:** endet voraussichtlich um den 8. Januar 2027, danach ist im Gratis-Plan nur **eine** Datenquelle aktiv. Das muss YouTube sein, sonst gibt es keine Uploads mehr.
 
 ### 4.9 Abschluss
 1. `plan_year1.json`: Status auf `veröffentlicht <Datum> <YouTube-URL>` setzen (kurzer Branch → PR → mergen).
@@ -252,8 +253,7 @@ BESCHREIBUNG:
 Wir gehen die ganze Bibel der Reihe nach durch – gemalt wie ein altes Bibelbuch.
 
 Kapitel:
-0:00 Titel
-0:09 <Hook>
+0:00 <Hook>
 …
 <letzte Zeitmarke> Mitnehmen, Gebet und nächste Folge
 
@@ -265,7 +265,7 @@ Nächste Folge: <Titel> (<Stelle>).     (der Link wird beim Upload der nächsten
 Abonniere den Kanal, damit du keine Folge verpasst. Gott segne dich!
 🌿 northloom-ch.com
 ```
-Kapitel-Zeitmarken: Titelkarte 9 s, jede Szene beginnt bei `9 + Σ (0,7 + Audiolänge + 1,2 + 1,5)`; Zeitmarken auf Sekunden runden. Keine @-Handles. Der Shop steht nur als Fussnote (Besitzer: Serie erklärt die Bibel, Shop nicht aufdrängen).
+Kapitel-Zeitmarken (YouTube-Regel: erste Marke 0:00, mindestens 3 Marken, **jedes Kapitel mindestens 10 s**, sonst zeigt YouTube gar keine): Die Titelkarte ist kürzer als 10 s und bekommt darum keine eigene Marke. Jede Szene beginnt bei `9 + Σ (0,7 + Audiolänge + 1,2 + 1,5)`; Zeitmarken auf Sekunden runden. Keine @-Handles. Der Shop steht nur als Fussnote (Besitzer: Serie erklärt die Bibel, Shop nicht aufdrängen).
 
 ---------------------------------------------------------------------------------------------------
 

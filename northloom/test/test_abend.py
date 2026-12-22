@@ -81,4 +81,12 @@ class Abend(unittest.TestCase):
             (o / "shop.json").write_text("Fehler: nicht verbunden"); r = subprocess.run([sys.executable, HIER / "nl.py", "abend", o], capture_output=True, text=True, env=env); self.assertIn("Nicht lesbar: Shop", json.loads(r.stdout)["push"])
 
 
+    def test_mehrere_seiten(self):
+        with tempfile.TemporaryDirectory() as t:
+            o = Path(t); seite = lambda c, i: "\n".join([json.dumps({"notice": "x", "count": 1, "nextCursor": c}), json.dumps({"id": i, "data": {"stand": "skript"}})])
+            (o / "pakete.json").write_text(seite("abc", "A")); self.assertIsNone(abend.lies(o)["db"]["pakete"])       # zweite Seite fehlt
+            (o / "pakete-2.json").write_text(seite("", "B")); self.assertEqual([d["id"] for d in abend.lies(o)["db"]["pakete"]], ["A", "B"])
+            (o / "pakete-2.json").write_text("Fehler"); self.assertIsNone(abend.lies(o)["db"]["pakete"])
+
+
 unittest.main()

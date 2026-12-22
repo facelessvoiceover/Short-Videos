@@ -1,7 +1,7 @@
 """Abendmeldung fürs Handy: rechnet aus gelesenen Daten einen kurzen Text und was sich das Büro merken soll. Kein Netz, keine Kundendaten.
 Aufruf über «nl.py abend <Ordner>». Ordner: je eine Datei <Sammlung>.json (Antwort aus der Büro-Datenbank), shop.json, sonntags youtube.json und credits.json.
 Fehlt eine Datei oder ist sie nicht lesbar, steht das im Text statt einer Null."""
-import datetime as dt, json
+import datetime as dt, json, re
 from pathlib import Path
 
 SAMMLUNGEN = ("events", "pakete", "weiter", "uploads", "kaeufe", "auftraege", "ergebnisse", "videos", "meldungen")
@@ -169,10 +169,25 @@ def dokumente(x):
     return _leer(x, "docs", "documents", "items", "results") if l is None else [{**(d["data"] if isinstance(d.get("data"), dict) else d), "id": kennung(d)} for d in l]
 
 
+def sammlung(o, k):
+    """Alle Seiten einer Sammlung (k.json, k-2.json …). Fehlt eine Seite, gilt die Sammlung als nicht lesbar."""
+    alle, n, p = [], 1, o / f"{k}.json"
+    while True:
+        l = dokumente(_json(p))
+        if l is None:
+            return None
+        alle += l
+        weiter = p.exists() and re.search(r'^.{0,2000}?"nextCursor"\s*:\s*"[^"]', p.read_text(encoding="utf-8"), re.S)
+        n += 1
+        p = o / f"{k}-{n}.json"
+        if not weiter and not p.exists():
+            return alle
+
+
 def lies(ordner):
     o = Path(ordner)
     shop, yt, cr = (_json(o / f"{n}.json") for n in ("shop", "youtube", "credits"))
     b = _suche(shop, lambda d: "createdAt" in d and "currentTotalPriceSet" in d)
     y = _suche(yt, lambda d: "date" in d and "views" in d)
-    return {"db": {k: dokumente(_json(o / f"{k}.json")) for k in SAMMLUNGEN}, "shop": _leer(shop, "nodes") if b is None else b, "youtube": _leer(yt, "data") if y is None else y,
+    return {"db": {k: sammlung(o, k) for k in SAMMLUNGEN}, "shop": _leer(shop, "nodes") if b is None else b, "youtube": _leer(yt, "data") if y is None else y,
             "credits": cr if isinstance(cr, dict) and isinstance(cr.get("character_limit"), int) and isinstance(cr.get("character_count"), int) else None}

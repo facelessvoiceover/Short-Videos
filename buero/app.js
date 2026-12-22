@@ -305,7 +305,7 @@ $('beispiel').onclick = () => { beispiel(true); $('buehne').scrollIntoView({ blo
 
 // ---- Start
 window.bueroDa = true; zeichne(); starteSzene();
-fetch('galerie.json').then(r => r.ok ? r.json() : []).then(l => { bilder = l; szene?.bilder(l); if (arbeitWahl === 'salon') salon.zeige(); }).catch(() => {});
+fetch('galerie.json').then(r => r.ok ? r.json() : []).then(l => Array.isArray(l) ? l : []).then(l => { bilder = l; szene?.bilder(l); if (arbeitWahl === 'salon') salon.zeige(); }).catch(() => {});
 const planDa = fetch('folgen.json', { signal: AbortSignal.timeout(12e3) }).then(r => r.ok ? r.json() : Promise.reject(r.status)).then(f => { if (!Array.isArray(f.folgen) || !Array.isArray(f.enthalten)) throw 0; z.folgen = f.folgen; z.enthalten = f.enthalten; zeichne(); arbeitNeu(); }).catch(() => { z.planFehler = true; zeichne(); });
 const nimm = n => window.claude?.use ? window.claude.use(n).catch(() => null) : Promise.resolve(null);
 nimm('db').then(db => {
