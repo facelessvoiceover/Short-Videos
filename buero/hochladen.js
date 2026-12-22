@@ -20,23 +20,36 @@ export function verbraucht(uploads, videos, jetzt = Date.now()) {
   return Object.values(uploads).some(u => da(u.voll) || u.zustand !== 'frei' && da(u.zeit)) || (videos || []).some(v => v.privacy_status === 'private' && da(v.published_at));
 }
 
+/** Gehört das Video schon zu einer anderen Folge oder einem anderen Upload? Dann ist der Link falsch. */
+export const fremd = (ctx, id, v) => ctx.plan().find(f => f.id !== id && f.video === v)?.label || Object.entries((ctx.alleUploads || ctx.uploads)()).find(([k, u]) => k !== id && u.video_id === v)?.[0] || '';
+/** Von Hand eingetragener Link war falsch: zurück auf «unklar», nie direkt auf «frei». */
+export const falscherLink = (ctx, id, u) => (u.vonhand && !u.eingetragen ? [knopf('Link war falsch', async () => {
+  try {
+    const doc = ctx.db().doc(`uploads/${id}`), s = await liesFrisch(doc), j = s.exists ? s.data() : {}; if (j.video_id !== u.video_id) return;
+    const { video_id: v, vonhand, ...w } = j, t = ctx.db().doc(`videos/${v}`), k = await liesFrisch(t); await doc.set({ ...w, zustand: 'unklar' });
+    if (k.exists && k.data().folge === id) { const { folge, ...r } = k.data(); await t.set(r); }
+  } catch { ctx.meldung?.('Nicht gespeichert. Bitte nochmals.'); }
+})] : []);
 /** Sperre nach unklarer Antwort lösen: das Video ist da (Link oder gefundener Titel) oder es fehlt wirklich. was: «Das Video» oder «Der Short». */
 export function klaere(ctx, id, u, was) {
-  const rest = min => min * 6e4 - (Date.now() - Date.parse(u.zeit)), nach = (min, text, tat) => { const r = rest(min), b = knopf(text, tat, { warum: r > 0 ? `Zuerst ${min} Minuten warten` : '' }); if (r > 0) setTimeout(() => { b.disabled = false; b.title = ''; }, Math.min(r, 36e5) + 500); return b; }, st = neu('a', 'YouTube Studio öffnen', 'knopf'), m = neu('p', '', 'rot'); st.href = 'https://studio.youtube.com'; st.target = '_blank'; st.rel = 'noopener'; m.setAttribute('role', 'status');
+  const rest = min => min * 6e4 - (Date.now() - Date.parse(u.zeit)), nach = (min, text, tat) => { const r = rest(min), b = knopf(text, tat, { warum: r > 0 ? `Zuerst ${min} Minuten warten` : '' }); if (r > 0) setTimeout(() => { b.disabled = false; b.title = ''; }, Math.min(r, 36e5) + 500); return b; }, st = neu('a', 'YouTube Studio öffnen', 'knopf'), m = neu('p', '', 'rot'); let gewarnt = ''; st.href = 'https://studio.youtube.com'; st.target = '_blank'; st.rel = 'noopener'; m.setAttribute('role', 'status');
   const da = u.titel && ctx.videos()?.find(v => v.video_title?.trim() === u.titel), link = eingabe('text', da ? `https://youtu.be/${da.video}` : '', { placeholder: 'https://youtu.be/…' });
   const setze = async d => {                                // der Dialog kann lange offen gewesen sein: nur schreiben, wenn der Eintrag noch derselbe ist
     try { const doc = ctx.db().doc(`uploads/${id}`), s = await liesFrisch(doc), j = s.exists ? s.data() : {}; if (j.zustand !== u.zustand || j.zeit !== u.zeit) { m.textContent = 'Der Stand hat sich inzwischen geändert. Bitte die Seite neu laden.'; return false; } await doc.set(d); return true; }
     catch { m.textContent = 'Nicht gespeichert. Bitte nochmals.'; return false; }
   };
   return [neu('p', u.zustand === 'gesendet' ? 'Wird hochgeladen, oder die Antwort fehlt. Es wird nicht nochmals gesendet.' : `Unklar, ob ${was[0].toLowerCase()}${was.slice(1)} hochgeladen ist. Zuerst in YouTube Studio nachsehen.`, 'rot'), ...(da ? [neu('p', 'Auf YouTube gibt es ein Video mit genau diesem Titel. Der Link steht schon da.')] : []), reihe(st), feld('Link des Videos', link), m, reihe(
-    nach(10, `${was} ist da`, async () => { const v = ausLink(link.value); if (!v) { m.textContent = 'Bitte den Link aus YouTube einfügen.'; return; } const { grund, ...w } = u; if (await setze({ ...w, zustand: 'da', video_id: v }) && u.publish_at) ctx.db().doc(`videos/${v}`).set({ publish_at: u.publish_at, folge: id, gesetzt: new Date().toISOString() }).catch(() => {}); }),
-    nach(30, 'Fehlt, Sperre aufheben', async () => { if (await ctx.frage({ titel: 'Sperre aufheben?', text: `Nur wenn ${was[0].toLowerCase()}${was.slice(1)} in YouTube Studio wirklich fehlt. Sonst gibt es zwei.`, ja: 'Aufheben' })) await setze({ zustand: 'frei' }); }))];
+    nach(10, `${was} ist da`, async () => { const v = ausLink(link.value); if (!v) { m.textContent = 'Bitte den Link aus YouTube einfügen.'; return; } const x = fremd(ctx, id, v); if (x) { m.textContent = `Dieses Video gehört schon zu ${x}. Bitte den richtigen Link einfügen.`; return; } const { grund, ...w } = u; if (await setze({ ...w, zustand: 'da', video_id: v, vonhand: true }) && u.publish_at) ctx.db().doc(`videos/${v}`).set({ publish_at: u.publish_at, folge: id, gesetzt: new Date().toISOString() }).catch(() => {}); }),
+    nach(30, 'Fehlt, Sperre aufheben', async () => {
+      try { const k = (await liesFrisch(ctx.db().collection('videos'))).docs.find(d => d.data().folge === id)?.id; if (k && gewarnt !== k) { gewarnt = k; link.value = `https://youtu.be/${k}`; m.textContent = `Das Büro kennt dafür schon ein Video: https://youtu.be/${k}. Bitte zuerst ansehen. Ist es da, klicke auf «${was} ist da».`; return; } }
+      catch { m.textContent = 'Stand nicht lesbar. Bitte nochmals.'; return; }
+      if (await ctx.frage({ titel: 'Sperre aufheben?', text: `Nur wenn ${was[0].toLowerCase()}${was.slice(1)} in YouTube Studio wirklich fehlt. Sonst gibt es zwei.`, ja: 'Aufheben' })) await setze({ zustand: 'frei' }); }))];
 }
 /** Ein Lauf endete beim Hochladen ohne Bestätigung: Der Besitzer sieht nach, ob das Video da ist. Erst danach darf die Folge neu geplant werden. */
 function klaereFolge(ctx, f) {
   const box = neu('div', null, 'kasten'), m = neu('p', '', 'rot'), st = neu('a', 'YouTube Studio öffnen', 'knopf'), v = ctx.videos()?.find(x => (x.video_title || '').trim().endsWith(`, ${f.label}`)), link = eingabe('text', v ? `https://youtu.be/${v.video}` : '', { placeholder: 'https://youtu.be/…' }), w = ctx.warum(); st.href = 'https://studio.youtube.com'; st.target = '_blank'; st.rel = 'noopener'; m.setAttribute('role', 'status');
-  box.append(neu('h3', `Ist ${f.label} auf YouTube?`), neu('p', v ? 'Auf YouTube gibt es ein Video mit dieser Folgennummer, im Plan fehlt es noch.' : 'Der Lauf endete beim Hochladen ohne Bestätigung. Bitte in YouTube Studio nachsehen.', 'rot'), reihe(st), feld('Link des Videos', link), m, reihe(
-    knopf('Ist da, in den Plan', () => { const id = ausLink(link.value); if (!id) { m.textContent = 'Bitte den Link aus YouTube einfügen.'; return; } ctx.trage(f.id, { video_id: id }); }, { warum: w, haupt: true }),
+  box.append(neu('h3', `Ist ${f.label} auf YouTube?`), neu('p', v ? 'Auf YouTube gibt es ein Video mit dieser Folgennummer, im Plan fehlt es noch.' : 'Der Lauf endete vor oder beim Hochladen ohne Bestätigung. Bitte in YouTube Studio nachsehen.', 'rot'), reihe(st), feld('Link des Videos', link), m, reihe(
+    knopf('Ist da, in den Plan', () => { const id = ausLink(link.value); if (!id) { m.textContent = 'Bitte den Link aus YouTube einfügen.'; return; } const x = fremd(ctx, f.id, id); if (x) { m.textContent = `Dieses Video gehört schon zu ${x}. Bitte den richtigen Link einfügen.`; return; } ctx.trage(f.id, { video_id: id }); }, { warum: w, haupt: true }),
     knopf('Fehlt wirklich', async () => {
       if (!await ctx.frage({ titel: `${f.label} fehlt auf YouTube?`, text: 'Danach kannst du ihr beim Planer einen neuen Tag geben, und sie wird nochmals hochgeladen. Ist sie doch da, gibt es sie zweimal.', ja: 'Fehlt wirklich' })) return;
       try { const doc = ctx.db().doc(`uploads/${f.id}`), s = await liesFrisch(doc); if (s.exists && s.data().video_id) { m.textContent = 'Sie ist inzwischen eingetragen. Bitte die Seite neu laden.'; return; } await doc.set({ zustand: 'frei', geprueft: new Date().toISOString() }); } catch { m.textContent = 'Nicht gespeichert. Bitte nochmals.'; }
@@ -48,7 +61,7 @@ export function bereit(ctx) {
   return [...(ctx.offen?.() || []).map(f => klaereFolge(ctx, f)), ...ctx.pakete.liste().filter(p => p.stand === 'schnitt').map(p => {
     const box = neu('div', null, 'kasten'), u = ctx.uploads()[p.id], f = ctx.plan().find(x => x.id === p.id), m = neu('p', '', 'rot'); m.setAttribute('role', 'status'); box.append(neu('h3', `${f?.label || p.id} ist bereit zum Hochladen`));
     if (u) {
-      if (u.video_id && !u.eingetragen) { const w = ctx.warum(); box.append(neu('p', 'Ist auf YouTube. Der Folgenplan muss es noch erfahren.'), reihe(knopf('In den Plan eintragen', () => ctx.trage(p.id, u), { haupt: true, warum: w })), ...(w ? [neu('p', w, 'leise')] : [])); return box; }
+      if (u.video_id && !u.eingetragen) { const w = ctx.warum(); box.append(neu('p', 'Ist auf YouTube. Der Folgenplan muss es noch erfahren.'), reihe(knopf('In den Plan eintragen', () => ctx.trage(p.id, u), { haupt: true, warum: w }), ...falscherLink(ctx, p.id, u)), ...(w ? [neu('p', w, 'leise')] : [])); return box; }
       if (u.video_id) return null;
       box.append(...klaere(ctx, p.id, u, 'Das Video')); return box;
     }

@@ -1,6 +1,6 @@
 // Arbeitsplatz Shorts: Vorschau, Ausschnitt satzgenau wählen, neu erstellen, an einem freien Tag hochladen. 0 Credits.
 import { neu, knopf, feld, eingabe, reihe } from './dom.js';
-import { videoId, tageslimit, verbraucht, fenster, klaere, VOLL } from './hochladen.js';
+import { videoId, tageslimit, verbraucht, fenster, klaere, falscherLink, VOLL } from './hochladen.js';
 import { reserviere, abschluss, antwortFehler } from './sperre.js';
 import { zuerich, pruefeTermin, pruefeTexte } from './termin.js';
 import { produktion, freierTag } from './plan.js';
@@ -27,7 +27,7 @@ export function erstelleShorts(wurzel, ctx) {
   function hoch(s, f, geaendert) {
     const box = neu('div', null, 'kasten'), id = `${s.id}-short`, u = ctx.uploads()[id], m = neu('p', '', 'rot'); m.setAttribute('role', 'status'); box.append(neu('h3', 'Auf YouTube'));
     if (u && u.zustand !== 'frei') {
-      if (u.video_id) { box.append(neu('p', `Hochgeladen. ${Date.parse(u.publish_at) > Date.now() ? 'Erscheint' : 'Erschienen'} am ${tag(new Date(u.publish_at)).split('-').reverse().join('.')}.`)); return box; }
+      if (u.video_id) { box.append(neu('p', `Hochgeladen. ${Date.parse(u.publish_at) > Date.now() ? 'Erscheint' : 'Erschienen'} am ${tag(new Date(u.publish_at)).split('-').reverse().join('.')}.`), ...falscherLink(ctx, id, u)); return box; }
       box.append(...klaere(ctx, id, u, 'Der Short')); return box;
     }
     const e = z.entwurf[s.id], plan = ctx.plan(), sperre = z.sendet ? 'Wird gesendet …' : !ctx.mcp() || !ctx.db() ? 'Hier nicht verfügbar' : geaendert ? 'Zuerst den geänderten Short neu erstellen.' : !/^[0-9a-f]{40}$/.test(s.sha || '') ? 'Das fertige Video ist nicht eindeutig benannt. Bitte neu erstellen.' : !ctx.gelesen('uploads') ? 'Der Stand der Uploads ist noch nicht gelesen.' : uploadSperre(plan, ctx.uploads(), Date.now(), ctx.videos(), ctx.pakete.liste());
@@ -41,7 +41,7 @@ export function erstelleShorts(wurzel, ctx) {
       const res = await reserviere(ctx.db(), `uploads/${id}`, stand); if (!res.ok) { z.sendet = false; z.m = `Nicht gesendet: ${res.grund}`; return zeichne(); } const fest = d => abschluss(ctx.db(), `uploads/${id}`, res.nr, d);
       try {
         const r = (await ctx.mcp().callTool(W, 'youtube_upload_video', { account: KONTO, video_url: `https://raw.githubusercontent.com/${REPO}/${s.sha}/northloom/longform/${s.id}/short.mp4`, title: t.value.trim(), description: b.value.trim(), tags, category_id: '27', made_for_kids: false, privacy_status: 'private', publish_at: iso }, { cache: false })).payload; const f1 = antwortFehler(r); if (f1) throw new Error(f1);
-        const v = videoId(r); if (!v) throw new Error('Antwort ohne Video-Kennung'); z.m = await fest({ ...stand, zustand: 'da', video_id: v }) ? 'Short hochgeladen und geplant.' : `Hochgeladen, aber das Büro konnte es sich nicht merken. Nicht nochmals senden: https://youtu.be/${v}`;
+        const v = videoId(r); if (!v) throw new Error('Antwort ohne Video-Kennung'); ctx.db().doc(`videos/${v}`).set({ publish_at: iso, folge: id, gesetzt: new Date().toISOString() }).catch(() => {}); z.m = await fest({ ...stand, zustand: 'da', video_id: v }) ? 'Short hochgeladen und geplant.' : `Hochgeladen, aber das Büro konnte es sich nicht merken. Nicht nochmals senden: https://youtu.be/${v}`;
       } catch (x2) { const voll = tageslimit(x2), klar = voll || ctx.sicherNichts(x2); await fest(klar ? { zustand: 'frei', ...(voll && { voll: stand.zeit }) } : { ...stand, zustand: 'unklar', grund: String(x2?.message || x2).slice(0, 200) }); z.m = klar ? `Nicht hochgeladen. ${voll ? VOLL : ctx.fehlertext(x2, W)}` : 'Unklar, ob der Short angekommen ist.'; } finally { z.sendet = false; zeichne(); }
     }, { haupt: true, warum: sperre });
     box.append(feld('Titel auf YouTube', t), feld('Beschreibung', b), reihe(feld('Datum', d), feld('Uhrzeit (Zürich)', h)), m, reihe(los), ...(sperre ? [neu('p', sperre, 'leise')] : [])); return box;

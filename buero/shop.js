@@ -178,7 +178,7 @@ export function erstelleShop(wurzel, ctx) {
     let aus = { zustand: 'da' }; const nr = laden.neueNr(), d = ctx.db().doc(`shopauftraege/${nr}`), e = { art, text: text.slice(0, 1500), zeit: new Date().toISOString(), zustand: 'gesendet' };
     const frei = await allein(ctx.db(), 'shopauftrag', async () => {   // ein zweites Fenster kann schon gesendet haben
       const j = (await liesFrisch(ctx.db().collection('shopauftraege').orderBy('zeit', 'desc').limit(1))).docs[0]?.data(); if (j && !j.fertig && Date.now() - Date.parse(j.zeit) < 45 * 6e4) return 'Ein Auftrag läuft noch.'; await d.set(e); return '';
-    }); if (!frei.ok) { z.m = `Nicht gesendet: ${frei.grund}`; zeichne(); return { zustand: 'nicht', grund: z.m }; }
+    }, { zurueck: () => d.delete() }); if (!frei.ok) { z.m = `Nicht gesendet: ${frei.grund}`; zeichne(); return { zustand: 'nicht', grund: z.m }; }
     try { await ctx.mcp().callTool('Claude Code Remote', 'fire_trigger', { trigger_id: ctx.aufgabe().id, text: `SHOP ${nr}\n${JSON.stringify({ art, text: e.text })}` }, { cache: false }); z.m = 'Auftrag läuft. Das Ergebnis erscheint hier.'; z.auftrag = ''; }
     catch (x) { const klar = ctx.sicherNichts(x); d.set({ ...e, ...(klar && { fertig: e.zeit, ok: false }), antwort: klar ? 'Nicht gestartet.' : 'Unklar, ob gestartet wurde.' }).catch(() => {}); z.m = klar ? `Nicht gestartet. ${ctx.fehlertext(x)}` : 'Unklar, ob gestartet wurde. Bitte nicht nochmals senden, zuerst abwarten.'; aus = { zustand: klar ? 'nicht' : 'unklar', grund: z.m }; } zeichne(); return aus;
   }

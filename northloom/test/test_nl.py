@@ -1,5 +1,5 @@
 """Ganzer Folgenlauf offline: python3 northloom/test/test_nl.py  (0 Credits; bible/episode2/make_thumb/gh sind Attrappen)"""
-import json, os, stat, subprocess, sys, tempfile, unittest
+import json, os, shutil, stat, subprocess, sys, tempfile, unittest
 from pathlib import Path
 
 NL = Path(__file__).resolve().parent.parent / "nl.py"
@@ -125,7 +125,8 @@ case "$*" in *merge*) cd {t} && rm -rf w && git clone -q o.git w && cd w && git 
         gh.chmod(gh.stat().st_mode | stat.S_IEXEC)
         pfad = f"{t}/bin:{os.environ['PATH']}"
         # GitHub fällt aus: nichts verloren, zweiter Versuch geht
-        gut = gh.read_text(); gh.write_text('#!/bin/sh\ncase "$*" in *merge*) echo weg >&2; exit 1;; *) echo \'{"number":7}\';; esac'); self.env["NL_PAUSE"] = "0"
+        gut = gh.read_text(); gh.write_text('#!/bin/sh\necho "<html>"'); self.env["NL_PAUSE"] = "0"; self.assertIn("Nichts verloren", self.nl("repo", "J1F05: Test", "--folge", "J1F05", PATH=pfad, code=1)); sh(f"git -C {t}/o.git branch | grep nl- | xargs git -C {t}/o.git branch -D")
+        gh.write_text('#!/bin/sh\ncase "$*" in *merge*) echo weg >&2; exit 1;; *) echo \'{"number":7}\';; esac'); self.env["NL_PAUSE"] = "0"
         self.assertIn("Nichts verloren", self.nl("repo", "J1F05: Test", "--folge", "J1F05", PATH=pfad, code=1)); self.assertTrue((o / "J1F05.mp4").exists())
         self.assertEqual(subprocess.run("git branch --show-current; git diff --cached --name-only", shell=True, cwd=self.r, capture_output=True, text=True).stdout, "main\n"); sh(f"git -C {t}/o.git branch | grep nl- | xargs git -C {t}/o.git branch -D"); gh.write_text(gut); __import__("time").sleep(1.1)
         gh.write_text(gut.replace("*merge*)", f'*merge*) [ -e {t}/x ] || {{ touch {t}/x; exit 1; }};'))                        # einmal hängen, dann gut
@@ -142,7 +143,12 @@ case "$*" in *merge*) cd {t} && rm -rf w && git clone -q o.git w && cd w && git 
         self.assertIn("NICHT wiederholen", self.nl("upload", "J1F05", "--sha", sha, "--sicht-ok", code=1))
         # Vor dem Aufruf im Repo gemerkt: ein neuer Container lädt nichts doppelt hoch, auch nach «Weiter»
         self.assertIn(sha, subprocess.run(f"git -C {t}/o.git show main:northloom/longform/J1F05/upload.json", shell=True, capture_output=True, text=True).stdout)
-        self.assertIn("Zuerst mit get_data", json.loads(self.nl("heute"))["upload_lief_schon"]); self.assertEqual(json.loads(self.nl("upload", "J1F05", "--sha", sha, "--sicht-ok", "--fehlt", PATH=pfad, NL_JETZT="2026-12-23T11:30"))["tool"], "youtube_upload_video")
+        self.assertIn("erst 43 Minuten", self.nl("upload", "J1F05", "--sha", sha, "--sicht-ok", "--fehlt", PATH=pfad, code=1, NL_JETZT="2026-12-23T11:30"))
+        h = json.loads(self.nl("heute")); self.assertNotIn("angefangen", h); self.assertIn("Zuerst mit get_data", h["upload_lief_schon"]); self.assertEqual(json.loads(self.nl("upload", "J1F05", "--sha", sha, "--sicht-ok", "--fehlt", PATH=pfad, NL_JETZT="2026-12-23T11:50"))["tool"], "youtube_upload_video")
+        # Der Pull danach fällt aus: Der Aufruf kommt trotzdem genau einmal
+        (t / "bin/git").write_text(f'#!/bin/sh\ncase "$*" in *pull*) [ -e {t}/ohne ] && exit 1;; esac\nexec {shutil.which("git")} "$@"'); (t / "bin/git").chmod(0o755); (t / "ohne").touch()
+        self.assertIn("youtube_upload_video", self.nl("upload", "J1F05", "--sha", sha, "--sicht-ok", "--fehlt", PATH=pfad, NL_JETZT="2026-12-23T12:55")); (t / "ohne").unlink()
+        self.assertIn("NICHT wiederholen", self.nl("upload", "J1F05", "--sha", sha, "--sicht-ok", PATH=pfad, code=1, NL_JETZT="2026-12-23T12:56"))
         w = json.loads(self.nl("repo", "J1F05: Test", "--folge", "J1F05", PATH=pfad)); self.assertEqual((w["hinweis"], len(w["sha"])), ("war schon gespeichert", 40))
         n = self.nl("nachher", "J1F05", "--video-id", "BBBBBBBBBBB", "--credits", "5800")
         self.assertIn("nl link J1F04 https://www.youtube.com/watch?v=BBBBBBBBBBB --text", n)
@@ -192,7 +198,7 @@ case "$*" in *merge*) cd {t} && rm -rf w && git clone -q o.git w && cd w && git 
         self.test_bauen_bis_upload(); o = self.o
         self.assertEqual(len(list((o / "szenen").glob("*.jpg"))), 8)
         d = json.loads(self.plan.read_text()); d[1][8] = "geplant"; self.plan.write_text(json.dumps(d)); e = self.plan.parent / "einstellungen.json"
-        up = lambda **k: (((o / "upload.json").unlink(missing_ok=True)), json.loads(self.nl("upload", "J1F05", "--sha", "a" * 40, "--sicht-ok", **k)))[1]
+        up = lambda **k: (((o / "upload.json").unlink(missing_ok=True)), (self.r / ".git/nl-upload-J1F05").unlink(missing_ok=True), json.loads(self.nl("upload", "J1F05", "--sha", "a" * 40, "--sicht-ok", **k)))[2]
         e.write_text(json.dumps({"folgen": {"J1F05": {"uhrzeit": "18:30", "vorlauf": 1}}}))
         self.assertEqual(up(NL_JETZT="2026-12-22T12:00")["args"]["publish_at"], "2026-12-23T18:30:00+01:00")
         self.assertIn("Link noch nicht", self.nl("nachher", "J1F05", "--video-id", "BBBBBBBBBBB", NL_JETZT="2026-12-22T12:00"))
@@ -253,6 +259,15 @@ case "$*" in *merge*) cd {t} && rm -rf w && git clone -q o.git w && cd w && git 
     def test_fertiges_video_nie_nochmals_hochladen(self):
         self.assertNotIn("video_liegt_schon_im_repo", self.nl("heute")); (self.o / "J1F05.mp4").write_bytes(b"x")
         self.assertIn("Ja: nichts hochladen", json.loads(self.nl("heute"))["video_liegt_schon_im_repo"])
+        # Der Lauf starb nach dem Hochladen: Der Besitzer trägt es im Büro ein, nie mit dem Video einer anderen Folge
+        self.assertIn("gehört schon zu Folge 4", self.auftrag(code=1, hochgeladen={"folge": "J1F05", "video_id": "A" * 11}))
+        self.auftrag(hochgeladen={"folge": "J1F05", "video_id": "B" * 11}); self.assertIn("BBBBBBBBBBB", json.loads(self.plan.read_text())[1][8])
+
+    def test_abbruch_vor_dem_ersten_kauf(self):
+        (self.o / "meta.json").write_text('{"kapitel":{"01":"Hook","02":"Zwei","03":"Drei"}}'); self.nl("skript", "J1F05", "--rest", "85632")
+        self.nl("auftrag", "J1F05", "--flow", "f"); self.assertIn("UNKLAR", self.nl("auftrag", "J1F05", "--flow", "f"))
+        a = self.nl("auftrag", "J1F05", "--flow", "f", "--fehlt", "01_1", "01_bild"); self.assertEqual([json.loads(z)["id"] for z in a.splitlines() if z.startswith("{")], ["01_1", "01_bild"])
+        self.nl("auftrag", "J1F05", "--flow", "f", "--fehlt", "01_1", code=1); self.nl("session", "J1F05", "02_1=s"); self.nl("auftrag", "J1F05", "--flow", "f", "--fehlt", "02_1", code=1)
 
     def test_buero_skript_weiter_und_wunsch(self):
         o, e = self.o, self.plan.parent / "einstellungen.json"; (o / "meta.json").write_text('{"kapitel":{"01":"Hook"}}')

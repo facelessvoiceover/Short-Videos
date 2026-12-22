@@ -15,7 +15,7 @@ Nur bei einem Problem in `YOUTUBE_AUTOMATION.md` nachschlagen (mit grep, nicht g
    Steht `budget` in der Ausgabe: Budgetgrenze des Besitzers erreicht. Nichts erzeugen, Skript nicht kürzen, `nl halt J budget` und «Halt» unten.
    Dann `nl halt J skript`. «WEITER»: weitermachen. `halt`: siehe «Halt» unten.
 5. `creative_create_flow`, dann `nl auftrag J --flow <id>`. **Vor dem ersten Aufruf** den gezeigten Befehl `nl repo … --teil` ausführen (stirbt der Lauf, kauft der nächste nichts doppelt). Dann jede Zeile **genau einmal** mit `tool`/`args` aufrufen.
-   `nl session J 01_1=<session> 01_bild=<session> …`. «UNKLAR»: im Flow nachsehen, nie neu aufrufen. Danach nochmals `nl repo "J: Sessions" --folge J --teil`.
+   `nl session J 01_1=<session> 01_bild=<session> …`. «UNKLAR»: mit `creative_get_flow` nachsehen. Steht der Auftrag dort: seine Session mit `nl session` speichern. Fehlt er dort sicher (der Flow ist leer oder zeigt die übrigen): einmal `nl auftrag J --flow <id> --fehlt NN_i NN_bild …`, zuerst den gezeigten `nl repo`-Befehl. Sonst nie neu aufrufen. Danach nochmals `nl repo "J: Sessions" --folge J --teil`.
    Ist eine Stimme nachweislich fehlgeschlagen (`status` failed): einmal `nl auftrag J --flow <id> --stimme-neu NN_i`.
 6. `nl status J` → `creative_get_flow_run_status` pro Zeile, bis `all_completed`; jede Antwort als Datei `status1.json`, `status2.json` … im Folgenordner
    (wird die Antwort automatisch in eine Datei gespeichert, diesen Pfad nehmen, nicht abtippen). Dann `nl laden J <dateien>`: lädt, schneidet, baut Untertitel.
@@ -27,8 +27,9 @@ Nur bei einem Problem in `YOUTUBE_AUTOMATION.md` nachschlagen (mit grep, nicht g
    Urteil festhalten: `nl sicht J titel=ok gesichter=ok schrift=ok kleidung=ok jesus=ok gewalt=ok botschaft=ok konfession=ok hook=ok segen=ok` (sonst `gesichter=warnung:Bild 7` oder `=fehler:<Grund>`).
    Bleibt ein Fehler: nicht hochladen, `nl bericht J` → den gezeigten ArtifactData-Aufruf einmal ausführen, Push an den Besitzer.
    Dann `nl halt J schnitt` (wie oben). Bei `halt` lädt der Besitzer das Video selbst aus dem Büro hoch.
-9. `nl repo "J: <Titel>" --folge J --zusatz "<Commit-Attribution>" --fuss "<PR-Attribution>"` → `sha`. Bricht der Befehl ab (Netz, GitHub): denselben Befehl nochmals, er macht dort weiter. «war schon gespeichert» ist gut: der `sha` gilt.
+9. `nl repo "J: <Titel>" --folge J --zusatz "<Commit-Attribution>" --fuss "<PR-Attribution>"` → `sha`. Bricht der Befehl ab (Netz, GitHub): denselben Befehl nochmals, er macht dort weiter. Scheitert er zweimal gleich: Push an den Besitzer, Ende, nichts von Hand mit git lösen. «war schon gespeichert» ist gut: der `sha` gilt.
 10. `nl upload J --sha <sha> --sicht-ok` (merkt den Upload zuerst im Repo vor) → Aufruf **einmal** ausführen, `args` genau wie ausgegeben. «Noch nicht hochladen» (vor 09:00): den gezeigten `sleep` im Hintergrund abwarten, dann denselben Befehl nochmals. Tageslimit: Push, Ende.
+   `--fehlt` nur, wenn Schritt 1 `upload_lief_schon` meldete und `get_data` die Folge sicher nicht zeigt. Im Zweifel: Push an den Besitzer, Ende.
    Steht dort `hinweis` (Besitzer will zuerst freigeben): ohne `publish_at` privat hochladen, nie selbst einen Termin setzen. Die letzte Büro-Meldung hat dann `zustand` «wartet» statt «ende» und den Text «Bitte ansehen und freigeben», der Push sagt dasselbe.
 11. `account_get_usage` erneut; `nl nachher J --video-id <id>` (Credits kommen aus den ElevenLabs-Preisen) → gezeigte Aufrufe ausführen. `get_data` liest die Beschreibung der vorherigen Folge: Antwort als Datei speichern, dann der gezeigte Befehl `nl link …` und dessen Aufruf einmal (bei Vorproduktion oder Freigabe fällt das weg). Zuletzt den gezeigten `nl repo`-Befehl.
    Meldet `nl nachher` einen Konflikt im Plan: `git checkout -- northloom/longform/plan_year1.json`, `git pull --ff-only`, `nl nachher` nochmals; schon ausgeführte Aufrufe nicht wiederholen.

@@ -24,7 +24,7 @@ export function erstelleStudio(wurzel, ctx) {
     const frei = await allein(ctx.db(), `kauf-${folge}-${k}-${art}`, async () => {
       const l = (await liesFrisch(ctx.db().collection('kaeufe').where('folge', '==', folge))).docs.map(d => d.data()).filter(x => x.szene === k && x.art === art);
       if (l.some(x => ['gesendet', 'laeuft', 'unklar'].includes(x.zustand) || x.zustand === 'fertig' && !x.nr)) return 'Für diese Szene ist schon ein Kauf unterwegs. Bitte die Seite neu laden.'; await speichere(id, kauf); return '';
-    }); if (!frei.ok) return ende(`Nichts gekauft: ${frei.grund}`);
+    }, { zurueck: () => ctx.db().doc(`kaeufe/${id}`).delete() }); if (!frei.ok) return ende(`Nichts gekauft: ${frei.grund}`);
     z.m = 'Wird erzeugt …'; zeichne();
     for (const [j, t, a] of jobs) {
       try { const r = await ruf(t, { ...a, flow_id: z.d.flow, generations_count: 1 }), s = r?.session_ids?.[0]; if (!s) throw new Error('keine Session'); kauf.sessions[j] = s; await speichere(id, kauf).catch(() => {}); }

@@ -142,7 +142,7 @@ def label(z):
 
 def haengt_ab(seit):
     """Ab wann ein Lauf als tot gilt: 110 Minuten, über den Wechsel des Tageslimits hinweg länger (er wartet dann auf den Upload)."""
-    return seit + dt.timedelta(minutes=230 if tageswechsel(seit) - seit < dt.timedelta(minutes=130) else 110)
+    return seit + dt.timedelta(minutes=230 if tageswechsel(seit) - seit < dt.timedelta(minutes=230) else 110)
 
 
 def heute(a):
@@ -170,16 +170,17 @@ def heute(a):
     rest = sum(x[DATUM] > tag and not spezial(x) for x in offen)
     begonnen = LONG / kennung(z) / "gen.json"
     fertig, lief = not a.weiter and (LONG / kennung(z) / f"{kennung(z)}.mp4").exists(), (LONG / kennung(z) / "upload.json").exists()
+    gesehen = fertig and (LONG / kennung(z) / "sicht.json").exists() and lies(LONG / kennung(z) / "sicht.json").get("mp4") == abdruck(LONG / kennung(z) / f"{kennung(z)}.mp4")
     frage = f"Zuerst mit get_data prüfen, ob «{label(z)}» schon auf YouTube ist. Ja: nichts hochladen, nur Schritt 11 mit dieser Video-ID."
     (LONG / kennung(z)).mkdir(exist_ok=True)
     zeige(folge=kennung(z), label=label(z), titel=titel(z), stelle=stelle(z) or "frei: Stellen in meta.json «stellen» angeben", botschaft=z[BOTSCHAFT],
           plan_credits=z[CREDITS], mindest_credits=max(7000, int(z[CREDITS]) + 500),
           vorher=vor and [label(vor), titel(vor)], naechste=nach and [titel(nach), stelle(nach)],
           plan_verlaengern=rest < 6, **({"termin": termin(z, e)[0].isoformat(), "freigabe": e["freigabe"]} if e["freigabe"] != "auto" or kennung(z) in e["folgen"] else {}),
-          **({"angefangen": "Aufträge stehen schon im Repo: new_scenes.json und meta.json nicht ändern, weiter mit Schritt 5"} if begonnen.exists() and lies(begonnen).get("jobs") else {}),
-          **({"upload_lief_schon": f"Nichts neu erzeugen. {frage} Nein: Schritt 9, dann Schritt 10 mit --fehlt"} if lief else {"video_liegt_schon_im_repo": f"Nichts neu erzeugen. {frage} Nein: weiter mit `nl pruefen` (Schritt 7)"} if fertig else {}),
+          **({"angefangen": "Aufträge stehen schon im Repo: new_scenes.json und meta.json nicht ändern, weiter mit Schritt 5"} if not (fertig or lief) and begonnen.exists() and lies(begonnen).get("jobs") else {}),
+          **({"upload_lief_schon": f"Nichts neu erzeugen. {frage} Nein: Schritt 9, dann Schritt 10 mit --fehlt"} if lief else {"video_liegt_schon_im_repo": f"Nichts neu erzeugen. {frage} Nein: weiter mit `nl pruefen` (Schritt 7)" + (", Schritt 8 ist schon gemacht" if gesehen else "")} if fertig else {}),
           **({"wunsch": e["folgen"][kennung(z)]["wunsch"]} if e["folgen"].get(kennung(z), {}).get("wunsch") else {}),
-          **({"weiter_ab": stand(a.weiter)["weiter_ab"]} if a.weiter else {}))
+          **({"weiter_ab": stand(a.weiter)["weiter_ab"]} if a.weiter and not lief else {}))
 
 
 def credits(a):
@@ -453,6 +454,12 @@ def auftrag(a):
             raise Fehler("Dieses Bild wurde schon einmal ersetzt (Regel: höchstens einmal).")
         jobs[f"{a.bild_neu}_bild"] = {"session": None, "ersatz": True, "alt": alt["session"], "vorher": alt.get("credits", 0)}
         neue = [j for j in alle_jobs(szenen(o), ersatz=True) if j[0] == f"{a.bild_neu}_bild"]     # Ersatz immer in high
+    elif a.fehlt:                               # der Lauf starb zwischen Merken und Aufrufen: im Flow gibt es diese Aufträge nicht
+        if schlecht := [k for k in a.fehlt if k not in jobs or jobs[k]["session"] or jobs[k].get("nochmal")]:
+            raise Fehler(f"Nur für Aufträge ohne Session, und je höchstens einmal: {' '.join(schlecht)}")
+        for k in a.fehlt:
+            jobs[k]["nochmal"] = True
+        neue = [j for er in (False, True) for j in alle_jobs(szenen(o), ersatz=er) if j[0] in a.fehlt and bool(jobs[j[0]].get("ersatz") and j[0].endswith("_bild")) == er]
     else:
         neue = [j for j in alle_jobs(szenen(o)) if j[0] not in jobs][:a.anzahl]
         for k, *_ in neue:
@@ -464,7 +471,7 @@ def auftrag(a):
         print(f'Vor dem ersten Aufruf merken (stirbt der Lauf, kauft der nächste nichts doppelt): nl repo "{a.folge}: Aufträge" --folge {a.folge} --teil')
     unklar = [k for k, v in jobs.items() if not v["session"] and k not in {n[0] for n in neue}]
     if unklar:
-        print("UNKLAR (schon ausgegeben, keine Session gemeldet; im Flow nachsehen, NICHT neu aufrufen): " + " ".join(unklar))
+        print("UNKLAR (schon ausgegeben, keine Session gemeldet; im Flow nachsehen, NICHT neu aufrufen; nur was dort sicher fehlt: --fehlt NN_i …): " + " ".join(unklar))
     if not neue and not unklar:
         print("ALLE AUFTRÄGE ERTEILT")
 
@@ -1018,8 +1025,8 @@ def speichern(pfade, nachricht, fuss=""):
         pr = nochmal(lambda: json.loads(lauf(["gh", "api", f"repos/{REPO}/pulls", "-f", f"title={nachricht.splitlines()[0]}", "-f", f"head={zweig}", "-f", "base=main", "-f", f"body={fuss}"]).stdout))
         me = nochmal(lambda: mergen(pr["number"]))
         fertig = True
-    except Fehler as e:
-        raise Fehler(f"{e}\nNichts verloren: die Dateien liegen wieder im Ordner{f' und auf dem Zweig {zweig}' if drin else ''}. Denselben Befehl nochmals ausführen. Kommt derselbe Fehler wieder (Konflikt mit main): `git stash -u`, `git pull --ff-only`, `git checkout stash@{{0}} -- <Dateien der Folge>`, dann nochmals; hilft das nicht, Besitzer fragen.")
+    except (Fehler, json.JSONDecodeError, KeyError) as e:
+        raise Fehler(f"{e}\nNichts verloren: die Dateien liegen wieder im Ordner{f' und auf dem Zweig {zweig}' if drin else ''}. Denselben Befehl nochmals ausführen. Kommt derselbe Fehler nochmals: aufhören, nichts von Hand mit git lösen, Push an den Besitzer mit diesem Text.")
     finally:
         if not fertig:
             git("reset", "-q")
@@ -1059,8 +1066,12 @@ def upload(a):
         raise Fehler(f"{wann:%H:%M} ist vorbei oder zu nah. Besitzer fragen.")
     if stand(a.folge).get("wartet"):
         raise Fehler(f"{a.folge} wartet auf den Besitzer ({stand(a.folge)['wartet']}). Nicht hochladen.")
-    if (o / "upload.json").exists() and not a.fehlt:
+    marke = ROOT / ".git" / f"nl-upload-{a.folge}"      # derselbe Container: gilt auch, wenn der Pull nach dem Vormerken ausfiel
+    lief = [lies(p) for p in (o / "upload.json", marke) if p.exists()]
+    if lief and not a.fehlt:
         raise Fehler("Upload-Aufruf wurde schon ausgegeben. Auf YouTube nachsehen, NICHT wiederholen. Nur wenn get_data die Folge sicher nicht zeigt: --fehlt.")
+    if lief and (her := jetzt() - max(dt.datetime.fromisoformat(x.get("zeit", "2026-01-01T00:00+01:00")) for x in lief)) < dt.timedelta(hours=1):
+        raise Fehler(f"Der letzte Aufruf ist erst {her.total_seconds() // 60:.0f} Minuten her, YouTube zeigt ihn vielleicht noch nicht. Nach einer Stunde get_data nochmals lesen.")
     neu = tageswechsel()
     if neu - jetzt() < dt.timedelta(hours=2):   # der Upload von gestern zählt noch: kurz warten statt am Tageslimit scheitern
         raise Fehler(f"Noch nicht hochladen, das Tageslimit springt um {neu:%H:%M} um. Im Hintergrund `sleep {int((neu - jetzt()).total_seconds()) + 90}`, dann denselben Befehl nochmals.")
@@ -1070,11 +1081,16 @@ def upload(a):
     schreib(o / "upload.json", {"sha": a.sha, "warten": warten, "zeit": jetzt().isoformat(timespec="minutes")})
     if (ROOT / ".git").exists():                # zuerst merken, dann aufrufen: stirbt der Lauf, lädt der nächste nichts doppelt hoch
         try:
+            merke = (o / "upload.json").read_text(encoding="utf-8")
             speichern([str((o / "upload.json").relative_to(ROOT))], f"{a.folge}: Upload beginnt")
-            lauf(["git", "-C", ROOT, "pull", "--ff-only", "origin", "main"])
         except Fehler as e:
             (o / "upload.json").unlink(missing_ok=True) if vorher is None else (o / "upload.json").write_text(vorher, encoding="utf-8")
             raise Fehler(f"Noch nicht hochladen, der Upload liess sich nicht im Repo vormerken: {e}")
+        try:
+            nochmal(lambda: lauf(["git", "-C", ROOT, "pull", "--ff-only", "origin", "main"]))
+        except Fehler:                          # die Vormerkung ist auf main, nur der Ordner hinkt nach: der Aufruf gilt trotzdem
+            pass
+        marke.write_text(merke, encoding="utf-8")
     zeige(tool="youtube_upload_video", args=dict(
         account=KONTO, video_url=f"https://raw.githubusercontent.com/{REPO}/{a.sha}/northloom/longform/{a.folge}/{a.folge}.mp4",
         title=kopf, description=text, tags=tags, category_id="27", made_for_kids=False, privacy_status="private", **({} if warten else {"publish_at": wann.isoformat()})),
@@ -1228,7 +1244,7 @@ def plan_auftrag(a):
             if was == "hochgeladen" and re.fullmatch(r"J1[FS]\d\d+", f) and url(zeile(f)) and url(zeile(f)).endswith("=" + str(auf[was].get("video_id"))):
                 del auf[was]                    # steht schon so im Plan: nur den Auftrag abhaken
                 break
-            if not re.fullmatch(r"J1[FS]\d\d+", f) or zeile(f)[STATUS] != "geplant" or stand(f).get("wartet") not in ("bilder", "schnitt"):
+            if not re.fullmatch(r"J1[FS]\d\d+", f) or zeile(f)[STATUS] != "geplant" or not (stand(f).get("wartet") in ("bilder", "schnitt") or was == "hochgeladen" and (LONG / f / f"{f}.mp4").exists()):   # auch ein abgebrochener automatischer Lauf
                 raise Fehler(f"{f} wartet nicht im Büro. Nichts geändert.")
     if "schnitt" in auf:
         f, li = auf["schnitt"]["folge"], auf["schnitt"]["liste"]
@@ -1247,10 +1263,12 @@ def plan_auftrag(a):
         f, v = auf["hochgeladen"]["folge"], str(auf["hochgeladen"].get("video_id"))
         if not re.fullmatch(r"[\w-]{11}", v):
             raise Fehler("Video-ID ungültig")
+        if x := next((x for x in daten if isinstance(x, list) and len(x) > STATUS and x != zeile(f) and (url(x) or "").endswith("=" + v)), None):
+            raise Fehler(f"Dieses Video gehört schon zu {label(x)}. Nichts geändert.")
         for x in daten:
             if isinstance(x, list) and len(x) > STATUS and x == zeile(f):
                 x[STATUS] = f"hochgeladen aus dem Büro {jetzt():%d.%m.%Y} https://www.youtube.com/watch?v={v}"
-                x[CREDITS] = round(verbraucht(lies(LONG / f / "gen.json"))) or x[CREDITS]
+                x[CREDITS] = (LONG / f / "gen.json").exists() and round(verbraucht(lies(LONG / f / "gen.json"))) or x[CREDITS]
         schreib(LONG / f / "stand.json", {"frei": list(SCHRITTE)})
         pfade += [PLAN, LONG / f / "stand.json"]
     if "short" in auf:
@@ -1332,6 +1350,7 @@ def main():
     x.add_argument("--flow", required=True)
     x.add_argument("--anzahl", type=int, default=100)
     x.add_argument("--bild-neu", metavar="NN")
+    x.add_argument("--fehlt", nargs="+", metavar="NN_i", help="im Flow nachweislich nie angekommen: diese Aufträge nochmals ausgeben, je einmal")
     x.add_argument("--stimme-neu", metavar="NN_i", help="fehlgeschlagene Stimme einmal neu, z. B. 02_2")
     b(session, "Session-IDs merken: 01_1=abc 01_bild=def").add_argument("paare", nargs="+")
     b(status, "Status-Abfragen in 20er-Gruppen")
