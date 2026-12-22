@@ -9,6 +9,7 @@ import { erstelleCutter } from './cutter.js';
 import { erstelleStudio } from './studio.js';
 import { erstelleAutor } from './autor.js';
 import { erstelleBuchhalter } from './buchhalter.js';
+import { erstellePruefer } from './pruefer.js';
 import { START, budgetGrund, kosten } from './konto.js';
 import { bereit } from './hochladen.js';
 import { licht } from './licht.js';
@@ -84,7 +85,7 @@ function zeichne() {
 }
 $('kzu').onclick = () => waehle(null);
 const nebenan = s => () => waehle(RUNDGANG[(RUNDGANG.indexOf(z.wahl) + s + RUNDGANG.length) % RUNDGANG.length]);
-const wartet = () => wartetAufMich({ plan: plan(), events: z.events || [], pakete: pakete.liste(), auftraege: z.auftraege, ergebnisse: z.ergebnisse });
+const wartet = () => wartetAufMich({ plan: plan(), events: z.events || [], pakete: pakete.liste(), auftraege: z.auftraege, ergebnisse: z.ergebnisse, berichte: z.berichte });
 let bilder = []; const setzeUhr = () => szene?.naechsteFolge(naechsterTermin(plan()));
 $('kvor').onclick = nebenan(1); $('kback').onclick = nebenan(-1);
 const kann = w => !!z.mcp && (!z.werkzeuge || z.werkzeuge.has(w));
@@ -219,11 +220,12 @@ const cutter = erstelleCutter($('cutter'), gemeinsam);
 const studio = erstelleStudio($('studio'), { ...gemeinsam, kaeufe: () => z.kaeufe, budget });
 const buchhalter = erstelleBuchhalter($('buchhalter'), { ...gemeinsam, konto: () => z.konto, berichte: () => z.berichte, kaeufe: () => z.kaeufe, grenze, zahlen: () => z.zahlen, setzeZahlen: w => { z.zahlen = w; } });
 const autor = erstelleAutor($('autor'), { ...gemeinsam, neuSchreiben: (folge, x) => weitermachen(folge, { neu: true, ...x }, 'Skript neu schreiben lassen?', `${x.szene ? `Nur Szene ${+x.szene}` : 'Ganzes Skript'}: ${x.wunsch}`) });
+const pruefer = erstellePruefer($('pruefer'), { plan, berichte: () => z.berichte });
 const hochladen = () => bereit({ ...gemeinsam, uploads, trage: (folge, u) => sendeAuftrag({ hochgeladen: { folge, video_id: u.video_id } }, 'In den Plan eintragen?', `${folge} gilt danach als erledigt und wird nicht nochmals produziert.`), meldung: melde, neu: () => arbeitNeu() });
 const publisher = erstellePublisher($('publisher'), { bereit: hochladen, mcp: () => z.mcp, db: () => z.db, plan, wartet: idWartet, frage, fehlertext, schalter, warum, sende: sendeAuftrag, thumbs: () => gilt().filter(a => a.inhalt?.thumb).map(a => ({ ...a.inhalt.thumb, nr: a.id, sha: z.ergebnisse[a.id].sha })), geaendert: () => zeichne() });
 const kalender = erstelleKalender($('kalender'), { plan, erledigt: id => (plan().find(f => f.id === id)?.datum || '9') < tag(new Date()) || !!z.events?.some(e => e.folge === id), rest: () => z.rest, warum, sende: sendeAuftrag, stand: auftragsstand });
-const galerie = erstelleGalerie($('galerie'), { folgen: () => bilder }), chef = erstelleChef($('chef'), { liste: wartet, gehe: id => waehle(id), name: id => TEAM.find(r => r.id === id).name });
-const PLATZ = { chef: ['chef', chef], salon: ['galerie', galerie], upload: ['publisher', publisher], plan: ['kalender', kalender], schnitt: ['cutter', cutter], studio: ['studio', studio], skript: ['autor', autor], credits: ['buchhalter', buchhalter] };
+const galerie = erstelleGalerie($('galerie'), { folgen: () => bilder }), chef = erstelleChef($('chef'), { liste: wartet, gehe: (id, folge) => { if (id === 'pruefung' && folge) pruefer.waehle(folge); waehle(id); }, name: id => TEAM.find(r => r.id === id).name });
+const PLATZ = { chef: ['chef', chef], salon: ['galerie', galerie], upload: ['publisher', publisher], plan: ['kalender', kalender], schnitt: ['cutter', cutter], studio: ['studio', studio], skript: ['autor', autor], credits: ['buchhalter', buchhalter], pruefung: ['pruefer', pruefer] };
 let arbeitWahl = '';
 function zeigeArbeit() {
   const w = PLATZ[z.wahl] ? z.wahl : ''; if (w === arbeitWahl) return; if (arbeitWahl === 'schnitt') cutter.halte(); arbeitWahl = w;

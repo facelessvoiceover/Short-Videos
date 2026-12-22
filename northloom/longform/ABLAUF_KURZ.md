@@ -23,7 +23,7 @@ Nur bei einem Problem in `YOUTUBE_AUTOMATION.md` nachschlagen (mit grep, nicht g
    Titel/Endkarte lesbar · Gesichter sauber · keine Schrift im Bild · bekleidet · Jesus nie mit Gesicht · keine Gewalt im Detail ·
    Botschaft im Zentrum, keine Konfession, Hook, Gebet + Segen. Schlechtes Bild (wird in high ersetzt): einmal `nl auftrag J --flow <id> --bild-neu NN` (190 Credits).
    Urteil festhalten: `nl sicht J titel=ok gesichter=ok schrift=ok kleidung=ok jesus=ok gewalt=ok botschaft=ok konfession=ok hook=ok segen=ok` (sonst `gesichter=warnung:Bild 7` oder `=fehler:<Grund>`).
-   Bleibt ein Fehler: nicht hochladen, Push an den Besitzer.
+   Bleibt ein Fehler: nicht hochladen, `nl bericht J` → den gezeigten ArtifactData-Aufruf einmal ausführen, Push an den Besitzer.
    Dann `nl halt J schnitt` (wie oben). Bei `halt` lädt der Besitzer das Video selbst aus dem Büro hoch.
 9. `nl repo "J: <Titel>" --folge J --zusatz "<Commit-Attribution>" --fuss "<PR-Attribution>"` → `sha`.
 10. `nl upload J --sha <sha> --sicht-ok` → Aufruf **einmal** ausführen, `args` genau wie ausgegeben. Tageslimit: Push, Ende.
