@@ -11,7 +11,10 @@ export function erstelleKalender(wurzel, ctx) {
   const z = { monat: tag(new Date()).slice(0, 7), entwurf: [], offen: null, art: '', meldung: '' };
   const heute = () => tag(new Date());
   const merke = a => { const id = a.neu?.id || a.id, i = z.entwurf.findIndex(x => (x.neu?.id || x.id) === id); if (i < 0) return [...z.entwurf, a]; const l = [...z.entwurf], alt = l[i]; l[i] = alt.neu ? { neu: { ...alt.neu, ...a } } : { ...alt, ...a }; return l; };
-  function uebernimm(liste) { const p = pruefePlan(ctx.plan(), liste, heute()); if (p.fehler.length) return p.fehler.join('. '); z.entwurf = liste; z.meldung = p.warnungen.join(' '); z.offen = null; z.art = ''; zeichne(); return ''; }
+  const istFest = f => !ctx.verpasst?.(f) && (ctx.erledigt(f.id) || (!f.gestrichen && produktion(f) <= heute()));
+  /** Ein offenes Formular weiss vielleicht noch nicht, dass die Folge inzwischen läuft oder hochgeladen ist. */
+  const pruefeJetzt = liste => { const p = pruefePlan(ctx.plan(), liste, heute()), da = ctx.plan().filter(f => liste.some(a => a.id === f.id) && istFest(f)); return { ...p, fehler: [...da.map(f => `${f.label} ist schon in Produktion oder hochgeladen. Verwirf die Änderung.`), ...p.fehler] }; };
+  function uebernimm(liste) { const p = pruefeJetzt(liste); if (p.fehler.length) return p.fehler.join('. '); z.entwurf = liste; z.meldung = p.warnungen.join(' '); z.offen = null; z.art = ''; zeichne(); return ''; }
   function monat(plan) {
     const [j, m] = z.monat.split('-').map(Number), erst = (new Date(Date.UTC(j, m - 1, 1)).getUTCDay() + 6) % 7, n = new Date(Date.UTC(j, m, 0)).getUTCDate(), g = neu('div', null, 'monat');
     for (const t of ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So']) g.append(neu('span', t, 'leise')); for (let i = 0; i < erst; i++) g.append(neu('span'));
@@ -25,7 +28,7 @@ export function erstelleKalender(wurzel, ctx) {
     return [kopf, g];
   }
   function folge(f) {
-    const box = neu('form', null, 'kasten'), zu = knopf('Schliessen', () => { z.offen = null; z.art = ''; zeichne(); }), fest = !ctx.verpasst?.(f) && (ctx.erledigt(f.id) || (!f.gestrichen && produktion(f) <= heute()));
+    const box = neu('form', null, 'kasten'), zu = knopf('Schliessen', () => { z.offen = null; z.art = ''; zeichne(); }), fest = istFest(ctx.plan().find(x => x.id === f.id) || f);
     box.append(neu('h3', `${f.label}: ${f.titel}`), neu('p', `${kurz(f.datum)} um ${zeitVon(f)}, ${f.stelle || 'ohne feste Stelle'}, rund ${tausend(f.credits)} Credits`, 'leise'));
     if (fest) { box.append(neu('p', 'Schon in Produktion oder hochgeladen. Den Termin änderst du beim Publisher.'), reihe(zu)); return box; }
     const datum = eingabe('date', f.datum), zeit = eingabe('time', zeitVon(f)), vor = eingabe('number', vorlaufVon(f), { min: 0, max: 7 }), fehler = neu('p', '', 'rot'), hin = neu('p', '', 'leise');
@@ -54,7 +57,7 @@ export function erstelleKalender(wurzel, ctx) {
     if (z.art === 'folge' && f) teile.push(folge(f)); else if (z.art === 'neu') teile.push(neueFolge()); else if (z.art === 'pause') teile.push(pause()); else teile.push(neu('p', 'Tag antippen: Folge ändern oder Spezialfolge hinzufügen.', 'leise'), reihe(knopf('Pause einplanen', () => { z.art = 'pause'; zeichne(); })));
     if (z.meldung) teile.push(neu('p', z.meldung, 'rot'));
     if (l.length) { const ul = neu('ul', null, 'entwurf'); for (const a of l.slice(0, 8)) ul.append(neu('li', zeile(a))); if (l.length > 8) ul.append(neu('li', `und ${l.length - 8} weitere`, 'leise'));
-      teile.push(neu('h3', `Vorgemerkt (${l.length})`), ul, reihe(knopf('Plan übernehmen', async () => { const p = pruefePlan(ctx.plan(), z.entwurf, heute()); if (p.fehler.length) { z.meldung = p.fehler.join('. '); return zeichne(); } if (await ctx.sende({ aenderungen: z.entwurf }, 'Plan übernehmen?', [...z.entwurf.slice(0, 8).map(zeile), ...(l.length > 8 ? [`und ${l.length - 8} weitere`] : []), ...p.warnungen].join('\n'))) { z.entwurf = []; z.meldung = ''; } zeichne(); }, { haupt: true, warum: w }), knopf('Verwerfen', () => { z.entwurf = []; z.meldung = ''; zeichne(); }))); if (w) teile.push(neu('p', w, 'leise')); }
+      teile.push(neu('h3', `Vorgemerkt (${l.length})`), ul, reihe(knopf('Plan übernehmen', async () => { const p = pruefeJetzt(z.entwurf); if (p.fehler.length) { z.meldung = p.fehler.join('. '); return zeichne(); } if (await ctx.sende({ aenderungen: z.entwurf }, 'Plan übernehmen?', [...z.entwurf.slice(0, 8).map(zeile), ...(l.length > 8 ? [`und ${l.length - 8} weitere`] : []), ...p.warnungen].join('\n'))) { z.entwurf = []; z.meldung = ''; } zeichne(); }, { haupt: true, warum: w }), knopf('Verwerfen', () => { z.entwurf = []; z.meldung = ''; zeichne(); }))); if (w) teile.push(neu('p', w, 'leise')); }
     teile.push(...ctx.stand()); wurzel.replaceChildren(...teile);
   }
   return { zeige: zeichne, ruhig: () => !z.art };
