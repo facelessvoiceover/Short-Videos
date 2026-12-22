@@ -262,7 +262,10 @@ const erledigt = id => (plan().find(f => f.id === id)?.datum || '9') < tag(new D
 /** Nur urteilen, wenn alles gelesen ist, was eine Spur der Folge zeigen könnte, und gerade kein Lauf arbeitet. */
 const urteil = () => !!z.events && ['uploads', 'pakete', 'videos', 'berichte'].every(n => z.da.has(n)) && !(serie() && laeuftAufgabe(serie())) && (z.youtubeDa || !plan().some(f => { const x = { ...z, videos: null }; return verpasst(f, x) || uploadOffen(f, x); }) || (frageYoutube(), false));
 /** Fehlt eine Folge, zuerst die Liste von YouTube lesen: Vielleicht ist das Video längst da. Ist sie nicht lesbar, gilt der Stand des Büros. */
-function frageYoutube() { if (z.mcp && !z.youtubeLauf) z.youtubeLauf = publisher.hole().catch(() => {}).finally(() => { z.youtubeDa = true; zeichne(); arbeitNeu(); }); }
+function frageYoutube() {
+  if (z.youtubeLauf || (!z.mcp && !z.mcpFehlt)) return;
+  z.youtubeLauf = Promise.race([Promise.resolve().then(() => z.mcp && publisher.hole()), new Promise(r => setTimeout(r, 60e3))]).catch(() => {}).finally(() => { z.youtubeDa = true; zeichne(); arbeitNeu(); });   // hole() zeichnet sofort neu, darum erst nach dem Merken aufrufen
+}
 const istVerpasst = f => !!f && urteil() && verpasst(f, { ...z, videos: publisher.videos() });
 const kalender = erstelleKalender($('kalender'), { plan, erledigt, verpasst: istVerpasst, rest: () => z.rest, warum, sende: sendeAuftrag, stand: auftragsstand });
 const daten = () => ({ berichte: z.berichte, events: z.events || [], auftraege: z.auftraege, ergebnisse: z.ergebnisse, kaeufe: z.kaeufe, uploads: z.uploads });
@@ -337,7 +340,7 @@ nimm('db').then(db => {
 nimm('sample').then(s => { z.sample = s; if (s) { arbeitNeu(); chat.zeige(); } });
 nimm('mcp').then(async mcp => {
   await planDa;
-  if (!mcp) { setz('creditszeit', 'Hier nicht verfügbar'); return melde('Aufgaben sind hier nicht verfügbar. Öffne die Seite auf claude.ai mit deinem Konto.'); }
+  if (!mcp) { z.mcpFehlt = true; zeichne(); arbeitNeu(); setz('creditszeit', 'Hier nicht verfügbar'); return melde('Aufgaben sind hier nicht verfügbar. Öffne die Seite auf claude.ai mit deinem Konto.'); }
   z.mcp = mcp; arbeitNeu();
   mcp.watchTool('ElevenLabs', 'account_get_usage', {}, ev => {
     if (ev.type === 'error') { if (!ev.error?.retryable) setz('credits', '–'); return setz('creditszeit', fehlertext(ev.error, 'ElevenLabs')); }
