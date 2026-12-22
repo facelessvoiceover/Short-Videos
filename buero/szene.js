@@ -12,7 +12,9 @@ import { richteEin } from './zimmer.js';
 import { baueGarten } from './garten.js';
 import { stimmung } from './wetter.js';
 
-const TEMPO = 1.75;
+const TEMPO = 1.4;
+/** Höhe der Arbeitsfläche, auf der die Hände liegen. */
+const TISCH = { plan: 0.98, pruefung: 0.98, shop: 0.98, skript: 0.8, credits: 0.8, upload: 0.8, community: 0.8, schnitt: 0.86, studio: 0, shorts: 0, analyse: 0 };
 /** Blick beim Eintreten: Kamera [x, y, z] und Blickpunkt [x, y, z], örtlich im Zimmer. */
 const BLICK = {
   skript: [1.9, 1.75, 2.2, -0.5, 1.1, -0.5], studio: [1.0, 1.7, 2.3, -0.35, 1.2, -0.7], schnitt: [0.6, 1.75, 2.3, -0.5, 1.2, -0.7], pruefung: [-1.7, 1.8, 2.2, 0.3, 1.15, -0.6], credits: [-1.3, 1.75, 2.2, 0.25, 1.1, -0.6],
@@ -147,12 +149,14 @@ export function erstelleSzene(canvas, { beiWahl, beiWisch, beiVerlust = () => {}
   }
   /** Wer dir im Chat antwortet, dreht den Kopf zu dir. */
   const zuDir = f => { if (!f.redet) return undefined; const w = Math.atan2(kamera.position.x - f.g.position.x, kamera.position.z - f.g.position.z) - f.g.rotation.y; return T.MathUtils.clamp(Math.atan2(Math.sin(w), Math.cos(w)), -1.1, 1.1); };
+  /** Nummer der Person am Platz gegenüber, sobald sie dort angekommen ist. */
+  const paar = ort => { const id = AGENTEN.find(a => figuren[a].ziel === `p:${ort}` && !figuren[a].weg.length); return id ? figuren[id].nr : undefined; };
   function bewege(f, id, dt, t) {
     const g = f.g, geht = laufe(f, f.art === 'bringt' ? TEMPO * 1.15 : TEMPO, dt), r = RAUM[id], weich = ruhig ? 1 : 1 - Math.exp(-6 * dt);
     if (geht) { pose(f, { geht: 1, art: f.art === 'bringt' ? 'bringt' : 'geht' }, t, dt, ruhig); return; }
-    if (f.art === 'bringt') { const nach = f.ziel.slice(2), rz = RAUM[nach]; dreh(g, rz.d + Math.PI, weich); pose(f, { art: 'bringt' }, t, dt, ruhig); f.gibt = (f.gibt || 0) + dt; if (f.gibt > 0.7) { f.gibt = 0; f.g.updateMatrixWorld(true); flug = { von: f.rumpf.localToWorld(new T.Vector3(0, 0.2, 0.36)), nach: mappenort(nach), t: 0 }; mappe.position.copy(flug.von); leben.abgegeben(); wenden(); } return; }
-    const platz = f.platz; if (platz) { dreh(g, platz.b, weich); pose(f, { art: platz.art, allein: platz.art === 'reden' && !f.freund, sitzt: platz.sitzt, blick: f.redet ? zuDir(f) : f.freund && platz.sitzt ? (platz.p[0] + platz.p[2] * 1.3 < ORT[`p:${f.freund}`][0] + ORT[`p:${f.freund}`][2] * 1.3 ? 0.6 : -0.6) * (Math.abs(Math.sin(platz.b)) > 0.7 ? -1 : 1) : undefined }, t, dt, ruhig); return; }
-    dreh(g, r.d + r.a[2], weich); const winkt = f.gruss > 0 && f.art !== 'arbeit'; if (f.gruss > 0) f.gruss -= dt; pose(f, { art: f.art, sitzt: r.a[3] && f.art !== 'ruft', winkt, blick: zuDir(f), spricht: f.redet }, t, dt, ruhig);
+    if (f.art === 'bringt') { const nach = f.ziel.slice(2), rz = RAUM[nach]; dreh(g, rz.d + Math.PI, weich); pose(f, { art: 'bringt' }, t, dt, ruhig); f.gibt = (f.gibt || 0) + dt; if (f.gibt > 0.7) { f.gibt = 0; f.g.updateMatrixWorld(true); flug = { von: f.g.localToWorld(new T.Vector3(0, 1.13, 0.36)), nach: mappenort(nach), t: 0 }; mappe.position.copy(flug.von); leben.abgegeben(); wenden(); } return; }
+    const platz = f.platz; if (platz) { dreh(g, platz.b, weich); pose(f, { art: platz.art, allein: platz.art === 'reden' && !f.freund, mit: f.freund ? paar(f.freund) : undefined, tisch: platz.raum === 'kueche' && platz.sitzt ? 0.76 : 0, sitzt: platz.sitzt, spricht: f.redet, blick: f.redet ? zuDir(f) : f.freund && platz.sitzt ? (platz.p[0] + platz.p[2] * 1.3 < ORT[`p:${f.freund}`][0] + ORT[`p:${f.freund}`][2] * 1.3 ? 0.6 : -0.6) * (Math.abs(Math.sin(platz.b)) > 0.7 ? -1 : 1) : undefined }, t, dt, ruhig); return; }
+    dreh(g, r.d + r.a[2], weich); const winkt = f.gruss > 0 && f.art !== 'arbeit'; if (f.gruss > 0) f.gruss -= dt; pose(f, { art: f.art, tisch: TISCH[id], sitzt: r.a[3] && f.art !== 'ruft', winkt, blick: zuDir(f), spricht: f.redet }, t, dt, ruhig);
   }
 
   // ---- Mauern im Weg ausblenden, beim Blick in ein unteres Zimmer das ganze Obergeschoss
@@ -190,7 +194,7 @@ export function erstelleSzene(canvas, { beiWahl, beiWisch, beiVerlust = () => {}
     const lange = Date.now() - zuletzt > 5000 && zuletzt; if (lange) denke(true); else if (nr % 30 === 0) denke(false); zuletzt = Date.now();   // nach langer Pause stehen alle sofort richtig
     if (fahrt) { fahrt.t = Math.min(1, fahrt.t + dt / 1.6); const p = fahrt.f(fahrt.t); kamera.position.set(...p.ort); steuer.target.set(...p.mitte); linse(fahrt.von + (fahrt.nach - fahrt.von) * fahrt.t); if (fahrt.t === 1) { fahrt = null; soll = zuvor = kamera.position.distanceTo(steuer.target); } dreckig = true; }
     steuer.dampingFactor = 1 - Math.exp(-7 * dt); steuer.update(); if (wahl && drin && !fahrt) halteDrin(); const mauer = sicht(dt); if (ruhig && !dreckig && !mauer && !schattenNeu) return; dreckig = false;
-    for (const id of AGENTEN) { const f = figuren[id]; bewege(f, id, dt, t); f.g.visible = zuSehen(f); f.nah(!!drin || kamera.position.distanceTo(f.g.position) < 16); }
+    for (const id of AGENTEN) { const f = figuren[id]; bewege(f, id, dt, t); f.g.visible = zuSehen(f); f.nah(!!drin || kamera.position.distanceTo(f.g.position) < 9); }
     const kg = laufe(katze, 1.1, dt); poseKatze(katze, kg, !kg && katze.ziel !== 'z:brunnen', t, dt, ruhig); katze.g.visible = zuSehen(katze);
     if (flug) { flug.t = Math.min(1, flug.t + dt * 2.2); mappe.position.lerpVectors(flug.von, flug.nach, flug.t); mappe.position.y += Math.sin(flug.t * Math.PI) * 0.12; if (flug.t === 1) flug = null; } const mz = mappe.visible && mappe.position.y > OG; if (mz && !ogDa) mappe.visible = false; else if (!mappe.visible && mappeBei && ogDa) mappe.visible = true;
     if (!ruhig) { haus.brunnen(t); innen.feuer(t); const blitz = garten.bewege(t, dt); if (licht) himmel.intensity = himmelshell() + blitz; }
