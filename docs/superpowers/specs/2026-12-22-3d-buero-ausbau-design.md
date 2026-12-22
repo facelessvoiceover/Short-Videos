@@ -37,8 +37,8 @@ Dazu: Push aufs Handy, Agenten schreiben, Geräusche und Tageszeit, Verlauf als 
 ## Grenzen aus dem heutigen Ablauf
 - **Nach dem Upload ist der Schnitt fix.** YouTube kann ein Video nicht austauschen. Heute wird am selben Tag produziert und
   hochgeladen. Eigenes Schneiden braucht darum Vorproduktion oder den OK-Schalter vor dem Upload.
-- **Folgen 1 bis 4 sind nicht nach Szenen schneidbar:** Im Repo liegt nur das fertige Video, nicht die einzelnen Bilder und
-  Tonspuren. Ab Etappe 3 werden sie pro Folge aufbewahrt.
+- **Einzelteile fehlen im Repo:** Bilder und Tonspuren der Szenen werden bewusst nicht gespeichert, nur das fertige Video.
+  Laut `.gitignore` lassen sie sich aus ElevenLabs erneut laden (ungeprüft). Ab Etappe 3 werden sie pro Folge aufbewahrt.
 - **Termin:** `nl.py upload` kennt nur «heute 16:00» und muss freie Termine lernen. Verschieben geht nur, solange das Video
   privat ist und nie öffentlich war.
 - **Vorschau:** Folgen sind rund 40 MB gross, eine Datei der Seite darf 32 MB haben. Es braucht eine kleinere Vorschau.
