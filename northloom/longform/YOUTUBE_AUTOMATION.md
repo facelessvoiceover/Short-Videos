@@ -14,7 +14,7 @@ alle Vorgaben aus dem Interview, alle Änderungen sowie alle Fehler und Korrektu
 ## 0. Kurzfassung
 
 - Es wird **nichts mehr automatisch gepostet ausser der YouTube-Folge** (Besitzer, 21.12.2026). Keine Werbung, keine Teaser, kein Instagram/Facebook/TikTok.
-- Rhythmus: **Mittwoch, Samstag, Sonntag 16:00 Uhr (Schweizer Zeit)** plus Spezialfolgen an Feiertagen. Die Serie-Aufgabe läuft täglich 10:47, produziert am Folgentag die Folge und lädt sie privat mit Termin 16:00 hoch.
+- Rhythmus: **Mittwoch, Samstag, Sonntag 16:00 Uhr (Schweizer Zeit)** plus Spezialfolgen an Feiertagen. Die Serie-Aufgabe läuft täglich 08:47, produziert am Folgentag die Folge und lädt sie privat mit Termin 16:00 hoch.
 - **Neue Optik ab Freigabe** (Interview): Ölgemälde-Bilder, die Strich für Strich skizziert und dann ausgemalt werden · zwei Stimmen (Erzähler + Bibelvers-Stimme «Hans») · Farbe erscheint als zufällige Farbflecken, die sich über das ganze Bild ausbreiten · ganze Untertitel · Wir-Form · Hook am Anfang · Gebet + Segen am Schluss · Endkarte mit Shop-Zeile · unabhängige Prüfung vor jedem Upload.
 - **Status heute:** Test der neuen Optik erstellt (315 Credits). Besitzer: Stimme «Hans» okay, Farbe soll **sanfter** und danach **flüssiger** erscheinen (zufällige Farbflecken, die sich ausbreiten) → eingebaut, Test v3 «Farbflecken» → danach: Farbe lief ruckelig («frame für frame») → Ruckeln behoben, Test «Test neue Optik v4 fluessig.mp4» (gratis gerendert). Playlist ist angelegt. **Freigabe durch den Besitzer am 21.12.2026 abends** («das ist nun gut so, Task fortführen wie geplant»): die Serie-Aufgabe ist **eingeschaltet** (Abschnitt 1). Nächste Folge: Folge 5, Mi 23.12.2026.
 - ElevenLabs-Credits: **85'632 übrig** (35'605 von 121'237 verbraucht, Stand 21.12.2026 nach den Tests, Erneuerung 14.01.2027).
@@ -310,7 +310,7 @@ Quelle: `northloom/longform/plan_year1.json` (Zeilen: Folge, Datum, Wochentag, T
 - Stand 21.12.2026 nach den Tests: **85'632 übrig**. Geplant bis 13.01.2027 (Folge 5–14 = 67'600 + Spezial Weihnachten 6'100): **73'700** → danach ca. **11'900** übrig (≈ 1–2 Folgen Reserve). Knapp, aber es reicht; wird eine Folge teurer als geplant, entfällt die Reserve.
 - Planwerte pro Planzeile: 5'700 / 7'000 / 8'500 je nach Bibelwörtern des Teils (Abschnitt 9). Mittel ca. **7'000 pro Folge**.
 - Nach der Erneuerung: 121'237 Credits ≈ **17 Folgen** zu 7'000. Pro Woche 3 Folgen (Mi/Sa/So) ≈ 13 Folgen pro Monat ≈ 91'000 Credits plus Spezialfolgen (6'100 pro Stück): das passt in ein Monatskontingent. Der Tagesbericht meldet die Zahlen.
-- **Tagesbericht** (Aufgabe «Daily credits and performance report», täglich 08:07): meldet **nur** Credits übrig, wie viele Folgen damit möglich sind (Credits ÷ 7'000, abgerundet), wie viele bis zur Erneuerung geplant sind (**Summe der Spalte «Credits»** der Planzeilen mit Status «geplant» und Datum bis zur Erneuerung) und wie viele Folgen danach übrig bleiben würden (negativ: fehlende Credits ÷ 7'000, aufgerundet). Eine Push-Nachricht. Geändert am 21.12.2026 abends, weil die Planzeilen nicht mehr alle gleich viel kosten.
+- **Tagesbericht** (Aufgabe «Daily credits and performance report», täglich 05:07): meldet **nur** Credits übrig, wie viele Folgen damit möglich sind (Credits ÷ 7'000, abgerundet), wie viele bis zur Erneuerung geplant sind (**Summe der Spalte «Credits»** der Planzeilen mit Status «geplant» und Datum bis zur Erneuerung) und wie viele Folgen danach übrig bleiben würden (negativ: fehlende Credits ÷ 7'000, aufgerundet). Eine Push-Nachricht. Geändert am 21.12.2026 abends, weil die Planzeilen nicht mehr alle gleich viel kosten.
 - Vor allem, was Credits kostet und nicht freigegeben ist: **fragen** (Kosten, Rest, wie viele Videos das noch erlaubt).
 
 ---------------------------------------------------------------------------------------------------
@@ -320,8 +320,8 @@ Quelle: `northloom/longform/plan_year1.json` (Zeilen: Folge, Datum, Wochentag, T
 Bestehende Aufgaben (21.12.2026):
 | Aufgabe | ID | Stand |
 |---|---|---|
-| Northloom Serie – Folge Mi+Sa+So | `trig_018zRiixGXnribNPvy1BfE8y` | **eingeschaltet seit 21.12.2026 abends** (Freigabe), täglich 10:47, neuer Prompt unten, Modell Standardmodell |
-| Daily credits and performance report | `trig_01UJyTA4jvrLDbYXJJQ5GKWF` | täglich 08:07, nur Credits (Rechnung seit 21.12. abends: Summe der Plan-Credits, Mittel 7'000 pro Folge) |
+| Northloom Serie – Folge Mi+Sa+So | `trig_018zRiixGXnribNPvy1BfE8y` | **eingeschaltet seit 21.12.2026 abends** (Freigabe), täglich 08:47, neuer Prompt unten, Modell Standardmodell |
+| Daily credits and performance report | `trig_01UJyTA4jvrLDbYXJJQ5GKWF` | täglich 05:07, nur Credits (Rechnung seit 21.12. abends: Summe der Plan-Credits, Mittel 7'000 pro Folge) |
 | Northloom Desktop-Ablage | `trig_01EGbANjEDZA3qFtcXaozHAm` | pausiert (Computer nicht erreichbar, `device_absent`). Prompt soll zusätzlich diese Anleitung als «Northloom YouTube Automatisierung.md» in den PC-Ordner kopieren: Änderung am 21.12. **abgelehnt** (`needs_device_approval`, nur im Claude-Desktop-App-Chat auf dem Computer freigebbar); bis dahin steckt die Anleitung im Backup-Dokument (Abschnitt 4.9) |
 | Einmalig: Folge 4 hochladen | `trig_01C6PMdNrcxgQbraCBqLohUV` | **erledigt** Di 22.12.2026 09:15 (Zürich): Folge 4 = `pw7JOc2c7uA` |
 

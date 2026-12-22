@@ -1,6 +1,6 @@
 # Northloom – BACKUP Gesamtdokumentation
 
-Stand: 22.12.2026 18:22 (Europe/Zurich). Automatisch erzeugt aus dem Repo `facelessvoiceover/Short-Videos` (`northloom/make_backup.py`).
+Stand: 22.12.2026 18:29 (Europe/Zurich). Automatisch erzeugt aus dem Repo `facelessvoiceover/Short-Videos` (`northloom/make_backup.py`).
 Dieses Dokument ist die Sicherung: geht etwas verloren (Chat, Aufgaben, Repo), lässt sich damit alles neu aufbauen.
 
 ## So baust du alles neu auf (Kurzanleitung)
@@ -308,9 +308,9 @@ unten neu anlegen (gleicher Name, gleicher Zeitplan, gleiche Konnektoren, Text 1
 |---|---|---|---|---|
 | ~~Northloom producer~~ (gelöscht 21.12.2026) | trig_01CYVG9F3DMeZsERRn21o4kN | täglich 05:11 (`CRON_TZ=Europe/Zurich 11 5 * * *`) | claude-sonnet-5-5 | Graphify, Claude_Docs, Cloudflare, Windsor, ElevenLabs, Claude_Code_Remote |
 | ~~Northloom poster~~ (gelöscht 21.12.2026) | trig_01E9ZVbB2woigYNcw8m3CqNd | täglich 07:07 und 19:07 (`7 7,19 * * *`) | claude-sonnet-5-5 | wie Producer |
-| Northloom Serie – Folge Mi+Sa+So | trig_018zRiixGXnribNPvy1BfE8y | täglich 10:47 (`47 10 * * *`), Folge an Mi/Sa/So + Spezial-Tagen laut plan_year1.json, sonst still | Standardmodell | Shopify, Graphify, Claude_Docs, Cloudflare, Windsor, Firecrawl, ElevenLabs, Claude_Code_Remote, Context7, Apify |
+| Northloom Serie – Folge Mi+Sa+So | trig_018zRiixGXnribNPvy1BfE8y | täglich 08:47 (`47 8 * * *`, seit 22.12.2026 17:14, vorher 10:47), Folge an Mi/Sa/So + Spezial-Tagen laut plan_year1.json, sonst still | Standardmodell | Shopify, Graphify, Claude_Docs, Cloudflare, Windsor, Firecrawl, ElevenLabs, Claude_Code_Remote, Context7, Apify |
 | Northloom Desktop-Ablage | trig_01EGbANjEDZA3qFtcXaozHAm | täglich 07:41 (`41 7 * * *`), braucht den PC (Ordner `C:\Users\sandr\Desktop\Nortloom Videos`) | claude-opus-5-5 | wie Serie |
-| Daily credits and performance report | trig_01UJyTA4jvrLDbYXJJQ5GKWF | täglich 08:07 (`7 8 * * *`) | claude-sonnet-5-5 | wie Producer |
+| Daily credits and performance report | trig_01UJyTA4jvrLDbYXJJQ5GKWF | täglich 05:07 (`7 5 * * *`, seit 22.12.2026, vorher 08:07) | claude-sonnet-5-5 | wie Producer |
 | ~~Northloom Montags-Recherche~~ (gelöscht 21.12.2026) | trig_017Vfwqw2mapFEuZavc7AXW7 | Montag 17:43 (`CRON_TZ=Europe/Zurich 43 17 * * 1`) | claude-opus-5-5 | wie Serie |
 
 Alle mit Push-Benachrichtigung (ausser Desktop-Ablage), Freigabe-Modus «auto».
@@ -321,10 +321,10 @@ Wer macht was:
 - **Producer** (05:11): macht jeden Tag die Werbe-Videos des Tages aus `plan.csv` (Zeilen mit Status «geplant»; an manchen Wochenendtagen 2), stellt sie in `QUEUE.md`.
 - **Poster** (07:07/19:07): postet `QUEUE.md` (Werbung → Instagram-Reel + Facebook-Reel) und `TEASERS.md` (Serien-Ausschnitt →
   Instagram-Karussell + Facebook-Reel; TikTok versucht → «manual»), kommentiert am Folgetag abends die Quiz-Auflösung.
-- **Serie** (täglich 10:47, Folgen Mi + Sa + So + Spezial-Tage): produziert die YouTube-Folge, lädt sie für 16:00 hoch, setzt Thumbnail, stellt den Ausschnitt
+- **Serie** (täglich 08:47, Folgen Mi + Sa + So + Spezial-Tage): produziert die YouTube-Folge, lädt sie für 16:00 hoch, setzt Thumbnail, stellt den Ausschnitt
   für 19:07 in `TEASERS.md`.
 - **Desktop-Ablage** (07:41): kopiert neue lange Folgen auf den PC.
-- **Report** (08:07): Credits, Warteschlange, Zahlen der letzten 7 Tage (= Performance-Report).
+- **Report** (05:07): Credits, Warteschlange, Zahlen der letzten 7 Tage (= Performance-Report).
 - **Montags-Recherche** (Mo 17:43): Zahlen + Internet-Recherche → `northloom/research/<datum>.md` mit höchstens 8 Vorschlägen (je «Willst du das? ja/nein») und Tipps für die TikTok-Sitzung um 19:30.
 - **Desktop-Ablage** kopiert zusätzlich `northloom/BACKUP_GESAMTDOKUMENTATION.md` auf den PC, wenn sie sich geändert hat.
 - **TikTok**: kein Automat (Windsor/TikTok lehnen unsere Video-Adressen ab). Jeden Montag 19:30 Kalendertermin: der
@@ -381,7 +381,7 @@ OWNER RULES (14/15 Dec 2026): the shop ads (QUEUE.md) go to Instagram as Reels a
 COMMIT (steps 5 and 7): in /home/claude/short-videos run git fetch origin, git checkout -B nl-queue origin/main, edit only northloom/QUEUE.md and northloom/longform/TEASERS.md after the checkout, commit with a message that ends in the line "Co-Authored-By: Claude <noreply@anthropic.com>", git push --force origin nl-queue, open a PR with gh api repos/facelessvoiceover/Short-Videos/pulls -f title=... -f head=nl-queue -f base=main (REST only; gh pr create and GraphQL are blocked) and merge it with gh api -X PUT repos/facelessvoiceover/Short-Videos/pulls/<n>/merge -f merge_method=merge. Branch deletion is blocked; leave the branch.
 ```
 
-### 3. Northloom Serie – Folge Mi+Sa+So (täglich 10:47, Folgen Mi + Sa + So + Spezial-Tage)
+### 3. Northloom Serie – Folge Mi+Sa+So (täglich 08:47, Folgen Mi + Sa + So + Spezial-Tage)
 
 > **EINGESCHALTET seit 21.12.2026 abends** (Besitzer hat die neue Optik nach Test v4 freigegeben). Der Prompt unten ist der aktuelle (nutzt `northloom/nl.py` und `northloom/longform/ABLAUF_KURZ.md`). Der Stand bis Folge 4 (langer Prompt) steht in der Git-Historie. Am 22.12.2026 neu angelegt (Auftrag Besitzer), weil die alte Aufgabe `trig_014Sf9PhCPcQViX4B2Dxxzo5` nicht mehr vorhanden war. In den Einstellungen der Aufgabe müssen das Repo Short-Videos und die Verbindungen ElevenLabs und Windsor.ai for Social Media eingetragen sein (seit 22.12. 08:38 eingetragen, Probelauf bestanden). Den Schreibzugriff prüft `nl.py skript` vor dem ersten bezahlten Aufruf.
 
@@ -611,7 +611,7 @@ alle Vorgaben aus dem Interview, alle Änderungen sowie alle Fehler und Korrektu
 ### 0. Kurzfassung
 
 - Es wird **nichts mehr automatisch gepostet ausser der YouTube-Folge** (Besitzer, 21.12.2026). Keine Werbung, keine Teaser, kein Instagram/Facebook/TikTok.
-- Rhythmus: **Mittwoch, Samstag, Sonntag 16:00 Uhr (Schweizer Zeit)** plus Spezialfolgen an Feiertagen. Die Serie-Aufgabe läuft täglich 10:47, produziert am Folgentag die Folge und lädt sie privat mit Termin 16:00 hoch.
+- Rhythmus: **Mittwoch, Samstag, Sonntag 16:00 Uhr (Schweizer Zeit)** plus Spezialfolgen an Feiertagen. Die Serie-Aufgabe läuft täglich 08:47, produziert am Folgentag die Folge und lädt sie privat mit Termin 16:00 hoch.
 - **Neue Optik ab Freigabe** (Interview): Ölgemälde-Bilder, die Strich für Strich skizziert und dann ausgemalt werden · zwei Stimmen (Erzähler + Bibelvers-Stimme «Hans») · Farbe erscheint als zufällige Farbflecken, die sich über das ganze Bild ausbreiten · ganze Untertitel · Wir-Form · Hook am Anfang · Gebet + Segen am Schluss · Endkarte mit Shop-Zeile · unabhängige Prüfung vor jedem Upload.
 - **Status heute:** Test der neuen Optik erstellt (315 Credits). Besitzer: Stimme «Hans» okay, Farbe soll **sanfter** und danach **flüssiger** erscheinen (zufällige Farbflecken, die sich ausbreiten) → eingebaut, Test v3 «Farbflecken» → danach: Farbe lief ruckelig («frame für frame») → Ruckeln behoben, Test «Test neue Optik v4 fluessig.mp4» (gratis gerendert). Playlist ist angelegt. **Freigabe durch den Besitzer am 21.12.2026 abends** («das ist nun gut so, Task fortführen wie geplant»): die Serie-Aufgabe ist **eingeschaltet** (Abschnitt 1). Nächste Folge: Folge 5, Mi 23.12.2026.
 - ElevenLabs-Credits: **85'632 übrig** (35'605 von 121'237 verbraucht, Stand 21.12.2026 nach den Tests, Erneuerung 14.01.2027).
@@ -907,7 +907,7 @@ Quelle: `northloom/longform/plan_year1.json` (Zeilen: Folge, Datum, Wochentag, T
 - Stand 21.12.2026 nach den Tests: **85'632 übrig**. Geplant bis 13.01.2027 (Folge 5–14 = 67'600 + Spezial Weihnachten 6'100): **73'700** → danach ca. **11'900** übrig (≈ 1–2 Folgen Reserve). Knapp, aber es reicht; wird eine Folge teurer als geplant, entfällt die Reserve.
 - Planwerte pro Planzeile: 5'700 / 7'000 / 8'500 je nach Bibelwörtern des Teils (Abschnitt 9). Mittel ca. **7'000 pro Folge**.
 - Nach der Erneuerung: 121'237 Credits ≈ **17 Folgen** zu 7'000. Pro Woche 3 Folgen (Mi/Sa/So) ≈ 13 Folgen pro Monat ≈ 91'000 Credits plus Spezialfolgen (6'100 pro Stück): das passt in ein Monatskontingent. Der Tagesbericht meldet die Zahlen.
-- **Tagesbericht** (Aufgabe «Daily credits and performance report», täglich 08:07): meldet **nur** Credits übrig, wie viele Folgen damit möglich sind (Credits ÷ 7'000, abgerundet), wie viele bis zur Erneuerung geplant sind (**Summe der Spalte «Credits»** der Planzeilen mit Status «geplant» und Datum bis zur Erneuerung) und wie viele Folgen danach übrig bleiben würden (negativ: fehlende Credits ÷ 7'000, aufgerundet). Eine Push-Nachricht. Geändert am 21.12.2026 abends, weil die Planzeilen nicht mehr alle gleich viel kosten.
+- **Tagesbericht** (Aufgabe «Daily credits and performance report», täglich 05:07): meldet **nur** Credits übrig, wie viele Folgen damit möglich sind (Credits ÷ 7'000, abgerundet), wie viele bis zur Erneuerung geplant sind (**Summe der Spalte «Credits»** der Planzeilen mit Status «geplant» und Datum bis zur Erneuerung) und wie viele Folgen danach übrig bleiben würden (negativ: fehlende Credits ÷ 7'000, aufgerundet). Eine Push-Nachricht. Geändert am 21.12.2026 abends, weil die Planzeilen nicht mehr alle gleich viel kosten.
 - Vor allem, was Credits kostet und nicht freigegeben ist: **fragen** (Kosten, Rest, wie viele Videos das noch erlaubt).
 
 ---------------------------------------------------------------------------------------------------
@@ -917,8 +917,8 @@ Quelle: `northloom/longform/plan_year1.json` (Zeilen: Folge, Datum, Wochentag, T
 Bestehende Aufgaben (21.12.2026):
 | Aufgabe | ID | Stand |
 |---|---|---|
-| Northloom Serie – Folge Mi+Sa+So | `trig_018zRiixGXnribNPvy1BfE8y` | **eingeschaltet seit 21.12.2026 abends** (Freigabe), täglich 10:47, neuer Prompt unten, Modell Standardmodell |
-| Daily credits and performance report | `trig_01UJyTA4jvrLDbYXJJQ5GKWF` | täglich 08:07, nur Credits (Rechnung seit 21.12. abends: Summe der Plan-Credits, Mittel 7'000 pro Folge) |
+| Northloom Serie – Folge Mi+Sa+So | `trig_018zRiixGXnribNPvy1BfE8y` | **eingeschaltet seit 21.12.2026 abends** (Freigabe), täglich 08:47, neuer Prompt unten, Modell Standardmodell |
+| Daily credits and performance report | `trig_01UJyTA4jvrLDbYXJJQ5GKWF` | täglich 05:07, nur Credits (Rechnung seit 21.12. abends: Summe der Plan-Credits, Mittel 7'000 pro Folge) |
 | Northloom Desktop-Ablage | `trig_01EGbANjEDZA3qFtcXaozHAm` | pausiert (Computer nicht erreichbar, `device_absent`). Prompt soll zusätzlich diese Anleitung als «Northloom YouTube Automatisierung.md» in den PC-Ordner kopieren: Änderung am 21.12. **abgelehnt** (`needs_device_approval`, nur im Claude-Desktop-App-Chat auf dem Computer freigebbar); bis dahin steckt die Anleitung im Backup-Dokument (Abschnitt 4.9) |
 | Einmalig: Folge 4 hochladen | `trig_01C6PMdNrcxgQbraCBqLohUV` | **erledigt** Di 22.12.2026 09:15 (Zürich): Folge 4 = `pw7JOc2c7uA` |
 
@@ -1054,7 +1054,7 @@ Nur bei einem Problem in `YOUTUBE_AUTOMATION.md` nachschlagen (mit grep, nicht g
    Bleibt ein Fehler: nicht hochladen, `nl bericht J` → den gezeigten ArtifactData-Aufruf einmal ausführen, Push an den Besitzer.
    Dann `nl halt J schnitt` (wie oben). Bei `halt` lädt der Besitzer das Video selbst aus dem Büro hoch.
 9. `nl repo "J: <Titel>" --folge J --zusatz "<Commit-Attribution>" --fuss "<PR-Attribution>"` → `sha`. Bricht der Befehl ab (Netz, GitHub): denselben Befehl nochmals, er macht dort weiter.
-10. `nl upload J --sha <sha> --sicht-ok` → Aufruf **einmal** ausführen, `args` genau wie ausgegeben. Tageslimit: Push, Ende.
+10. `nl upload J --sha <sha> --sicht-ok` → Aufruf **einmal** ausführen, `args` genau wie ausgegeben. «Noch nicht hochladen» (vor 09:00): den gezeigten `sleep` im Hintergrund abwarten, dann denselben Befehl nochmals. Tageslimit: Push, Ende.
    Steht dort `hinweis` (Besitzer will zuerst freigeben): ohne `publish_at` privat hochladen, nie selbst einen Termin setzen. Die letzte Büro-Meldung hat dann `zustand` «wartet» statt «ende» und den Text «Bitte ansehen und freigeben», der Push sagt dasselbe.
 11. `account_get_usage` erneut; `nl nachher J --video-id <id>` (Credits kommen aus den ElevenLabs-Preisen) → gezeigte Aufrufe ausführen. `get_data` liest die Beschreibung der vorherigen Folge: Antwort als Datei speichern, dann der gezeigte Befehl `nl link …` und dessen Aufruf einmal (bei Vorproduktion oder Freigabe fällt das weg). Zuletzt den gezeigten `nl repo`-Befehl.
    Meldet `nl nachher` einen Konflikt im Plan: `git checkout -- northloom/longform/plan_year1.json`, `git pull --ff-only`, `nl nachher` nochmals; schon ausgeführte Aufrufe nicht wiederholen.
@@ -1197,8 +1197,8 @@ Staffeln im Wechsel chronologisch ↔ Jesus (1 Urgeschichte, 2 Lukas, 3 1. Mose 
 | Zeit | Aufgabe | Was |
 |---|---|---|
 | täglich 07:41 | Northloom Desktop-Ablage | kopiert neue lange Folgen und das Backup auf den PC (`C:\Users\sandr\Desktop\Nortloom Videos`) |
-| täglich 08:07 | Daily credits and performance report | nur ElevenLabs-Credits: übrig, Folgen möglich, geplante Folgen bis zur Erneuerung (Push) |
-| täglich 10:47 (Folge Mi/Sa/So + Feiertage) | Northloom Serie | produziert die Folge (`northloom/longform/episode2.py`, `"style": "oil"`), Upload privat für 16:00, Thumbnail, Playlist |
+| täglich 05:07 | Daily credits and performance report | nur ElevenLabs-Credits: übrig, Folgen möglich, geplante Folgen bis zur Erneuerung (Push) |
+| täglich 08:47 (Folge Mi/Sa/So + Feiertage) | Northloom Serie | produziert die Folge (`northloom/longform/episode2.py`, `"style": "oil"`), Upload privat für 16:00, Thumbnail, Playlist |
 
 Gelöscht am 21.12.2026: Producer (Werbe-Videos), Poster, Montags-Recherche. Windsor erlaubt **1 YouTube-Upload pro Tag** (Reset 09:00 Zürich).
 

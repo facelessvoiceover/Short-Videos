@@ -133,6 +133,7 @@ case "$*" in *merge*) cd {t} && rm -rf w && git clone -q o.git w && cd w && git 
         # Upload: erst mit Sichtprüfung, nur einmal, nur vor 16:00
         self.nl("upload", "J1F05", "--sha", sha, code=1)
         self.nl("upload", "J1F05", "--sha", sha, "--sicht-ok", code=1, NL_JETZT="2026-12-23T15:55")
+        self.assertIn("um 09:00", self.nl("upload", "J1F05", "--sha", sha, "--sicht-ok", code=1, NL_JETZT="2026-12-23T08:40"))     # Limit von gestern
         u = json.loads(self.nl("upload", "J1F05", "--sha", sha, "--sicht-ok"))["args"]
         self.assertEqual((u["publish_at"], u["privacy_status"], u["tags"][5]), ("2026-12-23T16:00:00+01:00", "private", "1. Mose"))
         self.assertIn("NICHT wiederholen", self.nl("upload", "J1F05", "--sha", sha, "--sicht-ok", code=1))

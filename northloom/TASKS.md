@@ -11,9 +11,9 @@ unten neu anlegen (gleicher Name, gleicher Zeitplan, gleiche Konnektoren, Text 1
 |---|---|---|---|---|
 | ~~Northloom producer~~ (gelöscht 21.12.2026) | trig_01CYVG9F3DMeZsERRn21o4kN | täglich 05:11 (`CRON_TZ=Europe/Zurich 11 5 * * *`) | claude-sonnet-5-5 | Graphify, Claude_Docs, Cloudflare, Windsor, ElevenLabs, Claude_Code_Remote |
 | ~~Northloom poster~~ (gelöscht 21.12.2026) | trig_01E9ZVbB2woigYNcw8m3CqNd | täglich 07:07 und 19:07 (`7 7,19 * * *`) | claude-sonnet-5-5 | wie Producer |
-| Northloom Serie – Folge Mi+Sa+So | trig_018zRiixGXnribNPvy1BfE8y | täglich 10:47 (`47 10 * * *`), Folge an Mi/Sa/So + Spezial-Tagen laut plan_year1.json, sonst still | Standardmodell | Shopify, Graphify, Claude_Docs, Cloudflare, Windsor, Firecrawl, ElevenLabs, Claude_Code_Remote, Context7, Apify |
+| Northloom Serie – Folge Mi+Sa+So | trig_018zRiixGXnribNPvy1BfE8y | täglich 08:47 (`47 8 * * *`, seit 22.12.2026 17:14, vorher 10:47), Folge an Mi/Sa/So + Spezial-Tagen laut plan_year1.json, sonst still | Standardmodell | Shopify, Graphify, Claude_Docs, Cloudflare, Windsor, Firecrawl, ElevenLabs, Claude_Code_Remote, Context7, Apify |
 | Northloom Desktop-Ablage | trig_01EGbANjEDZA3qFtcXaozHAm | täglich 07:41 (`41 7 * * *`), braucht den PC (Ordner `C:\Users\sandr\Desktop\Nortloom Videos`) | claude-opus-5-5 | wie Serie |
-| Daily credits and performance report | trig_01UJyTA4jvrLDbYXJJQ5GKWF | täglich 08:07 (`7 8 * * *`) | claude-sonnet-5-5 | wie Producer |
+| Daily credits and performance report | trig_01UJyTA4jvrLDbYXJJQ5GKWF | täglich 05:07 (`7 5 * * *`, seit 22.12.2026, vorher 08:07) | claude-sonnet-5-5 | wie Producer |
 | ~~Northloom Montags-Recherche~~ (gelöscht 21.12.2026) | trig_017Vfwqw2mapFEuZavc7AXW7 | Montag 17:43 (`CRON_TZ=Europe/Zurich 43 17 * * 1`) | claude-opus-5-5 | wie Serie |
 
 Alle mit Push-Benachrichtigung (ausser Desktop-Ablage), Freigabe-Modus «auto».
@@ -24,10 +24,10 @@ Wer macht was:
 - **Producer** (05:11): macht jeden Tag die Werbe-Videos des Tages aus `plan.csv` (Zeilen mit Status «geplant»; an manchen Wochenendtagen 2), stellt sie in `QUEUE.md`.
 - **Poster** (07:07/19:07): postet `QUEUE.md` (Werbung → Instagram-Reel + Facebook-Reel) und `TEASERS.md` (Serien-Ausschnitt →
   Instagram-Karussell + Facebook-Reel; TikTok versucht → «manual»), kommentiert am Folgetag abends die Quiz-Auflösung.
-- **Serie** (täglich 10:47, Folgen Mi + Sa + So + Spezial-Tage): produziert die YouTube-Folge, lädt sie für 16:00 hoch, setzt Thumbnail, stellt den Ausschnitt
+- **Serie** (täglich 08:47, Folgen Mi + Sa + So + Spezial-Tage): produziert die YouTube-Folge, lädt sie für 16:00 hoch, setzt Thumbnail, stellt den Ausschnitt
   für 19:07 in `TEASERS.md`.
 - **Desktop-Ablage** (07:41): kopiert neue lange Folgen auf den PC.
-- **Report** (08:07): Credits, Warteschlange, Zahlen der letzten 7 Tage (= Performance-Report).
+- **Report** (05:07): Credits, Warteschlange, Zahlen der letzten 7 Tage (= Performance-Report).
 - **Montags-Recherche** (Mo 17:43): Zahlen + Internet-Recherche → `northloom/research/<datum>.md` mit höchstens 8 Vorschlägen (je «Willst du das? ja/nein») und Tipps für die TikTok-Sitzung um 19:30.
 - **Desktop-Ablage** kopiert zusätzlich `northloom/BACKUP_GESAMTDOKUMENTATION.md` auf den PC, wenn sie sich geändert hat.
 - **TikTok**: kein Automat (Windsor/TikTok lehnen unsere Video-Adressen ab). Jeden Montag 19:30 Kalendertermin: der
@@ -84,7 +84,7 @@ OWNER RULES (14/15 Dec 2026): the shop ads (QUEUE.md) go to Instagram as Reels a
 COMMIT (steps 5 and 7): in /home/claude/short-videos run git fetch origin, git checkout -B nl-queue origin/main, edit only northloom/QUEUE.md and northloom/longform/TEASERS.md after the checkout, commit with a message that ends in the line "Co-Authored-By: Claude <noreply@anthropic.com>", git push --force origin nl-queue, open a PR with gh api repos/facelessvoiceover/Short-Videos/pulls -f title=... -f head=nl-queue -f base=main (REST only; gh pr create and GraphQL are blocked) and merge it with gh api -X PUT repos/facelessvoiceover/Short-Videos/pulls/<n>/merge -f merge_method=merge. Branch deletion is blocked; leave the branch.
 ```
 
-## 3. Northloom Serie – Folge Mi+Sa+So (täglich 10:47, Folgen Mi + Sa + So + Spezial-Tage)
+## 3. Northloom Serie – Folge Mi+Sa+So (täglich 08:47, Folgen Mi + Sa + So + Spezial-Tage)
 
 > **EINGESCHALTET seit 21.12.2026 abends** (Besitzer hat die neue Optik nach Test v4 freigegeben). Der Prompt unten ist der aktuelle (nutzt `northloom/nl.py` und `northloom/longform/ABLAUF_KURZ.md`). Der Stand bis Folge 4 (langer Prompt) steht in der Git-Historie. Am 22.12.2026 neu angelegt (Auftrag Besitzer), weil die alte Aufgabe `trig_014Sf9PhCPcQViX4B2Dxxzo5` nicht mehr vorhanden war. In den Einstellungen der Aufgabe müssen das Repo Short-Videos und die Verbindungen ElevenLabs und Windsor.ai for Social Media eingetragen sein (seit 22.12. 08:38 eingetragen, Probelauf bestanden). Den Schreibzugriff prüft `nl.py skript` vor dem ersten bezahlten Aufruf.
 

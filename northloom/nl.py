@@ -103,7 +103,7 @@ def einstellungen():
 
 
 def termin(z, e=None):
-    """(Veröffentlichung, Produktionstag). Vor 14:00 mindestens ein Tag Vorlauf: die Serie startet erst um 10:47."""
+    """(Veröffentlichung, Produktionstag). Vor 14:00 mindestens ein Tag Vorlauf: die Serie startet erst am Vormittag."""
     x = (e or einstellungen())["folgen"].get(kennung(z), {})
     zeit = x.get("uhrzeit", "16:00")
     t = dt.datetime.fromisoformat(f"{z[DATUM]}T{zeit}").replace(tzinfo=TZ)
@@ -1008,6 +1008,12 @@ def repo(a):
     git("pull", "--ff-only", "origin", "main")
 
 
+def tageswechsel():
+    """Nächste Mitternacht in Kalifornien: dann zählt das YouTube-Tageslimit neu (09:00, im März zwei Wochen lang 08:00)."""
+    la = ZoneInfo("America/Los_Angeles")
+    return dt.datetime.combine(jetzt().astimezone(la).date() + dt.timedelta(days=1), dt.time(), la).astimezone(TZ)
+
+
 def upload(a):
     """Argumente für youtube_upload_video, genau einmal pro Folge."""
     o, z = LONG / a.folge, zeile(a.folge)
@@ -1031,6 +1037,9 @@ def upload(a):
         raise Fehler(f"{wann:%H:%M} ist vorbei oder zu nah. Besitzer fragen.")
     if (o / "upload.json").exists():
         raise Fehler("Upload-Aufruf wurde schon ausgegeben. Auf YouTube nachsehen, NICHT wiederholen.")
+    neu = tageswechsel()
+    if neu - jetzt() < dt.timedelta(hours=2):   # der Upload von gestern zählt noch: kurz warten statt am Tageslimit scheitern
+        raise Fehler(f"Noch nicht hochladen, das Tageslimit springt um {neu:%H:%M} um. Im Hintergrund `sleep {int((neu - jetzt()).total_seconds()) + 90}`, dann denselben Befehl nochmals.")
     kopf, text = yt_lesen(o / "youtube.txt")
     tags = yt_tags(z)
     schreib(o / "upload.json", {"sha": a.sha, "warten": warten})
