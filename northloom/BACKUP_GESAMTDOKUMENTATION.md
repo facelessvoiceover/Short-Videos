@@ -1,6 +1,6 @@
 # Northloom – BACKUP Gesamtdokumentation
 
-Stand: 22.12.2026 09:17 (Europe/Zurich). Automatisch erzeugt aus dem Repo `facelessvoiceover/Short-Videos` (`northloom/make_backup.py`).
+Stand: 22.12.2026 10:14 (Europe/Zurich). Automatisch erzeugt aus dem Repo `facelessvoiceover/Short-Videos` (`northloom/make_backup.py`).
 Dieses Dokument ist die Sicherung: geht etwas verloren (Chat, Aufgaben, Repo), lässt sich damit alles neu aufbauen.
 
 ## So baust du alles neu auf (Kurzanleitung)
@@ -377,8 +377,12 @@ COMMIT (steps 5 and 7): in /home/claude/short-videos run git fetch origin, git c
 
 > **EINGESCHALTET seit 21.12.2026 abends** (Besitzer hat die neue Optik nach Test v4 freigegeben). Der Prompt unten ist der aktuelle (nutzt `northloom/nl.py` und `northloom/longform/ABLAUF_KURZ.md`). Der Stand bis Folge 4 (langer Prompt) steht in der Git-Historie. Am 22.12.2026 neu angelegt (Auftrag Besitzer), weil die alte Aufgabe `trig_014Sf9PhCPcQViX4B2Dxxzo5` nicht mehr vorhanden war. In den Einstellungen der Aufgabe müssen das Repo Short-Videos und die Verbindungen ElevenLabs und Windsor.ai for Social Media eingetragen sein (seit 22.12. 08:38 eingetragen, Probelauf bestanden). Den Schreibzugriff prüft `nl.py skript` vor dem ersten bezahlten Aufruf.
 
+> **Büro-Meldung seit 22.12.2026** (Auftrag Besitzer): Der letzte Absatz im Prompt meldet jeden Schritt ans private 3D-Büro (`buero/`). Beim Neuanlegen die Adresse aus der Artefaktliste des Besitzers einsetzen («Northloom Büro»).
+
 ```
 Northloom YouTube-Serie, Folge von heute (mit dem Besitzer Deutsch, Schweizer «ss»). Repo facelessvoiceover/Short-Videos, normalerweise /home/user/Short-Videos (fehlt es: mit add_repo, access push, anhängen und klonen), main, `git pull --ff-only`. Führe dort `python3 northloom/nl.py heute` aus. «KEINE FOLGE»: sofort still beenden, nichts weiter lesen. Sonst northloom/longform/ABLAUF_KURZ.md lesen und genau ausführen; README_NEUE_SESSION.md, SERIES.md und YOUTUBE_AUTOMATION.md nicht ganz lesen, nur bei einem Problem gezielt mit grep nachschlagen. ElevenLabs-Credits für diese Folge sind freigegeben, sonst nichts bezahlen. Nie einen ElevenLabs- oder Windsor-Aufruf wiederholen. Nur die YouTube-Folge posten, keine geplanten Tasks anlegen. Verhindert etwas den Upload: nichts umgehen, PushNotification an den Besitzer. Versagt nl.py selbst: den Schritt nach YOUTUBE_AUTOMATION.md Abschnitt 4 von Hand machen und den Fehler melden. Am Ende per PushNotification und als Schlussmeldung: Titel, Link, Veröffentlichungszeit, Thumbnail, Playlist, Credits verbraucht und übrig, Folgen möglich, Probleme.
+
+BÜRO-MELDUNG (nur wenn eine Folge fällig ist, bei «KEINE FOLGE» nie): Das private Büro des Besitzers zeigt den Stand live. Einmal ToolSearch "select:ArtifactData". Dann zu Beginn der Schritte 1, 2, 3, 5, 7, 8 und 9 aus ABLAUF_KURZ.md je genau ein Aufruf ArtifactData: {"action":"set","url":"<ADRESSE DES BÜROS, steht nur in der Aufgabe selbst>","collection":"events","doc_id":"<LAUF>-<schritt>","data":{"lauf":"<LAUF>","folge":"<J>","titel":"<Titel>","schritt":"<schritt>","zustand":"arbeitet","text":"<ein kurzer Satz, was gerade passiert>","zeit":"<Ausgabe von date -u +%Y-%m-%dT%H:%M:%SZ>"}}. LAUF = <J>-<Startzeit als JJJJMMTT-HHMM>, für alle Meldungen gleich. schritt: 1=plan, 2=credits, 3=skript, 5=studio, 7=schnitt, 8=pruefung, 9=upload. Nach Schritt 12 eine letzte Meldung mit doc_id "<LAUF>-ende", schritt "upload", zustand "ende". Endet der Lauf vorher (zu wenig Credits, Fehler, kein Upload): doc_id "<LAUF>-problem", schritt = der betroffene, zustand "problem", text = Grund in einem Satz. Höchstens ein Versuch pro Meldung, Fehler dabei ignorieren, nie darauf warten, nie deswegen abbrechen. Keine Zugangsdaten in die Meldungen. Die Adresse des Büros nie ins Repo schreiben (öffentlich). Die Seite selbst nie ändern.
 ```
 
 ### 4. Northloom Desktop-Ablage (braucht den PC, Ordner freigegeben: C:\Users\sandr\Desktop\Nortloom Videos)
@@ -1138,3 +1142,7 @@ Gelöscht am 21.12.2026: Producer (Werbe-Videos), Poster, Montags-Recherche. Win
 ### Feste Regeln
 Nichts bezahlen · Bestellungen bestätigt der Besitzer · Bibelverse wortgetreu Luther 1912, «ss» statt «ß» · Jesus nie mit Gesicht ·
 kein @-Handle in Texten · nie einen ElevenLabs-Aufruf wiederholen · Repo nur per kurzem Branch + PR (REST) · nach jeder Änderung Dokumente + Backup aktualisieren.
+
+### 3D-Büro (`buero/`)
+
+Private Claude-Seite: zeigt die Agenten im Loft, den Live-Stand der Serie, Credits und die geplanten Aufgaben. Aufbau in `buero/README.md`, Konzept in `docs/superpowers/specs/`.
