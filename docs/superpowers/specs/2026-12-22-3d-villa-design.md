@@ -24,7 +24,7 @@ Status: Interview vom 22.12.2026 festgehalten. Bau nach Etappe 3, vorher kurzer 
 
 ## Fehler von heute, die mit der Villa behoben sein müssen
 - **Becher:** hängt starr am Unterarm (`figuren.js`, `tasse`) und kippt mit ihm fast waagrecht. Soll: Hand am Henkel, Becher immer aufrecht, nur beim Trinken geneigt.
-- **Ruckeln:** Die Bildschleife überspringt Bilder nach einer festen 30-ms-Schwelle (`szene.js`). Vermutete Ursache, vor der Änderung messen.
+- **Ruckeln:** Gemessen: Die Bildschleife deckelt alles auf 30 Bilder pro Sekunde (`szene.js`, 30-ms-Schwelle), auch Kamerafahrten.
   Soll: gleichmässige Bildfolge, auf schwachen Geräten weniger Details statt weniger Bilder.
 - **Kamera:** Fahrten laufen gerade durch Wände. Soll: im Bogen um die Villa, sanfter Anfang und sanftes Ende, jederzeit unterbrechbar.
 
