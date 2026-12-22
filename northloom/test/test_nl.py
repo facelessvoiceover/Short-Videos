@@ -36,7 +36,8 @@ else:
         self.plan = lf / "plan_year1.json"
         self.plan.write_text(json.dumps([z(4, "2026-12-22", "veröffentlicht 2026-12-22 https://www.youtube.com/watch?v=AAAAAAAAAAA"),
             z(5, "2026-12-23", "geplant"), z(1, "2026-12-24", "geplant", "Spezial", 6100), z(6, "2027-01-20", "geplant")]))
-        self.env = {**os.environ, "NL_ROOT": str(self.r), "NL_JETZT": "2026-12-23T10:47", "DAUER": "461"}
+        self.env = {**os.environ, "NL_ROOT": str(self.r), "NL_JETZT": "2026-12-23T10:47", "DAUER": "461", "PATH": f"{t}/bin:{os.environ['PATH']}"}
+        (t / "bin").mkdir(); gh = t / "bin/gh"; gh.write_text("#!/bin/sh\necho kein echtes GitHub im Test >&2; exit 1"); gh.chmod(0o755)
         self.skript()
 
     def tearDown(self):
@@ -118,7 +119,7 @@ else:
         t = Path(self.tmp.name)
         sh(f"git init -q --bare -b main {t}/o.git; git init -q -b main; git config user.email t@t; git config user.name t; "
            f"git add northloom/bible northloom/longform/*.py northloom/longform/*.json; git commit -qm a; git remote add origin {t}/o.git; git push -q origin main", self.r)
-        (t / "bin").mkdir(); gh = t / "bin/gh"
+        gh = t / "bin/gh"
         gh.write_text(f'''#!/bin/sh
 case "$*" in *merge*) cd {t} && rm -rf w && git clone -q o.git w && cd w && git config user.email t@t && git config user.name t && git merge -q --no-ff -m m $(git branch -r | grep claude/nl- | tail -1) && git push -q origin main && echo "{{\\"merged\\":true,\\"sha\\":\\"$(git rev-parse HEAD)\\"}}";; *) echo '{{"number":7}}';; esac''')
         gh.chmod(gh.stat().st_mode | stat.S_IEXEC)
@@ -134,9 +135,15 @@ case "$*" in *merge*) cd {t} && rm -rf w && git clone -q o.git w && cd w && git 
         self.nl("upload", "J1F05", "--sha", sha, code=1)
         self.nl("upload", "J1F05", "--sha", sha, "--sicht-ok", code=1, NL_JETZT="2026-12-23T15:55")
         self.assertIn("um 09:00", self.nl("upload", "J1F05", "--sha", sha, "--sicht-ok", code=1, NL_JETZT="2026-12-23T08:40"))     # Limit von gestern
-        u = json.loads(self.nl("upload", "J1F05", "--sha", sha, "--sicht-ok"))["args"]
+        gh.write_text("#!/bin/sh\nexit 1"); self.assertIn("nicht im Repo vormerken", self.nl("upload", "J1F05", "--sha", sha, "--sicht-ok", PATH=pfad, code=1)); self.assertFalse((o / "upload.json").exists()); gh.write_text(gut)
+        sh(f"git -C {t}/o.git branch | grep nl- | xargs -r git -C {t}/o.git branch -D")
+        u = json.loads(self.nl("upload", "J1F05", "--sha", sha, "--sicht-ok", PATH=pfad))["args"]
         self.assertEqual((u["publish_at"], u["privacy_status"], u["tags"][5]), ("2026-12-23T16:00:00+01:00", "private", "1. Mose"))
         self.assertIn("NICHT wiederholen", self.nl("upload", "J1F05", "--sha", sha, "--sicht-ok", code=1))
+        # Vor dem Aufruf im Repo gemerkt: ein neuer Container lädt nichts doppelt hoch, auch nach «Weiter»
+        self.assertIn(sha, subprocess.run(f"git -C {t}/o.git show main:northloom/longform/J1F05/upload.json", shell=True, capture_output=True, text=True).stdout)
+        self.assertIn("Zuerst mit get_data", json.loads(self.nl("heute"))["upload_lief_schon"]); self.assertEqual(json.loads(self.nl("upload", "J1F05", "--sha", sha, "--sicht-ok", "--fehlt", PATH=pfad, NL_JETZT="2026-12-23T11:30"))["tool"], "youtube_upload_video")
+        w = json.loads(self.nl("repo", "J1F05: Test", "--folge", "J1F05", PATH=pfad)); self.assertEqual((w["hinweis"], len(w["sha"])), ("war schon gespeichert", 40))
         n = self.nl("nachher", "J1F05", "--video-id", "BBBBBBBBBBB", "--credits", "5800")
         self.assertIn("nl link J1F04 https://www.youtube.com/watch?v=BBBBBBBBBBB --text", n)
         d = t / "d.json"; d.write_text(json.dumps([{"type": "text", "text": json.dumps({"data": [{"video": "AAAAAAAAAAA", "video_description": "Vom Besitzer.\nNächste Folge: alt\n\nShop"}]})}]))
@@ -236,6 +243,17 @@ case "$*" in *merge*) cd {t} && rm -rf w && git clone -q o.git w && cd w && git 
         z = json.loads(self.plan.read_text())[1]; self.assertIn("hochgeladen aus dem Büro", z[8]); self.assertEqual(z[7], 2463)
         self.auftrag(nr="test-0006", hochgeladen={"folge": "J1F05", "video_id": "BBBBBBBBBBB"}); self.auftrag(code=1, nr="test-0005", hochgeladen={"folge": "J1F05", "video_id": "CCCCCCCCCCC"}); self.assertIn("KEINE FOLGE", self.nl("heute", code=3))
 
+    def test_short_saetze_der_echten_folgen(self):
+        """Folge 1 bis 4: Kapitel ab 0:00 dürfen die Satzzeiten der gespeicherten Shorts nicht verschieben."""
+        import sys; sys.path.insert(0, str(NL.parent)); import nl
+        for f in ("J1F01", "J1F02", "J1F03", "J1F04"):
+            alt = json.loads((nl.LONG / f / "short.json").read_text(encoding="utf-8"))["saetze"]
+            self.assertEqual([[x["szene"], x["a"], x["b"], x["text"]] for x in nl.short_saetze(f)[0]], alt, f)
+
+    def test_fertiges_video_nie_nochmals_hochladen(self):
+        self.assertNotIn("video_liegt_schon_im_repo", self.nl("heute")); (self.o / "J1F05.mp4").write_bytes(b"x")
+        self.assertIn("Ja: nichts hochladen", json.loads(self.nl("heute"))["video_liegt_schon_im_repo"])
+
     def test_buero_skript_weiter_und_wunsch(self):
         o, e = self.o, self.plan.parent / "einstellungen.json"; (o / "meta.json").write_text('{"kapitel":{"01":"Hook"}}')
         self.auftrag(stopp=["skript"]); self.auftrag(code=1, nr="test-0002", stopp=["alles"])
@@ -275,7 +293,7 @@ case "$*" in *merge*) cd {t} && rm -rf w && git clone -q o.git w && cd w && git 
         for f in json.loads((NL.parent.parent / "buero/budget_beispiele.json").read_text()):
             with self.subTest(f["name"]):
                 g = nl.budget_grund(f["gesamt"], f["offen"], f["rest"], f["grenze"]); self.assertEqual(bool(g), bool(f["stopp"])); self.assertIn(f["stopp"], g)
-        o = self.o; (o / "meta.json").write_text('{"kapitel":{"01":"Hook"}}')
+        o = self.o; (o / "meta.json").write_text('{"kapitel":{"01":"Hook"}}'); self.assertIn("mindestens 3 Kapitel", self.nl("skript", "J1F05", "--rest", "85632", code=1)); (o / "meta.json").write_text('{"kapitel":{"01":"Hook","02":"Zwei","03":"Drei"}}')
         k = json.loads(self.nl("skript", "J1F05", "--rest", "85632"))["credits_geschaetzt"]; (o / "gen.json").unlink()
         self.assertEqual(json.loads(self.nl("skript", "J1F05", "--rest", str(k + 10000)))["ok"], True); (o / "gen.json").unlink()
         for falsch in ({"folge": 9000}, {"folge": True, "reserve": 0}, {"folge": -1, "reserve": 0}, {"folge": "x", "reserve": 0}):

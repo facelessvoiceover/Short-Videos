@@ -9,7 +9,9 @@ PAKET = {"budget": "Budgetgrenze erreicht", "skript": "Skript ansehen", "bilder"
 WIEDER, MAX = 3, 200                              # Tage bis zur Erinnerung, Zeichen pro Meldung
 tausend = lambda n: f"{n:,}".replace(",", "'")
 mehr = lambda n, eins, viele: f"{n} {eins if n == 1 else viele}"
-zeit = lambda t: dt.datetime.fromisoformat(str(t).replace("Z", "+00:00"))
+def zeit(t):
+    t = dt.datetime.fromisoformat(str(t).replace("Z", "+00:00"))
+    return t if t.tzinfo else t.replace(tzinfo=dt.timezone.utc)
 
 
 def alt(t, jetzt, stunden):
@@ -31,7 +33,8 @@ def offenes(db, plan, jetzt):
         video = next((p["video"] for p in plan if p["id"] == f), "")
         if e.get("zustand") == "wartet" and e.get("schritt") == "upload" and video not in videos and not alt(e.get("zeit"), jetzt, 14 * 24):
             l.append((f"frei:{f}", f"{n(f)} freigeben"))
-    l += [(f"verpasst:{p['id']}", f"{p['label']} wurde nicht produziert") for p in plan if p.get("verpasst")]
+    l += [(f"verpasst:{p['id']}", f"{p['label']} wurde nicht produziert") for p in plan if p.get("verpasst") and up.get(p["id"], {}).get("zustand", "frei") == "frei" and alt(neu.get(p["id"], {}).get("zeit"), jetzt, 3)
+          and (jetzt.date() - dt.date.fromisoformat(p["datum"])).days <= 21]     # arbeitet gerade ein Lauf daran, wäre es ein Fehlalarm
     for p in db["pakete"]:
         if p.get("stand") in PAKET and weiter.get(p["id"], {}).get("asset", "") != p.get("asset") and up.get(p["id"], {}).get("zustand", "frei") == "frei":
             l.append((f"paket:{p['id']}:{p['stand']}", f"{n(p['id'])}, {PAKET[p['stand']]}"))
@@ -177,7 +180,7 @@ def sammlung(o, k):
         if l is None:
             return None
         alle += l
-        weiter = p.exists() and re.search(r'^.{0,2000}?"nextCursor"\s*:\s*"[^"]', p.read_text(encoding="utf-8"), re.S)
+        weiter = p.exists() and re.search(r'\\*"nextCursor\\*"\s*:\s*\\*"[^"\\]', p.read_text(encoding="utf-8"))
         n += 1
         p = o / f"{k}-{n}.json"
         if not weiter and not p.exists():

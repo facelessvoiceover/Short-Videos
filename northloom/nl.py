@@ -140,15 +140,20 @@ def label(z):
     return f"{'Spezialfolge' if spezial(z) else 'Folge'} {nummer(z)}"
 
 
+def haengt_ab(seit):
+    """Ab wann ein Lauf als tot gilt: 110 Minuten, über den Wechsel des Tageslimits hinweg länger (er wartet dann auf den Upload)."""
+    return seit + dt.timedelta(minutes=230 if tageswechsel(seit) - seit < dt.timedelta(minutes=130) else 110)
+
+
 def heute(a):
     tag = jetzt().date().isoformat()
     offen = [z for z in plan() if z[STATUS] == "geplant"]
     e = einstellungen()
     if a.weiter:                                # Klick «Weiter» im Büro
         z, s = zeile(a.weiter), stand(a.weiter)
-        haengt = s.get("weiter_ab") and s.get("seit") and jetzt() - dt.datetime.fromisoformat(s["seit"]) > dt.timedelta(minutes=110)
+        haengt = s.get("weiter_ab") and s.get("seit") and jetzt() > haengt_ab(dt.datetime.fromisoformat(s["seit"]))
         if z[STATUS] != "geplant" or not (s.get("wartet") or haengt):
-            raise Fehler(f"{a.weiter} wartet auf nichts. Nicht nochmals produzieren.")
+            raise Fehler(f"{a.weiter} wartet auf nichts" + (f", der letzte Lauf darf noch bis {haengt_ab(dt.datetime.fromisoformat(s['seit'])):%H:%M} arbeiten" if z[STATUS] == "geplant" and s.get("weiter_ab") and s.get("seit") else "") + ". Nicht nochmals produzieren.")
         heutige = [z]
         if a.neu and (s.get("wartet") or s["weiter_ab"]) not in ("skript", "budget", "skript neu"):
             raise Fehler("Skript neu geht nur, solange noch keine Stimme bezahlt ist.")
@@ -164,12 +169,15 @@ def heute(a):
     vor, nach = nachbarn(z)
     rest = sum(x[DATUM] > tag and not spezial(x) for x in offen)
     begonnen = LONG / kennung(z) / "gen.json"
+    fertig, lief = not a.weiter and (LONG / kennung(z) / f"{kennung(z)}.mp4").exists(), (LONG / kennung(z) / "upload.json").exists()
+    frage = f"Zuerst mit get_data prüfen, ob «{label(z)}» schon auf YouTube ist. Ja: nichts hochladen, nur Schritt 11 mit dieser Video-ID."
     (LONG / kennung(z)).mkdir(exist_ok=True)
     zeige(folge=kennung(z), label=label(z), titel=titel(z), stelle=stelle(z) or "frei: Stellen in meta.json «stellen» angeben", botschaft=z[BOTSCHAFT],
           plan_credits=z[CREDITS], mindest_credits=max(7000, int(z[CREDITS]) + 500),
           vorher=vor and [label(vor), titel(vor)], naechste=nach and [titel(nach), stelle(nach)],
           plan_verlaengern=rest < 6, **({"termin": termin(z, e)[0].isoformat(), "freigabe": e["freigabe"]} if e["freigabe"] != "auto" or kennung(z) in e["folgen"] else {}),
           **({"angefangen": "Aufträge stehen schon im Repo: new_scenes.json und meta.json nicht ändern, weiter mit Schritt 5"} if begonnen.exists() and lies(begonnen).get("jobs") else {}),
+          **({"upload_lief_schon": f"Nichts neu erzeugen. {frage} Nein: Schritt 9, dann Schritt 10 mit --fehlt"} if lief else {"video_liegt_schon_im_repo": f"Nichts neu erzeugen. {frage} Nein: weiter mit `nl pruefen` (Schritt 7)"} if fertig else {}),
           **({"wunsch": e["folgen"][kennung(z)]["wunsch"]} if e["folgen"].get(kennung(z), {}).get("wunsch") else {}),
           **({"weiter_ab": stand(a.weiter)["weiter_ab"]} if a.weiter else {}))
 
@@ -383,6 +391,8 @@ def skript(a):
     o, z = LONG / a.folge, zeile(a.folge)
     fehler, warn, n, dauer, kosten = pruefe_skript(z, szenen(o))
     noetig = max(7000, kosten + 500)
+    if (o / "meta.json").exists() and len(lies(o / "meta.json").get("kapitel") or {}) < 3:
+        fehler.append("meta.json: mindestens 3 Kapitel, sonst zeigt YouTube keine")
     fehler += umgebung()
     if a.rest < noetig:
         fehler.append(f"zu wenig Credits: {a.rest} übrig, {noetig} nötig")
@@ -633,7 +643,11 @@ def short_saetze(folge):
         return sh.aus_material(lies(o / "schnitt.json") if (o / "schnitt.json").exists() else sn.standard(m), m), True
     s, e = dict(sz), lies(o / "episode.json")
     reihe = [(k, s[k].get("vo") or " ".join(p["vo"] for p in s[k]["parts"]) if k in s else None) for k in (Path(x["audio"]).stem for x in e["scenes"])]
-    zeit = [int(a) * 60 + int(b) for a, b in re.findall(r"^(\d+):(\d\d) ", yt_lesen(o / "youtube.txt")[1], re.M)][1:]
+    zeit = [int(a) * 60 + int(b) for a, b in re.findall(r"^(\d+):(\d\d) ", yt_lesen(o / "youtube.txt")[1], re.M)]
+    if len(zeit) == len(reihe):                 # Kapitel beginnen bei 0:00: die erste Szene spricht aber erst nach der Titelkarte
+        zeit[0] = e.get("erste_szene", zeit[0])
+    else:
+        zeit = zeit[1:]                         # ältere Form mit «0:00 Titel»
     mp4 = o / f"{folge}.mp4"
     return sh.aus_video(mp4, reihe, folge, zeit, dauer(mp4)), False
 
@@ -972,7 +986,7 @@ def repo(a):
     if a.folge:
         namen = [f"{a.folge}.mp4", "thumb.jpg", "youtube.txt", "episode.json", "new_scenes.json", "meta.json", "gen.json",
                  *(f"{d}/{p.name}" for d in ("szenen", "material") for p in sorted((LONG / a.folge / d).glob("*.*")))]
-        namen += [n for n in ("stand.json", "schnitt.json", "pruefung.json", "sicht.json") if (LONG / a.folge / n).exists()]
+        namen += [n for n in ("stand.json", "schnitt.json", "pruefung.json", "sicht.json", "upload.json") if (LONG / a.folge / n).exists()]
         if a.teil:
             namen = [n for n in namen if (LONG / a.folge / n).exists() and not n.endswith(".mp4")]
         pfade = [f"northloom/longform/{a.folge}/{n}" for n in namen]
@@ -981,22 +995,31 @@ def repo(a):
     pfade = [*dict.fromkeys([*pfade, *a.pfade])]
     if not pfade:
         raise Fehler("--folge oder Pfade angeben")
+    pr, sha = speichern(pfade, a.nachricht + ("\n\n" + "\n".join(a.zusatz) if a.zusatz else ""), a.fuss)
+    zeige(**({"pr": pr} if pr else {"hinweis": "war schon gespeichert"}), sha=sha)       # vor dem Pull: der SHA darf nie verloren gehen
+    lauf(["git", "-C", ROOT, "pull", "--ff-only", "origin", "main"])
+
+
+def speichern(pfade, nachricht, fuss=""):
+    """Dateien über Branch und PR nach main. Gibt (PR, SHA) zurück; ist dort schon alles gleich: (None, SHA von main)."""
+    git = lambda *c: lauf(["git", "-C", ROOT, *c]).stdout.strip()
     git("fetch", "origin", "main")
-    zweig = f"claude/nl-{int(time.time())}"     # geplante Läufe dürfen evtl. nur claude/… pushen
+    zweig = f"claude/nl-{time.time_ns() // 10**6}"     # geplante Läufe dürfen evtl. nur claude/… pushen
     git("checkout", "-b", zweig, "origin/main")
     drin = fertig = False
     try:
         git("add", "--", *pfade)
         if not git("diff", "--cached", "--name-only"):
-            raise Fehler("Nichts zu speichern")
-        git("commit", "-m", a.nachricht + ("\n\n" + "\n".join(a.zusatz) if a.zusatz else ""))
+            fertig = True
+            return None, git("rev-parse", "origin/main")
+        git("commit", "-m", nachricht)
         drin = True
         nochmal(lambda: git("push", "-u", "origin", zweig))
-        pr = nochmal(lambda: json.loads(lauf(["gh", "api", f"repos/{REPO}/pulls", "-f", f"title={a.nachricht}", "-f", f"head={zweig}", "-f", "base=main", "-f", f"body={a.fuss}"]).stdout))
+        pr = nochmal(lambda: json.loads(lauf(["gh", "api", f"repos/{REPO}/pulls", "-f", f"title={nachricht.splitlines()[0]}", "-f", f"head={zweig}", "-f", "base=main", "-f", f"body={fuss}"]).stdout))
         me = nochmal(lambda: mergen(pr["number"]))
         fertig = True
     except Fehler as e:
-        raise Fehler(f"{e}\nNichts verloren: die Dateien liegen wieder im Ordner{f' und auf dem Zweig {zweig}' if drin else ''}. Denselben Befehl nochmals ausführen.")
+        raise Fehler(f"{e}\nNichts verloren: die Dateien liegen wieder im Ordner{f' und auf dem Zweig {zweig}' if drin else ''}. Denselben Befehl nochmals ausführen. Kommt derselbe Fehler wieder (Konflikt mit main): `git stash -u`, `git pull --ff-only`, `git checkout stash@{{0}} -- <Dateien der Folge>`, dann nochmals; hilft das nicht, Besitzer fragen.")
     finally:
         if not fertig:
             git("reset", "-q")
@@ -1004,14 +1027,13 @@ def repo(a):
         if drin and not fertig:                 # der Wechsel nach main nimmt die Dateien sonst mit weg
             git("checkout", zweig, "--", *pfade)
             git("reset", "-q")
-    zeige(pr=pr["number"], sha=me["sha"])       # vor dem Pull: der SHA darf nie verloren gehen
-    git("pull", "--ff-only", "origin", "main")
+    return pr["number"], me["sha"]
 
 
-def tageswechsel():
+def tageswechsel(t=None):
     """Nächste Mitternacht in Kalifornien: dann zählt das YouTube-Tageslimit neu (09:00, im März zwei Wochen lang 08:00)."""
     la = ZoneInfo("America/Los_Angeles")
-    return dt.datetime.combine(jetzt().astimezone(la).date() + dt.timedelta(days=1), dt.time(), la).astimezone(TZ)
+    return dt.datetime.combine((t or jetzt()).astimezone(la).date() + dt.timedelta(days=1), dt.time(), la).astimezone(TZ)
 
 
 def upload(a):
@@ -1035,14 +1057,24 @@ def upload(a):
         warten = True                           # Termin verstrich, während der Besitzer prüfte: Termin setzt er im Büro
     if not warten and jetzt() > wann - dt.timedelta(minutes=10):
         raise Fehler(f"{wann:%H:%M} ist vorbei oder zu nah. Besitzer fragen.")
-    if (o / "upload.json").exists():
-        raise Fehler("Upload-Aufruf wurde schon ausgegeben. Auf YouTube nachsehen, NICHT wiederholen.")
+    if stand(a.folge).get("wartet"):
+        raise Fehler(f"{a.folge} wartet auf den Besitzer ({stand(a.folge)['wartet']}). Nicht hochladen.")
+    if (o / "upload.json").exists() and not a.fehlt:
+        raise Fehler("Upload-Aufruf wurde schon ausgegeben. Auf YouTube nachsehen, NICHT wiederholen. Nur wenn get_data die Folge sicher nicht zeigt: --fehlt.")
     neu = tageswechsel()
     if neu - jetzt() < dt.timedelta(hours=2):   # der Upload von gestern zählt noch: kurz warten statt am Tageslimit scheitern
         raise Fehler(f"Noch nicht hochladen, das Tageslimit springt um {neu:%H:%M} um. Im Hintergrund `sleep {int((neu - jetzt()).total_seconds()) + 90}`, dann denselben Befehl nochmals.")
     kopf, text = yt_lesen(o / "youtube.txt")
     tags = yt_tags(z)
-    schreib(o / "upload.json", {"sha": a.sha, "warten": warten})
+    vorher = (o / "upload.json").read_text(encoding="utf-8") if (o / "upload.json").exists() else None
+    schreib(o / "upload.json", {"sha": a.sha, "warten": warten, "zeit": jetzt().isoformat(timespec="minutes")})
+    if (ROOT / ".git").exists():                # zuerst merken, dann aufrufen: stirbt der Lauf, lädt der nächste nichts doppelt hoch
+        try:
+            speichern([str((o / "upload.json").relative_to(ROOT))], f"{a.folge}: Upload beginnt")
+            lauf(["git", "-C", ROOT, "pull", "--ff-only", "origin", "main"])
+        except Fehler as e:
+            (o / "upload.json").unlink(missing_ok=True) if vorher is None else (o / "upload.json").write_text(vorher, encoding="utf-8")
+            raise Fehler(f"Noch nicht hochladen, der Upload liess sich nicht im Repo vormerken: {e}")
     zeige(tool="youtube_upload_video", args=dict(
         account=KONTO, video_url=f"https://raw.githubusercontent.com/{REPO}/{a.sha}/northloom/longform/{a.folge}/{a.folge}.mp4",
         title=kopf, description=text, tags=tags, category_id="27", made_for_kids=False, privacy_status="private", **({} if warten else {"publish_at": wann.isoformat()})),
@@ -1057,7 +1089,7 @@ def nachher(a):
     if (ROOT / ".git").exists():                # der Plan kann sich während der Produktion geändert haben (Auftrag aus dem Büro)
         lauf(["git", "-C", ROOT, "pull", "--ff-only", "origin", "main"])
         z = zeile(a.folge)
-    hoch = lies(o / "upload.json")
+    hoch = lies(o / "upload.json") if (o / "upload.json").exists() else {"warten": einstellungen()["freigabe"] == "warten", "sha": lauf(["git", "-C", ROOT, "rev-parse", "origin/main"]).stdout.strip()}
     warten, sha, link = hoch.get("warten", False), hoch["sha"], f"https://www.youtube.com/watch?v={a.video_id}"
     zeige(tool="youtube_update_video_thumbnail", args=dict(account=KONTO, video_id=a.video_id,
           image_url=f"https://raw.githubusercontent.com/{REPO}/{sha}/northloom/longform/{a.folge}/thumb.jpg"))
@@ -1318,6 +1350,7 @@ def main():
     x = b(upload, "Argumente für den YouTube-Upload")
     x.add_argument("--sha", required=True)
     x.add_argument("--sicht-ok", action="store_true")
+    x.add_argument("--fehlt", action="store_true", help="get_data zeigt: der frühere Aufruf kam nie an")
     x = b(nachher, "Thumbnail, Playlist, vorherige Folge, Plan")
     x.add_argument("--video-id", required=True)
     x.add_argument("--credits", type=int, help="gemessener Verbrauch (sonst Summe laut ElevenLabs)")

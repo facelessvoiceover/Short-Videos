@@ -1,6 +1,6 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
-import { allein, reserviere, antwortFehler, ausLink } from './sperre.js';
-import { videoId, fenster, verbraucht } from './hochladen.js'; import { haengt, wartetAufMich } from './chef.js'; import { passeAn } from './schnitt.js'; import { pruefeTexte } from './termin.js'; import { videoVon } from './publisher.js';
+import { allein, reserviere, abschluss, antwortFehler, ausLink } from './sperre.js';
+import { videoId, fenster, verbraucht } from './hochladen.js'; import { haengt, wartetAufMich, uploadOffen, verpasst } from './chef.js'; import { passeAn } from './schnitt.js'; import { pruefeTexte } from './termin.js'; import { videoVon } from './publisher.js';
 const warte = ms => new Promise(f => setTimeout(f, ms));
 /** Kleine Datenbank mit acquire wie auf der Seite. takt: jede Antwort braucht so lange. */
 const db = (S = {}, takt = 2) => { const L = {}; return { S, doc: p => ({ path: p, get: async () => { await warte(takt); return { exists: p in S, data: () => S[p], metadata: { fromCache: false } }; }, set: async d => { await warte(takt); S[p] = d; }, acquire: async ({ holder }) => { await warte(takt); if (L[p] && L[p] !== holder) return { acquired: false }; L[p] = holder; return { acquired: true }; } }) }; };
@@ -20,3 +20,17 @@ test('Neue Aufnahme setzt den Schnitt dieser Szene zurück', () => { const l = {
 test('Beschreibung zählt Bytes, Schlagwörter ohne spitze Klammern', () => { assert.ok(pruefeTexte({ titel: 'a', beschreibung: 'ä'.repeat(2493) + 'northloom-ch.com', tags: [] }).length); assert.equal(pruefeTexte({ titel: 'a', beschreibung: 'ä'.repeat(2492) + 'northloom-ch.com', tags: [] }).length, 0); assert.ok(pruefeTexte({ titel: 'a', beschreibung: 'northloom-ch.com', tags: ['<x>'] }).length); });
 test('Video einer Folge: Kennung aus dem Plan schlägt den Titel', () => assert.equal(videoVon({ label: 'Folge 1', video: 'v2' }, [{ video: 'v1', video_title: 'x, Folge 1' }, { video: 'v2', video_title: 'neu' }]).video, 'v2'));
 test('Tageslimit zählt freigegebene Sperren nicht', () => assert.ok(!verbraucht({ a: { zustand: 'frei', zeit: new Date().toISOString() } }, [], Date.now())));
+test('Reservieren: wer zu langsam ist, sendet nicht; ein fremder Eintrag gewinnt', async () => {
+  const d = db({}, 30); assert.equal((await reserviere(d, 'uploads/a', { zustand: 'gesendet' }, 10)).ok, false); assert.equal('uploads/a' in d.S, false);
+  const e = db(), doc = e.doc; e.doc = p => ({ ...doc(p), set: async x => { await doc(p).set(x); e.S[p] = { ...x, nr: 'fremd' }; } }); assert.equal((await reserviere(e, 'uploads/a', { zustand: 'gesendet' })).ok, false);
+});
+test('Abschluss: «frei» überschreibt nie ein fremdes «da», «da» wird immer behalten', async () => {
+  const d = db({ 'uploads/a': { zustand: 'da', video_id: 'v', nr: '2' } }); assert.equal(await abschluss(d, 'uploads/a', '1', { zustand: 'frei' }), false); assert.equal(d.S['uploads/a'].video_id, 'v');
+  assert.equal(await abschluss(d, 'uploads/a', '2', { zustand: 'da', video_id: 'v', fehlt: ['Playlist'] }), true); d.S['uploads/a'] = { zustand: 'gesendet', nr: '3' }; assert.equal(await abschluss(d, 'uploads/a', '1', { zustand: 'da', video_id: 'w' }), true); assert.equal(d.S['uploads/a'].video_id, 'w');
+});
+test('Lauf starb beim Hochladen: zuerst nachsehen, nie als verpasst verschieben', () => {
+  const f = { id: 'J1F05', label: 'Folge 5', titel: 'x', datum: '2026-12-23' }, jetzt = new Date('2026-12-24T09:00:00Z'), ev = (schritt, zustand = 'arbeitet', zeit = '2026-12-23T10:00:00Z') => [{ folge: 'J1F05', schritt, zustand, zeit }], p = x => [uploadOffen(f, { jetzt, ...x }), verpasst(f, { jetzt, ...x })];
+  assert.deepEqual(p({}), [false, true]); assert.deepEqual(p({ events: ev('studio') }), [false, true]); assert.deepEqual(p({ events: ev('upload') }), [true, false]); assert.deepEqual(p({ events: ev('upload', 'ende') }), [false, false]);
+  assert.deepEqual(p({ videos: [{ video_title: 'x | y, Folge 5' }] }), [true, false]); assert.deepEqual(p({ videos: [{ video_title: 'x, Folge 15' }] }), [false, true]); assert.deepEqual(p({ uploads: { J1F05: { zustand: 'unklar' } } }), [true, false]); assert.deepEqual(p({ uploads: { J1F05: { zustand: 'da', video_id: 'v' } } }), [false, false]);
+  assert.deepEqual(p({ events: ev('upload'), uploads: { J1F05: { zustand: 'frei', geprueft: 'x' } } }), [false, true]); assert.deepEqual(p({ events: ev('schnitt', 'arbeitet', '2026-12-24T08:00:00Z') }), [false, false]);
+});

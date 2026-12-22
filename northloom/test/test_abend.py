@@ -86,7 +86,14 @@ class Abend(unittest.TestCase):
             o = Path(t); seite = lambda c, i: "\n".join([json.dumps({"notice": "x", "count": 1, "nextCursor": c}), json.dumps({"id": i, "data": {"stand": "skript"}})])
             (o / "pakete.json").write_text(seite("abc", "A")); self.assertIsNone(abend.lies(o)["db"]["pakete"])       # zweite Seite fehlt
             (o / "pakete-2.json").write_text(seite("", "B")); self.assertEqual([d["id"] for d in abend.lies(o)["db"]["pakete"]], ["A", "B"])
+            (o / "pakete.json").write_text(json.dumps([{"type": "text", "text": seite("abc", "A")}])); (o / "pakete-2.json").unlink(); self.assertIsNone(abend.lies(o)["db"]["pakete"])       # verpackt, Anführungszeichen maskiert
+            (o / "pakete.json").write_text(json.dumps([{"type": "text", "text": seite("", "A")}])); self.assertEqual(len(abend.lies(o)["db"]["pakete"]), 1); (o / "pakete.json").write_text(seite("abc", "A"))
             (o / "pakete-2.json").write_text("Fehler"); self.assertIsNone(abend.lies(o)["db"]["pakete"])
+
+    def test_kein_fehlalarm_waehrend_ein_lauf_arbeitet(self):
+        p = [{**PLAN[1], "verpasst": True}]; e = lambda z: {**LEER, "events": [{"id": "a", "folge": "J1F06", "schritt": "studio", "zustand": "arbeitet", "zeit": z}]}
+        t = lambda db, tag=26: [x for x in abend.offenes(db, p, dt.datetime(2026, 12, tag, 18, 8, tzinfo=TZ)) if x[0].startswith("verpasst")]
+        self.assertEqual((len(t(LEER)), len(t(e("2026-12-26T16:30:00Z"))), len(t(e("2026-12-26T09:00:00Z")))), (1, 0, 1)); self.assertEqual(abend.zeit("2026-12-26T09:00:00").utcoffset(), dt.timedelta(0))
 
 
 unittest.main()

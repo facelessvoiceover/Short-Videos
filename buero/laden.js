@@ -58,9 +58,9 @@ export function erstelleLaden(ctx) {
       if (['title', 'descriptionHtml'].some(f => f in neu && j[f] !== p.stand[f])) return { titel: p.titel, zustand: 'nicht', grund: 'Der Text wurde seither anderswo geändert. Bitte das Produkt neu öffnen.' };
       if (neu.koll) neu = { ...neu, koll: [...j.koll.filter(k => neu.koll.includes(k) || !p.stand.koll.includes(k)), ...neu.koll.filter(k => !j.koll.includes(k) && !p.stand.koll.includes(k))] };
     }
-    if (neu.status === 'ACTIVE' && j.status !== 'ACTIVE' && !p.trotzdem) {
-      if ((await frisch(p.id)).some(v => v.kosten > 0 && v.preis <= v.kosten)) return { titel: p.titel, zustand: 'nicht', grund: 'Der Preis bringt keinen Gewinn. Zuerst den Preis setzen.' };
-      if (!j.dsers) return { titel: p.titel, zustand: 'nicht', grund: 'Kein Lieferant verknüpft. Einzeln öffnen, dort kannst du es bestätigen.' };
+    if (neu.status === 'ACTIVE' && j.status !== 'ACTIVE') {
+      if (!p.trotzdem && !p.ohneGewinn && (await frisch(p.id)).some(v => v.kosten > 0 && v.preis <= v.kosten)) return { titel: p.titel, zustand: 'nicht', grund: 'Der Preis bringt keinen Gewinn. Zuerst den Preis setzen.' };
+      if (!p.trotzdem && !p.ohneLieferant && !j.dsers) return { titel: p.titel, zustand: 'nicht', grund: 'Kein Lieferant verknüpft. Einzeln öffnen, dort kannst du es bestätigen.' };
     }
     for (const f of ['title', 'descriptionHtml', 'status']) if (f in neu && neu[f] !== j[f]) { alt[f] = j[f]; inp[f] = neu[f]; }
     if (neu.koll) { const dazu = neu.koll.filter(k => !j.koll.includes(k)), weg = j.koll.filter(k => !neu.koll.includes(k)); if (dazu.length) inp.collectionsToJoin = dazu; if (weg.length) inp.collectionsToLeave = weg; if (dazu.length || weg.length) alt.koll = j.koll; }

@@ -176,9 +176,9 @@ export function erstelleSzene(canvas, { beiWahl, beiWisch, beiVerlust = () => {}
   const zuSehen = f => { const p = f.g.position, o = oben(p); f.wo = raumBei(p.x, p.z, o ? 1 : 0); return (ogDa || !o) && (!drin || !f.wo || f.wo === drin); };
 
   // ---- Bildschleife: jeder Bildschirmtakt ein Bild. Schwache Geräte zeigen weniger Details, nicht weniger Bilder
-  let vor = 0, nr = 0, langsam = 0, gemessen = 0, vorher = 0, fest = false, imBild = true, weg = false;
+  let seit = 0, vor = 0, nr = 0, langsam = 0, gemessen = 0, vorher = 0, fest = false, imBild = true, weg = false;
   function messe(dt) {
-    if (ruhig || fest || guete >= 3 || dt > 0.25) { langsam = gemessen = 0; return; } gemessen += dt; langsam++; if (gemessen < 2) return; const bps = langsam / gemessen; langsam = gemessen = 0;
+    if (ruhig || fest || guete >= 3 || dt > 0.25 || (seit += dt) < 6) { langsam = gemessen = 0; return; } gemessen += dt; langsam++; if (gemessen < 2) return; const bps = langsam / gemessen; langsam = gemessen = 0;
     if (guete === 1 && bps >= 26 && bps < vorher * 1.1) { guete = 0; fest = true; return groesse(); }      // Stromsparmodus: das Gerät begrenzt auf 30 Bilder, weniger Schärfe hilft nicht
     if (bps < 45) { vorher = bps; guete++; if (guete === 2) { sonne.shadow.mapSize.setScalar(1024); sonne.shadow.map?.dispose(); sonne.shadow.map = null; schattenNeu = true; } if (guete === 3) garten.sparen(); groesse(); }
   }

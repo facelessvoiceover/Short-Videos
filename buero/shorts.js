@@ -1,7 +1,7 @@
 // Arbeitsplatz Shorts: Vorschau, Ausschnitt satzgenau wählen, neu erstellen, an einem freien Tag hochladen. 0 Credits.
 import { neu, knopf, feld, eingabe, reihe } from './dom.js';
 import { videoId, tageslimit, verbraucht, fenster, klaere, VOLL } from './hochladen.js';
-import { reserviere, antwortFehler } from './sperre.js';
+import { reserviere, abschluss, antwortFehler } from './sperre.js';
 import { zuerich, pruefeTermin, pruefeTexte } from './termin.js';
 import { produktion, freierTag } from './plan.js';
 export { freierTag };
@@ -12,7 +12,7 @@ export const laenge = (s, i, j) => (s[i] && s[j] ? s[j].b - s[i].a + DAZU : 0);
 /** Warum jetzt kein Short hochgeladen werden darf, sonst ''. Folgen haben immer Vorrang. */
 export function uploadSperre(plan, uploads, jetzt, videos, pakete = []) {
   const f = fenster(jetzt), x = plan.find(p => !p.gestrichen && produktion(p) === f); if (x) return `Heute gehört der einzige Upload ${x.label}. Morgen ab 9 Uhr geht es wieder.`;
-  const w = pakete.find(p => p.stand === 'schnitt'); if (w) return `Zuerst kommt ${plan.find(p => p.id === w.id)?.label || w.id}: Das fertige Video wartet beim Publisher.`;
+  const w = pakete.find(p => p.stand === 'schnitt' && !uploads[p.id]?.video_id); if (w) return `Zuerst kommt ${plan.find(p => p.id === w.id)?.label || w.id}: Das fertige Video wartet beim Publisher.`;
   return verbraucht(uploads, videos, jetzt) ? VOLL : '';
 }
 export function pruefeAusschnitt(s, i, j, titel) {
@@ -37,12 +37,12 @@ export function erstelleShorts(wurzel, ctx) {
       const iso = zuerich(d.value, h.value), p = pruefeTermin(iso, { privacy_status: 'private' }), tags = ['Bibel', 'Shorts', 'Bibel erklärt', 'christlich', ...(f ? [f.titel] : [])], fehler = pruefeTexte({ titel: t.value, beschreibung: b.value, tags }); if (!p.ok) fehler.push(p.grund); const x = plan.find(q => !q.gestrichen && q.datum === d.value); if (x) fehler.push(`An diesem Tag erscheint ${x.label}. Bitte einen freien Tag wählen.`);
       if (fehler.length) { m.textContent = fehler.join(' '); return; } if (!await ctx.frage({ titel: 'Short hochladen?', text: `«${t.value.trim()}»\nErscheint am ${d.value.split('-').reverse().join('.')} um ${h.value}. Bis dahin bleibt er privat.`, ja: 'Hochladen' }) || z.sendet) return;
       const jetzt = pruefeTermin(iso, { privacy_status: 'private' }).grund || uploadSperre(ctx.plan(), ctx.uploads(), Date.now(), ctx.videos(), ctx.pakete.liste()); if (jetzt) { z.m = `Nicht gesendet. ${jetzt}`; return zeichne(); }
-      z.sendet = true; zeichne(); const doc = ctx.db().doc(`uploads/${id}`), stand = { zustand: 'gesendet', titel: t.value.trim(), sha: s.sha, publish_at: iso, zeit: new Date().toISOString() };
-      const res = await reserviere(ctx.db(), `uploads/${id}`, stand); if (!res.ok) { z.sendet = false; z.m = `Nicht gesendet: ${res.grund}`; return zeichne(); }
+      z.sendet = true; zeichne(); const stand = { zustand: 'gesendet', titel: t.value.trim(), sha: s.sha, publish_at: iso, zeit: new Date().toISOString() };
+      const res = await reserviere(ctx.db(), `uploads/${id}`, stand); if (!res.ok) { z.sendet = false; z.m = `Nicht gesendet: ${res.grund}`; return zeichne(); } const fest = d => abschluss(ctx.db(), `uploads/${id}`, res.nr, d);
       try {
         const r = (await ctx.mcp().callTool(W, 'youtube_upload_video', { account: KONTO, video_url: `https://raw.githubusercontent.com/${REPO}/${s.sha}/northloom/longform/${s.id}/short.mp4`, title: t.value.trim(), description: b.value.trim(), tags, category_id: '27', made_for_kids: false, privacy_status: 'private', publish_at: iso }, { cache: false })).payload; const f1 = antwortFehler(r); if (f1) throw new Error(f1);
-        const v = videoId(r); if (!v) throw new Error('Antwort ohne Video-Kennung'); await doc.set({ ...stand, zustand: 'da', video_id: v }).catch(() => {}); z.m = 'Short hochgeladen und geplant.';
-      } catch (x2) { const voll = tageslimit(x2), klar = voll || ctx.sicherNichts(x2); await doc.set(klar ? { zustand: 'frei', ...(voll && { voll: stand.zeit }) } : { ...stand, zustand: 'unklar', grund: String(x2?.message || x2).slice(0, 200) }).catch(() => {}); z.m = klar ? `Nicht hochgeladen. ${voll ? VOLL : ctx.fehlertext(x2, W)}` : 'Unklar, ob der Short angekommen ist.'; } finally { z.sendet = false; zeichne(); }
+        const v = videoId(r); if (!v) throw new Error('Antwort ohne Video-Kennung'); z.m = await fest({ ...stand, zustand: 'da', video_id: v }) ? 'Short hochgeladen und geplant.' : `Hochgeladen, aber das Büro konnte es sich nicht merken. Nicht nochmals senden: https://youtu.be/${v}`;
+      } catch (x2) { const voll = tageslimit(x2), klar = voll || ctx.sicherNichts(x2); await fest(klar ? { zustand: 'frei', ...(voll && { voll: stand.zeit }) } : { ...stand, zustand: 'unklar', grund: String(x2?.message || x2).slice(0, 200) }); z.m = klar ? `Nicht hochgeladen. ${voll ? VOLL : ctx.fehlertext(x2, W)}` : 'Unklar, ob der Short angekommen ist.'; } finally { z.sendet = false; zeichne(); }
     }, { haupt: true, warum: sperre });
     box.append(feld('Titel auf YouTube', t), feld('Beschreibung', b), reihe(feld('Datum', d), feld('Uhrzeit (Zürich)', h)), m, reihe(los), ...(sperre ? [neu('p', sperre, 'leise')] : [])); return box;
   }

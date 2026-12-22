@@ -3,7 +3,7 @@
 `nl` = `python3 northloom/nl.py`, `J` = Kennung aus Schritt 1 (z. B. J1F05), Dateien in `northloom/longform/J/`. Bei «FEHLER» nichts umgehen.
 Nur bei einem Problem in `YOUTUBE_AUTOMATION.md` nachschlagen (mit grep, nicht ganz lesen).
 
-1. `nl heute` → «KEINE FOLGE»: still beenden. `plan_verlaengern:true`: am Schluss melden. `angefangen` in der Ausgabe: ein früherer Lauf hat schon Credits ausgegeben → nichts neu erzeugen, mit `nl status J` bei Schritt 6 weitermachen (fehlt der Flow oder die Session, dort nachsehen).
+1. `nl heute` → «KEINE FOLGE»: still beenden. `plan_verlaengern:true`: am Schluss melden. `angefangen`, `video_liegt_schon_im_repo` oder `upload_lief_schon` in der Ausgabe: ein früherer Lauf brach ab → genau das tun, was dort steht, nichts zweimal kaufen oder hochladen.
    Folge fällig: zuerst `pip install --break-system-packages opencv-python-headless scikit-image pillow numpy`.
    Steht in der letzten Nachricht der Aufgabe «WEITER J…» (Klick des Besitzers im Büro): stattdessen `nl heute --weiter J` (bei `"neu":true` im JSON zusätzlich `--neu`), dann sofort
    `nl repo "J: weiter" --folge J --teil`, damit ein zweiter Klick nichts doppelt auslöst. `weiter_ab` sagt, wo es weitergeht: `skript` → Schritt 5 (`new_scenes.json` nicht ändern),
@@ -27,8 +27,8 @@ Nur bei einem Problem in `YOUTUBE_AUTOMATION.md` nachschlagen (mit grep, nicht g
    Urteil festhalten: `nl sicht J titel=ok gesichter=ok schrift=ok kleidung=ok jesus=ok gewalt=ok botschaft=ok konfession=ok hook=ok segen=ok` (sonst `gesichter=warnung:Bild 7` oder `=fehler:<Grund>`).
    Bleibt ein Fehler: nicht hochladen, `nl bericht J` → den gezeigten ArtifactData-Aufruf einmal ausführen, Push an den Besitzer.
    Dann `nl halt J schnitt` (wie oben). Bei `halt` lädt der Besitzer das Video selbst aus dem Büro hoch.
-9. `nl repo "J: <Titel>" --folge J --zusatz "<Commit-Attribution>" --fuss "<PR-Attribution>"` → `sha`. Bricht der Befehl ab (Netz, GitHub): denselben Befehl nochmals, er macht dort weiter.
-10. `nl upload J --sha <sha> --sicht-ok` → Aufruf **einmal** ausführen, `args` genau wie ausgegeben. «Noch nicht hochladen» (vor 09:00): den gezeigten `sleep` im Hintergrund abwarten, dann denselben Befehl nochmals. Tageslimit: Push, Ende.
+9. `nl repo "J: <Titel>" --folge J --zusatz "<Commit-Attribution>" --fuss "<PR-Attribution>"` → `sha`. Bricht der Befehl ab (Netz, GitHub): denselben Befehl nochmals, er macht dort weiter. «war schon gespeichert» ist gut: der `sha` gilt.
+10. `nl upload J --sha <sha> --sicht-ok` (merkt den Upload zuerst im Repo vor) → Aufruf **einmal** ausführen, `args` genau wie ausgegeben. «Noch nicht hochladen» (vor 09:00): den gezeigten `sleep` im Hintergrund abwarten, dann denselben Befehl nochmals. Tageslimit: Push, Ende.
    Steht dort `hinweis` (Besitzer will zuerst freigeben): ohne `publish_at` privat hochladen, nie selbst einen Termin setzen. Die letzte Büro-Meldung hat dann `zustand` «wartet» statt «ende» und den Text «Bitte ansehen und freigeben», der Push sagt dasselbe.
 11. `account_get_usage` erneut; `nl nachher J --video-id <id>` (Credits kommen aus den ElevenLabs-Preisen) → gezeigte Aufrufe ausführen. `get_data` liest die Beschreibung der vorherigen Folge: Antwort als Datei speichern, dann der gezeigte Befehl `nl link …` und dessen Aufruf einmal (bei Vorproduktion oder Freigabe fällt das weg). Zuletzt den gezeigten `nl repo`-Befehl.
    Meldet `nl nachher` einen Konflikt im Plan: `git checkout -- northloom/longform/plan_year1.json`, `git pull --ff-only`, `nl nachher` nochmals; schon ausgeführte Aufrufe nicht wiederholen.

@@ -23,7 +23,7 @@ import { licht } from './licht.js';
 import { RAUM, RUNDGANG } from './grundriss.js';
 import { stimmung } from './wetter.js';
 import { allein, liesFrisch } from './sperre.js';
-import { erstelleChef, erstelleGalerie, haengt, verpasst, wartetAufMich, naechsterTermin } from './chef.js';
+import { erstelleChef, erstelleGalerie, haengt, uploadOffen, verpasst, wartetAufMich, naechsterTermin } from './chef.js';
 import { erstelleKlang } from './klang.js';
 
 const RAEUME = [{ id: 'chef', name: 'Chefzimmer', job: 'Dein Zimmer: alles, was auf dich wartet' }, { id: 'salon', name: 'Salon', job: 'Kamin, Bilder und Archiv aller Folgen. Hier ruht sich das Team aus.' }, { id: 'kueche', name: 'Küche', job: 'Hier trinkt das Team Kaffee.' }];
@@ -72,7 +72,7 @@ tageslicht(); setInterval(tageslicht, 60e3);
 $('ton').onclick = () => { ton = !ton; ton ? klang.an() : klang.aus(); $('ton').setAttribute('aria-pressed', ton); setz('ton', ton ? 'Ton aus' : 'Ton an'); };
 
 // ---- Anzeige
-function waehle(id) { const war = z.wahl, zurueck = !id && war && document.activeElement?.closest('#karte'); z.wahl = id; szene?.waehle(id); zeichne(); if (zurueck) schilder[war].focus({ preventScroll: true }); }
+function waehle(id) { const war = z.wahl, zurueck = !id && war && document.activeElement?.closest('#karte'); z.wahl = id; szene?.waehle(id); zeichne(); if (zurueck) for (const e of [schilder[war], $('zurueck'), $('ton')]) { e.focus({ preventScroll: true }); if (document.activeElement === e && e.checkVisibility({ visibilityProperty: true })) break; } }
 addEventListener('keydown', e => { if (e.key === 'Escape' && z.wahl && !document.querySelector('dialog[open]') && !e.target.closest?.('input,textarea,select')) waehle(null); });
 /** Was in den neuen Zimmern offen ist: Bestellungen, Kommentare, fertige Shorts. */
 const offen5 = () => ({ shop: z.laden?.offen || 0, community: z.kommentare?.offen || 0, shorts: z.shorts.filter(s => s.asset && !(z.uploads[`${s.id}-short`]?.zustand && z.uploads[`${s.id}-short`].zustand !== 'frei')).length });
@@ -100,7 +100,7 @@ function zeichne() {
 }
 $('kzu').onclick = () => waehle(null);
 const nebenan = s => () => waehle(RUNDGANG[(RUNDGANG.indexOf(z.wahl) + s + RUNDGANG.length) % RUNDGANG.length]);
-const wartet = () => wartetAufMich({ plan: plan(), events: z.events || [], pakete: pakete.liste(), auftraege: z.auftraege, ergebnisse: z.ergebnisse, berichte: z.berichte, laden: z.laden, termine: z.termine, weiter: z.weiter, laeuft: !z.events || !!(serie() && laeuftAufgabe(serie())) });
+const wartet = () => wartetAufMich({ plan: plan(), events: z.events || [], pakete: pakete.liste(), auftraege: z.auftraege, ergebnisse: z.ergebnisse, berichte: z.berichte, laden: z.laden, termine: z.termine, weiter: z.weiter, uploads: z.uploads, videos: publisher.videos(), laeuft: !z.events || !!(serie() && laeuftAufgabe(serie())), sicher: urteil() });
 let bilder = []; const setzeUhr = () => szene?.naechsteFolge(naechsterTermin(plan()));
 $('kvor').onclick = nebenan(1); $('kback').onclick = nebenan(-1);
 const kann = w => !!z.mcp && (!z.werkzeuge || z.werkzeuge.has(w));
@@ -142,7 +142,7 @@ async function lies() {                                       // alle Seiten: au
 }
 async function tu(arbeit) {
   if (z.beschaeftigt) return; z.beschaeftigt = true; zeichne();
-  try { melde(await arbeit() || ''); } catch (e) { melde(fehlertext(e)); try { await lies(); } catch { /* alter Stand bleibt */ } } finally { z.beschaeftigt = false; zeichne(); }
+  try { melde(await arbeit() || ''); } catch (e) { melde(fehlertext(e)); try { await lies(); } catch { /* alter Stand bleibt */ } } finally { z.beschaeftigt = false; zeichne(); if (document.activeElement === document.body) $('ameldung').focus({ preventScroll: true }); }
 }
 async function starten(id) {
   const a = z.aufgaben.find(x => x.id === id), s = sperre(a, z.events, new Date()); if (s.gesperrt) return;
@@ -152,15 +152,15 @@ async function starten(id) {
     text = f ? `Heute im Plan: ${f.label} «${f.titel}». Das kostet laut Plan rund ${tausend(f.credits)} ElevenLabs-Credits.` : 'Laut Plan wird heute keine Folge produziert. Der Lauf beendet sich dann von selbst.'; }
   if (!await frage({ titel: `«${a.name}» jetzt starten?`, text, ja: 'Jetzt starten' })) return;
   if (s.warnung && !await frage({ titel: 'Wirklich nochmals starten?', warn: s.warnung, ja: 'Trotzdem starten' })) return;
-  tu(async () => {
+  tu(async () => { let fehler; const frei = await allein(z.db, `start-${id}`, async () => { try {
     // unmittelbar vor dem Start frisch lesen: vielleicht läuft inzwischen etwas
     const frisch = (await lies()).find(x => x.id === id), n = sperre(frisch, z.events, new Date());
-    if (!frisch || n.gesperrt) return `Nicht gestartet: ${n.grund || 'Aufgabe nicht gefunden'}`;
-    if (n.warnung !== s.warnung) return 'Nicht gestartet: Der Stand hat sich geändert. Bitte nochmals prüfen.';
+    if (!frisch || n.gesperrt) return n.grund || 'Aufgabe nicht gefunden';
+    if (n.warnung !== s.warnung) return 'Der Stand hat sich geändert. Bitte nochmals prüfen.';
     try { await z.mcp.callTool(S, 'fire_trigger', { trigger_id: id }, { cache: false }); }
     catch (e) { throw e?.code === 'tool_error' ? e : new Error(`Unklar, ob gestartet wurde. Nicht nochmals starten, zuerst den letzten Lauf prüfen. (${e?.message || e})`); }
-    await lies(); return 'Gestartet';
-  });
+    await lies().catch(() => {}); return '';
+  } catch (e) { fehler = e; return 'Fehler'; } }); if (fehler) throw fehler; return frei.ok ? 'Gestartet' : `Nicht gestartet: ${frei.grund}`; });
 }
 async function schalten(a) {
   const an = !a.enabled;
@@ -189,14 +189,15 @@ const offen = () => z.auftraege.find(a => !z.ergebnisse[a.id] && Date.now() - Da
 const ausfuehrer = () => z.aufgaben?.find(istAusfuehrer);
 const warum = () => !z.db ? 'Der Speicher des Büros ist hier nicht verfügbar.' : !kann('fire_trigger') ? 'Dein Konto erlaubt das hier nicht.' : !ausfuehrer() ? 'Senden ist noch gesperrt: Der Büro-Ausführer ist noch nicht eingerichtet.' : offen() ? 'Ein Auftrag läuft noch. Bitte auf die Rückmeldung warten.' : '';
 /** bestaetigt: Die Karte im Chat hat Alt und Neu schon gezeigt, der Klick darauf ist die Zusage. */
+let nichtGesendet = null;                                      // Grund, wenn sicher nichts gestartet wurde
 async function sendeAuftrag(inhalt, titel, text, bestaetigt = false) {
-  if (warum() || !bestaetigt && !await frage({ titel, text, ja: 'Übernehmen' }) || warum()) return false;
+  nichtGesendet = warum() ? { zustand: 'nicht', grund: warum() } : null; if (warum() || !bestaetigt && !await frage({ titel, text, ja: 'Übernehmen' }) || warum()) return false;
   const vorher = async () => { const l = (await liesFrisch(z.db.collection('auftraege').orderBy('zeit', 'desc').limit(1))).docs[0]; if (!l || Date.now() - Date.parse(l.data().zeit) > 30 * 6e4) return ''; return (await z.db.doc(`ergebnisse/${l.id}`).get()).exists ? '' : 'Ein Auftrag läuft noch.'; };
   const jetzt = new Date(), nr = `${jetzt.toISOString().slice(0, 16).replace(/\D/g, '')}-${crypto.randomUUID().slice(0, 6)}`, a = await auftragstext(nr, inhalt);
-  const frei = await allein(z.db, 'auftrag', async () => { const g = await vorher(); if (!g) await z.db.doc(`auftraege/${nr}`).set({ inhalt, sha: a.sha, zeit: jetzt.toISOString() }); return g; }); if (!frei.ok) { melde(`Nicht gesendet: ${frei.grund}`); return false; }
+  const frei = await allein(z.db, 'auftrag', async () => { const g = await vorher(); if (!g) await z.db.doc(`auftraege/${nr}`).set({ inhalt, sha: a.sha, zeit: jetzt.toISOString() }); return g; }); if (!frei.ok) { nichtGesendet = { zustand: 'nicht', grund: frei.grund }; melde(`Nicht gesendet: ${frei.grund}`); return false; }
   setTimeout(arbeitNeu, 30 * 6e4 + 1000);
   try { await z.mcp.callTool(S, 'fire_trigger', { trigger_id: ausfuehrer().id, text: a.text }, { cache: false }); return nr; }
-  catch (e) { if (KEINSTART.includes(e?.code)) z.db.doc(`ergebnisse/${nr}`).set({ ok: false, grund: `Start nicht möglich. ${fehlertext(e)}`, zeit: new Date().toISOString() }).catch(() => {}); return false; }
+  catch (e) { if (KEINSTART.includes(e?.code)) nichtGesendet = { zustand: 'nicht', grund: fehlertext(e) }; if (nichtGesendet) z.db.doc(`ergebnisse/${nr}`).set({ ok: false, grund: `Start nicht möglich. ${fehlertext(e)}`, zeit: new Date().toISOString() }).catch(() => {}); return false; }
 }
 function auftragsstand() {
   const l = z.auftraege.slice(-3).reverse(); if (!l.length) return []; const ul = neu('ul', null, 'entwurf');
@@ -248,10 +249,13 @@ const studio = erstelleStudio($('studio'), { ...gemeinsam, kaeufe: () => z.kaeuf
 const buchhalter = erstelleBuchhalter($('buchhalter'), { ...gemeinsam, konto: () => z.konto, berichte: () => z.berichte, kaeufe: () => z.kaeufe, grenze, zahlen: () => z.zahlen, setzeZahlen: w => { z.zahlen = w; } });
 const autor = erstelleAutor($('autor'), { ...gemeinsam, neuSchreiben: (folge, x) => weitermachen(folge, { neu: true, ...x }, 'Skript neu schreiben lassen?', `${x.szene ? `Nur Szene ${+x.szene}` : 'Ganzes Skript'}: ${x.wunsch}`) });
 const pruefer = erstellePruefer($('pruefer'), { plan, berichte: () => z.berichte });
-const hochladen = () => bereit({ ...gemeinsam, berichte: () => z.berichte, uploads, alleUploads: () => z.uploads, videos: () => publisher.videos(), trage: (folge, u) => sendeAuftrag({ hochgeladen: { folge, video_id: u.video_id } }, 'In den Plan eintragen?', `${folge} gilt danach als erledigt und wird nicht nochmals produziert.`), meldung: melde, neu: () => arbeitNeu() });
+const hochladen = () => bereit({ ...gemeinsam, offen: () => (!urteil() ? [] : plan().filter(f => uploadOffen(f, { ...z, videos: publisher.videos() }))), berichte: () => z.berichte, uploads, alleUploads: () => z.uploads, videos: () => publisher.videos(), trage: (folge, u) => sendeAuftrag({ hochgeladen: { folge, video_id: u.video_id } }, 'In den Plan eintragen?', `${folge} gilt danach als erledigt und wird nicht nochmals produziert.`), meldung: melde, neu: () => arbeitNeu() });
 const publisher = erstellePublisher($('publisher'), { bereit: hochladen, mcp: () => z.mcp, db: () => z.db, plan, wartet: idWartet, frage, fehlertext, schalter, warum, sende: sendeAuftrag, thumbs: () => gilt().filter(a => a.inhalt?.thumb).map(a => ({ ...a.inhalt.thumb, nr: a.id, sha: z.ergebnisse[a.id].sha })), geaendert: () => zeichne() });
 const erledigt = id => (plan().find(f => f.id === id)?.datum || '9') < tag(new Date()) || !!z.events?.some(e => e.folge === id);
-const kalender = erstelleKalender($('kalender'), { plan, erledigt, verpasst: f => !!z.events && verpasst(f, z), rest: () => z.rest, warum, sende: sendeAuftrag, stand: auftragsstand });
+/** Nur urteilen, wenn alles gelesen ist, was eine Spur der Folge zeigen könnte, und gerade kein Lauf arbeitet. */
+const urteil = () => !!z.events && ['uploads', 'pakete', 'videos', 'berichte'].every(n => z.da.has(n)) && !(serie() && laeuftAufgabe(serie()));
+const istVerpasst = f => !!f && urteil() && verpasst(f, { ...z, videos: publisher.videos() });
+const kalender = erstelleKalender($('kalender'), { plan, erledigt, verpasst: istVerpasst, rest: () => z.rest, warum, sende: sendeAuftrag, stand: auftragsstand });
 const daten = () => ({ berichte: z.berichte, events: z.events || [], auftraege: z.auftraege, ergebnisse: z.ergebnisse, kaeufe: z.kaeufe, uploads: z.uploads });
 const salon = erstelleSalon($('galerie'), e => erstelleGalerie(e, { folgen: () => bilder }), e => erstelleArchiv(e, { ...gemeinsam, daten, bilder: () => bilder, gehe: (id, folge) => { if (folge) pruefer.waehle(folge); waehle(id); } }));
 const regal = () => szene?.archiv(salon.ordner().map(o => [o.id, o.zustand]));
@@ -269,7 +273,7 @@ const HOLE = { upload: () => publisher.hole(), community: () => community.hole()
 async function welt(agent) {
   await HOLE[agent]?.(); const jetzt = new Date(), p = plan(), pk = [];
   for (const x of pakete.liste().filter(y => WARTET[agent]?.includes(y.stand))) { const d = await pakete.hole(x.id); pk.push({ id: x.id, label: d.label, titel: d.titel, stand: x.stand, szenen: Object.keys(d.szenen).sort(), kapitel: d.kapitel || {} }); }
-  return { plan: p, heute: tag(jetzt), jetzt, tag: t => tag(new Date(t)), uhr: t => uhr(new Date(t)), erledigt, grenze: grenze(), rest: z.rest, konto: z.konto, berichte: z.berichte, wartet: wartet(), kosten: kosten(p, z.berichte, z.kaeufe, nr => ergebnis(nr) === 'ok'),
+  return { plan: p, heute: tag(jetzt), jetzt, tag: t => tag(new Date(t)), uhr: t => uhr(new Date(t)), planFehler: !!z.planFehler, verpasst: istVerpasst, erledigt: id => erledigt(id) && !istVerpasst(p.find(f => f.id === id)), grenze: grenze(), rest: z.rest, konto: z.konto, berichte: z.berichte, wartet: wartet(), kosten: kosten(p, z.berichte, z.kaeufe, nr => ergebnis(nr) === 'ok'),
     videos: publisher.daten(), gelesen, shorts: shorts.daten(), frei: freierTag(p, tag(Date.now() + 864e5)), laenge, pruefeAusschnitt, kommentare: community.daten(), pruefeAntwort, analyse: z.analyse, pakete: pk, ...shop.chat.daten(), produkttexte: shop.chat.texte };
 }
 async function lies1(agent, name, a) {
@@ -282,7 +286,7 @@ const RAUMTAT = { upload: publisher, community, shorts, studio, schnitt: cutter 
 const chat = erstelleChat($('chat'), { sample: () => z.sample, db: () => z.db, team: id => TEAM.find(r => r.id === id), welt, lies: lies1, redet: id => szene?.redet(id),
   frisch: async (agent, name, a) => { if (agent === 'shop') { await shop.chat.hole(); await shop.chat.frisch(name, String(a.produkt || '')); } if (name === 'ausschnitt_aendern') await shorts.saetze(a.folge); },
   warum: k => (k.agent === 'shop' ? shop.chat.warum(k.name) : k.direkt ? warum() : !z.db || !z.mcp ? 'Hier nicht verfügbar' : RAUMTAT[k.agent].frei?.() || ''),
-  tue: async (k, tat) => { if (k.agent === 'shop') return shop.chat.tue(tat); const nr = await sendeAuftrag(tat, '', '', true); return nr ? { zustand: 'da', nr } : { zustand: 'unklar', grund: 'Der Start ist nicht bestätigt. Sieh unter «Letzte Aufträge» nach.' }; },
+  tue: async (k, tat) => { if (k.agent === 'shop') return shop.chat.tue(tat); const nr = await sendeAuftrag(tat, '', '', true); return nr ? { zustand: 'da', nr } : nichtGesendet || { zustand: 'unklar', grund: 'Der Start ist nicht bestätigt. Sieh unter «Letzte Aufträge» nach.' }; },
   oeffne: async (agent, tat) => { waehle(agent); await RAUMTAT[agent].vorbereiten(tat); $('arbeit').scrollIntoView({ block: 'start', behavior: ruhig ? 'auto' : 'smooth' }); },
   lage: nr => ({ art: ergebnis(nr), grund: z.ergebnisse[nr]?.grund }) });
 let arbeitWahl = '';
@@ -305,8 +309,8 @@ $('beispiel').onclick = () => { beispiel(true); $('buehne').scrollIntoView({ blo
 
 // ---- Start
 window.bueroDa = true; zeichne(); starteSzene();
-fetch('galerie.json').then(r => r.ok ? r.json() : []).then(l => Array.isArray(l) ? l : []).then(l => { bilder = l; szene?.bilder(l); if (arbeitWahl === 'salon') salon.zeige(); }).catch(() => {});
-const planDa = fetch('folgen.json', { signal: AbortSignal.timeout(12e3) }).then(r => r.ok ? r.json() : Promise.reject(r.status)).then(f => { if (!Array.isArray(f.folgen) || !Array.isArray(f.enthalten)) throw 0; z.folgen = f.folgen; z.enthalten = f.enthalten; zeichne(); arbeitNeu(); }).catch(() => { z.planFehler = true; zeichne(); });
+fetch('galerie.json').then(r => r.ok ? r.json() : []).then(l => Array.isArray(l) ? l.filter(b => b && ['folge', 'label', 'titel', 'bild'].every(k => typeof b[k] === 'string') && /^https:\/\//.test(b.url)) : []).then(l => { bilder = l; szene?.bilder(l); if (arbeitWahl === 'salon') salon.zeige(); }).catch(() => {});
+const planDa = fetch('folgen.json', { signal: AbortSignal.timeout(12e3) }).then(r => r.ok ? r.json() : Promise.reject(r.status)).then(f => { if (!Array.isArray(f.folgen) || !Array.isArray(f.enthalten) || !f.folgen.every(x => x && ['id', 'label', 'titel', 'datum'].every(k => typeof x[k] === 'string'))) throw 0; z.folgen = f.folgen; z.enthalten = f.enthalten; zeichne(); arbeitNeu(); }).catch(() => { z.planFehler = true; zeichne(); });
 const nimm = n => window.claude?.use ? window.claude.use(n).catch(() => null) : Promise.resolve(null);
 nimm('db').then(db => {
   if (!db) { z.fehler = 'Die Meldungen des Teams sind hier nicht verfügbar'; return zeichne(); }
@@ -318,7 +322,7 @@ nimm('db').then(db => {
   hoer('shopauftraege', l => { z.shopauftraege = l.sort((a, b) => (a.zeit < b.zeit ? -1 : 1)); }); hoer('shorts', l => { z.shorts = l; zeichne(); }); hoer('vorschlaege', l => { z.vorschlaege = l; }); hoer('antworten', l => { z.antworten = Object.fromEntries(l.map(d => [d.id, d])); }); hoer('laden', l => { z.laden = l.find(d => d.punkte) || z.laden; z.kommentare = l.find(d => d.id === 'kommentare') || z.kommentare; zeichne(); });
   db.collection('shoplog').orderBy('zeit', 'desc').limit(300).onSnapshot(s => { z.shoplog = s.docs.map(d => ({ ...d.data(), id: d.id })); if (arbeitWahl === 'shop') arbeitNeu(); }, () => {});
   const warte = setTimeout(() => { z.fehler = 'Die Meldungen des Teams laden noch'; zeichne(); }, 10e3);
-  db.collection('events').orderBy('zeit', 'desc').limit(60).onSnapshot(s => { if (s.metadata?.fromCache && !z.events) return; clearTimeout(warte); z.fehler = ''; z.events = s.docs.map(d => d.data()); zeichne(); regal(); },
+  db.collection('events').orderBy('zeit', 'desc').limit(300).onSnapshot(s => { if (s.metadata?.fromCache && !z.events) return; clearTimeout(warte); z.fehler = ''; z.events = s.docs.map(d => d.data()); zeichne(); regal(); },
     () => { clearTimeout(warte); z.events = null; z.fehler = 'Keine Verbindung zu den Meldungen. Seite neu laden.'; zeichne(); });
 });
 nimm('sample').then(s => { z.sample = s; if (s) { arbeitNeu(); chat.zeige(); } });
@@ -332,10 +336,10 @@ nimm('mcp').then(async mcp => {
     let r = rest, n = 0; for (const f of naechste(plan(), z.events, new Date(), 99)) { if (!(f.credits > 0) || r < f.credits) break; r -= f.credits; n++; }
     z.konto = { rest, limit: c.character_limit, reset: (c.next_character_count_reset_unix || 0) * 1000 }; const erst = z.rest !== rest; z.rest = rest; if (erst && arbeitWahl === 'credits') arbeitNeu(); setz('credits', tausend(rest)); setz('creditszeit', `übrig von ${tausend(c.character_limit)}. ${z.planFehler ? '' : `Reicht laut Plan für ${n} ${n === 1 ? 'Folge' : 'Folgen'}.`}${c.next_character_count_reset_unix ? ` Neue Credits ${wann(c.next_character_count_reset_unix * 1000)}.` : ''}`);
   }, { refetchInterval: 600e3 });
-  mcp.watchTool(S, 'list_triggers', { limit: 50 }, ev => {
+  mcp.watchTool(S, 'list_triggers', { limit: 100 }, ev => {
     if (z.beschaeftigt) return;
     if (ev.type === 'error') { if (!ev.error?.retryable) { z.aufgaben = null; $('aufgaben').replaceChildren(); bildAufgaben = ''; } melde(fehlertext(ev.error)); return zeichne(); }
-    try { const vorher = !!ausfuehrer(); uebernimm(ev.result.payload); if (vorher !== !!ausfuehrer()) arbeitNeu(); if (/Wird geladen|Fehler|Unerwartet/.test($('ameldung').textContent)) melde(z.aufgaben.length ? '' : 'Keine geplanten Aufgaben'); mcp.listTools(S).then(r => { const t = r.servers.flatMap(s => s.tools.map(x => x.name)); if (t.length) { z.werkzeuge = new Set(t); zeichne(); } }).catch(() => {}); } catch (e) { melde(fehlertext(e)); }
+    try { const vorher = !!ausfuehrer(); if (ev.result.payload?.next_cursor) { lies().then(zeichne).catch(e => melde(fehlertext(e))); return; } uebernimm(ev.result.payload); if (vorher !== !!ausfuehrer()) arbeitNeu(); if (/Wird geladen|Fehler|Unerwartet/.test($('ameldung').textContent)) melde(z.aufgaben.length ? '' : 'Keine geplanten Aufgaben'); mcp.listTools(S).then(r => { const t = r.servers.flatMap(s => s.tools.map(x => x.name)); if (t.length) { z.werkzeuge = new Set(t); zeichne(); } }).catch(() => {}); } catch (e) { melde(fehlertext(e)); }
     zeichne();
   }, { refetchInterval: 60e3 });
 });

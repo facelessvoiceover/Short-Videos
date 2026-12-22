@@ -29,13 +29,15 @@ export function erstellePublisher(wurzel, ctx) {
       if (!Array.isArray(r?.data)) throw new Error(r?.status === 'pending' ? 'Windsor braucht länger. Später nochmals laden.' : 'Unerwartete Antwort von Windsor');
       return r.data.filter(v => v.video && v.video_title).sort((a, b) => (a.published_at < b.published_at ? 1 : -1));
   }
+  /** Auch mit geändertem Titel: Das Büro merkt sich, welche Folge es war. */
+  const folgeVon = v => ctx.plan().find(x => z.termine[v.video]?.folge === x.id) || ctx.plan().find(x => videoVon(x, [v]));
   /** Bekannter Termin: zuerst was hier gesetzt wurde, sonst laut Plan. */
   function termin(v) {
     const hier = z.termine[v.video]?.publish_at; if (hier) return { iso: hier, quelle: 'im Büro gesetzt' };
-    const f = ctx.plan().find(x => videoVon(x, [v])); if (!f || ctx.wartet(f.label)) return { iso: null };
+    const f = folgeVon(v); if (!f || ctx.wartet(f.label)) return { iso: null };
     const iso = zuerich(f.datum, zeitVon(f)); return iso && Date.parse(iso) > Date.now() ? { iso, quelle: 'laut Plan' } : { iso: null };
   }
-  const wartet = v => v.privacy_status === 'private' && !z.termine[v.video]?.publish_at && ctx.plan().some(f => videoVon(f, [v]) && ctx.wartet(f.label));
+  const wartet = v => v.privacy_status === 'private' && !z.termine[v.video]?.publish_at && ctx.wartet(folgeVon(v)?.label);
   const lage = v => { if (v.privacy_status !== 'private') return v.privacy_status === 'public' ? 'Öffentlich' : 'Nicht gelistet'; if (wartet(v)) return 'Wartet auf dein OK'; const t = termin(v); return t.iso ? (Date.parse(t.iso) < Date.now() ? `War geplant für ${lang(t.iso)}. Stand neu laden.` : `Geplant: ${lang(t.iso)} (${t.quelle})`) : 'Privat. Termin hier nicht bekannt, in YouTube Studio prüfen.'; };
 
   function liste() {
@@ -62,7 +64,7 @@ export function erstellePublisher(wurzel, ctx) {
       if (n.beschreibung !== alt.beschreibung) { args.description = n.beschreibung; was.push('Beschreibung geändert'); }
       if (n.tags.join() !== alt.tags.join()) { args.tags = n.tags; was.push(`Schlagwörter: ${n.tags.join(', ')}`); }
       if (!was.length) { fehler.textContent = wartet(v) ? 'Zum Freigeben Datum und Uhrzeit wählen.' : 'Nichts geändert.'; return; }
-      const frei = wartet(v) && iso, p = ctx.plan(), i = p.findIndex(x => videoVon(x, [v])), vorher = frei && i > 0 ? videoVon(p[i - 1], z.videos) : null;
+      const frei = wartet(v) && iso, p = ctx.plan(), fv = folgeVon(v), i = p.findIndex(x => x.id === fv?.id), vorher = frei && i > 0 ? videoVon(p[i - 1], z.videos) : null;
       if (vorher && LINK.test(vorher.video_description || '')) was.push(`Dazu kommt der Link in «${vorher.video_title.split(' | ')[0]}»`);
       if (!await ctx.frage({ titel: frei ? 'Folge freigeben?' : 'Auf YouTube ändern?', text: was.join('\n'), ja: frei ? 'Freigeben' : 'Ändern' })) return;
       z.sendet = true; ja.disabled = true; ja.textContent = 'Wird gesendet …'; fehler.textContent = '';
@@ -72,7 +74,8 @@ export function erstellePublisher(wurzel, ctx) {
         if (!p1.ok) { z.sendet = false; ja.textContent = 'Nochmals versuchen'; ja.disabled = false; fehler.textContent = `Nicht gespeichert. ${p1.grund}`; return; }
       }
       try {
-        await sende({ video_id: v.video, ...args });
+        const merke = !iso && args.title && !wartet(v) && folgeVon(v); await sende({ video_id: v.video, ...args });
+        if (merke && ctx.db()) { const d = { ...z.termine[v.video], folge: merke.id, gesetzt: new Date().toISOString(), ...(t.iso && { publish_at: t.iso }) }; delete d.id; z.termine[v.video] = d; ctx.db().doc(`videos/${v.video}`).set(d).catch(() => {}); }
         Object.assign(v, { video_title: n.titel, video_description: n.beschreibung, video_tags: n.tags.join(',') }); z.meldung = 'Auf YouTube gespeichert.';
         if (iso) { z.termine[v.video] = { publish_at: iso }; try { await ctx.db()?.doc(`videos/${v.video}`).set({ publish_at: iso, ...(p[i] && { folge: p[i].id }), gesetzt: new Date().toISOString() }); } catch { z.meldung += ' Der Termin gilt auf YouTube, das Büro konnte ihn sich aber nicht merken.'; } }
         if (vorher && LINK.test(vorher.video_description || '')) { const d = vorher.video_description.replace(LINK, `Nächste Folge: https://www.youtube.com/watch?v=${v.video}`); try { await sende({ video_id: vorher.video, description: d }); vorher.video_description = d; } catch { z.meldung += ' Der Link in der vorherigen Folge fehlt noch.'; } }
@@ -84,7 +87,7 @@ export function erstellePublisher(wurzel, ctx) {
     };
     const an = neu('a', 'Auf YouTube ansehen'); an.href = `https://www.youtube.com/watch?v=${encodeURIComponent(v.video)}`; an.target = '_blank'; an.rel = 'noopener';
     const st = neu('a', 'YouTube Studio'); st.href = `https://studio.youtube.com/video/${encodeURIComponent(v.video)}/edit`; st.target = '_blank'; st.rel = 'noopener';
-    const fo = ctx.plan().find(x => videoVon(x, [v]));
+    const fo = folgeVon(v);
     f.append(neu('p', lage(v), 'leise'), reihe(feld('Datum', datum), feld('Uhrzeit (Zürich)', zeit)), feld('Titel', titel, zt), feld('Beschreibung', text, zb), feld('Schlagwörter, mit Komma getrennt', tags), fehler, reihe(ja, knopf('Zurück zur Liste', () => { z.offen = z.vor = null; zeichne(); })), reihe(an, st));
     pruefe(); return [f, ...(fo && fo.datum >= THUMB_AB ? [thumbnail(v, fo)] : [])];
   }

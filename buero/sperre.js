@@ -8,9 +8,18 @@ export async function allein(db, name, vormerken) {
   catch { return nein('Das Büro konnte es nicht vormerken.'); } finally { hier.delete(name); }
 }
 /** Dokument für einen einzigen Aufruf reservieren. Steht dort schon etwas anderes als «frei», wird nichts geschrieben. */
-export const reserviere = (db, pfad, daten) => allein(db, pfad, async () => {
-  const d = db.doc(pfad), s = await frisch(() => d.get()), z = s.exists && s.data()?.zustand; if (z && z !== 'frei') return 'Das ist schon gesendet. Bitte die Seite neu laden.'; await d.set(daten); return '';
-});
+export async function reserviere(db, pfad, daten, frist = 12000) {
+  const nr = `${ich}-${Math.random().toString(36).slice(2)}`, start = performance.now(), langsam = () => performance.now() - start > frist;   // die Sperre gilt 20 Sekunden: wer länger braucht, sendet nicht
+  const r = await allein(db, pfad, async () => {
+    const d = db.doc(pfad), s = await frisch(() => d.get()), z = s.exists && s.data()?.zustand; if (z && z !== 'frei') return 'Das ist schon gesendet. Bitte die Seite neu laden.'; if (langsam()) return 'Die Verbindung ist zu langsam. Bitte nochmals versuchen.';
+    await d.set({ ...daten, nr }); const n = await frisch(() => d.get()); if (n.data()?.nr !== nr) return 'Ein anderes Fenster war schneller.';
+    return langsam() ? 'Die Verbindung war zu langsam, vorsichtshalber wurde nichts gesendet. Die Sperre lässt sich in einer halben Stunde hier lösen.' : '';
+  }); return r.ok ? { ok: true, nr } : r;
+}
+/** Ergebnis eines reservierten Aufrufs festhalten. Ein fremder Eintrag bleibt stehen, ausser das Video ist sicher da. false: nicht gespeichert. */
+export async function abschluss(db, pfad, nr, daten) {
+  const d = db.doc(pfad); try { const s = await frisch(() => d.get()), a = s.exists ? s.data() : null; if (a?.nr !== nr && (daten.zustand !== 'da' || a?.zustand === 'da')) return false; await d.set({ ...daten, nr }); return true; } catch { return false; }
+}
 export const liesFrisch = q => frisch(() => q.get());
 
 /** Fehlertext aus einer Antwort, '' wenn sie gut ist. Kennt {error}, {success:false}, {status:'error'} und reinen Text. */

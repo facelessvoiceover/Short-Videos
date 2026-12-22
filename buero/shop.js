@@ -3,6 +3,7 @@ import { neu, knopf, feld, eingabe, reihe } from './dom.js';
 import { Nein, SHOPIFY, erstelleLaden } from './laden.js';
 import { plane, kurz, spanne, marge, geld, leseGeld, ohneGewinn, bedenken, wieGezeigt, waechter, zusammen, WAS, pruefeRabatt, rabattVerlust } from './ladenregeln.js';
 import { tag, uhr } from './logik.js';
+import { allein, liesFrisch } from './sperre.js';
 import { zuerich } from './termin.js';
 
 const ADMIN = 'https://admin.shopify.com/store/', STATUS = { ACTIVE: 'Online', UNLISTED: 'Nur mit Link', DRAFT: 'Entwurf', ARCHIVED: 'Archiviert' }, NEU = 14 * 864e5, SEITE = 30;
@@ -13,6 +14,7 @@ const nummer = id => id.split('/').pop(), extern = (t, u) => { const a = neu('a'
 export function zuText(html) {
   const stern = t => t.replace(/\*/g, '\\*'), rand = (t, z) => (t.trim() ? t.replace(/^(\s*)([\s\S]*?)(\s*)$/, (_, a, m, b) => a + z + m + z + b) : t);
   const d = new DOMParser().parseFromString(html, 'text/html'), l = []; let fremd = false;
+  if (d.body.querySelector('[style],[align],[color]')) fremd = true;
   const in_ = n => [...n.childNodes].map(c => { if (c.nodeType === 3) return stern(c.textContent.replace(/\s+/g, ' ')); if (c.nodeType !== 1) return ''; const t = in_(c), x = c.tagName; if (/^(STRONG|B)$/.test(x)) return rand(t, '**'); if (/^(EM|I)$/.test(x)) return rand(t, '*'); if (x === 'BR') return '\n'; if (x !== 'SPAN') fremd = true; return t; }).join('');
   for (const n of d.body.childNodes) { if (n.nodeType === 3) { if (n.textContent.trim()) l.push(stern(n.textContent.trim())); } else if (n.nodeType === 1) { if (n.tagName === 'UL') l.push([...n.children].map(x => `- ${in_(x).trim()}`).join('\n')); else { if (!/^(P|DIV)$/.test(n.tagName)) fremd = true; const t = in_(n).trim(); if (t) l.push(t); } } }
   return { text: l.join('\n\n'), fremd };
@@ -45,7 +47,7 @@ export function erstelleShop(wurzel, ctx) {
     if (gesperrt() || !l.length) return null; const gruppe = laden.neueNr(), kopf = { gruppe, was, anzahl: l.length }; z.arbeit = 'Wird geändert …'; z.m = ''; zeichne(); let r;
     try { r = await laden.viele(l, x => arbeite(kopf, x), (i, n) => { z.arbeit = n > 1 ? `Wird geändert: ${i + 1} von ${n}` : 'Wird geändert …'; const e = wurzel.querySelector('[data-arbeit]'); if (e) e.textContent = z.arbeit; }); }
     finally { z.arbeit = ''; }
-    const gut = r.filter(x => ['da', 'nichts'].includes(x.zustand) && !x.grund), rest = r.filter(x => !gut.includes(x)), fremd = r.reduce((s, x) => s + (x.fremd || 0), 0);
+    const gut = r.filter(x => (x.zustand === 'da' || x.zustand === 'nichts' && !x.fremd) && !x.grund), rest = r.filter(x => !gut.includes(x) && x.zustand !== 'nichts'), fremd = r.reduce((s, x) => s + (x.fremd || 0), 0);
     z.ergebnis = { was, gut: gut.length, rest, fremd }; z.wahl.clear(); z.plan = null; return r;
   }
   /** l: genau die gezeigte Vorschau. Geschrieben wird nur, was im Shop noch so steht wie dort. */
@@ -59,7 +61,7 @@ export function erstelleShop(wurzel, ctx) {
   function meldungen() {
     const l = [], sag = (t, k, d) => { const p = neu('p', t, k); p.setAttribute('role', 'status'); if (d) p.dataset[d] = 1; l.push(p); };
     if (z.arbeit) sag(z.arbeit, '', 'arbeit'); if (z.laedt) sag(z.laedt, 'leise', 'laedt'); if (z.fehler) { sag(z.fehler, 'rot'); l.push(reihe(knopf('Nochmals laden', lade))); } if (z.m) sag(z.m);
-    const e = z.ergebnis; if (e) { sag(`${e.was}: ${zahl(e.gut)} erledigt.${e.fremd ? ` ${e.fremd} Werte blieben stehen, weil sie seither anderswo geändert wurden.` : ''}`); if (e.rest.length) { const ul = neu('ul', null, 'entwurf'); for (const x of e.rest) ul.append(neu('li', `${x.titel}: ${{ nicht: 'nicht geändert', teil: 'nur teilweise geändert', unklar: 'unklar, bitte im Shop nachsehen', da: '' }[x.zustand] || ''} ${x.grund || ''}`.trim(), 'rot')); l.push(ul); } }
+    const e = z.ergebnis; if (e) { sag(`${e.was}: ${zahl(e.gut)} erledigt.${e.fremd ? ` ${e.fremd === 1 ? 'Ein Wert blieb stehen, weil er' : `${e.fremd} Werte blieben stehen, weil sie`} seither anderswo geändert ${e.fremd === 1 ? 'wurde' : 'wurden'}. Bitte «Neu laden».` : ''}`); if (e.rest.length) { const ul = neu('ul', null, 'entwurf'); for (const x of e.rest) ul.append(neu('li', `${x.titel}: ${{ nicht: 'nicht geändert', teil: 'nur teilweise geändert', unklar: 'unklar, bitte im Shop nachsehen', da: '' }[x.zustand] || ''} ${x.grund || ''}`.trim(), 'rot')); l.push(ul); } }
     return l;
   }
   function start() {
@@ -79,7 +81,7 @@ export function erstelleShop(wurzel, ctx) {
     const g = {}, voll = ctx.log().length > 299; for (const e of ctx.log()) (g[e.gruppe] ||= []).push(e); const l = Object.values(g).sort((a, b) => (a[0].zeit < b[0].zeit ? 1 : -1)).slice(0, 6); if (!l.length) return [];
     const d = neu('details'), box = neu('div'), ul = neu('ul', null, 'entwurf'); d.append(neu('summary', 'Letzte Änderungen'), box); box.append(ul); d.open = z.log; d.ontoggle = () => { z.log = d.open; };
     for (const e of l) { const li = neu('li'), da = e.filter(x => !x.zurueck && x.zustand !== 'nicht'), kopf = neu('p', `${e[0].was}, ${wann(e[0].zeit)}: ${e.length === 1 && e[0].anzahl === 1 ? e[0].titel : zahl(voll ? e[0].anzahl : e.length)}`); li.append(kopf); if (!da.length) li.append(neu('p', e.some(x => x.zurueck) ? 'Zurückgenommen' : 'Nicht geändert', 'leise')); else li.append(reihe(knopf('Rückgängig', async () => { z.wohin = 'start'; const alle = await ganze(e[0].gruppe); if (!alle) { z.m = 'Nicht zurückgenommen: Das Protokoll ist gerade nicht vollständig lesbar.'; return zeichne(); } danach(await tu('Zurückgenommen', alle, (k, x) => laden.nimmZurueck(x, k))); }, { warum: gesperrt() }))); ul.append(li); }
-    return [d];
+    if (voll) box.append(neu('p', 'Hier stehen nur die neuesten 300 Einträge. Ältere Änderungen sind weiter gesichert, lassen sich hier aber nicht mehr mit einem Klick zurücknehmen.', 'leise')); return [d];
   }
 
   /** Alle Einträge einer Änderung. Die Seite selbst kennt nur die neuesten 300. */
@@ -116,7 +118,7 @@ export function erstelleShop(wurzel, ctx) {
   function einProdukt() {
     const p = z.p.find(x => x.id === z.offen.id), d = z.offen.d, teile = kopfzeile(p?.titel || 'Produkt', z.wohin); if (!p || !d) return [...teile, neu('p', 'Wird geladen …', 'leise')];
     const g = gesperrt(), auf = STATUS[d.status], w = waechter([p])[p.id] || []; teile.push(neu('p', [auf, `${p.bestand} an Lager`, d.dsers ? 'Lieferant: DSers' : 'Kein Lieferant verknüpft'].join(', '), d.dsers ? '' : 'rot'), ...w.map(x => neu('p', x.text, 'rot')));
-    const st = async (t, s) => { if (s === 'ACTIVE' && !d.dsers && !await ctx.frage({ titel: 'Ohne Lieferant online stellen?', text: 'Bei diesem Produkt ist DSers nicht verknüpft. Eine Bestellung könnte nicht automatisch geliefert werden.', ja: 'Trotzdem online' })) return; const v = s === 'ACTIVE' ? (p.varianten || []).filter(x => x.kosten > 0 && x.preis <= x.kosten) : []; if (v.length && !await ctx.frage({ titel: 'Ohne Gewinn online stellen?', text: `Preis ${geld(v[0].preis)}, Einkauf ${geld(v[0].kosten)}. Du verdienst nichts daran.`, ja: 'Trotzdem online' })) return; danach(await produkte(t, { status: s }, [p.id], { trotzdem: s === 'ACTIVE' && (v.length > 0 || !d.dsers) })); };
+    const st = async (t, s) => { if (s === 'ACTIVE' && !d.dsers && !await ctx.frage({ titel: 'Ohne Lieferant online stellen?', text: 'Bei diesem Produkt ist DSers nicht verknüpft. Eine Bestellung könnte nicht automatisch geliefert werden.', ja: 'Trotzdem online' })) return; const v = s === 'ACTIVE' ? (p.varianten || []).filter(x => x.kosten > 0 && x.preis <= x.kosten) : []; if (v.length && !await ctx.frage({ titel: 'Ohne Gewinn online stellen?', text: `Preis ${geld(v[0].preis)}, Einkauf ${geld(v[0].kosten)}. Du verdienst nichts daran.`, ja: 'Trotzdem online' })) return; danach(await produkte(t, { status: s }, [p.id], { ohneGewinn: s === 'ACTIVE' && v.length > 0, ohneLieferant: s === 'ACTIVE' && !d.dsers })); };
     teile.push(reihe(d.status === 'ACTIVE' ? knopf('Offline nehmen', () => st('Offline genommen', 'DRAFT'), { warum: g }) : knopf('Online stellen', () => st('Online gestellt', 'ACTIVE'), { haupt: true, warum: g }), ...(d.status !== 'ARCHIVED' ? [knopf('Archivieren', () => st('Archiviert', 'ARCHIVED'), { warum: g })] : [])));
     if (p.varianten?.length) {
       const f = neu('form', null, 'kasten'), gruppen = [...new Set(p.varianten.map(v => v.preis))].sort((a, b) => a - b), m = neu('p', '', 'rot'), felder = gruppen.slice(0, 12).map(x => { const l = p.varianten.filter(v => v.preis === x), i = eingabe('text', geld(x), { inputMode: 'decimal' }), k = l.map(v => v.kosten).filter(Boolean); i.dataset.alt = x; return [i, feld(`${gruppen.length > 1 ? `${l.length} ${l.length === 1 ? 'Variante' : 'Varianten'}` : 'Preis'}${k.length ? `, Einkauf bis ${geld(Math.max(...k))}` : ''}`, i)]; }), ja = neu('button', 'Preis speichern', 'haupt'); m.setAttribute('role', 'status'); f.noValidate = true; ja.disabled = !!g;
@@ -174,7 +176,9 @@ export function erstelleShop(wurzel, ctx) {
   }
   async function starte(art, text) {
     let aus = { zustand: 'da' }; const nr = laden.neueNr(), d = ctx.db().doc(`shopauftraege/${nr}`), e = { art, text: text.slice(0, 1500), zeit: new Date().toISOString(), zustand: 'gesendet' };
-    try { await d.set(e); } catch { z.m = 'Nicht gesendet: Der Auftrag liess sich nicht speichern.'; zeichne(); return { zustand: 'nicht', grund: z.m }; }
+    const frei = await allein(ctx.db(), 'shopauftrag', async () => {   // ein zweites Fenster kann schon gesendet haben
+      const j = (await liesFrisch(ctx.db().collection('shopauftraege').orderBy('zeit', 'desc').limit(1))).docs[0]?.data(); if (j && !j.fertig && Date.now() - Date.parse(j.zeit) < 45 * 6e4) return 'Ein Auftrag läuft noch.'; await d.set(e); return '';
+    }); if (!frei.ok) { z.m = `Nicht gesendet: ${frei.grund}`; zeichne(); return { zustand: 'nicht', grund: z.m }; }
     try { await ctx.mcp().callTool('Claude Code Remote', 'fire_trigger', { trigger_id: ctx.aufgabe().id, text: `SHOP ${nr}\n${JSON.stringify({ art, text: e.text })}` }, { cache: false }); z.m = 'Auftrag läuft. Das Ergebnis erscheint hier.'; z.auftrag = ''; }
     catch (x) { const klar = ctx.sicherNichts(x); d.set({ ...e, ...(klar && { fertig: e.zeit, ok: false }), antwort: klar ? 'Nicht gestartet.' : 'Unklar, ob gestartet wurde.' }).catch(() => {}); z.m = klar ? `Nicht gestartet. ${ctx.fehlertext(x)}` : 'Unklar, ob gestartet wurde. Bitte nicht nochmals senden, zuerst abwarten.'; aus = { zustand: klar ? 'nicht' : 'unklar', grund: z.m }; } zeichne(); return aus;
   }

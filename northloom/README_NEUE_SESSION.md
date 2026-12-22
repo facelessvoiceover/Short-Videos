@@ -116,8 +116,8 @@ Spezialfolgen: Weihnachten 24.12.2026, Karfreitag 26.03., Ostern 28.03., Auffahr
 
 | Name | ID | Wann | Stand 21.12.2026 |
 |---|---|---|---|
-| Northloom Serie – Folge Mi+Sa+So | trig_018zRiixGXnribNPvy1BfE8y | täglich 10:47 (Folge an Mi/Sa/So + Spezial-Tagen laut Plan, sonst still) | **eingeschaltet**, kurzer Prompt: `nl.py` + `ABLAUF_KURZ.md` |
-| Daily credits and performance report | trig_01UJyTA4jvrLDbYXJJQ5GKWF | täglich 08:07 | nur noch Credits: übrig, Folgen möglich, Summe der geplanten Folgen bis zur Erneuerung, was danach bleibt |
+| Northloom Serie – Folge Mi+Sa+So | trig_018zRiixGXnribNPvy1BfE8y | täglich 08:47 (Folge an Mi/Sa/So + Spezial-Tagen laut Plan, sonst still) | **eingeschaltet**, kurzer Prompt: `nl.py` + `ABLAUF_KURZ.md` |
+| Daily credits and performance report | trig_01UJyTA4jvrLDbYXJJQ5GKWF | täglich 05:07 | nur noch Credits: übrig, Folgen möglich, Summe der geplanten Folgen bis zur Erneuerung, was danach bleibt |
 | Northloom Desktop-Ablage | trig_01EGbANjEDZA3qFtcXaozHAm | täglich 07:41, an den PC gebunden | kopiert lange Folgen + Backup in den PC-Ordner (läuft nur, wenn der PC an ist) |
 | Einmalig: Folge 4 auf YouTube hochladen | trig_01C6PMdNrcxgQbraCBqLohUV | Di 22.12.2026 09:15 | **erledigt**: https://www.youtube.com/watch?v=pw7JOc2c7uA (Thumbnail gesetzt, in Playlist, erscheint 22.12. 16:00) |
 
@@ -132,8 +132,8 @@ Offen bei der Desktop-Ablage: Der Besitzer möchte, dass auch `YOUTUBE_AUTOMATIO
 | Zeit | Mo | Di | Mi | Do | Fr | Sa | So |
 |---|---|---|---|---|---|---|---|
 | 07:41 Desktop-Ablage | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| 08:07 Credits-Bericht (Push) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| 10:47 Serie: Folge produzieren + Upload (nur an Folgentagen) | – | – | ✓ | – | – | ✓ | ✓ |
+| 05:07 Credits-Bericht (Push) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| 08:47 Serie: Folge produzieren + Upload (nur an Folgentagen) | – | – | ✓ | – | – | ✓ | ✓ |
 | 16:00 YouTube-Folge erscheint | – | – | ✓ | – | – | ✓ | ✓ |
 
 Plus Spezialfolgen an Feiertagen (z. B. Do 24.12.). Keine Montags-Sitzung mehr (TikTok eingestellt).

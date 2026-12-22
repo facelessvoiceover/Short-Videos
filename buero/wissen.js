@@ -19,9 +19,10 @@ export function suchePlan(plan, suche) { const s = String(suche || '').toLowerCa
 const kommende = (w, n) => w.plan.filter(f => f.datum >= w.heute).slice(0, n);
 const STAND = { skript: 'Skript wartet auf den Besitzer', bilder: 'Bilder und Stimme warten auf den Besitzer', schnitt: 'fertiges Video wartet auf den Besitzer', budget: 'an der Budgetgrenze angehalten' };
 const fehlt = 'Gerade nicht lesbar. Sage das offen.';
+const verpasste = w => w.verpasst ? w.plan.filter(f => w.verpasst(f)).map(f => `Verpasst, wurde nie produziert und braucht einen neuen Tag: ${zeile(f)}`) : [];
 const TEIL = {
-  plan: w => ['Nächste Folgen (Kennung | Name | Termin | Titel | Stelle):', ...kommende(w, 14).map(f => zeile(f) + (w.erledigt(f.id) ? ' | schon in Produktion oder hochgeladen' : '')), `Im Plan sind noch ${w.plan.filter(f => f.datum >= w.heute && !f.gestrichen).length} Folgen. Reguläre Tage: Mi, Sa, So. Pro Tag höchstens eine Folge.`],
-  skript: w => ['Nächste Folgen:', ...kommende(w, 10).map(f => zeile(f) + (f.wunsch ? ` | Wünsche: ${Object.values(f.wunsch).join('; ')}` : ''))],
+  plan: w => w.planFehler ? ['Folgenplan:', fehlt] : [...verpasste(w), 'Nächste Folgen (Kennung | Name | Termin | Titel | Stelle):', ...kommende(w, 14).map(f => zeile(f) + (w.erledigt(f.id) ? ' | schon in Produktion oder hochgeladen' : '')), `Im Plan sind noch ${w.plan.filter(f => f.datum >= w.heute && !f.gestrichen).length} Folgen. Reguläre Tage: Mi, Sa, So. Pro Tag höchstens eine Folge.`],
+  skript: w => w.planFehler ? ['Folgenplan:', fehlt] : ['Nächste Folgen:', ...kommende(w, 10).map(f => zeile(f) + (f.wunsch ? ` | Wünsche: ${Object.values(f.wunsch).join('; ')}` : ''))],
   credits(w) {
     if (!w.konto) return [fehlt]; const v = vorschau({ plan: w.plan, bezahlt: id => w.berichte[id]?.gemessen > 0, ...w.konto, reserve: w.grenze.reserve, jetzt: w.jetzt });
     return [`Credits übrig: ${tausend(w.konto.rest)} von ${tausend(w.konto.limit)}. ${v.erneuerung ? `Erneuerung am ${v.erneuerung.tag}.` : ''}`, `Gedeckt sind ${v.gedeckt} Folgen${v.luecke ? `, für ${v.luecke.label} am ${v.luecke.datum} reicht es nicht` : ''}.`, `Budgetgrenze: pro Folge ${w.grenze.folge || 'aus'}, Reserve ${w.grenze.reserve || 'aus'}.`, 'Kosten pro Folge:', ...w.kosten.map(k => `${k.label}: ${k.gemessen == null ? `rund ${tausend(k.summe)}, geschätzt` : tausend(k.gemessen)}`)];
@@ -39,7 +40,7 @@ const TEIL = {
     if (!w.produkte) return [fehlt]; const s = waechter(w.produkte);
     return [`Offene Bestellungen: ${w.bestellungen}. Bestellen und bezahlen macht der Besitzer selbst in DSers.`, 'Produkte (Nummer | Titel | Preis in CHF | kleinster Gewinn | Lage | Auffälliges):', ...w.produkte.filter(p => p.status !== 'ARCHIVED').map(p => `${p.id.split('/').pop()} | ${p.titel} | ${p.varianten ? spanne(p.varianten) : 'nicht gelesen'} | ${p.varianten && marge(p.varianten) != null ? geld(marge(p.varianten)) : 'unbekannt'} | ${p.status === 'ACTIVE' ? 'online' : 'Entwurf'}${s[p.id] ? ` | ${s[p.id].map(x => x.text).join('; ')}` : ''}`)];
   },
-  chef: w => ['Wartet auf den Besitzer:', ...(w.wartet.length ? w.wartet.map(x => `${x.titel}: ${x.text}`) : ['Nichts.']), 'Nächste Folgen:', ...kommende(w, 3).map(zeile), w.konto ? `Credits übrig: ${tausend(w.konto.rest)}.` : 'Credits gerade nicht lesbar.'],
+  chef: w => ['Wartet auf den Besitzer:', ...(w.wartet.length ? w.wartet.map(x => `${x.titel}: ${x.text}`) : ['Nichts.']), 'Nächste Folgen:', ...(w.planFehler ? [fehlt] : kommende(w, 3).map(zeile)), w.konto ? `Credits übrig: ${tausend(w.konto.rest)}.` : 'Credits gerade nicht lesbar.'],
 };
 function paketTeil(w, stand) { const l = (w.pakete || []).filter(p => stand.includes(p.stand)); return l.length ? l.map(p => `${p.id} | ${p.label}: ${p.titel} | ${STAND[p.stand]} | Szenen: ${p.szenen.map(k => `${k} ${p.kapitel[k] || ''}`.trim()).join(', ')}`) : ['Keine Folge wartet. Bilder und Schnitt lassen sich nur ändern, wenn der Besitzer vor der Produktion «Auf mich warten» einstellt. Nach dem Upload ist ein Video fest.']; }
 export const wissen = (agent, w) => TEIL[agent](w).join('\n');

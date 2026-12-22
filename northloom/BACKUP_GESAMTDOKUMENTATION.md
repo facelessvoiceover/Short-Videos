@@ -1,6 +1,6 @@
 # Northloom – BACKUP Gesamtdokumentation
 
-Stand: 22.12.2026 18:29 (Europe/Zurich). Automatisch erzeugt aus dem Repo `facelessvoiceover/Short-Videos` (`northloom/make_backup.py`).
+Stand: 22.12.2026 18:49 (Europe/Zurich). Automatisch erzeugt aus dem Repo `facelessvoiceover/Short-Videos` (`northloom/make_backup.py`).
 Dieses Dokument ist die Sicherung: geht etwas verloren (Chat, Aufgaben, Repo), lässt sich damit alles neu aufbauen.
 
 ## So baust du alles neu auf (Kurzanleitung)
@@ -148,8 +148,8 @@ Spezialfolgen: Weihnachten 24.12.2026, Karfreitag 26.03., Ostern 28.03., Auffahr
 
 | Name | ID | Wann | Stand 21.12.2026 |
 |---|---|---|---|
-| Northloom Serie – Folge Mi+Sa+So | trig_018zRiixGXnribNPvy1BfE8y | täglich 10:47 (Folge an Mi/Sa/So + Spezial-Tagen laut Plan, sonst still) | **eingeschaltet**, kurzer Prompt: `nl.py` + `ABLAUF_KURZ.md` |
-| Daily credits and performance report | trig_01UJyTA4jvrLDbYXJJQ5GKWF | täglich 08:07 | nur noch Credits: übrig, Folgen möglich, Summe der geplanten Folgen bis zur Erneuerung, was danach bleibt |
+| Northloom Serie – Folge Mi+Sa+So | trig_018zRiixGXnribNPvy1BfE8y | täglich 08:47 (Folge an Mi/Sa/So + Spezial-Tagen laut Plan, sonst still) | **eingeschaltet**, kurzer Prompt: `nl.py` + `ABLAUF_KURZ.md` |
+| Daily credits and performance report | trig_01UJyTA4jvrLDbYXJJQ5GKWF | täglich 05:07 | nur noch Credits: übrig, Folgen möglich, Summe der geplanten Folgen bis zur Erneuerung, was danach bleibt |
 | Northloom Desktop-Ablage | trig_01EGbANjEDZA3qFtcXaozHAm | täglich 07:41, an den PC gebunden | kopiert lange Folgen + Backup in den PC-Ordner (läuft nur, wenn der PC an ist) |
 | Einmalig: Folge 4 auf YouTube hochladen | trig_01C6PMdNrcxgQbraCBqLohUV | Di 22.12.2026 09:15 | **erledigt**: https://www.youtube.com/watch?v=pw7JOc2c7uA (Thumbnail gesetzt, in Playlist, erscheint 22.12. 16:00) |
 
@@ -164,8 +164,8 @@ Offen bei der Desktop-Ablage: Der Besitzer möchte, dass auch `YOUTUBE_AUTOMATIO
 | Zeit | Mo | Di | Mi | Do | Fr | Sa | So |
 |---|---|---|---|---|---|---|---|
 | 07:41 Desktop-Ablage | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| 08:07 Credits-Bericht (Push) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| 10:47 Serie: Folge produzieren + Upload (nur an Folgentagen) | – | – | ✓ | – | – | ✓ | ✓ |
+| 05:07 Credits-Bericht (Push) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| 08:47 Serie: Folge produzieren + Upload (nur an Folgentagen) | – | – | ✓ | – | – | ✓ | ✓ |
 | 16:00 YouTube-Folge erscheint | – | – | ✓ | – | – | ✓ | ✓ |
 
 Plus Spezialfolgen an Feiertagen (z. B. Do 24.12.). Keine Montags-Sitzung mehr (TikTok eingestellt).
@@ -623,8 +623,8 @@ alle Vorgaben aus dem Interview, alle Änderungen sowie alle Fehler und Korrektu
 Der Besitzer wollte: *«erst nach deiner Freigabe der Tests»*. **Freigabe erfolgt am 21.12.2026 abends** (nach Test v4: «das ist nun gut so, Task fortführen wie geplant»). Der folgende Ablauf ist erledigt und bleibt als Anleitung für künftige Neustarts stehen.
 
 1. Besitzer schreibt «freigegeben» (oder nennt weitere Änderungen). Stand 21.12. abends: Stimme «Hans» ist bestätigt; die Farbeinführung als Farbflecken ist umgesetzt und läuft flüssig (Test v4) und ist **freigegeben** (21.12.2026 abends); Schritte 2 und 3 sind erledigt.
-2. Claude setzt den neuen Prompt (Abschnitt 11) bei der Aufgabe **«Northloom Serie – Folge Mi+Sa+So»** (`trig_018zRiixGXnribNPvy1BfE8y`, täglich 10:47) und schaltet sie ein (`update_trigger enabled=true`).
-3. Die nächste Folge ist **Folge 5, Mittwoch 23.12.2026**. Ist die Freigabe nach 10:47 am 23.12. eingetroffen, löst Claude die Aufgabe einmal von Hand aus (`fire_trigger`) und meldet dem Besitzer, dass die Folge später erscheint.
+2. Claude setzt den neuen Prompt (Abschnitt 11) bei der Aufgabe **«Northloom Serie – Folge Mi+Sa+So»** (`trig_018zRiixGXnribNPvy1BfE8y`, täglich 08:47) und schaltet sie ein (`update_trigger enabled=true`).
+3. Die nächste Folge ist **Folge 5, Mittwoch 23.12.2026**. Ist die Freigabe nach 08:47 am 23.12. eingetroffen, löst Claude die Aufgabe einmal von Hand aus (`fire_trigger`) und meldet dem Besitzer, dass die Folge später erscheint.
 4. Wird der Test abgelehnt: Stil/Stimme anpassen, **neuen Test nur nach Rückfrage** (Credits).
 
 Weitere offene Termine:
@@ -926,7 +926,7 @@ Gelöscht am 21.12.2026 (Besitzer: nur die YouTube-Serie bleibt): Producer (Werb
 
 **Prompt der Serie-Aufgabe (gilt seit der Freigabe am 21.12.2026)** (Verweis auf dieses Dokument, damit es die einzige Quelle bleibt):
 
-> Du produzierst die nächste Folge der YouTube-Serie «Die Geschichte von Jesus» für den Shop Northloom (Besitzer Sandro Dias Bravo; mit ihm Deutsch sprechen, Schweizer Schreibweise «ss», nie «ß»). Dieser Task läuft bereits nach Zeitplan (täglich 10:47, Folgen Mi/Sa/So und an Spezial-Tagen laut Plan); erstelle oder biete keine weiteren geplanten Tasks an. Der Besitzer hat die Produktion am 21.12.2026 freigegeben (neue Optik: Ölgemälde mit Farbflecken, zweite Stimme Hans, Untertitel, Teilung langer Kapitel, Staffeln im Wechsel): Credits dürfen dafür ausgegeben werden, aber nichts bezahlen. Es wird NICHTS ausser der YouTube-Folge gepostet. Lies im Repo facelessvoiceover/Short-Videos (normalerweise /home/claude/short-videos, nur main, `git pull --ff-only`) die Datei `northloom/longform/YOUTUBE_AUTOMATION.md` **komplett** und führe Abschnitt 4 (Ablauf) genau aus, inklusive unabhängiger Prüfung (Abschnitt 7), Playlist (Abschnitt 4.8, ID PLRX3wy7r1Acc) und Rendern mit `"style": "oil"`. Nie einen ElevenLabs-Generierungsaufruf wiederholen (kostet doppelt). Heute keine Planzeile mit Status «geplant»: still beenden. Bei einem Problem, das den Upload verhindert (Credits zu knapp, Prüfung nicht bestanden, Windsor-Tageslimit): nichts umgehen, den Besitzer per PushNotification informieren. Am Ende per SendUserMessage: Titel, YouTube-Link, Veröffentlichungszeit, Thumbnail gesetzt?, in Playlist?, verbrauchte und übrige Credits, wie viele Folgen noch möglich sind, Probleme.
+> Du produzierst die nächste Folge der YouTube-Serie «Die Geschichte von Jesus» für den Shop Northloom (Besitzer Sandro Dias Bravo; mit ihm Deutsch sprechen, Schweizer Schreibweise «ss», nie «ß»). Dieser Task läuft bereits nach Zeitplan (täglich 08:47, Folgen Mi/Sa/So und an Spezial-Tagen laut Plan); erstelle oder biete keine weiteren geplanten Tasks an. Der Besitzer hat die Produktion am 21.12.2026 freigegeben (neue Optik: Ölgemälde mit Farbflecken, zweite Stimme Hans, Untertitel, Teilung langer Kapitel, Staffeln im Wechsel): Credits dürfen dafür ausgegeben werden, aber nichts bezahlen. Es wird NICHTS ausser der YouTube-Folge gepostet. Lies im Repo facelessvoiceover/Short-Videos (normalerweise /home/claude/short-videos, nur main, `git pull --ff-only`) die Datei `northloom/longform/YOUTUBE_AUTOMATION.md` **komplett** und führe Abschnitt 4 (Ablauf) genau aus, inklusive unabhängiger Prüfung (Abschnitt 7), Playlist (Abschnitt 4.8, ID PLRX3wy7r1Acc) und Rendern mit `"style": "oil"`. Nie einen ElevenLabs-Generierungsaufruf wiederholen (kostet doppelt). Heute keine Planzeile mit Status «geplant»: still beenden. Bei einem Problem, das den Upload verhindert (Credits zu knapp, Prüfung nicht bestanden, Windsor-Tageslimit): nichts umgehen, den Besitzer per PushNotification informieren. Am Ende per SendUserMessage: Titel, YouTube-Link, Veröffentlichungszeit, Thumbnail gesetzt?, in Playlist?, verbrauchte und übrige Credits, wie viele Folgen noch möglich sind, Probleme.
 
 ---------------------------------------------------------------------------------------------------
 
@@ -1029,7 +1029,7 @@ Gelöscht am 21.12.2026 (Besitzer: nur die YouTube-Serie bleibt): Producer (Werb
 `nl` = `python3 northloom/nl.py`, `J` = Kennung aus Schritt 1 (z. B. J1F05), Dateien in `northloom/longform/J/`. Bei «FEHLER» nichts umgehen.
 Nur bei einem Problem in `YOUTUBE_AUTOMATION.md` nachschlagen (mit grep, nicht ganz lesen).
 
-1. `nl heute` → «KEINE FOLGE»: still beenden. `plan_verlaengern:true`: am Schluss melden. `angefangen` in der Ausgabe: ein früherer Lauf hat schon Credits ausgegeben → nichts neu erzeugen, mit `nl status J` bei Schritt 6 weitermachen (fehlt der Flow oder die Session, dort nachsehen).
+1. `nl heute` → «KEINE FOLGE»: still beenden. `plan_verlaengern:true`: am Schluss melden. `angefangen`, `video_liegt_schon_im_repo` oder `upload_lief_schon` in der Ausgabe: ein früherer Lauf brach ab → genau das tun, was dort steht, nichts zweimal kaufen oder hochladen.
    Folge fällig: zuerst `pip install --break-system-packages opencv-python-headless scikit-image pillow numpy`.
    Steht in der letzten Nachricht der Aufgabe «WEITER J…» (Klick des Besitzers im Büro): stattdessen `nl heute --weiter J` (bei `"neu":true` im JSON zusätzlich `--neu`), dann sofort
    `nl repo "J: weiter" --folge J --teil`, damit ein zweiter Klick nichts doppelt auslöst. `weiter_ab` sagt, wo es weitergeht: `skript` → Schritt 5 (`new_scenes.json` nicht ändern),
@@ -1053,8 +1053,8 @@ Nur bei einem Problem in `YOUTUBE_AUTOMATION.md` nachschlagen (mit grep, nicht g
    Urteil festhalten: `nl sicht J titel=ok gesichter=ok schrift=ok kleidung=ok jesus=ok gewalt=ok botschaft=ok konfession=ok hook=ok segen=ok` (sonst `gesichter=warnung:Bild 7` oder `=fehler:<Grund>`).
    Bleibt ein Fehler: nicht hochladen, `nl bericht J` → den gezeigten ArtifactData-Aufruf einmal ausführen, Push an den Besitzer.
    Dann `nl halt J schnitt` (wie oben). Bei `halt` lädt der Besitzer das Video selbst aus dem Büro hoch.
-9. `nl repo "J: <Titel>" --folge J --zusatz "<Commit-Attribution>" --fuss "<PR-Attribution>"` → `sha`. Bricht der Befehl ab (Netz, GitHub): denselben Befehl nochmals, er macht dort weiter.
-10. `nl upload J --sha <sha> --sicht-ok` → Aufruf **einmal** ausführen, `args` genau wie ausgegeben. «Noch nicht hochladen» (vor 09:00): den gezeigten `sleep` im Hintergrund abwarten, dann denselben Befehl nochmals. Tageslimit: Push, Ende.
+9. `nl repo "J: <Titel>" --folge J --zusatz "<Commit-Attribution>" --fuss "<PR-Attribution>"` → `sha`. Bricht der Befehl ab (Netz, GitHub): denselben Befehl nochmals, er macht dort weiter. «war schon gespeichert» ist gut: der `sha` gilt.
+10. `nl upload J --sha <sha> --sicht-ok` (merkt den Upload zuerst im Repo vor) → Aufruf **einmal** ausführen, `args` genau wie ausgegeben. «Noch nicht hochladen» (vor 09:00): den gezeigten `sleep` im Hintergrund abwarten, dann denselben Befehl nochmals. Tageslimit: Push, Ende.
    Steht dort `hinweis` (Besitzer will zuerst freigeben): ohne `publish_at` privat hochladen, nie selbst einen Termin setzen. Die letzte Büro-Meldung hat dann `zustand` «wartet» statt «ende» und den Text «Bitte ansehen und freigeben», der Push sagt dasselbe.
 11. `account_get_usage` erneut; `nl nachher J --video-id <id>` (Credits kommen aus den ElevenLabs-Preisen) → gezeigte Aufrufe ausführen. `get_data` liest die Beschreibung der vorherigen Folge: Antwort als Datei speichern, dann der gezeigte Befehl `nl link …` und dessen Aufruf einmal (bei Vorproduktion oder Freigabe fällt das weg). Zuletzt den gezeigten `nl repo`-Befehl.
    Meldet `nl nachher` einen Konflikt im Plan: `git checkout -- northloom/longform/plan_year1.json`, `git pull --ff-only`, `nl nachher` nochmals; schon ausgeführte Aufrufe nicht wiederholen.

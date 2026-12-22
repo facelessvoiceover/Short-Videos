@@ -52,3 +52,7 @@ test('Stand für jeden Agenten, auch wenn nichts lesbar ist; keine Kundendaten',
   assert.match(wissen('shop', welt()), /2 \| Kreuz-Ring \| 8.90 bis 9.90/); assert.match(wissen('shop', welt({ produkte: null })), /nicht lesbar/); assert.match(suchePlan(plan, 'Folge 40'), /^J1F40 \|/); assert.equal(suchePlan(plan, 'xyzzy'), 'Nichts gefunden.');
   const a = anfrage({ agent: 'analyse', name: 'Analyst', job: 'x', w: welt({ analyse: { zeit: '2026-12-22', videos: [{ video_title: 'Folge 1', views: 12, prozent: 40 }], quellen: [], tage: [] } }), verlauf: [{ von: 'du', text: 'Hallo' }], text: 'Läuft es gut?' }); assert.match(a, /kein Urteil/); assert.match(a, /Du kannst nichts ändern/); assert.ok(a.length < 6000);
 });
+test('Unlesbarer Plan: Der Chat nennt keine Null, verpasste Folgen stehen beim Planer', () => {
+  for (const a of ['plan', 'skript', 'chef']) { const t = wissen(a, welt({ planFehler: true, plan: [] })); assert.match(t, /nicht lesbar/, a); assert.doesNotMatch(t, /noch 0 Folgen/, a); }
+  const id = plan[0].id; assert.match(wissen('plan', welt({ verpasst: f => f.id === id })), new RegExp(`Verpasst.*${id}`));
+});
