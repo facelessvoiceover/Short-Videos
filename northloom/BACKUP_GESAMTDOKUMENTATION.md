@@ -1,6 +1,6 @@
 # Northloom – BACKUP Gesamtdokumentation
 
-Stand: 22.12.2026 09:11 (Europe/Zurich). Automatisch erzeugt aus dem Repo `facelessvoiceover/Short-Videos` (`northloom/make_backup.py`).
+Stand: 22.12.2026 09:17 (Europe/Zurich). Automatisch erzeugt aus dem Repo `facelessvoiceover/Short-Videos` (`northloom/make_backup.py`).
 Dieses Dokument ist die Sicherung: geht etwas verloren (Chat, Aufgaben, Repo), lässt sich damit alles neu aufbauen.
 
 ## So baust du alles neu auf (Kurzanleitung)
@@ -151,7 +151,7 @@ Spezialfolgen: Weihnachten 24.12.2026, Karfreitag 26.03., Ostern 28.03., Auffahr
 | Northloom Serie – Folge Mi+Sa+So | trig_018zRiixGXnribNPvy1BfE8y | täglich 10:47 (Folge an Mi/Sa/So + Spezial-Tagen laut Plan, sonst still) | **eingeschaltet**, kurzer Prompt: `nl.py` + `ABLAUF_KURZ.md` |
 | Daily credits and performance report | trig_01UJyTA4jvrLDbYXJJQ5GKWF | täglich 08:07 | nur noch Credits: übrig, Folgen möglich, Summe der geplanten Folgen bis zur Erneuerung, was danach bleibt |
 | Northloom Desktop-Ablage | trig_01EGbANjEDZA3qFtcXaozHAm | täglich 07:41, an den PC gebunden | kopiert lange Folgen + Backup in den PC-Ordner (läuft nur, wenn der PC an ist) |
-| Einmalig: Folge 4 auf YouTube hochladen | trig_01C6PMdNrcxgQbraCBqLohUV | Di 22.12.2026 09:15 | danach erledigt |
+| Einmalig: Folge 4 auf YouTube hochladen | trig_01C6PMdNrcxgQbraCBqLohUV | Di 22.12.2026 09:15 | **erledigt**: https://www.youtube.com/watch?v=pw7JOc2c7uA (Thumbnail gesetzt, in Playlist, erscheint 22.12. 16:00) |
 
 **Gelöscht am 21.12.2026** (Besitzer: «Jegliche Aufgaben löschen, die nicht mit der YouTube-Serie zu tun haben»): Northloom producer (Werbe-Videos), Northloom poster, Northloom Montags-Recherche, Erinnerung Meta-App Produkt-Markierung. **Nicht neu anlegen**, ausser der Besitzer verlangt es.
 
@@ -574,7 +574,7 @@ Der Besitzer wollte: *«erst nach deiner Freigabe der Tests»*. **Freigabe erfol
 4. Wird der Test abgelehnt: Stil/Stimme anpassen, **neuen Test nur nach Rückfrage** (Credits).
 
 Weitere offene Termine:
-- **Folge 4** (fertig gerendert, alter Aquarell-Stil) wird am **22.12.2026 ab 09:15** hochgeladen (Windsor erlaubt 1 Upload pro Tag, Zähler springt um 09:00 Zürich-Zeit zurück), Termin 22.12. 16:00. Erinnerung: `send_later` `trig_01C6PMdNrcxgQbraCBqLohUV` in der Session, die dieses Dokument geschrieben hat. Details im Plan (`plan_year1.json`, Zeile «Folge 4») und im README (Abschnitt «NEU 21.12.2026»).
+- **Folge 4** (alter Aquarell-Stil) ist am **22.12.2026 um 09:15 hochgeladen** (YouTube-ID `pw7JOc2c7uA`, https://www.youtube.com/watch?v=pw7JOc2c7uA, privat mit Termin 22.12. 16:00, Thumbnail gesetzt, in der Playlist `PLRX3wy7r1Acc`). Einmal-Auftrag `trig_01C6PMdNrcxgQbraCBqLohUV` erledigt. Windsor erlaubt 1 Upload pro Tag (Zähler springt um 09:00 Zürich-Zeit zurück): Folge 5 (Mi 23.12.) ist der nächste Upload. Details im Plan (`plan_year1.json`, Zeile «Folge 4») und im README (Abschnitt «NEU 21.12.2026»).
 - **Folge 3** ist hochgeladen (YouTube-ID `VfTYAjetaUo`, Termin 21.12. 16:00). Folge 1 `WX4WrHmEqMo` und Folge 2 `rcVxJDE2Jkk` sind öffentlich.
 
 ---------------------------------------------------------------------------------------------------
@@ -866,7 +866,7 @@ Bestehende Aufgaben (21.12.2026):
 | Northloom Serie – Folge Mi+Sa+So | `trig_018zRiixGXnribNPvy1BfE8y` | **eingeschaltet seit 21.12.2026 abends** (Freigabe), täglich 10:47, neuer Prompt unten, Modell Standardmodell |
 | Daily credits and performance report | `trig_01UJyTA4jvrLDbYXJJQ5GKWF` | täglich 08:07, nur Credits (Rechnung seit 21.12. abends: Summe der Plan-Credits, Mittel 7'000 pro Folge) |
 | Northloom Desktop-Ablage | `trig_01EGbANjEDZA3qFtcXaozHAm` | pausiert (Computer nicht erreichbar, `device_absent`). Prompt soll zusätzlich diese Anleitung als «Northloom YouTube Automatisierung.md» in den PC-Ordner kopieren: Änderung am 21.12. **abgelehnt** (`needs_device_approval`, nur im Claude-Desktop-App-Chat auf dem Computer freigebbar); bis dahin steckt die Anleitung im Backup-Dokument (Abschnitt 4.9) |
-| Einmalig: Folge 4 hochladen | `trig_01C6PMdNrcxgQbraCBqLohUV` | feuert Di 22.12.2026 09:15 (Zürich), danach erledigt |
+| Einmalig: Folge 4 hochladen | `trig_01C6PMdNrcxgQbraCBqLohUV` | **erledigt** Di 22.12.2026 09:15 (Zürich): Folge 4 = `pw7JOc2c7uA` |
 
 Gelöscht am 21.12.2026 (Besitzer: nur die YouTube-Serie bleibt): Producer (Werbevideos), Poster, Montags-Recherche, Erinnerung Meta-App Produkt-Markierung.
 
@@ -949,7 +949,7 @@ Gelöscht am 21.12.2026 (Besitzer: nur die YouTube-Serie bleibt): Producer (Werb
 - **Anmeldungen, CAPTCHAs, Passwörter, Zahlungen:** macht nur der Besitzer.
 - **Web-Recherche:** standardmässig Firecrawl.
 - **Mit dem Besitzer:** Deutsch, Schweizer Schreibweise, kurze Fakten, immer die Credits nennen.
-- Videos 1–4: Folge 1 https://www.youtube.com/watch?v=WX4WrHmEqMo · Folge 2 https://www.youtube.com/watch?v=rcVxJDE2Jkk · Folge 3 https://www.youtube.com/watch?v=VfTYAjetaUo · Folge 4 folgt am 22.12.2026 · Playlist «Die Geschichte von Jesus»: https://www.youtube.com/playlist?list=PLRX3wy7r1Acc (ID `PLRX3wy7r1Acc`).
+- Videos 1–4: Folge 1 https://www.youtube.com/watch?v=WX4WrHmEqMo · Folge 2 https://www.youtube.com/watch?v=rcVxJDE2Jkk · Folge 3 https://www.youtube.com/watch?v=VfTYAjetaUo · Folge 4 https://www.youtube.com/watch?v=pw7JOc2c7uA (hochgeladen 22.12.2026, erscheint 22.12. 16:00) · Playlist «Die Geschichte von Jesus»: https://www.youtube.com/playlist?list=PLRX3wy7r1Acc (ID `PLRX3wy7r1Acc`).
 
 ---------------------------------------------------------------------------------------------------
 
