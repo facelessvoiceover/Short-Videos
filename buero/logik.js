@@ -8,6 +8,13 @@ export const ROLLEN = [
   { id: 'pruefung', name: 'Prüfer', job: 'Kontrolliert Bild und Botschaft' },
   { id: 'upload', name: 'Publisher', job: 'Lädt die Folge auf YouTube' },
 ];
+/** Neue Agenten: haben ihren Platz im Loft, arbeiten aber erst ab einer späteren Etappe. */
+export const NEUE = [
+  { id: 'shorts', name: 'Shorts-Macher', job: 'Macht aus fertigen Folgen kurze Hochformat-Clips' },
+  { id: 'analyse', name: 'Analyst', job: 'Findet heraus, welche Themen und Titel gut laufen' },
+  { id: 'community', name: 'Community', job: 'Liest YouTube-Kommentare und schlägt Antworten vor' },
+  { id: 'shop', name: 'Shop-Betreuer', job: 'Behält Bestellungen und Produkte im Shop im Blick' },
+];
 const MIN = 60e3, STUMM = 45 * MIN, SPERRE = 60 * MIN, TZ = 'Europe/Zurich';
 const TAGE = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
 

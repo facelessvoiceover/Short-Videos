@@ -1,9 +1,12 @@
 // Verbindet Daten (geplante Aufgaben, Meldungen), Bedienung und Szene. Fremde Werte nur mit textContent.
-import { ROLLEN, ableiten, sperre, leseZeitplan, baueZeitplan, klartext, naechste, istSerie, laeuftAufgabe, tag, uhr } from './logik.js';
+import { ROLLEN, NEUE, ableiten, sperre, leseZeitplan, baueZeitplan, klartext, naechste, istSerie, laeuftAufgabe, tag, uhr } from './logik.js';
+import { licht } from './licht.js';
+import { erstelleKlang } from './klang.js';
 
+const TEAM = [...ROLLEN, ...NEUE], RAEUME = ['skript', 'studio', 'schnitt', 'pruefung', 'shorts', 'shop', 'community', 'upload', 'analyse', 'credits', 'plan'];
 const S = 'Claude Code Remote', $ = id => document.getElementById(id), setz = (id, t) => { $(id).textContent = t; };
 const neu = (n, t, k) => { const e = document.createElement(n); if (t != null) e.textContent = t; if (k) e.className = k; return e; };
-const WORT = { pause: 'Hat Pause', arbeitet: 'Arbeitet', fertig: 'Fertig', problem: 'Meldet ein Problem', stumm: 'Keine Meldung mehr' };
+const WORT = { pause: 'Hat Pause', arbeitet: 'Arbeitet', fertig: 'Fertig', problem: 'Meldet ein Problem', stumm: 'Keine Meldung mehr', bald: 'Kommt bald' };
 const z = { events: null, aufgaben: null, folgen: [], wahl: null, beispiel: null, mcp: null, werkzeuge: null, beschaeftigt: false, fehler: '' };
 const tausend = n => String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g, "'");
 const wann = t => { const d = new Date(t); if (isNaN(d)) return ''; const heute = tag(new Date()), morgen = tag(Date.now() + 864e5), x = tag(d);
@@ -11,14 +14,13 @@ const wann = t => { const d = new Date(t); if (isNaN(d)) return ''; const heute 
 
 // ---- Szene (fällt ohne 3D auf die Schilder als Liste zurück)
 let szene = null;
-const schilder = Object.fromEntries(ROLLEN.map(r => { const b = neu('button', r.name); b.onclick = () => waehle(z.wahl === r.id ? null : r.id); $('schilder').append(b); return [r.id, b]; }));
+const schilder = Object.fromEntries(TEAM.map(r => { const b = neu('button', r.name); b.onclick = () => waehle(z.wahl === r.id ? null : r.id); $('schilder').append(b); return [r.id, b]; }));
 const ruhig = matchMedia('(prefers-reduced-motion: reduce)').matches;
 async function starteSzene() {
   try {
     szene = (await import('./szene.js')).erstelleSzene($('bild'), { beiWahl: waehle, ruhig });
-    szene.schilder((id, x, y) => { schilder[id].style.transform = `translate(${x}px,${y}px) translate(-50%,-50%)`; });
-    const nacht = () => { const t = document.documentElement.dataset.theme; szene.thema(t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches); };
-    nacht(); new MutationObserver(nacht).observe(document.documentElement, { attributeFilter: ['data-theme'] }); matchMedia('(prefers-color-scheme: dark)').addEventListener('change', nacht);
+    szene.schilder((id, x, y, da) => { schilder[id].style.transform = `translate(${x}px,${y}px) translate(-50%,-50%)`; schilder[id].style.visibility = da ? '' : 'hidden'; });
+    szene.tageslicht(licht(new Date()));
     szene.waehle(z.wahl); zeichne();
   } catch (e) {
     console.warn(e); $('bild').hidden = $('zurueck').hidden = true;
@@ -26,13 +28,19 @@ async function starteSzene() {
     for (const b of Object.values(schilder)) b.style.position = 'relative';
   }
 }
-$('zurueck').onclick = () => szene?.zurueck();
+$('zurueck').onclick = () => { if (z.wahl) waehle(null); else szene?.zurueck(); };
+function tageslicht() { const l = licht(new Date()); szene?.tageslicht(l); $('buehne').style.setProperty('--raum', l.grund); $('buehne').style.setProperty('--aufraum', l.text); }
+tageslicht(); setInterval(tageslicht, 60e3);
+const klang = erstelleKlang(); let ton = false, letzte = '';
+$('ton').onclick = () => { ton = !ton; ton ? klang.an() : klang.aus(); $('ton').setAttribute('aria-pressed', ton); setz('ton', ton ? 'Ton aus' : 'Ton an'); };
 
 // ---- Anzeige
 function waehle(id) { z.wahl = id; szene?.waehle(id); zeichne(); }
 function zeichne() {
   const stand = ableiten(z.beispiel || z.events || [], new Date());
-  szene?.setze(stand);
+  szene?.setze(stand); klang.arbeit(stand.laeuft);
+  const jetztig = stand.problem ? 'problem' : stand.ende ? 'ende' : 'offen'; if (letzte === 'offen' && jetztig !== 'offen' && (z.events || z.beispiel)) klang.zeichen(jetztig); if (z.events || z.beispiel) letzte = jetztig;
+  for (const r of NEUE) { const b = schilder[r.id]; b.dataset.z = 'bald'; b.setAttribute('aria-pressed', z.wahl === r.id); b.setAttribute('aria-label', `${r.name}: kommt bald`); }
   for (const r of ROLLEN) { const b = schilder[r.id], x = stand.rollen[r.id].zustand; b.dataset.z = x; b.textContent = x === 'problem' || x === 'stumm' ? `${r.name} !` : r.name; b.setAttribute('aria-pressed', z.wahl === r.id); b.setAttribute('aria-label', `${r.name}: ${WORT[x]}`); }
   const wer = ROLLEN.find(r => ['arbeitet', 'problem', 'stumm'].includes(stand.rollen[r.id].zustand)), titel = stand.titel ? `«${stand.titel}»` : stand.folge;
   const serie = z.aufgaben?.find(istSerie);
@@ -42,11 +50,13 @@ function zeichne() {
   else if (serie && laeuftAufgabe(serie)) { setz('lage', 'Die Serie läuft'); setz('lage2', 'Noch keine Meldung vom Team'); }
   else if (!z.events && z.fehler) { setz('lage', 'Stand unbekannt'); setz('lage2', z.fehler); }
   else { setz('lage', 'Alle haben Pause'); setz('lage2', serie?.enabled && serie.next_run_at ? `Nächster Start der Serie ${wann(serie.next_run_at)}` : serie ? 'Die Serie ist pausiert' : ''); }
-  const r = ROLLEN.find(x => x.id === z.wahl); $('karte').hidden = !r;
-  if (r) { const x = stand.rollen[r.id]; setz('kname', r.name); setz('kjob', r.job); setz('kzustand', WORT[x.zustand] + (x.zeit ? `, letzte Meldung ${uhr(x.zeit)}` : '')); $('kzustand').className = ['problem', 'stumm'].includes(x.zustand) ? 'rot' : ''; setz('ktext', x.text); }
+  const r = TEAM.find(x => x.id === z.wahl); $('karte').hidden = !r;
+  if (r) { const x = stand.rollen[r.id] || { zustand: 'bald', text: 'Arbeitet noch nicht mit. Kommt in einer späteren Etappe.' }; setz('kname', r.name); setz('kjob', r.job); setz('kzustand', WORT[x.zustand] + (x.zeit ? `, letzte Meldung ${uhr(x.zeit)}` : '')); $('kzustand').className = ['problem', 'stumm'].includes(x.zustand) ? 'rot' : ''; setz('ktext', x.text); }
   zeichneAufgaben(); zeichneFolgen();
 }
 $('kzu').onclick = () => waehle(null);
+const nebenan = s => () => waehle(RAEUME[(RAEUME.indexOf(z.wahl) + s + RAEUME.length) % RAEUME.length]);
+$('kvor').onclick = nebenan(1); $('kback').onclick = nebenan(-1);
 const kann = w => !!z.mcp && (!z.werkzeuge || z.werkzeuge.has(w));
 function knopf(text, warum, tat, haupt) { const b = neu('button', text, haupt && 'haupt'); b.disabled = !!warum || z.beschaeftigt; if (warum) b.title = warum; b.onclick = tat; return b; }
 let bildAufgaben = '';
@@ -76,7 +86,7 @@ function frage({ titel, text = '', warn = '', ja, plan }) {
   const d = $('dlg'); setz('dtitel', titel); setz('dtext', text); setz('dwarn', warn); setz('dja', ja); $('dja').disabled = false; $('dplan').hidden = !plan; plan?.();
   d.returnValue = ''; d.showModal(); return new Promise(ok => d.addEventListener('close', () => ok(d.returnValue === 'ja'), { once: true }));
 }
-const fehlertext = e => ({ server_not_connected: '«Claude Code Remote» ist nicht verbunden. Prüfe claude.ai, Einstellungen, Konnektoren.', needs_reauth: '«Claude Code Remote» neu verbinden: claude.ai, Einstellungen, Konnektoren.', consent_required: 'Die Seite braucht deine Erlaubnis für «Claude Code Remote».', approval_required: 'Diese Aktion wurde nicht erlaubt.', blocked_by_policy: 'Dein Konto erlaubt diese Aktion hier nicht.' })[e?.code] || `Fehler: ${String(e?.message || e).slice(0, 200)}`;
+const fehlertext = (e, S1 = S) => ({ server_not_connected: `«${S1}» ist nicht verbunden. Prüfe claude.ai, Einstellungen, Konnektoren.`, needs_reauth: `«${S1}» neu verbinden: claude.ai, Einstellungen, Konnektoren.`, consent_required: `Die Seite braucht deine Erlaubnis für «${S1}».`, approval_required: 'Diese Aktion wurde nicht erlaubt.', blocked_by_policy: 'Dein Konto erlaubt diese Aktion hier nicht.' })[e?.code] || `Fehler: ${String(e?.message || e).slice(0, 200)}`;
 const melde = t => setz('ameldung', t);
 function uebernimm(p) { if (!Array.isArray(p?.data)) throw new Error('Unerwartete Antwort der Aufgabenliste'); z.aufgaben = p.data.filter(a => !a.ended_reason); }
 async function lies() { uebernimm((await z.mcp.callTool(S, 'list_triggers', { limit: 50 }, { cache: false })).payload); return z.aufgaben; }
@@ -131,18 +141,24 @@ $('beispiel').onclick = () => { beispiel(true); $('buehne').scrollIntoView({ blo
 
 // ---- Start
 zeichne(); starteSzene();
-fetch('folgen.json').then(r => r.json()).then(f => { z.folgen = f; zeichne(); }).catch(() => { $('folgen').replaceChildren(neu('li', 'Folgenplan nicht lesbar')); });
+const planDa = fetch('folgen.json').then(r => r.json()).then(f => { z.folgen = f; zeichne(); }).catch(() => { $('folgen').replaceChildren(neu('li', 'Folgenplan nicht lesbar')); });
 const nimm = n => window.claude?.use ? window.claude.use(n).catch(() => null) : Promise.resolve(null);
 nimm('db').then(db => {
   if (!db) { z.fehler = 'Die Meldungen des Teams sind hier nicht verfügbar'; return zeichne(); }
   const warte = setTimeout(() => { z.fehler = 'Die Meldungen des Teams laden noch'; zeichne(); }, 10e3);
   db.collection('events').orderBy('zeit', 'desc').limit(60).onSnapshot(s => { if (s.metadata?.fromCache && !z.events) return; clearTimeout(warte); z.fehler = ''; z.events = s.docs.map(d => d.data()); zeichne(); },
     () => { clearTimeout(warte); z.events = null; z.fehler = 'Keine Verbindung zu den Meldungen. Seite neu laden.'; zeichne(); });
-  db.collection('credits').orderBy('zeit', 'desc').limit(1).onSnapshot(s => { const c = s.docs[0]?.data(); if (c && Number.isFinite(c.rest)) { setz('credits', tausend(c.rest)); setz('creditszeit', `übrig, Stand ${wann(c.zeit)}`); } }, () => setz('creditszeit', 'Nicht lesbar'));
 });
 nimm('mcp').then(async mcp => {
-  if (!mcp) return melde('Aufgaben sind hier nicht verfügbar. Öffne die Seite auf claude.ai mit deinem Konto.');
+  await planDa;
+  if (!mcp) { setz('creditszeit', 'Hier nicht verfügbar'); return melde('Aufgaben sind hier nicht verfügbar. Öffne die Seite auf claude.ai mit deinem Konto.'); }
   z.mcp = mcp;
+  mcp.watchTool('ElevenLabs', 'account_get_usage', {}, ev => {
+    if (ev.type === 'error') { if (!ev.error?.retryable) setz('credits', '–'); return setz('creditszeit', fehlertext(ev.error, 'ElevenLabs')); }
+    const c = ev.result?.payload, rest = c?.character_limit - c?.character_count; if (!Number.isFinite(rest)) return setz('creditszeit', 'Unerwartete Antwort von ElevenLabs');
+    let r = rest, n = 0; for (const f of naechste(z.folgen, z.events, new Date(), 99)) { if (!(f.credits > 0) || r < f.credits) break; r -= f.credits; n++; }
+    setz('credits', tausend(rest)); setz('creditszeit', `übrig von ${tausend(c.character_limit)}. Reicht laut Plan für ${n} ${n === 1 ? 'Folge' : 'Folgen'}.${c.next_character_count_reset_unix ? ` Neue Credits ${wann(c.next_character_count_reset_unix * 1000)}.` : ''}`);
+  }, { refetchInterval: 600e3 });
   mcp.watchTool(S, 'list_triggers', { limit: 50 }, ev => {
     if (z.beschaeftigt) return;
     if (ev.type === 'error') { if (!ev.error?.retryable) { z.aufgaben = null; $('aufgaben').replaceChildren(); bildAufgaben = ''; } melde(fehlertext(ev.error)); return zeichne(); }

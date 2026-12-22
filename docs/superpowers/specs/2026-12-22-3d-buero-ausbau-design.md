@@ -1,6 +1,6 @@
 # Northloom 3D-Büro, Ausbau: Konzept
 
-Stand 22.12.2026, nach Interview. Status: wartet auf Freigabe. Baut auf `2026-12-22-3d-buero-design.md` auf.
+Stand 22.12.2026, nach Interview. Status: Etappe 1 freigegeben und gebaut (22.12.2026), Etappen 2 bis 6 offen. Baut auf `2026-12-22-3d-buero-design.md` auf.
 
 ## Ziel
 Aus der Anzeige wird ein Arbeitsplatz: Der Besitzer bedient die ganze Produktion im Büro. Dahinter läuft so viel wie

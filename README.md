@@ -28,3 +28,7 @@ Gelöscht am 21.12.2026: Producer (Werbe-Videos), Poster, Montags-Recherche. Win
 ## Feste Regeln
 Nichts bezahlen · Bestellungen bestätigt der Besitzer · Bibelverse wortgetreu Luther 1912, «ss» statt «ß» · Jesus nie mit Gesicht ·
 kein @-Handle in Texten · nie einen ElevenLabs-Aufruf wiederholen · Repo nur per kurzem Branch + PR (REST) · nach jeder Änderung Dokumente + Backup aktualisieren.
+
+## 3D-Büro (`buero/`)
+
+Private Claude-Seite: zeigt die Agenten im Loft, den Live-Stand der Serie, Credits und die geplanten Aufgaben. Aufbau in `buero/README.md`, Konzept in `docs/superpowers/specs/`.

@@ -1,5 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { phase } from './licht.js';
+import { GALERIE, TREPPE, weg, sitzplatz, pausenplatz } from './wege.js';
 import { ableiten, sperre, leseZeitplan, baueZeitplan, klartext, naechste } from './logik.js';
 const J = new Date('2026-12-23T10:30:00Z');
 const e = (schritt, zustand, zeit, x = {}) => ({ lauf: 'A', folge: 'J1F05', titel: 'Adam und Eva', schritt, zustand, text: 'x', zeit, ...x });
@@ -50,4 +52,22 @@ test('Nächste Folgen ohne erledigte und vergangene', () => {
   const f = [['J1F04', '2026-12-20'], ['J1F05', '2026-12-23'], ['J1S01', '2026-12-24']].map(([id, datum]) => ({ id, datum }));
   assert.deepEqual(naechste(f, [], J).map(x => x.id), ['J1F05', 'J1S01']);
   assert.deepEqual(naechste(f, [e('upload', 'ende', '2026-12-23T10:20:00Z')], J).map(x => x.id), ['J1S01']);
+});
+
+test('Tageslicht folgt der Zürcher Uhrzeit', () => {
+  assert.equal(phase(new Date('2026-12-22T11:00:00Z')), 'tag');
+  assert.equal(phase(new Date('2026-12-22T15:50:00Z')), 'daemmerung');
+  assert.equal(phase(new Date('2026-12-22T21:00:00Z')), 'nacht');
+  assert.equal(phase(new Date('2026-06-21T18:00:00Z')), 'tag');
+});
+
+test('Laufwege: verbunden, Ebenenwechsel nur über die Treppe', () => {
+  const p = { x: 2, y: GALERIE, z: -6.2, pause: { x: -6.7, y: 0, z: 6.28, zu: [[-4.7, 4.3], [-4.7, 6.9], [-6.7, 6.9]] } };
+  for (const ziel of ['tisch', 'pause']) {
+    const w = weg(p, ziel);
+    assert.deepEqual(w.at(-1), ziel === 'tisch' ? sitzplatz(p) : pausenplatz(p));
+    w.slice(1).forEach((b, i) => { if (b[1] !== w[i][1]) assert.ok(b[0] === TREPPE && w[i][0] === TREPPE); });
+  }
+  const oben = { ...p, pause: { x: 0, y: GALERIE, z: -2.95 } };
+  assert.ok(weg(oben, 'pause').every(q => q[1] === GALERIE));
 });

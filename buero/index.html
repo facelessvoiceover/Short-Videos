@@ -1,49 +1,50 @@
 <!DOCTYPE html>
 <html lang="de-CH"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Northloom Büro</title>
-<meta name="claude:search" content="Interaktives 3D-Büro als Miniatur-Studio: sieben Figuren zeigen, welcher Schritt einer Videoproduktion gerade läuft. Daneben geplante Aufgaben zum Starten, Pausieren und Ändern sowie die nächsten Folgen.">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap">
+<meta name="claude:search" content="Interaktives 3D-Büro als helles Design-Loft mit Galerie: elf Figuren zeigen, welcher Schritt einer Videoproduktion gerade läuft. Daneben geplante Aufgaben zum Starten, Pausieren und Ändern sowie die nächsten Folgen.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Manrope:wght@400;500;600&display=swap">
 <style>
-:root{color-scheme:light dark;--raum:light-dark(#ffc02e,#0a2b33);--aufraum:light-dark(#16282e,#fff4d8);--bg:light-dark(#fff,#0e3640);--ink:light-dark(#16282e,#f4f1e6);--leise:light-dark(#4e6168,#b4c8cb);--linie:light-dark(#d9e0e1,#2a5560);--rot:light-dark(#b8341a,#ff9d85);--tat:light-dark(#0f5560,#ffc94d);--auftat:light-dark(#fff,#16282e)}
+:root{color-scheme:light dark;--raum:#ddd2c0;--aufraum:#2b211a;--bg:light-dark(#fbf9f5,#211c19);--ink:light-dark(#2b241f,#f1e9dd);--leise:light-dark(#6b6057,#b8aa99);--linie:light-dark(#ded6ca,#453b34);--rot:light-dark(#a8371f,#f39a80);--tat:light-dark(#39443f,#d3a85c);--auftat:light-dark(#fff,#211a14)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3,p{margin:0}h1{font-size:clamp(28px,3.6vw,46px);line-height:1.05;font-weight:700;text-wrap:balance}h2{font-size:21px;line-height:1.2}h3{font-size:16px;font-weight:500}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}h1{font-family:'Cormorant Garamond',Georgia,serif;font-size:clamp(34px,4vw,56px);line-height:1;font-weight:600;text-wrap:balance}h2{font-size:19px;line-height:1.25;font-weight:600}h3{font-size:16px;font-weight:600}
 .leise{color:var(--leise);font-size:14px}.rot{color:var(--rot);font-weight:500}
 button,.knopf{font:inherit;font-weight:500;min-height:44px;padding:8px 11px;border-radius:12px;border:1.5px solid var(--linie);background:transparent;color:inherit;cursor:pointer}
 button:hover:not(:disabled){border-color:var(--ink)}button:disabled{opacity:.55;cursor:not-allowed}.haupt{background:var(--tat);color:var(--auftat);border-color:var(--tat)}
-:focus-visible{outline:3px solid light-dark(#0f5560,#ffc94d);outline-offset:2px}
-#buehne{position:relative;background:var(--raum);color:var(--aufraum);height:min(64svh,560px);overflow:hidden}
+:focus-visible{outline:3px solid light-dark(#39443f,#d3a85c);outline-offset:2px}
+#buehne{position:relative;background:var(--raum);color:var(--aufraum);height:min(68svh,620px);overflow:hidden}
 #buehne canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#buehne::after{content:"";position:absolute;inset:0 0 auto;height:130px;z-index:1;background:linear-gradient(var(--raum) 45%,transparent);pointer-events:none}
 #kopf{position:absolute;inset:16px 16px auto;z-index:2;pointer-events:none}#kopf p{margin-top:6px;font-weight:500}
-#schilder button{position:absolute;left:0;top:0;min-height:32px;padding:3px 8px;border-radius:99px;border:0;background:#fff;color:#16282e;font-size:12.5px;line-height:1.2;white-space:nowrap;box-shadow:0 2px 0 #0003}
+#schilder button{position:absolute;left:0;top:0;min-height:32px;padding:3px 8px;border-radius:99px;border:0;background:#fbf6ec;color:#2b241f;font-size:12.5px;line-height:1.2;white-space:nowrap;box-shadow:0 1px 4px #0004}
 #schilder button::after{content:"";position:absolute;inset:-7px -2px}
-#schilder [data-z=fertig]{background:#d5efdc}#schilder [data-z=arbeitet]{background:#0f5560;color:#fff}#schilder [data-z=problem],#schilder [data-z=stumm]{background:#b8341a;color:#fff}#schilder [aria-pressed=true]{outline:3px solid #16282e;outline-offset:2px}
+#schilder [data-z=fertig]{background:#d9e3cd}#schilder [data-z=bald]{background:#fbf6ecb8;font-weight:400}#schilder [data-z=arbeitet]{background:#39443f;color:#fff}#schilder [data-z=problem],#schilder [data-z=stumm]{background:#a8371f;color:#fff}#schilder [aria-pressed=true]{outline:3px solid #2b241f;outline-offset:2px}
 :root[data-theme=dark] #schilder [aria-pressed=true]{outline-color:#fff}
-#zurueck{position:absolute;right:12px;bottom:12px;background:#fff;color:#16282e;border-color:#fff;font-size:14px}
-#beispielband{position:absolute;left:12px;bottom:12px;z-index:3;display:flex;gap:10px;align-items:center;background:#16282e;color:#fff;border-radius:12px;padding:6px 6px 6px 14px;font-size:14px}#beispielband button{border-color:#fff8}
+#wahl{position:absolute;right:12px;bottom:12px;display:flex;gap:8px;z-index:2}#wahl button{background:#fbf6ec;color:#2b241f;border-color:#fbf6ec;font-size:14px}
+#beispielband{position:absolute;left:12px;bottom:66px;z-index:3;display:flex;gap:10px;align-items:center;background:#2b241f;color:#fff;border-radius:12px;padding:6px 6px 6px 14px;font-size:14px}#beispielband button{border-color:#fff8}
 [hidden]{display:none!important}
 #tafel{padding:22px 18px 40px;display:grid;gap:30px;align-content:start}
 #tafel section{display:grid;gap:12px}ul{list-style:none;margin:0;padding:0}
 .aufgabe{padding:14px 0;border-top:1px solid var(--linie);display:grid;gap:8px}.reihe{display:flex;flex-wrap:wrap;gap:8px}
-.gross{font-size:36px;line-height:1.1;font-weight:700}
+.gross{font-size:36px;line-height:1.1;font-weight:600;font-variant-numeric:tabular-nums}
 #folgen li{display:grid;grid-template-columns:76px 1fr;gap:12px;padding:9px 0;border-top:1px solid var(--linie)}#folgen time{font-weight:500}
-#karte{background:light-dark(#e8f2f2,#174854);border-radius:16px;padding:16px;grid-template-columns:1fr auto}#karte>div{display:grid;gap:4px}#karte button{align-self:start;border:0}
+#karte{background:light-dark(#efe9de,#322a25);border-radius:16px;padding:16px;grid-template-columns:1fr auto}#karte>div:first-child{display:grid;gap:4px}#kraum{grid-column:1/-1;margin-top:12px}#karte #kzu{align-self:start;border:0}
 dialog{border:0;border-radius:18px;padding:22px;width:min(440px,calc(100vw - 32px));background:var(--bg);color:var(--ink)}dialog::backdrop{background:#0009}dialog form{display:grid;gap:16px}
 input[type=time]{font:inherit;min-height:44px;padding:6px 12px;border-radius:12px;border:1.5px solid var(--linie);background:transparent;color:inherit;justify-self:start}
 fieldset{border:0;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:6px}legend{padding:0 0 6px}fieldset label{position:relative;display:grid;place-items:center;width:44px;height:44px;border-radius:12px;border:1.5px solid var(--linie);cursor:pointer}
 fieldset label:has(:checked){background:var(--tat);color:var(--auftat);border-color:var(--tat)}fieldset label:has(:focus-visible){outline:3px solid var(--tat);outline-offset:2px}fieldset input{position:absolute;opacity:0;inset:0}
 a{color:inherit}
-@media(min-width:900px){body{display:grid;grid-template-columns:minmax(0,1fr) 390px;height:100vh}#buehne{height:100vh}#tafel{height:100vh;overflow-y:auto;padding:28px 24px 48px}#kopf{inset:32px 32px auto}#schilder button{font-size:15px;padding:5px 13px}#schilder [data-z=fertig]::before{content:"✓ "}}
+@media(min-width:900px){#buehne::after{height:190px}body{display:grid;grid-template-columns:minmax(0,1fr) 390px;height:100vh}#buehne{height:100vh}#tafel{height:100vh;overflow-y:auto;padding:28px 24px 48px}#kopf{inset:32px 32px auto}#schilder button{font-size:13.5px;padding:5px 11px}#karte{position:sticky;top:0;z-index:2}#schilder [data-z=fertig]::before{content:"✓ "}}
 </style></head><body>
 <main id="buehne"><div id="kopf"><h1 id="lage">Northloom Büro</h1><p id="lage2">Wird geladen …</p></div>
 <canvas id="bild" aria-label="3D-Büro. Die Figuren sind auch über die Namensschilder wählbar."></canvas><div id="schilder"></div>
 <div id="beispielband" hidden><span>Beispiel, keine echte Arbeit</span><button id="beispielstop">Beenden</button></div>
-<button id="zurueck">Ansicht zurücksetzen</button></main>
+<div id="wahl"><button id="ton" aria-pressed="false">Ton an</button><button id="zurueck">Ganzes Büro</button></div></main>
 <aside id="tafel">
-<section id="karte" aria-live="polite" hidden><div><h2 id="kname"></h2><p id="kjob" class="leise"></p><p id="kzustand"></p><p id="ktext"></p></div><button id="kzu" aria-label="Karte schliessen">Schliessen</button></section>
+<section id="karte" aria-live="polite" hidden><div><h2 id="kname"></h2><p id="kjob" class="leise"></p><p id="kzustand"></p><p id="ktext"></p></div><button id="kzu" aria-label="Karte schliessen">Schliessen</button><div class="reihe" id="kraum"><button id="kback">Voriger Raum</button><button id="kvor">Nächster Raum</button></div></section>
 <section><h2>Geplante Aufgaben</h2><p id="ameldung" class="leise" role="status">Wird geladen …</p><ul id="aufgaben"></ul></section>
-<section><h2>ElevenLabs-Credits</h2><p id="credits" class="gross">–</p><p id="creditszeit" class="leise">Noch keine Meldung vom Tagesbericht</p></section>
+<section><h2>ElevenLabs-Credits</h2><p id="credits" class="gross">–</p><p id="creditszeit" class="leise">Wird geladen …</p></section>
 <section><h2>Nächste Folgen</h2><ul id="folgen"></ul></section>
 <section><div class="reihe"><button id="beispiel">Beispiel abspielen</button><a class="knopf" href="https://claude.ai/code" style="text-decoration:none">Claude-Sitzungen öffnen</a></div></section>
 </aside>
