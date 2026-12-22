@@ -1,0 +1,35 @@
+// Chefzimmer: alles, was auf den Besitzer wartet, an einem Ort. Dazu Bildergalerie im Salon und nächster Termin.
+import { neu, knopf } from './dom.js';
+import { ableiten } from './logik.js';
+import { zeitVon } from './plan.js';
+import { zuerich } from './termin.js';
+
+const TAG = 864e5;
+/** Liste von {titel, text, ziel}: ziel ist der Arbeitsplatz, an dem es weitergeht. Reine Berechnung. */
+export function wartetAufMich({ plan = [], events = [], pakete = [], auftraege = [], ergebnisse = {}, jetzt = new Date() }) {
+  const l = [], name = id => { const f = plan.find(x => x.id === id); return f ? `${f.label} «${f.titel}»` : id; }, s = ableiten(events, jetzt);
+  const rolle = Object.entries(s.rollen).find(([, r]) => ['problem', 'stumm'].includes(r.zustand));
+  if (rolle) l.push({ titel: rolle[1].zustand === 'problem' ? 'Problem in der Produktion' : 'Keine Meldung mehr', text: [name(s.folge), rolle[1].text].filter(Boolean).join(': '), ziel: rolle[0] });
+  const gesehen = new Set(); for (const e of [...events].sort((a, b) => (a.zeit < b.zeit ? 1 : -1))) { if (!e.folge || gesehen.has(e.folge)) continue; gesehen.add(e.folge); const f = plan.find(x => x.id === e.folge); if (e.zustand === 'wartet' && e.schritt === 'upload' && !(f && Date.parse(zuerich(f.datum, zeitVon(f))) < jetzt - 14 * TAG)) l.push({ titel: 'Folge freigeben', text: `${name(e.folge)} liegt privat auf YouTube.`, ziel: 'upload' }); }
+  for (const p of pakete) { const x = { skript: ['Skript ansehen', 'Danach entstehen Bilder und Stimme.', 'skript'], bilder: ['Bilder und Stimme ansehen', 'Danach entsteht das Video.', 'studio'], schnitt: ['Fertiges Video hochladen', 'Es liegt bereit und geht erst nach deinem Klick auf YouTube.', 'upload'] }[p.stand]; if (x) l.push({ titel: x[0], text: `${name(p.id)}. ${x[1]}`, ziel: x[2] }); }
+  const a = auftraege.at(-1), r = a && ergebnisse[a.id]; if (r && !r.ok && jetzt - Date.parse(a.zeit) < 2 * TAG) l.push({ titel: 'Auftrag abgelehnt', text: r.grund || 'Ohne Begründung', ziel: a.inhalt?.schnitt ? 'schnitt' : a.inhalt?.ersatz ? 'studio' : a.inhalt?.thumb ? 'upload' : 'plan' });
+  return l;
+}
+/** Zeitpunkt der nächsten Veröffentlichung laut Plan, null wenn nichts mehr kommt. */
+export function naechsterTermin(plan, jetzt = new Date()) { const l = plan.filter(f => !f.gestrichen).map(f => Date.parse(zuerich(f.datum, zeitVon(f)))).filter(t => t > jetzt); return l.length ? Math.min(...l) : null; }
+
+export function erstelleChef(wurzel, { liste, gehe, name }) {
+  return { zeige() {
+    const l = liste(), ul = neu('ul', null, 'videos');
+    for (const x of l) { const li = neu('li'), b = knopf('', () => gehe(x.ziel)); b.append(neu('strong', x.titel), neu('span', x.text), neu('span', `Zum Platz: ${name(x.ziel)}`, 'leise')); li.append(b); ul.append(li); }
+    wurzel.replaceChildren(neu('h2', 'Wartet auf dich'), ...(l.length ? [ul] : [neu('p', 'Nichts offen. Das Team kommt allein weiter.')]));
+  } };
+}
+export function erstelleGalerie(wurzel, { folgen }) {
+  let auswahl = null;
+  return { waehle(f) { auswahl = f; }, zeige() {
+    const l = folgen(), ul = neu('ul', null, 'folgenbilder');
+    for (const f of l) { const li = neu('li'), a = neu('a'), b = neu('img'); b.src = f.bild; b.alt = ''; b.loading = 'lazy'; a.href = f.url; a.target = '_blank'; a.rel = 'noopener'; a.append(b, neu('strong', `${f.label}: ${f.titel}`), neu('span', 'Auf YouTube ansehen', 'leise')); if (f.folge === auswahl) a.dataset.wahl = 1; li.append(a); ul.append(li); }
+    wurzel.replaceChildren(neu('h2', 'Alle Folgen'), ...(l.length ? [ul] : [neu('p', 'Noch keine Bilder da.')])); wurzel.querySelector('[data-wahl]')?.focus({ preventScroll: true }); wurzel.querySelector('[data-wahl]')?.scrollIntoView({ block: 'nearest' });
+  } };
+}

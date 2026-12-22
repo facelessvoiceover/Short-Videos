@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de-CH"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Northloom Büro</title>
-<meta name="claude:search" content="Interaktives 3D-Büro als helles Design-Loft mit Galerie: elf Figuren zeigen, welcher Schritt einer Videoproduktion gerade läuft. Daneben geplante Aufgaben zum Starten, Pausieren und Ändern sowie die nächsten Folgen.">
+<meta name="claude:search" content="Interaktives 3D-Büro als mediterrane Villa mit Innenhof: elf Figuren in eigenen Zimmern zeigen, welcher Schritt einer Videoproduktion gerade läuft. Daneben geplante Aufgaben zum Starten, Pausieren und Ändern sowie die nächsten Folgen.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Manrope:wght@400;500;600&display=swap">
 <style>
 :root{color-scheme:light dark;--raum:#ddd2c0;--aufraum:#2b211a;--bg:light-dark(#fbf9f5,#211c19);--ink:light-dark(#2b241f,#f1e9dd);--leise:light-dark(#6b6057,#b8aa99);--linie:light-dark(#ded6ca,#453b34);--rot:light-dark(#a8371f,#f39a80);--tat:light-dark(#39443f,#d3a85c);--auftat:light-dark(#fff,#211a14)}
@@ -19,7 +19,7 @@ button:hover:not(:disabled){border-color:var(--ink)}button:disabled{opacity:.55;
 #kopf{position:absolute;inset:16px 16px auto;z-index:2;pointer-events:none}#kopf p{margin-top:6px;font-weight:500}
 #schilder button{position:absolute;left:0;top:0;min-height:32px;padding:3px 8px;border-radius:99px;border:0;background:#fbf6ec;color:#2b241f;font-size:12.5px;line-height:1.2;white-space:nowrap;box-shadow:0 1px 4px #0004}
 #schilder button::after{content:"";position:absolute;inset:-7px -2px}
-#schilder [data-z=fertig]{background:#d9e3cd}#schilder [data-z=bald]{background:#fbf6ecb8;font-weight:400}#schilder [data-z=arbeitet]{background:#39443f;color:#fff}#schilder [data-z=problem],#schilder [data-z=stumm]{background:#a8371f;color:#fff}#schilder [aria-pressed=true]{outline:3px solid #2b241f;outline-offset:2px}
+#schilder [data-z=fertig]{background:#d9e3cd}#schilder [data-z=raum]{background:#f0dfc4}#schilder [data-z=wartet]{background:#c79a4b;font-weight:600}#schilder [data-z=bald]{background:#fbf6ecb8;font-weight:400}#schilder [data-z=arbeitet]{background:#39443f;color:#fff}#schilder [data-z=problem],#schilder [data-z=stumm]{background:#a8371f;color:#fff}#schilder [aria-pressed=true]{outline:3px solid #2b241f;outline-offset:2px}
 :root[data-theme=dark] #schilder [aria-pressed=true]{outline-color:#fff}
 #wahl{position:absolute;right:12px;bottom:12px;display:flex;gap:8px;z-index:2}#wahl button{background:#fbf6ec;color:#2b241f;border-color:#fbf6ec;font-size:14px}
 #beispielband{position:absolute;left:12px;bottom:66px;z-index:3;display:flex;gap:10px;align-items:center;background:#2b241f;color:#fff;border-radius:12px;padding:6px 6px 6px 14px;font-size:14px}#beispielband button{border-color:#fff8}
@@ -47,16 +47,18 @@ select{appearance:auto;background:var(--bg)!important}ol{margin:0;padding-left:2
 .streifen{display:flex;gap:4px;overflow-x:auto;padding:4px;margin:0 -4px}.streifen button{flex:none;height:64px;padding:0;border-radius:8px;border:2px solid transparent;background-size:cover;background-position:center;position:relative}.streifen span,.galerie span{position:absolute;left:4px;bottom:4px;background:#2b241f;color:#fff;border-radius:6px;padding:0 6px;font-size:13px;line-height:20px}
 .streifen [aria-pressed=true],.galerie [aria-pressed=true]{outline:3px solid var(--tat);outline-offset:1px}.streifen [data-laeuft]{border-color:var(--ink)}
 .galerie{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}.galerie button{padding:0;border:0;position:relative;overflow:hidden;border-radius:10px;aspect-ratio:16/9}.galerie img{width:100%;height:100%;object-fit:cover;display:block}
+#galerie .folgenbilder{display:grid;gap:14px}.folgenbilder a{display:grid;gap:4px;text-decoration:none;border-radius:12px}.folgenbilder a:hover strong{text-decoration:underline}.folgenbilder img{width:100%;aspect-ratio:16/9;border-radius:12px;display:block}
+@media(max-width:600px){#schilder button{font-size:11.5px;padding:2px 7px;min-height:26px}#schilder button::after{inset:-9px -1px}}
 .utexte input:not([type=checkbox]){font:inherit;font-size:15px;width:100%;min-height:44px;padding:8px 11px;border-radius:10px;border:1.5px solid var(--linie);background:transparent;color:inherit}
 @media(min-width:900px){#buehne::after{height:190px}body{display:grid;grid-template-columns:minmax(0,1fr) 390px;height:100vh}#buehne{height:100vh}#tafel{height:100vh;overflow-y:auto;padding:28px 24px 48px}#kopf{inset:32px 32px auto}#schilder button{font-size:13.5px;padding:5px 11px}#schilder [data-z=fertig]::before{content:"✓ "}}
 </style></head><body>
 <main id="buehne"><div id="kopf"><h1 id="lage">Northloom Büro</h1><p id="lage2">Wird geladen …</p></div>
 <canvas id="bild" aria-label="3D-Büro. Die Figuren sind auch über die Namensschilder wählbar."></canvas><div id="schilder"></div>
 <div id="beispielband" hidden><span>Beispiel, keine echte Arbeit</span><button id="beispielstop">Beenden</button></div>
-<div id="wahl"><button id="ton" aria-pressed="false">Ton an</button><button id="zurueck">Ganzes Büro</button></div></main>
+<div id="wahl"><button id="ton" aria-pressed="false">Ton an</button><button id="zurueck">Ganze Villa</button></div></main>
 <aside id="tafel">
 <section id="karte" aria-live="polite" hidden><div><h2 id="kname"></h2><p id="kjob" class="leise"></p><p id="kzustand"></p><p id="ktext"></p></div><button id="kzu" aria-label="Karte schliessen">Schliessen</button><div class="reihe" id="kraum"><button id="kback">Voriger Raum</button><button id="kvor">Nächster Raum</button></div></section>
-<section id="arbeit" hidden><div id="publisher"></div><div id="kalender"></div><div id="cutter"></div><div id="studio"></div><div id="autor"></div></section>
+<section id="arbeit" hidden><div id="publisher"></div><div id="kalender"></div><div id="cutter"></div><div id="studio"></div><div id="autor"></div><div id="chef"></div><div id="galerie"></div></section>
 <section><h2>Geplante Aufgaben</h2><p id="ameldung" class="leise" role="status">Wird geladen …</p><ul id="aufgaben"></ul></section>
 <section><h2>ElevenLabs-Credits</h2><p id="credits" class="gross">–</p><p id="creditszeit" class="leise">Wird geladen …</p></section>
 <section><h2>Nächste Folgen</h2><ul id="folgen"></ul></section>

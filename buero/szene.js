@@ -1,139 +1,165 @@
-// 3D-Szene: kennt nur Rollen und ihre Zustände (pause, arbeitet, fertig, problem, stumm), keine Daten.
+// 3D-Szene der Villa: kennt nur Rollen und ihre Zustände, keine Daten. Haus: villa.js, Figuren: figuren.js, Ablauf: leben.js.
 import * as T from './vendor/three.module.js';
 import { OrbitControls } from './vendor/OrbitControls.js';
 import { RoomEnvironment } from './vendor/RoomEnvironment.js';
 import { Kit, FARBE as F, MATERIAL } from './bauteile.js';
-import { baueFigur, pose } from './figuren.js';
-import { baueLoft, PLATZ, FOLGE } from './loft.js';
-import { weg, sitzplatz, pausenplatz } from './wege.js';
+import { baueFigur, pose, baueKatze, poseKatze } from './figuren.js';
+import { RAUM, AGENTEN, ORT, OG, TIEF, welt, wegAb, raumBei, hoehe } from './grundriss.js';
+import { erstelleLeben, partner } from './leben.js';
+import { fahrt as plane } from './kamera.js';
+import { baueVilla } from './villa.js';
+import { richteEin } from './zimmer.js';
+import { baueGarten } from './garten.js';
+import { stimmung } from './wetter.js';
 
-const AKTIV = ['arbeitet', 'problem', 'stumm'], TEMPO = 2.9;
-
-export function erstelleSzene(canvas, { beiWahl, ruhig = false }) {
+const TEMPO = 1.75, MITTE = new T.Vector3(0, 1.4, -1);
+export function erstelleSzene(canvas, { beiWahl, beiWisch, ruhig = false, datum = () => new Date() }) {
   const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true });
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFShadowMap;
-  renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
-  const szene = new T.Scene(), kamera = new T.PerspectiveCamera(28, 1, 1, 160);
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFShadowMap; renderer.shadowMap.autoUpdate = false;
+  renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05; renderer.localClippingEnabled = true;
+  const szene = new T.Scene(), kamera = new T.PerspectiveCamera(28, 1, 0.5, 220);
   const pm = new T.PMREMGenerator(renderer), raum = new RoomEnvironment(); szene.environment = pm.fromScene(raum, 0.04).texture; raum.dispose(); pm.dispose();
-  const steuer = new OrbitControls(kamera, canvas);
-  Object.assign(steuer, { enableDamping: !ruhig, minPolarAngle: 0.35, maxPolarAngle: 1.42, minAzimuthAngle: -0.7, maxAzimuthAngle: 0.9, zoomSpeed: 0.7 });
-  const himmel = new T.HemisphereLight(0xffffff, 0xb08a60, 1), sonne = new T.DirectionalLight(0xffffff, 1);
-  sonne.position.set(-13, 21, 17); sonne.castShadow = true; sonne.shadow.mapSize.setScalar(Math.min(innerWidth, 1200) < 700 ? 2048 : 4096); sonne.shadow.bias = -0.0005; sonne.shadow.normalBias = 0.035;
-  Object.assign(sonne.shadow.camera, { left: -19, right: 19, top: 15, bottom: -14, near: 2, far: 60 });
-  const lampe = new T.PointLight(0xffc27a, 0, 7, 1.5), warm = [[-7.5, 3, 7], [9, 3.2, 6], [-8, 2.1, 1.5], [0, 2.1, 1.5], [9, 2.1, 1.5], [-8, 5.6, -5.5], [5, 5.6, -5.5]].map(p => { const l = new T.PointLight(0xffb868, 0, 13, 1.4); l.position.set(...p); return l; });
+  const steuer = new OrbitControls(kamera, canvas); Object.assign(steuer, { enableDamping: !ruhig, minPolarAngle: 0.25, maxPolarAngle: 1.36, zoomSpeed: 0.7, rotateSpeed: 0.75 });
+  const himmel = new T.HemisphereLight(0xffffff, 0xb08a60, 1), sonne = new T.DirectionalLight(0xffffff, 1), klein = Math.min(innerWidth, 1200) < 700;
+  sonne.position.set(-17, 30, 24); sonne.castShadow = true; sonne.shadow.mapSize.setScalar(klein ? 2048 : 4096); sonne.shadow.bias = -0.0005; sonne.shadow.normalBias = 0.04; Object.assign(sonne.shadow.camera, { left: -28, right: 28, top: 22, bottom: -22, near: 2, far: 80 });
+  const lampe = new T.PointLight(0xffc27a, 0, 7, 1.5), warm = [[-8.4, 2.6, -7.4], [0, 2.6, -7.6], [8.4, 2.6, -7.4], [-8.6, 2.6, 0.8], [8.8, 2.6, 0.8], [-5.5, OG + 2.5, -7.4], [5.5, OG + 2.5, -7.4], [0, 3.2, 1]].map(p => { const l = new T.PointLight(0xffb868, 0, 11, 1.5); l.position.set(...p); return l; });
   szene.add(himmel, sonne, lampe, ...warm);
-  const loft = baueLoft(szene), treffer = [], figuren = {};
-  const unsichtbar = new T.MeshBasicMaterial();
-  FOLGE.forEach((id, nr) => {
-    const f = baueFigur(id), p = PLATZ[id]; szene.add(f.g); f.g.position.set(...pausenplatz(p)); f.g.rotation.y = p.pause.blick;
-    f.g.traverse(o => { if (o.isMesh) { o.userData.id = id; treffer.push(o); } });
-    const ring = new T.Mesh(new T.TorusGeometry(0.42, 0.025, 8, 48), new T.MeshBasicMaterial({ color: F.messing })); ring.rotation.x = Math.PI / 2; ring.position.y = 0.09; ring.visible = false; f.g.add(ring);
-    const feld = new T.Mesh(new T.BoxGeometry(2.4, 1.3, 2.2), unsichtbar); feld.position.set(p.x, p.y + 0.65, p.z - 0.3); feld.visible = false; feld.userData.id = id; szene.add(feld); treffer.push(feld);
-    figuren[id] = { ...f, ring, nr, zustand: 'pause', ort: 'pause', ziel: 'pause', wunsch: 'pause', weg: [], gruss: 0 };
+
+  const st = stimmung(datum()), haus = baueVilla(szene, st), innen = richteEin(haus, st), garten = baueGarten(szene, st); haus.k.an(haus.eg); haus.o.an(haus.og);
+  const leben = erstelleLeben(), treffer = [], figuren = {}, unsichtbar = new T.MeshBasicMaterial();
+  const vonPlatz = n => new T.Vector3(...ORT[n]);
+  AGENTEN.forEach((id, nr) => {
+    const f = baueFigur(id); f.nr = nr; szene.add(f.g); const feld = new T.Mesh(new T.CylinderGeometry(0.42, 0.42, 2, 8), unsichtbar); feld.position.y = 1; feld.visible = false; feld.userData.id = id; f.g.add(feld); treffer.push(feld);
+    const ring = new T.Mesh(new T.TorusGeometry(0.42, 0.025, 8, 48), new T.MeshBasicMaterial({ color: F.messing })); ring.rotation.x = Math.PI / 2; ring.position.y = 0.05; ring.visible = false; f.g.add(ring);
+    figuren[id] = Object.assign(f, { ring, letzter: null, naechster: null, weg: [], ziel: null, art: 'da', gruss: 0 });
   });
-  szene.updateMatrixWorld(true);
+  for (const id of Object.keys(RAUM)) { const r = RAUM[id], o = new T.Mesh(new T.BoxGeometry(r.w - 0.2, 2.4, TIEF - 0.2), unsichtbar); o.position.set(r.x, hoehe(r.e) + 1.2, r.z); o.rotation.y = r.d; o.visible = false; o.userData.id = id; szene.add(o); treffer.push(o); }
+  const katze = baueKatze(); szene.add(katze.g); Object.assign(katze, { letzter: 'z:kissen', weg: [], ziel: 'z:kissen' }); katze.g.position.copy(vonPlatz('z:kissen'));
+  // Schatten der Galerie hängen an den Figuren im Obergeschoss, darum gehören sie beim Ausblenden dazu
+  const mappe = new T.Group(); szene.add(mappe); mappe.visible = false; new Kit().box(0.34, 0.03, 0.25, F.ofen, 0, 0, 0, { k: 0.008 }).box(0.32, 0.022, 0.235, F.creme, 0, 0.01, 0.002, { k: 0.004 }).box(0.345, 0.008, 0.25, F.ofen, 0, 0.025, 0, { k: 0.003 }).box(0.1, 0.004, 0.06, F.creme, 0, 0.031, 0.02).an(mappe);
+  let wahl = null, stand = null, licht = null, dreckig = true, schilderRuf = null, ogDa = true, letzteFolge = null, flug = null, mappeBei = null, schlecht = false, zuletzt = 0, naechste = null;
 
-  // Paket wandert mit der Arbeit
-  const paket = new T.Group(); szene.add(paket); paket.visible = false;
-  new Kit().box(0.32, 0.2, 0.25, F.eicheHell, 0, 0, 0).box(0.33, 0.205, 0.05, F.ofen, 0, 0, 0).an(paket);
-  const ablage = id => new T.Vector3(PLATZ[id].x - 0.5, PLATZ[id].y + 0.92, PLATZ[id].z + 0.28);
-  let flug = null, aktiv = null, wahl = null, stand = null, licht = null, dreckig = true, schilderRuf = null;
-
-  function losgehen(f, id) {
-    if (f.weg.length || f.ziel === f.wunsch) return;             // begonnene Wege zuerst zu Ende gehen
-    f.ziel = f.wunsch; const p = PLATZ[id];
-    if (ruhig) { f.g.position.set(...(f.ziel === 'tisch' ? sitzplatz(p) : pausenplatz(p))); f.g.rotation.y = f.ziel === 'tisch' ? 0 : p.pause.blick; f.ort = f.ziel; return; }
-    f.ort = 'weg'; f.weg = weg(p, f.ziel).map(q => new T.Vector3(...q));
+  // ---- Wer geht wohin
+  function schicke(f, ziel, sofort) {
+    if (f.ziel === ziel && !sofort) return; f.ziel = ziel;
+    if (sofort || !f.letzter) { f.letzter = ziel; f.naechster = null; f.weg = []; f.g.position.copy(vonPlatz(ziel)); return; }
+    f.weg = wegAb(f.g.position.toArray(), f.letzter, f.naechster, ziel); f.naechster = f.weg[0] || null;
+  }
+  const mappenort = id => { const r = RAUM[id]; return new T.Vector3(...welt(id, r.m[0], r.m[2], r.m[1])); };
+  function denke(sofort) {
+    if (!stand) return; const jetzt = Date.now(), p = leben.schritt(jetzt, stand.rollen, { wahl, schlechtesWetter: schlecht, ruhig }), besetzt = AGENTEN.map(id => p.ziele[id].ort).filter(o => o[0] === 'p').map(o => o.slice(2));
+    for (const id of AGENTEN) { const z = p.ziele[id], f = figuren[id]; f.art = z.art; f.platz = z.platz || null; f.freund = z.platz ? partner(z.ort.slice(2), besetzt) : null; schicke(f, z.ort, sofort || ruhig); f.ruf.visible = stand.rollen[id]?.zustand === 'problem'; }
+    schicke(katze, p.katze, sofort || ruhig);
+    const m = p.mappe; if (m.traeger) mappe.visible = false; else if (m.bei && RAUM[m.bei].m) { const o = mappenort(m.bei); if (mappeBei !== m.bei || !mappe.visible) { mappe.rotation.y = RAUM[m.bei].d; if (!flug) mappe.position.copy(o); } mappe.visible = true; } else mappe.visible = false; mappeBei = m.bei; return p;
   }
   function wenden() {
-    if (!stand) return; let neu = null;
-    for (const id of FOLGE) {
-      const z = stand.rollen[id]?.zustand || 'pause', f = figuren[id], an = z === 'arbeitet' || z === 'problem'; f.zustand = z;
-      f.wunsch = z !== 'pause' || wahl === id ? 'tisch' : 'pause'; losgehen(f, id);
-      f.ruf.visible = z === 'problem'; loft.lampen[id].emissiveIntensity = an ? 3 : licht?.nacht ? 1.1 : 0.12;
-      for (const [m, s] of loft.extra[id] || []) m.emissiveIntensity = an ? s : m.emissiveMap ? s * 0.35 : 0.12;
-      if (AKTIV.includes(z)) neu = id;
-    }
-    lampe.intensity = neu ? (licht?.nacht ? 16 : 7) : 0; if (neu) lampe.position.set(PLATZ[neu].x - 0.5, PLATZ[neu].y + 1.7, PLATZ[neu].z + 0.2);
-    if (neu !== aktiv) {
-      if (neu && aktiv && !ruhig) flug = { von: paket.position.clone(), nach: ablage(neu), t: 0 }; else if (neu) { flug = null; paket.position.copy(ablage(neu)); }
-      paket.visible = !!neu; const vorher = aktiv; aktiv = neu; if (hoch && neu && !wahl && vorher !== neu) fahre(ueberblick());
-    }
+    if (!stand) return; const p = denke(false);
+    for (const id of AGENTEN) { const z = stand.rollen[id]?.zustand, an = z === 'arbeitet' || z === 'problem'; innen.lampen[id].emissiveIntensity = an ? 3 : licht?.nacht ? 1.3 : 0.12; for (const [m, s] of innen.extra[id] || []) m.emissiveIntensity = an ? s : m.emissiveMap ? s * 0.35 : 0.12; }
+    innen.lampen.chef.emissiveIntensity = licht?.nacht ? 1.3 : 0.12; lampe.intensity = p.aktiv ? (licht?.nacht ? 14 : 6) : 0; if (p.aktiv) { const [x, y, z] = ORT[`a:${p.aktiv}`]; lampe.position.set(x, y + 2.1, z + 0.3); }
     dreckig = true;
   }
   function tageslicht(l) {
-    if (licht === l) return; licht = l;
-    himmel.color.set(l.hemi); himmel.intensity = l.hell; sonne.color.set(l.sonne); sonne.intensity = l.kraft; szene.environmentIntensity = l.umgebung;
-    MATERIAL.lampe.emissiveIntensity = l.lampe; for (const w of warm) w.intensity = l.nacht ? 13 : l.lampe > 1 ? 6 : 0; loft.aussicht(l); wenden(); dreckig = true;
+    const s = stimmung(datum()); schlecht = s.wetter !== 'klar'; const trueb = schlecht ? (s.wetter === 'sturm' ? 0.45 : 0.65) : 1; garten.stelle(s.wetter); if (haus.uhr(datum(), naechste)) dreckig = true;
+    if (licht === l && tageslicht.t === trueb) return s; licht = l; tageslicht.t = trueb;
+    himmel.color.set(l.hemi); himmel.intensity = l.hell * (0.7 + 0.3 * trueb); sonne.color.set(l.sonne); sonne.intensity = l.kraft * trueb; szene.environmentIntensity = l.umgebung; MATERIAL.lampe.emissiveIntensity = l.lampe; for (const w of warm) w.intensity = l.nacht ? 15 : l.lampe > 1 ? 8 : 0; haus.tafel.material.emissiveIntensity = l.nacht ? 0.75 : 0.12; wenden(); schattenNeu = true; dreckig = true; return s;
   }
 
-  // ---- Kamera: Überblick oder Raum
-  const HALB = T.MathUtils.degToRad(14); let hoch = false, fahrt = null;
-  function blick(mitte, richtung, breite, hoehe) { const tb = Math.tan(HALB) * kamera.aspect, d = Math.max(breite / 2 / tb, hoehe / 2 / Math.tan(HALB)); return { mitte, ort: richtung.normalize().multiplyScalar(d).add(mitte), d }; }
-  function ueberblick() {
-    if (!hoch) return blick(new T.Vector3(-0.3, 2.0, -0.6), new T.Vector3(0.1, 0.5, 1), 36.5, 17);
-    const p = aktiv ? PLATZ[aktiv] : null;                         // Handy: Ausschnitt beim aktiven Raum, wischen für den Rest
-    return blick(new T.Vector3(p ? T.MathUtils.clamp(p.x, -9.5, 9.5) : -6, 2.4, -0.5), new T.Vector3(0.12, 0.5, 1), 11.5, 13);
-  }
-  const zimmer = id => { const p = PLATZ[id]; return blick(new T.Vector3(p.x + 0.1, p.y + 1.15, p.z - 0.6), new T.Vector3(0.24, p.oben ? 0.26 : 0.36, 1), 4.9, 3.5); };
+  // ---- Kamera
+  const HALB = T.MathUtils.degToRad(14); let hoch = false, fahrt = null, schattenNeu = true, og = 1;
+  function blick(mitte, richtung, breite, hoeheB) { const tb = Math.tan(HALB) * kamera.aspect, d = Math.max(breite / 2 / tb, hoeheB / 2 / Math.tan(HALB)); return { mitte, ort: richtung.normalize().multiplyScalar(d).add(mitte), d }; }
+  const ueberblick = () => blick(new T.Vector3(0, hoch ? 1.0 : 1.6, hoch ? 1 : 0.2), new T.Vector3(0.12, hoch ? 0.72 : 0.6, 1), hoch ? 25.5 : 33, hoch ? 20 : 22);
+  const zimmer = id => { const r = RAUM[id], v = new T.Vector3(id === 'salon' ? 0 : 0.32, 0.62, 1).applyAxisAngle(new T.Vector3(0, 1, 0), r.d); return blick(new T.Vector3(r.x, hoehe(r.e) + 0.95, r.z).add(new T.Vector3(0, 0, -0.2).applyAxisAngle(new T.Vector3(0, 1, 0), r.d)), v, Math.min(r.w + 0.5, hoch ? 5.2 : 9), 4.5); };
   function fahre(z) {
-    steuer.minDistance = 5; steuer.maxDistance = Math.max(70, z.d * 1.1);
-    if (ruhig) { kamera.position.copy(z.ort); steuer.target.copy(z.mitte); steuer.update(); fahrt = null; } else fahrt = { von: kamera.position.clone(), vonM: steuer.target.clone(), ...z, t: 0 };
+    steuer.minDistance = 4; steuer.maxDistance = Math.max(85, z.d * 1.15); steuer.enabled = true;
+    if (ruhig) { kamera.position.copy(z.ort); steuer.target.copy(z.mitte); steuer.update(); fahrt = null; } else fahrt = { f: plane({ ort: kamera.position.toArray(), mitte: steuer.target.toArray() }, { ort: z.ort.toArray(), mitte: z.mitte.toArray() }), t: 0 };
     dreckig = true;
   }
-  let schonGross = '';
+  let schonGross = '', guete = 0;
   function groesse() {
     const b = canvas.clientWidth, h = canvas.clientHeight; if (!b || !h) return;
-    renderer.setPixelRatio(Math.min(devicePixelRatio, b < 700 ? 1.75 : 2)); renderer.setSize(b, h, false); kamera.aspect = b / h; hoch = kamera.aspect < 0.95;
-    steuer.touches.ONE = hoch ? T.TOUCH.PAN : T.TOUCH.ROTATE; steuer.touches.TWO = hoch ? T.TOUCH.DOLLY_ROTATE : T.TOUCH.DOLLY_PAN;
-    kamera.setViewOffset(b, h, 0, -h * 0.05, b, h); dreckig = true;
+    renderer.setPixelRatio(Math.min(devicePixelRatio, [b < 700 ? 1.75 : 2, 1.25, 1, 0.8][guete])); renderer.setSize(b, h, false); kamera.aspect = b / h; hoch = kamera.aspect < 0.95; gesten();
+    kamera.setViewOffset(b, h, 0, -h * 0.045, b, h); dreckig = true;
     if (schonGross === `${b}x${h}`) return; const z = wahl ? zimmer(wahl) : ueberblick();
-    if (!schonGross) { kamera.position.copy(z.ort); steuer.target.copy(z.mitte); steuer.maxDistance = 90; steuer.minDistance = 5; steuer.update(); } else fahre(z); schonGross = `${b}x${h}`;
+    if (!schonGross) { kamera.position.copy(z.ort); steuer.target.copy(z.mitte); steuer.maxDistance = 120; steuer.minDistance = 4; steuer.update(); } else fahre(z); schonGross = `${b}x${h}`;
   }
   const kl = new T.Vector3();
-  steuer.addEventListener('start', () => { fahrt = null; });
-  steuer.addEventListener('change', () => {
-    const m = steuer.target; kl.copy(m); m.set(T.MathUtils.clamp(m.x, -13, 13), T.MathUtils.clamp(m.y, 0.6, 4.6), T.MathUtils.clamp(m.z, -7, 6)); kamera.position.add(m).sub(kl); dreckig = true;
-  });
+  const halt = () => { fahrt = null; }; steuer.addEventListener('start', halt);
+  steuer.addEventListener('change', () => { if (fahrt) return; const m = steuer.target; kl.copy(m); m.set(T.MathUtils.clamp(m.x, -18, 18), T.MathUtils.clamp(m.y, 0.4, 6), T.MathUtils.clamp(m.z, -11, 16)); kamera.position.add(m).sub(kl); dreckig = true; });
   new ResizeObserver(groesse).observe(canvas);
 
-  // Antippen, aber nicht nach dem Drehen
-  let ab = null; const strahl = new T.Raycaster();
-  canvas.addEventListener('pointerdown', e => { ab = [e.clientX, e.clientY]; });
-  canvas.addEventListener('pointerup', e => {
-    if (!ab || Math.hypot(e.clientX - ab[0], e.clientY - ab[1]) > 8) return;
+  // Antippen, nicht nach dem Drehen
+  let ab = null, finger = 0, abZeit = 0; const strahl = new T.Raycaster();
+  canvas.addEventListener('pointerdown', e => { finger++; abZeit = e.timeStamp; ab = finger === 1 ? [e.clientX, e.clientY] : null; });
+  canvas.addEventListener('pointercancel', () => { finger = 0; ab = null; });
+  addEventListener('pointerup', e => {
+    finger = Math.max(0, finger - 1); if (e.target !== canvas || !ab) return; const dx = e.clientX - ab[0], dy = e.clientY - ab[1]; ab = null;
+    if (hoch && wahl && Math.abs(dx) > 50 && Math.abs(dx) > 2 * Math.abs(dy) && e.timeStamp - abZeit < 700) return beiWisch?.(dx < 0 ? 1 : -1);
+    if (Math.hypot(dx, dy) > 8) return;
     const r = canvas.getBoundingClientRect(); strahl.setFromCamera(new T.Vector2((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2), kamera);
-    const t = strahl.intersectObjects(treffer, false)[0]; if (t) beiWahl(t.object.userData.id);
+    const da = o => ogDa || (o.userData.e ?? RAUM[o.userData.id]?.e) !== 1, bild = strahl.intersectObjects(innen.galerie, false)[0], alle = strahl.intersectObjects(treffer, false).filter(t => figurDa(t.object));
+    const t = alle.find(x => x.object.parent !== szene) || alle.find(x => da(x.object)); if (bild && (!t || wahl === 'salon')) beiWahl('salon', bild.object.userData.folge); else if (t) beiWahl(t.object.userData.id);
   });
+  const figurDa = o => o.parent === szene || o.parent.visible;
+  const gesten = () => { steuer.touches.ONE = hoch && wahl ? null : T.TOUCH.ROTATE; steuer.touches.TWO = T.TOUCH.DOLLY_PAN; };   // im Zimmer wischt ein Finger ins nächste
   function waehle(id) {
-    const alt = wahl; wahl = id; for (const k of FOLGE) figuren[k].ring.visible = k === id;
-    if (id && id !== alt) { figuren[id].gruss = 2.6; fahre(zimmer(id)); } else if (!id && alt) fahre(ueberblick()); wenden(); dreckig = true;
+    const alt = wahl; wahl = id; gesten(); for (const k of AGENTEN) figuren[k].ring.visible = k === id;
+    if (id && id !== alt) { if (figuren[id]) figuren[id].gruss = 2.6; fahre(zimmer(id)); } else if (!id && alt) fahre(ueberblick()); wenden(); schattenNeu = true;
   }
 
-  const dreh = (g, ziel, k) => { const d = Math.atan2(Math.sin(ziel - g.rotation.y), Math.cos(ziel - g.rotation.y)); g.rotation.y += d * Math.min(1, k); };
-  const d = new T.Vector3();
+  const dreh = (g, ziel, k) => { const d = Math.atan2(Math.sin(ziel - g.rotation.y), Math.cos(ziel - g.rotation.y)); g.rotation.y += d * k; };
+  const d = new T.Vector3(), v = new T.Vector3();
+  function laufe(f, tempo, dt) {
+    let rest = tempo * dt; if (!f.weg.length) return false; const g = f.g;
+    while (f.weg.length && rest > 0) { const z = ORT[f.weg[0]], l = d.set(...z).sub(g.position).length(); if (l <= rest) { g.position.set(...z); f.letzter = f.weg.shift(); f.naechster = f.weg[0] || null; rest -= l; f.schritt += l; } else { g.position.addScaledVector(d, rest / l); f.schritt += rest; dreh(g, Math.atan2(d.x, d.z), 1 - Math.exp(-9 * dt)); rest = 0; } }
+    return true;
+  }
   function bewege(f, id, dt, t) {
-    const g = f.g, p = PLATZ[id]; let strecke = TEMPO * dt; const geht = f.weg.length > 0;
-    while (f.weg.length && strecke > 0) {
-      const z = f.weg[0], l = d.copy(z).sub(g.position).length();
-      if (l <= strecke) { g.position.copy(z); f.weg.shift(); strecke -= l; if (!f.weg.length) f.ort = f.ziel; } else { g.position.addScaledVector(d, strecke / l); dreh(g, Math.atan2(d.x, d.z), dt * 10); strecke = 0; }
-    }
-    if (!geht) { losgehen(f, id); dreh(g, f.ort === 'tisch' ? 0 : p.pause.blick, dt * 6); }
-    const tisch = f.ort === 'tisch', winkt = tisch && (['problem', 'wartet'].includes(f.zustand) || (f.gruss > 0 && f.zustand !== 'arbeitet')); if (winkt) f.gruss -= dt;
-    pose(f, geht ? { geht: 1 } : tisch ? { sitzt: !['problem', 'wartet'].includes(f.zustand), amTisch: 1, tippt: f.zustand === 'arbeitet', winkt, traurig: f.zustand === 'stumm' } : { sitzt: p.pause.sitzt, tasse: 1 }, t, dt, ruhig);
+    const g = f.g, geht = laufe(f, f.art === 'bringt' ? TEMPO * 1.15 : TEMPO, dt), r = RAUM[id], weich = ruhig ? 1 : 1 - Math.exp(-6 * dt);
+    if (geht) { pose(f, { geht: 1, art: f.art === 'bringt' ? 'bringt' : 'geht' }, t, dt, ruhig); return; }
+    if (f.art === 'bringt') { const nach = f.ziel.slice(2), rz = RAUM[nach]; dreh(g, rz.d + Math.PI, weich); pose(f, { art: 'bringt' }, t, dt, ruhig); f.gibt = (f.gibt || 0) + dt; if (f.gibt > 0.7) { f.gibt = 0; f.g.updateMatrixWorld(true); flug = { von: f.rumpf.localToWorld(new T.Vector3(0, 0.2, 0.36)), nach: mappenort(nach), t: 0 }; mappe.position.copy(flug.von); leben.abgegeben(); wenden(); } return; }
+    const platz = f.platz; if (platz) { dreh(g, platz.b, weich); pose(f, { art: platz.art, allein: platz.art === 'reden' && !f.freund, sitzt: platz.sitzt, blick: f.freund && platz.sitzt ? (platz.p[0] + platz.p[2] * 1.3 < ORT[`p:${f.freund}`][0] + ORT[`p:${f.freund}`][2] * 1.3 ? 0.6 : -0.6) * (Math.abs(Math.sin(platz.b)) > 0.7 ? -1 : 1) : undefined }, t, dt, ruhig); return; }
+    dreh(g, r.d + r.a[2], weich); const winkt = f.gruss > 0 && f.art !== 'arbeit'; if (f.gruss > 0) f.gruss -= dt; pose(f, { art: f.art, sitzt: r.a[3] && f.art !== 'ruft', winkt }, t, dt, ruhig);
   }
 
-  const v = new T.Vector3(), weich = x => x * x * (3 - 2 * x); let vor = 0;
+  // ---- Mauern im Weg ausblenden, beim Blick in ein unteres Zimmer das ganze Obergeschoss
+  function sicht(dt) {
+    const nah = wahl ? RAUM[wahl] : null, zeigOg = !nah || !!nah.e, k = ruhig ? 1 : 1 - Math.exp(-8 * dt); let bewegt = false;
+    if (zeigOg !== ogDa) { ogDa = zeigOg; haus.og.visible = haus.treppe.visible = ogDa; schattenNeu = bewegt = true; }
+    for (const m of haus.mauern) {
+      v.copy(kamera.position).sub(m.mitte); const [nx, nz] = m.dr ? [1, 0] : [0, 1], quer = (v.x * nx + v.z * nz) / Math.hypot(v.x, v.y * 0.4, v.z), s = Math.sign(quer);
+      let weg = false; if (Math.abs(quer) > 0.2) for (const u of m.arkade ? [] : [-0.35, 0, 0.35]) { const a = m.dr ? 0 : u * m.lang, b = m.dr ? u * m.lang : 0; if (raumBei(m.mitte.x + a - nx * s * 0.7, m.mitte.z + b - nz * s * 0.7, m.e)) weg = true; }
+      if (m.arkade && nah && !nah.e) { const t = m.dr ? [nah.x - m.mitte.x, v.x] : [nah.z - m.mitte.z, v.z]; weg = t[0] * t[1] < 0; }
+      if (nah && !weg && !m.arkade) { const t = m.dr ? [nah.x - m.mitte.x, v.x] : [nah.z - m.mitte.z, v.z]; weg = t[0] * t[1] < 0 && Math.abs(m.dr ? nah.z - m.mitte.z : nah.x - m.mitte.x) < m.lang / 2 + 2.6; }
+      const ziel = weg ? 0 : 1; if (m.ziel !== ziel) { m.ziel = ziel; } if (Math.abs(m.sicht - ziel) > 0.004) { m.sicht += (ziel - m.sicht) * k; if (Math.abs(m.sicht - ziel) <= 0.01) m.sicht = ziel; const da = m.sicht > 0.01; if (m.o.visible !== da || m.sicht === 1) schattenNeu = true; m.o.visible = da; m.mat.transparent = m.sicht < 1; m.mat.opacity = m.sicht; m.mat.depthWrite = m.sicht > 0.6; m.o.castShadow = m.sicht > 0.5; bewegt = true; }
+    }
+    haus.giebel.visible = haus.tafel.visible = kamera.position.z > -10.4;
+    return bewegt;
+  }
+  const oben = p => p.y > OG * 0.55;
+
+  // ---- Bildschleife: jeder Bildschirmtakt ein Bild. Schwache Geräte zeigen weniger Details, nicht weniger Bilder
+  let vor = 0, nr = 0, langsam = 0, gemessen = 0;
+  function messe(dt) {
+    if (ruhig || guete >= 3 || dt > 0.25) { langsam = gemessen = 0; return; } gemessen += dt; langsam++; if (gemessen < 2) return; const bps = langsam / gemessen; langsam = gemessen = 0;
+    if (bps < 45) { guete++; if (guete === 2) { sonne.shadow.mapSize.setScalar(1024); sonne.shadow.map?.dispose(); sonne.shadow.map = null; schattenNeu = true; } if (guete === 3) garten.sparen(); groesse(); }
+  }
   renderer.setAnimationLoop(ms => {
-    if (document.hidden || ms - vor < 30) return;                 // ca. 30 Bilder pro Sekunde schonen den Akku
-    const dt = Math.min(0.1, (ms - vor) / 1000); vor = ms;
-    if (fahrt) { fahrt.t = Math.min(1, fahrt.t + dt / 1.3); const k = weich(fahrt.t); kamera.position.lerpVectors(fahrt.von, fahrt.ort, k); steuer.target.lerpVectors(fahrt.vonM, fahrt.mitte, k); if (fahrt.t === 1) fahrt = null; }
-    steuer.update(); if (ruhig && !dreckig) return; dreckig = false;
-    for (const id of FOLGE) bewege(figuren[id], id, dt, ms / 1000);
-    if (flug) { flug.t = Math.min(1, flug.t + dt * 0.7); paket.position.lerpVectors(flug.von, flug.nach, weich(flug.t)); paket.position.y += Math.sin(flug.t * Math.PI) * 1.8; if (flug.t === 1) flug = null; }
-    renderer.render(szene, kamera);
-    if (schilderRuf) for (const id of FOLGE) { const p = PLATZ[id]; v.set(p.x, p.y + (p.oben ? 0.3 : 0.35), p.z + 0.75).project(kamera); schilderRuf(id, (v.x + 1) / 2 * canvas.clientWidth, (1 - v.y) / 2 * canvas.clientHeight, v.z < 1); }
+    if (document.hidden) return; const roh = (ms - vor) / 1000, dt = Math.min(0.1, roh), t = ms / 1000; vor = ms; nr++; messe(roh);
+    const lange = Date.now() - zuletzt > 5000 && zuletzt; if (lange) denke(true); else if (nr % 30 === 0) denke(false); zuletzt = Date.now();   // nach langer Pause stehen alle sofort richtig
+    if (fahrt) { fahrt.t = Math.min(1, fahrt.t + dt / 1.6); const p = fahrt.f(fahrt.t); kamera.position.set(...p.ort); steuer.target.set(...p.mitte); if (fahrt.t === 1) fahrt = null; dreckig = true; }
+    steuer.dampingFactor = 1 - Math.exp(-7 * dt); steuer.update(); const mauer = sicht(dt); if (ruhig && !dreckig && !mauer && !schattenNeu) return; dreckig = false;
+    for (const id of AGENTEN) { const f = figuren[id]; bewege(f, id, dt, t); f.g.visible = ogDa || !oben(f.g.position); }
+    const kg = laufe(katze, 1.1, dt); poseKatze(katze, kg, !kg && katze.ziel !== 'z:brunnen', t, dt, ruhig); katze.g.visible = ogDa || !oben(katze.g.position);
+    if (flug) { flug.t = Math.min(1, flug.t + dt * 2.2); mappe.position.lerpVectors(flug.von, flug.nach, flug.t); mappe.position.y += Math.sin(flug.t * Math.PI) * 0.12; if (flug.t === 1) flug = null; } const mz = mappe.visible && mappe.position.y > OG; if (mz && !ogDa) mappe.visible = false; else if (!mappe.visible && mappeBei && ogDa) mappe.visible = true;
+    if (!ruhig) { haus.brunnen(t); innen.feuer(t); const blitz = garten.bewege(t, dt); if (licht) himmel.intensity = licht.hell * (0.7 + 0.3 * tageslicht.t) + blitz; }
+    if (schattenNeu || !(nr % [2, 3, 6, 12][guete])) { renderer.shadowMap.needsUpdate = true; schattenNeu = false; } renderer.render(szene, kamera);
+    if (schilderRuf) for (const id of Object.keys(RAUM)) { const r = RAUM[id]; v.set(r.x, hoehe(r.e) + 2.05, r.z).project(kamera); schilderRuf(id, (v.x + 1) / 2 * canvas.clientWidth, (1 - v.y) / 2 * canvas.clientHeight, v.z < 1 && (ogDa || !r.e)); }
+    if (schilderRuf) schilderRuf(null, 0, 0, false, dt);
   });
   groesse();
-  return { setze: s => { stand = s; wenden(); }, waehle, zurueck: () => fahre(ueberblick()), tageslicht, schilder: cb => { schilderRuf = cb; dreckig = true; }, zahlen: () => renderer.info.render };
+  return {
+    setze(s) { const neu = !stand; stand = s; if (neu) denke(true); wenden(); const f = s.rollen.upload?.zustand === 'fertig' ? s.lauf : null; if (f && letzteFolge === '' && !ruhig) garten.laeute(); letzteFolge = f || ''; },
+    waehle, zurueck: () => fahre(ueberblick()), tageslicht, schilder: cb => { schilderRuf = cb; dreckig = true; }, zahlen: () => renderer.info.render, bilder: l => { innen.bilder(l); dreckig = true; }, naechsteFolge: t => { naechste = t; if (haus.uhr(datum(), naechste)) dreckig = true; },
+    pruefe: { figuren, kamera, haus, steuer, guete: () => guete, denke, katze },
+  };
 }

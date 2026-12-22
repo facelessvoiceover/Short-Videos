@@ -10,9 +10,13 @@ import { erstelleStudio } from './studio.js';
 import { erstelleAutor } from './autor.js';
 import { bereit } from './hochladen.js';
 import { licht } from './licht.js';
+import { RAUM, RUNDGANG } from './grundriss.js';
+import { stimmung } from './wetter.js';
+import { erstelleChef, erstelleGalerie, wartetAufMich, naechsterTermin } from './chef.js';
 import { erstelleKlang } from './klang.js';
 
-const TEAM = [...ROLLEN, ...NEUE], RAEUME = ['skript', 'studio', 'schnitt', 'pruefung', 'shorts', 'shop', 'community', 'upload', 'analyse', 'credits', 'plan'];
+const RAEUME = [{ id: 'chef', name: 'Chefzimmer', job: 'Dein Zimmer: alles, was auf dich wartet' }, { id: 'salon', name: 'Salon', job: 'Kamin und Bilder aller Folgen. Hier ruht sich das Team aus.' }, { id: 'kueche', name: 'Küche', job: 'Hier trinkt das Team Kaffee.' }];
+const TEAM = [...ROLLEN, ...NEUE, ...RAEUME];
 const S = 'Claude Code Remote', $ = id => document.getElementById(id), setz = (id, t) => { $(id).textContent = t; };
 const neu = (n, t, k) => { const e = document.createElement(n); if (t != null) e.textContent = t; if (k) e.className = k; return e; };
 const WORT = { pause: 'Hat Pause', arbeitet: 'Arbeitet', fertig: 'Fertig', problem: 'Meldet ein Problem', stumm: 'Keine Meldung mehr', bald: 'Kommt bald', wartet: 'Wartet auf dein OK' };
@@ -27,20 +31,31 @@ const schilder = Object.fromEntries(TEAM.map(r => { const b = neu('button', r.na
 const ruhig = matchMedia('(prefers-reduced-motion: reduce)').matches;
 async function starteSzene() {
   try {
-    szene = (await import('./szene.js')).erstelleSzene($('bild'), { beiWahl: waehle, ruhig });
-    szene.schilder((id, x, y, da) => { schilder[id].style.transform = `translate(${x}px,${y}px) translate(-50%,-50%)`; schilder[id].style.visibility = da ? '' : 'hidden'; });
-    szene.tageslicht(licht(new Date()));
+    szene = (await import('./szene.js')).erstelleSzene($('bild'), { beiWahl: (id, folge) => { if (folge) galerie.waehle(folge); if (id === z.wahl && folge) galerie.zeige(); else waehle(id); }, beiWisch: s => nebenan(s)(), ruhig });
+    szene.schilder(ordneSchilder); tageslicht(); if (bilder.length) szene.bilder(bilder); setzeUhr();
     szene.waehle(z.wahl); zeichne();
   } catch (e) {
     console.warn(e); $('bild').hidden = $('zurueck').hidden = true;
-    Object.assign($('schilder').style, { position: 'absolute', inset: '150px 16px auto', display: 'flex', flexWrap: 'wrap', gap: '14px' });
+    Object.assign($('schilder').style, { position: 'absolute', inset: '120px 16px auto', display: 'flex', flexWrap: 'wrap', gap: '14px' });
     for (const b of Object.values(schilder)) b.style.position = 'relative';
   }
 }
+// Schilder folgen der Kamera und weichen einander aus
+const lage = Object.fromEntries(TEAM.map(r => [r.id, { x: 0, y: 0, da: false, dy: null, b: 0, h: 0 }])); let masse = '';
+function ordneSchilder(id, x, y, da, dt) {
+  if (id) { Object.assign(lage[id], { x, y, da }); return; }
+  const W = $('bild').clientWidth, H = $('bild').clientHeight, m = W + Object.values(schilder).map(b => b.textContent).join(); if (m !== masse) { masse = m; for (const i in lage) { lage[i].b = schilder[i].offsetWidth; lage[i].h = schilder[i].offsetHeight; } }
+  const fest = [];
+  for (const [i, l] of Object.entries(lage).sort((a, b) => (b[0] === z.wahl) - (a[0] === z.wahl) || a[1].y - b[1].y)) {
+    const s = schilder[i].style; if (!l.da || l.x < -20 || l.x > W + 20 || l.y < 0 || l.y > H) { s.visibility = 'hidden'; l.dy = null; continue; }
+    const px = Math.max(l.b / 2 + 4, Math.min(W - l.b / 2 - 4, l.x)); let py = Math.min(H - 70, l.y); for (let n = 0; n < 14; n++) { const f = fest.find(q => Math.abs(q.x - px) < (q.b + l.b) / 2 + 4 && Math.abs(q.y - py) < (q.h + l.h) / 2 + 3); if (!f) break; py = f.y + (f.h + l.h) / 2 + 3.5; }
+    fest.push({ x: px, y: py, b: l.b, h: l.h }); const dy = py - l.y; l.dy = l.dy === null || ruhig ? dy : l.dy + (dy - l.dy) * (1 - Math.exp(-8 * dt)); s.transform = `translate(${px}px,${l.y + l.dy}px) translate(-50%,-50%)`; s.visibility = '';
+  }
+}
 $('zurueck').onclick = () => { if (z.wahl) waehle(null); else szene?.zurueck(); };
-function tageslicht() { const l = licht(new Date()); szene?.tageslicht(l); $('buehne').style.setProperty('--raum', l.grund); $('buehne').style.setProperty('--aufraum', l.text); }
-tageslicht(); setInterval(tageslicht, 60e3);
+function tageslicht() { const l = licht(new Date()); szene?.tageslicht(l); klang.wetter(stimmung(new Date()).wetter); $('buehne').style.setProperty('--raum', l.grund); $('buehne').style.setProperty('--aufraum', l.text); }
 const klang = erstelleKlang(); let ton = false, letzte = '';
+tageslicht(); setInterval(tageslicht, 60e3);
 $('ton').onclick = () => { ton = !ton; ton ? klang.an() : klang.aus(); $('ton').setAttribute('aria-pressed', ton); setz('ton', ton ? 'Ton aus' : 'Ton an'); };
 
 // ---- Anzeige
@@ -48,9 +63,10 @@ function waehle(id) { z.wahl = id; szene?.waehle(id); zeichne(); }
 function zeichne() {
   const stand = ableiten(z.beispiel || z.events || [], new Date());
   szene?.setze(stand); klang.arbeit(stand.laeuft);
-  const jetztig = stand.problem ? 'problem' : stand.ende ? 'ende' : 'offen'; if (letzte === 'offen' && jetztig !== 'offen' && (z.events || z.beispiel)) klang.zeichen(jetztig); if (z.events || z.beispiel) letzte = jetztig;
+  const jetztig = stand.problem ? 'problem' : stand.ende ? 'ende' : 'offen'; if (letzte === 'offen' && jetztig !== 'offen' && (z.events || z.beispiel)) { klang.zeichen(jetztig); if (jetztig === 'ende' && stand.rollen.upload.zustand === 'fertig') klang.glocke(); } if (z.events || z.beispiel) letzte = jetztig;
   for (const r of NEUE) { const b = schilder[r.id]; b.dataset.z = 'bald'; b.setAttribute('aria-pressed', z.wahl === r.id); b.setAttribute('aria-label', `${r.name}: kommt bald`); }
   for (const r of ROLLEN) { const b = schilder[r.id], x = stand.rollen[r.id].zustand; b.dataset.z = x; b.textContent = ['problem', 'stumm', 'wartet'].includes(x) ? `${r.name} !` : r.name; b.setAttribute('aria-pressed', z.wahl === r.id); b.setAttribute('aria-label', `${r.name}: ${WORT[x]}`); }
+  const offenes = wartet(); for (const r of RAEUME) { const b = schilder[r.id]; b.dataset.z = r.id === 'chef' && offenes.length ? 'wartet' : 'raum'; b.setAttribute('aria-pressed', z.wahl === r.id); if (r.id === 'chef') { b.textContent = offenes.length ? `${r.name} ${offenes.length}` : r.name; b.setAttribute('aria-label', `${r.name}: ${offenes.length ? `${offenes.length} offen` : 'nichts offen'}`); } }
   const wer = ROLLEN.find(r => ['arbeitet', 'problem', 'stumm'].includes(stand.rollen[r.id].zustand)), titel = stand.titel ? `«${stand.titel}»` : stand.folge;
   const serie = z.aufgaben?.find(istSerie);
   if (wer && stand.laeuft) { setz('lage', `${wer.name} arbeitet`); setz('lage2', [titel, stand.rollen[wer.id].text].filter(Boolean).join(': ')); }
@@ -61,11 +77,13 @@ function zeichne() {
   else if (!z.events && z.fehler) { setz('lage', 'Stand unbekannt'); setz('lage2', z.fehler); }
   else { setz('lage', 'Alle haben Pause'); setz('lage2', serie?.enabled && serie.next_run_at ? `Nächster Start der Serie ${wann(serie.next_run_at)}` : serie ? 'Die Serie ist pausiert' : ''); }
   const r = TEAM.find(x => x.id === z.wahl); $('karte').hidden = !r;
-  if (r) { const x = stand.rollen[r.id] || { zustand: 'bald', text: 'Arbeitet noch nicht mit. Kommt in einer späteren Etappe.' }; setz('kname', r.name); setz('kjob', r.job); setz('kzustand', WORT[x.zustand] + (x.zeit ? `, letzte Meldung ${uhr(x.zeit)}` : '')); $('kzustand').className = ['problem', 'stumm'].includes(x.zustand) ? 'rot' : ''; setz('ktext', x.text); }
+  if (r) { const zimmer = RAEUME.includes(r), x = zimmer ? { zustand: 'pause', text: '' } : stand.rollen[r.id] || { zustand: 'bald', text: 'Arbeitet noch nicht mit. Kommt in einer späteren Etappe.' }; setz('kname', r.name); setz('kjob', zimmer ? r.job : `${RAUM[r.id].name}. ${r.job}`); setz('kzustand', zimmer ? '' : WORT[x.zustand] + (x.zeit ? `, letzte Meldung ${uhr(x.zeit)}` : '')); $('kzustand').className = ['problem', 'stumm'].includes(x.zustand) ? 'rot' : ''; setz('ktext', x.text); }
   zeichneAufgaben(); zeichneFolgen(); zeigeArbeit();
 }
 $('kzu').onclick = () => waehle(null);
-const nebenan = s => () => waehle(RAEUME[(RAEUME.indexOf(z.wahl) + s + RAEUME.length) % RAEUME.length]);
+const nebenan = s => () => waehle(RUNDGANG[(RUNDGANG.indexOf(z.wahl) + s + RUNDGANG.length) % RUNDGANG.length]);
+const wartet = () => wartetAufMich({ plan: plan(), events: z.events || [], pakete: pakete.liste(), auftraege: z.auftraege, ergebnisse: z.ergebnisse });
+let bilder = []; const setzeUhr = () => szene?.naechsteFolge(naechsterTermin(plan()));
 $('kvor').onclick = nebenan(1); $('kback').onclick = nebenan(-1);
 const kann = w => !!z.mcp && (!z.werkzeuge || z.werkzeuge.has(w));
 function knopf(text, warum, tat, haupt) { const b = neu('button', text, haupt && 'haupt'); b.disabled = !!warum || z.beschaeftigt; if (warum) b.title = warum; b.onclick = tat; return b; }
@@ -199,13 +217,14 @@ const autor = erstelleAutor($('autor'), { ...gemeinsam, neuSchreiben: (folge, x)
 const hochladen = () => bereit({ ...gemeinsam, uploads, trage: (folge, u) => sendeAuftrag({ hochgeladen: { folge, video_id: u.video_id } }, 'In den Plan eintragen?', `${folge} gilt danach als erledigt und wird nicht nochmals produziert.`), meldung: melde, neu: () => arbeitNeu() });
 const publisher = erstellePublisher($('publisher'), { bereit: hochladen, mcp: () => z.mcp, db: () => z.db, plan, wartet: idWartet, frage, fehlertext, schalter, warum, sende: sendeAuftrag, thumbs: () => gilt().filter(a => a.inhalt?.thumb).map(a => ({ ...a.inhalt.thumb, nr: a.id, sha: z.ergebnisse[a.id].sha })), geaendert: () => zeichne() });
 const kalender = erstelleKalender($('kalender'), { plan, erledigt: id => id === 'J1F04' || !!z.events?.some(e => e.folge === id), rest: () => z.rest, warum, sende: sendeAuftrag, stand: auftragsstand });
-const PLATZ = { upload: ['publisher', publisher], plan: ['kalender', kalender], schnitt: ['cutter', cutter], studio: ['studio', studio], skript: ['autor', autor] };
+const galerie = erstelleGalerie($('galerie'), { folgen: () => bilder }), chef = erstelleChef($('chef'), { liste: wartet, gehe: id => waehle(id), name: id => TEAM.find(r => r.id === id).name });
+const PLATZ = { chef: ['chef', chef], salon: ['galerie', galerie], upload: ['publisher', publisher], plan: ['kalender', kalender], schnitt: ['cutter', cutter], studio: ['studio', studio], skript: ['autor', autor] };
 let arbeitWahl = '';
 function zeigeArbeit() {
   const w = PLATZ[z.wahl] ? z.wahl : ''; if (w === arbeitWahl) return; if (arbeitWahl === 'schnitt') cutter.halte(); arbeitWahl = w;
   $('arbeit').hidden = !w; for (const [id, [el, p]] of Object.entries(PLATZ)) { $(el).hidden = id !== w; if (id === w) p.zeige(); }
 }
-function arbeitNeu() { setzePakete(); zeichneFolgen(); const p = PLATZ[arbeitWahl]?.[1]; if (p && (!p.ruhig || p.ruhig())) p.zeige(); }
+function arbeitNeu() { setzePakete(); zeichneFolgen(); setzeUhr(); const p = PLATZ[arbeitWahl]?.[1]; if (p && (!p.ruhig || p.ruhig())) p.zeige(); }
 
 // ---- Beispiel
 let takt = null;
@@ -219,6 +238,7 @@ $('beispiel').onclick = () => { beispiel(true); $('buehne').scrollIntoView({ blo
 
 // ---- Start
 zeichne(); starteSzene();
+fetch('galerie.json').then(r => r.json()).then(l => { bilder = l; szene?.bilder(l); if (arbeitWahl === 'salon') galerie.zeige(); }).catch(() => {});
 const planDa = fetch('folgen.json').then(r => r.json()).then(f => { z.folgen = f; zeichne(); arbeitNeu(); }).catch(() => { $('folgen').replaceChildren(neu('li', 'Folgenplan nicht lesbar')); });
 const nimm = n => window.claude?.use ? window.claude.use(n).catch(() => null) : Promise.resolve(null);
 nimm('db').then(db => {
@@ -248,4 +268,4 @@ nimm('mcp').then(async mcp => {
     zeichne();
   }, { refetchInterval: 60e3 });
 });
-setInterval(zeichne, 30e3);
+setInterval(() => { zeichne(); setzeUhr(); if (arbeitWahl === 'chef') chef.zeige(); }, 30e3);
