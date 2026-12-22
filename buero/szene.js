@@ -119,8 +119,8 @@ export function erstelleSzene(canvas, { beiWahl, ruhig = false }) {
       if (l <= strecke) { g.position.copy(z); f.weg.shift(); strecke -= l; if (!f.weg.length) f.ort = f.ziel; } else { g.position.addScaledVector(d, strecke / l); dreh(g, Math.atan2(d.x, d.z), dt * 10); strecke = 0; }
     }
     if (!geht) { losgehen(f, id); dreh(g, f.ort === 'tisch' ? 0 : p.pause.blick, dt * 6); }
-    const tisch = f.ort === 'tisch', winkt = tisch && (f.zustand === 'problem' || (f.gruss > 0 && f.zustand !== 'arbeitet')); if (winkt) f.gruss -= dt;
-    pose(f, geht ? { geht: 1 } : tisch ? { sitzt: f.zustand !== 'problem', amTisch: 1, tippt: f.zustand === 'arbeitet', winkt, traurig: f.zustand === 'stumm' } : { sitzt: p.pause.sitzt, tasse: 1 }, t, dt, ruhig);
+    const tisch = f.ort === 'tisch', winkt = tisch && (['problem', 'wartet'].includes(f.zustand) || (f.gruss > 0 && f.zustand !== 'arbeitet')); if (winkt) f.gruss -= dt;
+    pose(f, geht ? { geht: 1 } : tisch ? { sitzt: !['problem', 'wartet'].includes(f.zustand), amTisch: 1, tippt: f.zustand === 'arbeitet', winkt, traurig: f.zustand === 'stumm' } : { sitzt: p.pause.sitzt, tasse: 1 }, t, dt, ruhig);
   }
 
   const v = new T.Vector3(), weich = x => x * x * (3 - 2 * x); let vor = 0;

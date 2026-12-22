@@ -1,0 +1,26 @@
+{
+ "heute": "2026-12-28",
+ "folgen": [
+  {"id": "J1F07", "label": "Folge 7", "datum": "2026-12-27", "titel": "A", "stelle": "1. Mose 4", "credits": 7000},
+  {"id": "J1F08", "label": "Folge 8", "datum": "2026-12-30", "titel": "B", "stelle": "1. Mose 5", "credits": 7000},
+  {"id": "J1F09", "label": "Folge 9", "datum": "2027-01-02", "titel": "C", "stelle": "1. Mose 6", "credits": 7000},
+  {"id": "J1S02", "label": "Spezialfolge 2", "datum": "2027-01-06", "titel": "S", "stelle": "Matthäus 2", "credits": 6100},
+  {"id": "J1F10", "label": "Folge 10", "datum": "2027-01-09", "titel": "D", "stelle": "1. Mose 7", "credits": 7000}
+ ],
+ "faelle": [
+  {"name": "verschieben", "aenderungen": [{"id": "J1F08", "datum": "2026-12-31"}], "ok": true, "plan": {"J1F08": ["2026-12-31", "16:00", "2026-12-31"]}},
+  {"name": "frühe Uhrzeit wird am Vortag produziert", "aenderungen": [{"id": "J1F09", "uhrzeit": "09:00"}], "ok": true, "plan": {"J1F09": ["2027-01-02", "09:00", "2027-01-01"]}},
+  {"name": "vorproduzieren", "aenderungen": [{"id": "J1F10", "vorlauf": 2}], "ok": true, "plan": {"J1F10": ["2027-01-09", "16:00", "2027-01-07"]}},
+  {"name": "streichen macht den Tag frei", "aenderungen": [{"id": "J1F09", "gestrichen": true}, {"id": "J1F10", "datum": "2027-01-02"}], "ok": true, "plan": {"J1F10": ["2027-01-02", "16:00", "2027-01-02"]}},
+  {"name": "neue Spezialfolge", "aenderungen": [{"neu": {"id": "J1S03", "datum": "2027-01-07", "titel": "Neu", "stelle": "Psalm 23", "botschaft": "Trost"}}], "ok": true, "plan": {"J1S03": ["2027-01-07", "16:00", "2027-01-07"]}},
+  {"name": "zwei am selben Tag", "aenderungen": [{"id": "J1F09", "datum": "2027-01-06"}], "ok": false},
+  {"name": "zwei Produktionen am selben Tag", "aenderungen": [{"id": "J1F10", "vorlauf": 3}], "ok": false},
+  {"name": "Vergangenheit", "aenderungen": [{"id": "J1F09", "datum": "2026-12-20"}], "ok": false},
+  {"name": "schon hochgeladen", "aenderungen": [{"id": "J1F07", "datum": "2027-01-20"}], "ok": false},
+  {"name": "unbekannt", "aenderungen": [{"id": "J1F99", "datum": "2027-01-20"}], "ok": false},
+  {"name": "Vorlauf zu gross", "aenderungen": [{"id": "J1F10", "vorlauf": 8}], "ok": false},
+  {"name": "Uhrzeit gibt es nicht (Sommerzeit)", "aenderungen": [{"id": "J1F10", "datum": "2027-03-28", "uhrzeit": "02:30"}], "ok": false},
+  {"name": "Datum gibt es nicht", "aenderungen": [{"id": "J1F10", "datum": "2027-02-30"}], "ok": false},
+  {"name": "Titel fehlt", "aenderungen": [{"neu": {"id": "J1S03", "datum": "2027-01-07", "titel": " ", "stelle": "", "botschaft": ""}}], "ok": false}
+ ]
+}

@@ -13,6 +13,7 @@ from zoneinfo import ZoneInfo
 ROOT = Path(os.environ.get("NL_ROOT") or Path(__file__).resolve().parent.parent)
 LONG = ROOT / "northloom/longform"
 PLAN = LONG / "plan_year1.json"
+EINST = LONG / "einstellungen.json"             # aus dem 3D-Büro: Freigabe, Uhrzeit, Vorproduktion; fehlt sie, gilt der Standard
 TZ = ZoneInfo("Europe/Zurich")
 REPO = "facelessvoiceover/Short-Videos"
 KONTO, PLAYLIST = "174106", "PLRX3wy7r1Acc"
@@ -92,8 +93,24 @@ def zeile(kenn):
     raise Fehler(f"{kenn} steht nicht in plan_year1.json")
 
 
+def einstellungen():
+    return {"freigabe": "auto", "folgen": {}, "auftraege": [], **(lies(EINST) if EINST.exists() else {})}
+
+
+def termin(z, e=None):
+    """(Veröffentlichung, Produktionstag). Vor 14:00 mindestens ein Tag Vorlauf: die Serie startet erst um 10:47."""
+    x = (e or einstellungen())["folgen"].get(kennung(z), {})
+    zeit = x.get("uhrzeit", "16:00")
+    t = dt.datetime.fromisoformat(f"{z[DATUM]}T{zeit}").replace(tzinfo=TZ)
+    return t, t.date() - dt.timedelta(days=max(x.get("vorlauf", 0), 1 if zeit < "14:00" else 0))
+
+
+def gestrichen(z):
+    return str(z[STATUS]).startswith("gestrichen")
+
+
 def nachbarn(z):
-    zz = sorted(plan(), key=lambda x: x[DATUM])
+    zz = sorted((x for x in plan() if not gestrichen(x)), key=lambda x: x[DATUM])
     i = [kennung(x) for x in zz].index(kennung(z))
     vor = next((x for x in reversed(zz[:i]) if "http" in str(x[STATUS])), None)
     return vor, (zz[i + 1] if i + 1 < len(zz) else None)
@@ -121,7 +138,8 @@ def label(z):
 def heute(a):
     tag = jetzt().date().isoformat()
     offen = [z for z in plan() if z[STATUS] == "geplant"]
-    heutige = sorted((z for z in offen if z[DATUM] == tag), key=lambda z: not spezial(z))
+    e = einstellungen()
+    heutige = sorted((z for z in offen if termin(z, e)[1].isoformat() == tag), key=lambda z: not spezial(z))
     if not heutige:
         print("KEINE FOLGE")
         return 3
@@ -132,7 +150,7 @@ def heute(a):
     zeige(folge=kennung(z), label=label(z), titel=titel(z), stelle=stelle(z) or "frei: Stellen in meta.json «stellen» angeben", botschaft=z[BOTSCHAFT],
           plan_credits=z[CREDITS], mindest_credits=max(7000, int(z[CREDITS]) + 500),
           vorher=vor and [label(vor), titel(vor)], naechste=nach and [titel(nach), stelle(nach)],
-          plan_verlaengern=rest < 6)
+          plan_verlaengern=rest < 6, **({"termin": termin(z, e)[0].isoformat(), "freigabe": e["freigabe"]} if e["freigabe"] != "auto" or kennung(z) in e["folgen"] else {}))
 
 
 def credits(a):
@@ -468,6 +486,9 @@ def bauen(a):
     lauf([sys.executable, ep, "episode.json", "4,6,8"], cwd=o)
     if not a.nur_vorschau:
         lauf([sys.executable, ep, "episode.json"], cwd=o)
+        (o / "szenen").mkdir(exist_ok=True)     # klein, fürs spätere Thumbnail aus dem Büro
+        for k, _ in sz:
+            lauf(["ffmpeg", "-y", "-v", "error", "-i", f"i/{k}.png", "-vf", "scale=1280:720", "-q:v", "4", f"szenen/{k}.jpg"], cwd=o)
         if (o / mp4).stat().st_size > MAX_MB * 1e6:
             lauf(["ffmpeg", "-y", "-v", "error", "-i", mp4, "-crf", "25", "-c:a", "copy", "klein.mp4"], cwd=o)
             (o / "klein.mp4").replace(o / mp4)
@@ -577,7 +598,8 @@ def repo(a):
     if git("diff", "--cached", "--name-only"):
         raise Fehler("Im Git-Index liegt schon etwas. Zuerst klären.")
     if a.folge:
-        namen = [f"{a.folge}.mp4", "thumb.jpg", "youtube.txt", "episode.json", "new_scenes.json", "meta.json", "gen.json"]
+        namen = [f"{a.folge}.mp4", "thumb.jpg", "youtube.txt", "episode.json", "new_scenes.json", "meta.json", "gen.json",
+                 *(f"szenen/{p.name}" for p in sorted((LONG / a.folge / "szenen").glob("*.jpg")))]
         pfade = [f"northloom/longform/{a.folge}/{n}" for n in namen]
     else:
         pfade = a.pfade
@@ -612,20 +634,22 @@ def upload(a):
         raise Fehler("Zuerst unabhängige Sichtprüfung, dann --sicht-ok.")
     if not re.fullmatch(r"[0-9a-f]{40}", a.sha):
         raise Fehler("--sha muss der volle Merge-SHA sein.")
-    um16 = jetzt().replace(hour=16, minute=0, second=0, microsecond=0)
-    if z[DATUM] != um16.date().isoformat():
+    wann, tag = termin(z)
+    if not tag <= jetzt().date() <= wann.date():
         raise Fehler(f"{a.folge} ist für {z[DATUM]} geplant, nicht für heute.")
-    if jetzt() > um16 - dt.timedelta(minutes=10):
-        raise Fehler("16:00 ist vorbei oder zu nah. Besitzer fragen.")
+    warten = einstellungen()["freigabe"] == "warten"
+    if not warten and jetzt() > wann - dt.timedelta(minutes=10):
+        raise Fehler(f"{wann:%H:%M} ist vorbei oder zu nah. Besitzer fragen.")
     if (o / "upload.json").exists():
         raise Fehler("Upload-Aufruf wurde schon ausgegeben. Auf YouTube nachsehen, NICHT wiederholen.")
     kopf, text = yt_lesen(o / "youtube.txt")
     buch = re.sub(r"\s*\d+(?:[,:].*)?$", "", stelle(z))
     tags = ["Bibel", "Bibel erklärt", "Lutherbibel", "christlich", "Die Geschichte von Jesus", *filter(None, [buch, titel(z)])]
-    schreib(o / "upload.json", {"sha": a.sha})
+    schreib(o / "upload.json", {"sha": a.sha, "warten": warten})
     zeige(tool="youtube_upload_video", args=dict(
         account=KONTO, video_url=f"https://raw.githubusercontent.com/{REPO}/{a.sha}/northloom/longform/{a.folge}/{a.folge}.mp4",
-        title=kopf, description=text, tags=tags, category_id="27", made_for_kids=False, privacy_status="private", publish_at=um16.isoformat()))
+        title=kopf, description=text, tags=tags, category_id="27", made_for_kids=False, privacy_status="private", **({} if warten else {"publish_at": wann.isoformat()})),
+          **({"hinweis": "Wartet auf Freigabe im Büro: privat ohne Termin hochladen, Büro-Meldung «wartet»"} if warten else {}))
 
 
 def nachher(a):
@@ -633,13 +657,17 @@ def nachher(a):
     o, z = LONG / a.folge, zeile(a.folge)
     if not re.fullmatch(r"[\w-]{11}", a.video_id):
         raise Fehler("Video-ID ungültig")
-    sha, link = lies(o / "upload.json")["sha"], f"https://www.youtube.com/watch?v={a.video_id}"
+    hoch = lies(o / "upload.json")
+    warten, sha, link = hoch.get("warten", False), hoch["sha"], f"https://www.youtube.com/watch?v={a.video_id}"
     zeige(tool="youtube_update_video_thumbnail", args=dict(account=KONTO, video_id=a.video_id,
           image_url=f"https://raw.githubusercontent.com/{REPO}/{sha}/northloom/longform/{a.folge}/thumb.jpg"))
     zeige(tool="youtube_add_video_to_playlist", args=dict(account=KONTO, playlist_id=PLAYLIST, video_id=a.video_id))
     vor, _ = nachbarn(z)
+    spaeter = warten or termin(z)[0].date() > jetzt().date()     # Link erst, wenn das Video bald sichtbar ist
     alt = LONG / kennung(vor) / "youtube.txt" if vor else None
-    if alt and alt.exists():
+    if spaeter:
+        print("Vorherige Folge: Link noch nicht setzen, das Video ist noch privat")
+    elif alt and alt.exists():
         _, text = yt_lesen(alt)
         neu = f"Nächste Folge: {link}"
         text, n = re.subn(r"^Nächste Folge:.*$", neu, text, count=1, flags=re.M)
@@ -650,12 +678,105 @@ def nachher(a):
     daten = lies(PLAN)
     for x in daten:
         if isinstance(x, list) and x == z:
-            x[STATUS] = f"veröffentlicht {jetzt():%d.%m.%Y} {link}"
+            x[STATUS] = f"{'hochgeladen (wartet auf Freigabe)' if warten else 'veröffentlicht'} {jetzt():%d.%m.%Y} {link}"
             kosten = a.credits or round(verbraucht(lies(o / "gen.json"))) if (o / "gen.json").exists() else a.credits
             if kosten:
                 x[CREDITS] = kosten
     schreib(PLAN, daten)
     print("Planzeile gesetzt. Jetzt: nl.py repo \"Plan: " + a.folge + "\" northloom/longform/plan_year1.json")
+
+
+# ---------------------------------------------------------------- Aufträge aus dem 3D-Büro
+
+def wende_an(zeilen, e, aenderungen, heute):
+    """Plan ändern oder Fehler. Dieselben Regeln wie buero/plan.js; buero/plan_beispiele.json prüft beide."""
+    nach, ids = {kennung(z): z for z in zeilen}, []
+    for a in aenderungen:
+        neu = a.get("neu")
+        k = (neu or a).get("id", "")
+        ids.append(k)
+        if neu:
+            if k in nach or not re.fullmatch(r"J1S\d\d+", k) or not str(neu.get("titel", "")).strip():
+                raise Fehler(f"Neue Spezialfolge {k}: Kennung oder Titel ungültig")
+            nach[k] = [f"Spezial {int(k[3:])}", neu.get("datum"), "", "Spezial", f"Spezial: {neu['titel'].strip()}",
+                       neu.get("stelle", ""), neu.get("botschaft", ""), 6100, "geplant"]
+            zeilen.append(nach[k])
+            continue
+        z = nach.get(k)
+        if not z:
+            raise Fehler(f"{k} steht nicht in plan_year1.json")
+        if not (z[STATUS] == "geplant" and termin(z, e)[1] > heute or gestrichen(z)):
+            raise Fehler(f"{k} ist schon in Produktion oder hochgeladen")
+        z[DATUM] = a.get("datum", z[DATUM])
+        if "gestrichen" in a:
+            z[STATUS] = f"gestrichen {heute:%d.%m.%Y}" if a["gestrichen"] else "geplant"
+        x = {**e["folgen"].get(k, {}), **{n: a[n] for n in ("uhrzeit", "vorlauf") if n in a}}
+        if x:
+            e["folgen"][k] = x
+    for k in ids:
+        z, x = nach[k], e["folgen"].get(k, {})
+        if gestrichen(z):
+            continue
+        if not re.fullmatch(r"\d{4}-\d\d-\d\d", str(z[DATUM])) or not re.fullmatch(r"([01]\d|2[0-3]):[0-5]\d", str(x.get("uhrzeit", "16:00"))):
+            raise Fehler(f"{k}: Datum oder Uhrzeit ungültig")
+        if type(x.get("vorlauf", 0)) is not int or not 0 <= x.get("vorlauf", 0) <= 7:
+            raise Fehler(f"{k}: Vorproduktion 0 bis 7 Tage")
+        try:
+            t, tag = termin(z, e)
+        except ValueError:
+            raise Fehler(f"{k}: Dieses Datum gibt es nicht")
+        if t.astimezone(dt.timezone.utc).astimezone(TZ).replace(tzinfo=None) != t.replace(tzinfo=None):
+            raise Fehler(f"{k}: Diese Uhrzeit gibt es an dem Tag nicht (Sommerzeit)")
+        if tag <= heute:
+            raise Fehler(f"{k}: Die Produktion müsste vor morgen starten")
+        z[TAG] = "Mo Di Mi Do Fr Sa So".split()[t.weekday()]
+    aktiv = [(kennung(z), *termin(z, e)) for z in zeilen if not gestrichen(z) and z[DATUM] >= heute.isoformat()]
+    for was, i in (("Termin", 1), ("Produktion", 2)):
+        gesehen = {}
+        for x in aktiv:
+            d = x[i].date() if i == 1 else x[i]
+            if d in gesehen:
+                raise Fehler(f"{was} von {gesehen[d]} und {x[0]} am selben Tag ({d})")
+            gesehen[d] = x[0]
+    zeilen.sort(key=lambda z: z[DATUM])
+
+
+def plan_auftrag(a):
+    """Auftrag aus dem Büro prüfen und eintragen. Gibt die Pfade für «nl.py repo» aus."""
+    roh = Path(a.datei).read_text(encoding="utf-8").strip()
+    if hashlib.sha256(roh.encode()).hexdigest() != a.sha256:
+        raise Fehler("Prüfsumme stimmt nicht: Auftrag nicht genau übernommen. Nichts geändert.")
+    auf, e, daten = json.loads(roh), einstellungen(), lies(PLAN)
+    if not re.fullmatch(r"[\w-]{6,40}", str(auf.get("nr"))) or set(auf) - {"nr", "aenderungen", "freigabe", "thumb"}:
+        raise Fehler("Auftrag hat ein unbekanntes Format. Nichts geändert.")
+    if auf["nr"] in e["auftraege"]:
+        raise Fehler(f"Auftrag {auf['nr']} ist schon ausgeführt. Nichts geändert.")
+    pfade = [EINST]
+    if auf.get("aenderungen"):
+        zeilen = [z for z in daten if isinstance(z, list) and len(z) > STATUS and re.fullmatch(r"\d{4}-\d\d-\d\d", str(z[DATUM]))]
+        kopf = [z for z in daten if not any(z is x for x in zeilen)]
+        wende_an(zeilen, e, auf["aenderungen"], jetzt().date())
+        pfade.append(PLAN)
+        daten = kopf + zeilen
+    if "freigabe" in auf:
+        if auf["freigabe"] not in ("auto", "warten"):
+            raise Fehler("Freigabe: nur auto oder warten")
+        e["freigabe"] = auf["freigabe"]
+    if auf.get("thumb"):
+        t = auf["thumb"]
+        if not re.fullmatch(r"J1[FS]\d\d+", str(t.get("folge"))) or not re.fullmatch(r"\d\d", str(t.get("szene"))) or not 1 <= len(str(t.get("titel", ""))) <= 80:
+            raise Fehler("Thumbnail: Folge, Szene oder Text ungültig")
+        z, o = zeile(t["folge"]), LONG / t["folge"]
+        if not (o / f"szenen/{t['szene']}.jpg").exists():
+            raise Fehler(f"Szene {t['szene']} von {t['folge']} ist nicht gespeichert")
+        lauf([sys.executable, LONG / "make_thumb.py", f"szenen/{t['szene']}.jpg", "thumb.jpg", label(z), t["titel"],
+              " – ".join(filter(None, [stelle(z), "einfach erklärt"])), *(["mirror"] if t.get("spiegeln") else [])], cwd=o)
+        pfade.append(o / "thumb.jpg")
+    e["auftraege"] = [*e["auftraege"], auf["nr"]][-200:]
+    schreib(EINST, e)
+    if PLAN in pfade:
+        schreib(PLAN, daten)
+    zeige(ok=True, nr=auf["nr"], pfade=[str(p.relative_to(ROOT)) for p in pfade])
 
 
 # ---------------------------------------------------------------- Befehle
@@ -697,6 +818,10 @@ def main():
     x = b(nachher, "Thumbnail, Playlist, vorherige Folge, Plan")
     x.add_argument("--video-id", required=True)
     x.add_argument("--credits", type=int, help="gemessener Verbrauch (sonst Summe laut ElevenLabs)")
+    x = s.add_parser("plan", help="Auftrag aus dem 3D-Büro eintragen")
+    x.set_defaults(f=plan_auftrag)
+    x.add_argument("datei")
+    x.add_argument("--sha256", required=True)
     a = p.parse_args()
     try:
         return int(a.f(a) or 0)

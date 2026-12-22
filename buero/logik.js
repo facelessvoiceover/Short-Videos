@@ -20,6 +20,7 @@ const TAGE = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
 
 export const tag = t => new Intl.DateTimeFormat('sv-SE', { timeZone: TZ, dateStyle: 'short' }).format(t);
 export const uhr = t => new Intl.DateTimeFormat('de-CH', { timeZone: TZ, hour: '2-digit', minute: '2-digit' }).format(t);
+export const istAusfuehrer = a => /büro-ausführer/i.test(a?.name || '');
 export const istSerie = a => /northloom serie/i.test(a?.name || '');
 
 /** Meldungen des neusten Laufs, zeitlich sortiert. Ungültige und künftige Zeiten zählen nicht. */
@@ -36,7 +37,7 @@ export function ableiten(events, jetzt = new Date()) {
   const l = neusterLauf(events || [], jetzt), z = l.at(-1);
   const leer = { rollen, laeuft: false, problem: false, stumm: false, folge: '', titel: '', zeit: null, lauf: '' };
   if (!z) return leer;
-  const problem = z.zustand === 'problem', ende = z.zustand === 'ende';
+  const problem = z.zustand === 'problem', wartet = z.zustand === 'wartet', ende = z.zustand === 'ende' || wartet;
   const heute = tag(z.t) === tag(jetzt), stumm = !problem && !ende && jetzt - z.t > STUMM;
   const s = {
     ...leer, lauf: z.lauf, laeuft: !problem && !ende && !stumm, problem: problem && heute, stumm: stumm && heute,
@@ -46,7 +47,7 @@ export function ableiten(events, jetzt = new Date()) {
   const bis = ROLLEN.findIndex(r => r.id === z.schritt);
   ROLLEN.forEach((r, i) => {
     const e = l.findLast(x => x.schritt === r.id);
-    const zustand = i < bis || (i === bis && ende) ? 'fertig' : i > bis ? 'pause' : problem ? 'problem' : stumm ? 'stumm' : 'arbeitet';
+    const zustand = i < bis || (i === bis && ende && !wartet) ? 'fertig'  : i > bis ? 'pause' : wartet ? 'wartet' : problem ? 'problem' : stumm ? 'stumm' : 'arbeitet';
     rollen[r.id] = { zustand, text: String(e?.text || ''), zeit: e?.t || null };
   });
   return s;
@@ -97,6 +98,6 @@ export function klartext(cron) {
 }
 
 export function naechste(folgen, events, jetzt = new Date(), n = 5) {
-  const fertig = new Set((events || []).filter(e => e.zustand === 'ende').map(e => e.folge));
-  return folgen.filter(f => f.datum >= tag(jetzt) && !fertig.has(f.id)).sort((a, b) => a.datum < b.datum ? -1 : 1).slice(0, n);
+  const fertig = new Set((events || []).filter(e => ['ende', 'wartet'].includes(e.zustand)).map(e => e.folge));
+  return folgen.filter(f => !f.gestrichen && f.datum >= tag(jetzt) && !fertig.has(f.id)).sort((a, b) => a.datum < b.datum ? -1 : 1).slice(0, n);
 }

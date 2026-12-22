@@ -216,6 +216,8 @@ Repo-Änderungen: **kurzer Branch → Pull Request per `gh api` (REST) → sofor
 
 ---
 
+- **3D-Büro Etappe 2** (22.12.2026): Publisher und Planer sind gebaut (`buero/README.md`). Offen: Aufgabe «Northloom Büro-Ausführer» anlegen (Prompt in `TASKS.md` 3b) und im Büro mit einer fernen Folge probeweise verschieben. `nl.py` nie zwischen 09:45 und 16:00 auf main ändern, dann läuft die Serie.
+
 ## 11. Stolperfallen (gelernt)
 
 - **Windsor YouTube: 1 Upload pro Tag** (Zähler 09:00 Zürich). Nie umgehen; zweite Folge am nächsten Tag hochladen.

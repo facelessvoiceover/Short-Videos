@@ -130,6 +130,50 @@ case "$*" in *merge*) cd {t} && rm -rf w && git clone -q o.git w && cd w && git 
         self.assertEqual((z[7], z[8]), (5800, "veröffentlicht 23.12.2026 https://www.youtube.com/watch?v=BBBBBBBBBBB"))
         self.nl("repo", "Plan: J1F05", "northloom/longform/plan_year1.json", PATH=pfad)
 
+    def auftrag(self, code=0, sha=None, **inhalt):
+        import hashlib
+        t = json.dumps({"nr": inhalt.pop("nr", "test-0001"), **inhalt}, ensure_ascii=False)
+        d = Path(self.tmp.name) / "auftrag.json"; d.write_text(t + "\n")
+        return self.nl("plan", str(d), "--sha256", sha or hashlib.sha256(t.encode()).hexdigest(), code=code)
+
+    def test_plan_beispiele_wie_im_buero(self):
+        b = json.loads((NL.parent.parent / "buero/plan_beispiele.json").read_text()); self.env["NL_JETZT"] = b["heute"] + "T12:00"
+        einst = self.plan.parent / "einstellungen.json"
+        for f in b["faelle"]:
+            with self.subTest(f["name"]):
+                einst.unlink(missing_ok=True)
+                vorher = json.dumps([[("Spezial " if "S" in x["id"] else "Folge ") + str(int(x["id"][3:])), x["datum"], "", "Spezial" if "S" in x["id"] else "Bibel", x["titel"], x["stelle"], "",
+                                      x["credits"], "geplant" if x["datum"] >= b["heute"] else "veröffentlicht https://y"] for x in b["folgen"]])
+                self.plan.write_text(vorher)
+                self.auftrag(code=0 if f["ok"] else 1, aenderungen=f["aenderungen"])
+                if not f["ok"]:
+                    self.assertEqual((self.plan.read_text(), einst.exists()), (vorher, False)); continue
+                e = json.loads(einst.read_text())["folgen"]
+                for k, (datum, zeit, prod) in f["plan"].items():
+                    z = next(z for z in json.loads(self.plan.read_text()) if z[0].split()[-1] == str(int(k[3:])) and z[0][0] == k[2])
+                    self.assertEqual((z[1], e.get(k, {}).get("uhrzeit", "16:00")), (datum, zeit))
+                    self.assertEqual(json.loads(self.nl("heute", NL_JETZT=prod + "T10:47"))["folge"], k)
+
+    def test_auftrag_schutz(self):
+        self.auftrag(code=1, sha="0" * 64, freigabe="warten"); self.auftrag(freigabe="warten")
+        self.assertIn("schon ausgeführt", self.auftrag(code=1, freigabe="auto")); self.auftrag(code=1, nr="test-0002", befehl="x")
+        self.assertEqual(json.loads(self.nl("heute"))["freigabe"], "warten")
+        self.auftrag(nr="test-0003", aenderungen=[{"id": "J1S01", "gestrichen": True}])
+        self.assertIn("KEINE FOLGE", self.nl("heute", code=3, NL_JETZT="2026-12-24T10:47")); self.assertEqual(json.loads(self.nl("heute"))["naechste"][0], "T6")
+
+    def test_freigabe_und_uhrzeit(self):
+        self.test_bauen_bis_upload(); o = self.o
+        self.assertEqual(len(list((o / "szenen").glob("*.jpg"))), 8)
+        d = json.loads(self.plan.read_text()); d[1][8] = "geplant"; self.plan.write_text(json.dumps(d)); e = self.plan.parent / "einstellungen.json"
+        up = lambda **k: (((o / "upload.json").unlink(missing_ok=True)), json.loads(self.nl("upload", "J1F05", "--sha", "a" * 40, "--sicht-ok", **k)))[1]
+        e.write_text(json.dumps({"folgen": {"J1F05": {"uhrzeit": "18:30", "vorlauf": 1}}}))
+        self.assertEqual(up(NL_JETZT="2026-12-22T12:00")["args"]["publish_at"], "2026-12-23T18:30:00+01:00")
+        self.assertIn("Link noch nicht", self.nl("nachher", "J1F05", "--video-id", "BBBBBBBBBBB", NL_JETZT="2026-12-22T12:00"))
+        self.plan.write_text(json.dumps(d)); e.write_text('{"freigabe":"warten"}')
+        a = up(); self.assertNotIn("publish_at", a["args"]); self.assertEqual(a["args"]["privacy_status"], "private")
+        self.nl("nachher", "J1F05", "--video-id", "BBBBBBBBBBB"); self.assertIn("wartet auf Freigabe", json.loads(self.plan.read_text())[1][8])
+        self.auftrag(thumb={"folge": "J1F05", "szene": "02", "titel": "Neu"}); self.auftrag(code=1, nr="test-0009", thumb={"folge": "J1F05", "szene": "99", "titel": "Neu"})
+
     def test_pruefen_findet_fehler(self):
         self.test_bauen_bis_upload()
         o = self.o

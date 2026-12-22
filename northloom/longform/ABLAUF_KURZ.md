@@ -17,9 +17,10 @@ Nur bei einem Problem in `YOUTUBE_AUTOMATION.md` nachschlagen (mit grep, nicht g
    Botschaft im Zentrum, keine Konfession, Hook, Gebet + Segen. Schlechtes Bild (wird in high ersetzt): einmal `nl auftrag J --flow <id> --bild-neu NN` (190 Credits).
    Bleibt ein Fehler: nicht hochladen, Push an den Besitzer.
 9. `nl repo "J: <Titel>" --folge J --zusatz "<Commit-Attribution>" --fuss "<PR-Attribution>"` → `sha`.
-10. `nl upload J --sha <sha> --sicht-ok` → Aufruf **einmal** ausführen. Tageslimit: Push, Ende.
-11. `account_get_usage` erneut; `nl nachher J --video-id <id>` (Credits kommen aus den ElevenLabs-Preisen) → 3 Aufrufe ausführen, dann den gezeigten `nl repo`-Befehl.
-12. Meldung: Titel, Link, 16:00, Thumbnail, Playlist, Credits verbraucht/übrig, Folgen möglich, Probleme.
+10. `nl upload J --sha <sha> --sicht-ok` → Aufruf **einmal** ausführen, `args` genau wie ausgegeben. Tageslimit: Push, Ende.
+   Steht dort `hinweis` (Besitzer will zuerst freigeben): ohne `publish_at` privat hochladen, nie selbst einen Termin setzen. Die letzte Büro-Meldung hat dann `zustand` «wartet» statt «ende» und den Text «Bitte ansehen und freigeben», der Push sagt dasselbe.
+11. `account_get_usage` erneut; `nl nachher J --video-id <id>` (Credits kommen aus den ElevenLabs-Preisen) → gezeigte Aufrufe ausführen (bei Vorproduktion oder Freigabe ohne Link in der vorherigen Folge), dann den gezeigten `nl repo`-Befehl.
+12. Meldung: Titel, Link, Termin aus Schritt 10 (Standard 16:00), Thumbnail, Playlist, Credits verbraucht/übrig, Folgen möglich, Probleme.
 
 ## Skript-Regeln
 - Aufbau: Hook (10 s) → Rückblick 1–2 Sätze → Abschnitte von 3–8 Versen (Verse wörtlich, dann Erklärung) → drei Dinge zum Mitnehmen → Gebet, Segen, Ausblick.

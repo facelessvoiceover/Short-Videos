@@ -71,3 +71,9 @@ test('Laufwege: verbunden, Ebenenwechsel nur über die Treppe', () => {
   const oben = { ...p, pause: { x: 0, y: GALERIE, z: -2.95 } };
   assert.ok(weg(oben, 'pause').every(q => q[1] === GALERIE));
 });
+
+test('Wartet auf Freigabe: Publisher wartet, Lauf ist zu Ende, Folge gilt als produziert', () => {
+  const l = [{ lauf: 'A', folge: 'J1F05', schritt: 'upload', zustand: 'wartet', zeit: '2026-12-23T10:20:00Z' }], j = new Date('2026-12-23T12:00:00Z'), s = ableiten(l, j);
+  assert.equal(s.rollen.upload.zustand, 'wartet'); assert.equal(s.rollen.pruefung.zustand, 'fertig'); assert.equal(s.laeuft, false); assert.equal(s.problem, false);
+  assert.equal(naechste([{ id: 'J1F05', datum: '2026-12-23' }], l, j).length, 0);
+});
