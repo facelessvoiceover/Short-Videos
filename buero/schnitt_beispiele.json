@@ -1,0 +1,348 @@
+{
+ "material": {
+  "01": {
+   "dauer": 40.0,
+   "vers": false,
+   "cues": [
+    [
+     0.2,
+     12,
+     "Eins"
+    ],
+    [
+     12.5,
+     25,
+     "Zwei"
+    ],
+    [
+     25.4,
+     39.8,
+     "Drei"
+    ]
+   ]
+  },
+  "02": {
+   "dauer": 60.0,
+   "vers": true,
+   "cues": [
+    [
+     0.1,
+     30,
+     "Vier"
+    ],
+    [
+     30.5,
+     59.5,
+     "Fünf"
+    ]
+   ]
+  },
+  "03": {
+   "dauer": 50.5,
+   "vers": false,
+   "cues": [
+    [
+     0.3,
+     50,
+     "Sechs"
+    ]
+   ]
+  }
+ },
+ "faelle": [
+  {
+   "name": "Standard wie heute",
+   "liste": {
+    "clips": [
+     {
+      "szene": "01",
+      "von": 0,
+      "bis": 40,
+      "zoom": "aus",
+      "uebergang": "wischen"
+     },
+     {
+      "szene": "02",
+      "von": 0,
+      "bis": 60,
+      "zoom": "aus",
+      "uebergang": "wischen"
+     },
+     {
+      "szene": "03",
+      "von": 0,
+      "bis": 50.5,
+      "zoom": "aus",
+      "uebergang": "wischen"
+     }
+    ]
+   },
+   "starts": [
+    9,
+    52.4,
+    115.8
+   ],
+   "gesamt": 178.7,
+   "warnungen": 1
+  },
+  {
+   "name": "umgestellt",
+   "liste": {
+    "clips": [
+     {
+      "szene": "02",
+      "von": 0,
+      "bis": 60,
+      "zoom": "aus",
+      "uebergang": "wischen"
+     },
+     {
+      "szene": "01",
+      "von": 0,
+      "bis": 40,
+      "zoom": "aus",
+      "uebergang": "wischen"
+     },
+     {
+      "szene": "03",
+      "von": 0,
+      "bis": 50.5,
+      "zoom": "aus",
+      "uebergang": "wischen"
+     }
+    ]
+   },
+   "starts": [
+    9,
+    72.4,
+    115.8
+   ],
+   "gesamt": 178.7,
+   "warnungen": 1
+  },
+  {
+   "name": "geteilt ohne Lücke bleibt gleich lang",
+   "liste": {
+    "clips": [
+     {
+      "szene": "01",
+      "von": 0,
+      "bis": 12.47,
+      "zoom": "aus",
+      "uebergang": "wischen"
+     },
+     {
+      "szene": "01",
+      "von": 12.47,
+      "bis": 40,
+      "zoom": "aus",
+      "uebergang": "wischen"
+     },
+     {
+      "szene": "02",
+      "von": 0,
+      "bis": 60,
+      "zoom": "aus",
+      "uebergang": "wischen"
+     },
+     {
+      "szene": "03",
+      "von": 0,
+      "bis": 50.5,
+      "zoom": "aus",
+      "uebergang": "wischen"
+     }
+    ]
+   },
+   "starts": [
+    9,
+    22.17,
+    52.4,
+    115.8
+   ],
+   "gesamt": 178.7,
+   "warnungen": 1
+  },
+  {
+   "name": "harter Übergang und kurze Karte",
+   "liste": {
+    "clips": [
+     {
+      "szene": "01",
+      "von": 0,
+      "bis": 40,
+      "zoom": "rein",
+      "uebergang": "hart"
+     },
+     {
+      "szene": "02",
+      "von": 0,
+      "bis": 60,
+      "zoom": "aus",
+      "uebergang": "wischen"
+     },
+     {
+      "szene": "03",
+      "von": 0,
+      "bis": 50.5,
+      "zoom": "aus",
+      "uebergang": "wischen"
+     }
+    ],
+    "titel": {
+     "dauer": 6,
+     "l2": "Neu"
+    }
+   },
+   "starts": [
+    6,
+    47.2,
+    110.6
+   ],
+   "gesamt": 173.5,
+   "warnungen": 1
+  },
+  {
+   "name": "Vers gekürzt warnt",
+   "liste": {
+    "clips": [
+     {
+      "szene": "01",
+      "von": 0,
+      "bis": 40,
+      "zoom": "aus",
+      "uebergang": "wischen"
+     },
+     {
+      "szene": "02",
+      "von": 0,
+      "bis": 30.47,
+      "zoom": "aus",
+      "uebergang": "wischen"
+     },
+     {
+      "szene": "03",
+      "von": 0,
+      "bis": 50.5,
+      "zoom": "aus",
+      "uebergang": "wischen"
+     }
+    ]
+   },
+   "starts": [
+    9,
+    52.4,
+    86.27
+   ],
+   "gesamt": 149.17,
+   "warnungen": 2
+  },
+  {
+   "name": "unbekannte Szene",
+   "liste": {
+    "clips": [
+     {
+      "szene": "09",
+      "von": 0,
+      "bis": 5,
+      "zoom": "aus",
+      "uebergang": "wischen"
+     }
+    ]
+   },
+   "fehler": true
+  },
+  {
+   "name": "zu kurz geschnitten",
+   "liste": {
+    "clips": [
+     {
+      "szene": "01",
+      "von": 5,
+      "bis": 5.5,
+      "zoom": "aus",
+      "uebergang": "wischen"
+     }
+    ]
+   },
+   "fehler": true
+  },
+  {
+   "name": "leer",
+   "liste": {
+    "clips": []
+   },
+   "fehler": true
+  },
+  {
+   "name": "Eszett im Untertitel",
+   "liste": {
+    "clips": [
+     {
+      "szene": "01",
+      "von": 0,
+      "bis": 40,
+      "zoom": "aus",
+      "uebergang": "wischen",
+      "texte": {
+       "0": "Straße"
+      }
+     },
+     {
+      "szene": "02",
+      "von": 0,
+      "bis": 60,
+      "zoom": "aus",
+      "uebergang": "wischen"
+     }
+    ]
+   },
+   "fehler": true
+  },
+  {
+   "name": "zu laut",
+   "liste": {
+    "clips": [
+     {
+      "szene": "01",
+      "von": 0,
+      "bis": 40,
+      "zoom": "aus",
+      "uebergang": "wischen"
+     },
+     {
+      "szene": "02",
+      "von": 0,
+      "bis": 60,
+      "zoom": "aus",
+      "uebergang": "wischen"
+     },
+     {
+      "szene": "03",
+      "von": 0,
+      "bis": 50.5,
+      "zoom": "aus",
+      "uebergang": "wischen"
+     }
+    ],
+    "stimme": 3
+   },
+   "fehler": true
+  },
+  {
+   "name": "Video unter einer Minute",
+   "liste": {
+    "clips": [
+     {
+      "szene": "01",
+      "von": 0,
+      "bis": 10,
+      "zoom": "aus",
+      "uebergang": "wischen"
+     }
+    ]
+   },
+   "fehler": true
+  }
+ ]
+}

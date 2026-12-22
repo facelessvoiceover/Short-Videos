@@ -174,6 +174,57 @@ case "$*" in *merge*) cd {t} && rm -rf w && git clone -q o.git w && cd w && git 
         self.nl("nachher", "J1F05", "--video-id", "BBBBBBBBBBB"); self.assertIn("wartet auf Freigabe", json.loads(self.plan.read_text())[1][8])
         self.auftrag(thumb={"folge": "J1F05", "szene": "02", "titel": "Neu"}); self.auftrag(code=1, nr="test-0009", thumb={"folge": "J1F05", "szene": "99", "titel": "Neu"})
 
+    def test_buero_halt_schnitt_ersatz_upload(self):
+        import base64
+        o, e = self.o, self.plan.parent / "einstellungen.json"
+        for k, s in self.s.items():
+            sh(f"{FF}-f lavfi -i sine=300 -t 52 {o}/a/{k}.mp3"); sh(f"{FF}-f lavfi -i color=green:s=640x360 -frames:v 1 {o}/i/{k}.png")
+            t = " ".join(p["vo"].split("] ", 1)[1] for p in s["parts"]); (o / f"a/{k}.subs.json").write_text(json.dumps([[0.2, 25, t], [25.5, 51.8, "Amen"]]))
+        (o / "meta.json").write_text(json.dumps({"kurztext": "Kurz.", "kapitel": {"01": "Hook", "02": "Zwei"}, "thumb_szene": "03"}))
+        jobs = {f"{k}_{x}": {"session": f"s_{k}_{x}", "da": True, "credits": 100} for k in self.s for x in ("1", "2", "bild")}
+        (o / "gen.json").write_text(json.dumps({"flow": "f", "jobs": jobs}))
+        self.assertEqual(self.nl("halt", "J1F05", "bilder").strip(), "WEITER"); self.assertFalse((o / "stand.json").exists())
+        e.write_text('{"stopp":["bilder"]}')
+        self.assertIn('"halt":"bilder"', self.nl("halt", "J1F05", "bilder"))
+        self.assertIn("KEINE FOLGE", self.nl("heute", code=3))                                     # nie doppelt produzieren
+        d = json.loads((o / "paket.json").read_text())
+        self.assertEqual((len(d["szenen"]), d["szenen"]["01"]["vers"], base64.b64decode(d["szenen"]["01"]["jpg"])[:2]), (8, True, b"\xff\xd8"))
+        __import__("shutil").rmtree(o / "a"); __import__("shutil").rmtree(o / "i")                    # neuer Container: nur das Repo ist da
+        c = lambda k, a, b, **x: {"szene": k, "von": a, "bis": b, "zoom": "aus", "uebergang": "wischen", **x}
+        self.auftrag(code=1, schnitt={"folge": "J1F05", "liste": {"clips": [c("99", 0, 9)]}}); self.assertFalse((o / "schnitt.json").exists())
+        self.auftrag(code=1, schnitt={"folge": "J1F06", "liste": {"clips": [c("01", 0, 9)]}})
+        out = json.loads(self.auftrag(schnitt={"folge": "J1F05", "liste": {"clips": [c("02", 0, 52, zoom="rein"), c("01", 0, 25.47), c("03", 0, 52, texte={"1": "Neu"})]}}))
+        self.assertTrue(out["danach"][0].startswith("nl bauen J1F05"))
+        self.nl("bauen", "J1F05"); ep = json.loads((o / "episode.json").read_text())
+        self.assertEqual([s["audio"] for s in ep["scenes"]], ["material/02.mp3", "material/01.mp3", "material/03.mp3"]); self.assertEqual(ep["scenes"][2]["cues"][1][2], "Neu")
+        self.assertIn("0:09 Zwei\n1:04 Hook", (o / "youtube.txt").read_text())
+        # Ersatz: ganze Szene, keine fremde Session, alte Kosten bleiben gezählt
+        self.auftrag(code=1, nr="test-0002", ersatz={"folge": "J1F05", "sessions": {"02_1": "neu_1"}})
+        q = json.loads(self.auftrag(nr="test-0003", ersatz={"folge": "J1F05", "sessions": {"03_bild": "neu_b"}, "bilder": {"03": "Ein Garten am Morgen"}}).splitlines()[0])
+        self.assertEqual(q["args"], {"flow_id": "f", "session_ids": ["neu_b"]})
+        sh(f"{FF}-f lavfi -i color=yellow:s=640x360 -frames:v 1 {self.tmp.name}/neu_b.png"); sh(f"mkdir -p {self.tmp.name}/neu_b && mv {self.tmp.name}/neu_b.png {self.tmp.name}/neu_b/x.png")
+        (o / "status1.json").write_text(json.dumps({"generations": [{"id": "g", "price": {"credits": 63}}], "generation_links": [{"generation_id": "g", "download_url": f"file://{self.tmp.name}/neu_b/x.png"}]}))
+        alt = (o / "material/03.jpg").read_bytes(); self.nl("laden", "J1F05", str(o / "status1.json")); self.nl("material", "J1F05")
+        self.assertNotEqual(alt, (o / "material/03.jpg").read_bytes()); j = json.loads((o / "gen.json").read_text())["jobs"]["03_bild"]; self.assertEqual((j["credits"], j["vorher"]), (63, 100))
+        self.assertEqual(json.loads((o / "new_scenes.json").read_text())["03"]["img"], "Ein Garten am Morgen")
+        # Hochgeladen aus dem Büro: Plan abgeschlossen, zweites Mal gesperrt
+        self.auftrag(nr="test-0004", hochgeladen={"folge": "J1F05", "video_id": "BBBBBBBBBBB"})
+        z = json.loads(self.plan.read_text())[1]; self.assertIn("hochgeladen aus dem Büro", z[8]); self.assertEqual(z[7], 2463)
+        self.auftrag(code=1, nr="test-0005", hochgeladen={"folge": "J1F05", "video_id": "CCCCCCCCCCC"}); self.assertIn("KEINE FOLGE", self.nl("heute", code=3))
+
+    def test_buero_skript_weiter_und_wunsch(self):
+        o, e = self.o, self.plan.parent / "einstellungen.json"; (o / "meta.json").write_text('{"kapitel":{"01":"Hook"}}')
+        self.auftrag(stopp=["skript"]); self.auftrag(code=1, nr="test-0002", stopp=["alles"])
+        self.assertIn('"halt":"skript"', self.nl("halt", "J1F05", "skript"))
+        self.assertEqual(json.loads(self.nl("heute", "--weiter", "J1F05", "--neu"))["weiter_ab"], "skript neu")
+        self.nl("heute", "--weiter", "J1F05", code=1)
+        self.assertIn('"halt":"skript"', self.nl("halt", "J1F05", "skript"))                         # nach «neu» wartet es wieder
+        self.assertEqual(json.loads(self.nl("heute", "--weiter", "J1F05", NL_JETZT="2026-12-24T18:00"))["folge"], "J1F05")
+        self.assertEqual(self.nl("halt", "J1F05", "skript").strip(), "WEITER")
+        self.auftrag(nr="test-0006", aenderungen=[{"id": "J1F06", "titel": "Neues Thema", "stelle": "1. Mose 3,1–7", "wunsch": {"ton": "tröstlich", "gedanke": "Vergebung"}}])
+        h = json.loads(self.nl("heute", NL_JETZT="2027-01-20T10:47")); self.assertEqual((h["titel"], h["wunsch"]["ton"]), ("Neues Thema", "tröstlich"))
+        self.auftrag(code=1, nr="test-0007", aenderungen=[{"id": "J1F06", "wunsch": {"befehl": "x"}}])
+
     def test_pruefen_findet_fehler(self):
         self.test_bauen_bis_upload()
         o = self.o
