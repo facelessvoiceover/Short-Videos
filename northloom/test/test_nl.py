@@ -113,7 +113,7 @@ else:
            f"git add northloom/bible northloom/longform/*.py northloom/longform/*.json; git commit -qm a; git remote add origin {t}/o.git; git push -q origin main", self.r)
         (t / "bin").mkdir(); gh = t / "bin/gh"
         gh.write_text(f'''#!/bin/sh
-case "$*" in *merge*) cd {t} && rm -rf w && git clone -q o.git w && cd w && git config user.email t@t && git config user.name t && git merge -q --no-ff -m m $(git branch -r | grep nl- | tail -1) && git push -q origin main && echo "{{\\"merged\\":true,\\"sha\\":\\"$(git rev-parse HEAD)\\"}}";; *) echo '{{"number":7}}';; esac''')
+case "$*" in *merge*) cd {t} && rm -rf w && git clone -q o.git w && cd w && git config user.email t@t && git config user.name t && git merge -q --no-ff -m m $(git branch -r | grep claude/nl- | tail -1) && git push -q origin main && echo "{{\\"merged\\":true,\\"sha\\":\\"$(git rev-parse HEAD)\\"}}";; *) echo '{{"number":7}}';; esac''')
         gh.chmod(gh.stat().st_mode | stat.S_IEXEC)
         pfad = f"{t}/bin:{os.environ['PATH']}"
         sha = json.loads(self.nl("repo", "J1F05: Test", "--folge", "J1F05", "--zusatz", "Co-Authored-By: X", PATH=pfad))["sha"]
