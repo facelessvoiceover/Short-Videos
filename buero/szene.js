@@ -47,7 +47,7 @@ export function erstelleSzene(canvas, { beiWahl, beiWisch, ruhig = false, datum 
   }
   const mappenort = id => { const r = RAUM[id]; return new T.Vector3(...welt(id, r.m[0], r.m[2], r.m[1])); };
   function denke(sofort) {
-    if (!stand) return; const jetzt = Date.now(), p = leben.schritt(jetzt, stand.rollen, { wahl, schlechtesWetter: schlecht, ruhig }), besetzt = AGENTEN.map(id => p.ziele[id].ort).filter(o => o[0] === 'p').map(o => o.slice(2));
+    if (!stand) return; const jetzt = Date.now(), p = leben.schritt(jetzt, stand.rollen, { wahl, schlechtesWetter: schlecht || st.jahreszeit === 'winter', ruhig }), besetzt = AGENTEN.map(id => p.ziele[id].ort).filter(o => o[0] === 'p').map(o => o.slice(2));
     for (const id of AGENTEN) { const z = p.ziele[id], f = figuren[id]; f.art = z.art; f.platz = z.platz || null; f.freund = z.platz ? partner(z.ort.slice(2), besetzt) : null; schicke(f, z.ort, sofort || ruhig); f.ruf.visible = stand.rollen[id]?.zustand === 'problem'; }
     schicke(katze, p.katze, sofort || ruhig);
     const m = p.mappe; if (m.traeger) mappe.visible = false; else if (m.bei && RAUM[m.bei].m) { const o = mappenort(m.bei); if (mappeBei !== m.bei || !mappe.visible) { mappe.rotation.y = RAUM[m.bei].d; if (!flug) mappe.position.copy(o); } mappe.visible = true; } else mappe.visible = false; mappeBei = m.bei; return p;
@@ -96,7 +96,7 @@ export function erstelleSzene(canvas, { beiWahl, beiWisch, ruhig = false, datum 
     if (hoch && wahl && Math.abs(dx) > 50 && Math.abs(dx) > 2 * Math.abs(dy) && e.timeStamp - abZeit < 700) return beiWisch?.(dx < 0 ? 1 : -1);
     if (Math.hypot(dx, dy) > 8) return;
     const r = canvas.getBoundingClientRect(); strahl.setFromCamera(new T.Vector2((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2), kamera);
-    const da = o => ogDa || (o.userData.e ?? RAUM[o.userData.id]?.e) !== 1, bild = strahl.intersectObjects(innen.galerie, false)[0], alle = strahl.intersectObjects(treffer, false).filter(t => figurDa(t.object));
+    const da = o => ogDa || (o.userData.e ?? RAUM[o.userData.id]?.e) !== 1, bild = strahl.intersectObjects(innen.galerie.filter(o => o.parent.visible), false)[0], alle = strahl.intersectObjects(treffer, false).filter(t => figurDa(t.object));
     const t = alle.find(x => x.object.parent !== szene) || alle.find(x => da(x.object)); if (bild && (!t || wahl === 'salon')) beiWahl('salon', bild.object.userData.folge); else if (t) beiWahl(t.object.userData.id);
   });
   const figurDa = o => o.parent === szene || o.parent.visible;
@@ -132,6 +132,8 @@ export function erstelleSzene(canvas, { beiWahl, beiWisch, ruhig = false, datum 
       if (nah && !weg && !m.arkade) { const t = m.dr ? [nah.x - m.mitte.x, v.x] : [nah.z - m.mitte.z, v.z]; weg = t[0] * t[1] < 0 && Math.abs(m.dr ? nah.z - m.mitte.z : nah.x - m.mitte.x) < m.lang / 2 + 2.6; }
       const ziel = weg ? 0 : 1; if (m.ziel !== ziel) { m.ziel = ziel; } if (Math.abs(m.sicht - ziel) > 0.004) { m.sicht += (ziel - m.sicht) * k; if (Math.abs(m.sicht - ziel) <= 0.01) m.sicht = ziel; const da = m.sicht > 0.01; if (m.o.visible !== da || m.sicht === 1) schattenNeu = true; m.o.visible = da; m.mat.transparent = m.sicht < 1; m.mat.opacity = m.sicht; m.mat.depthWrite = m.sicht > 0.6; m.o.castShadow = m.sicht > 0.5; bewegt = true; }
     }
+    for (const m of innen.waende) { const da = v.copy(kamera.position).sub(m.p).dot(m.n) / Math.hypot(v.x, v.y * 0.4, v.z) > -0.2; if (m.o.visible !== da) { m.o.visible = da; schattenNeu = bewegt = true; } }
+    const kap = !(wahl && kamera.position.x > 11); if (garten.kapelle.visible !== kap) { garten.kapelle.visible = kap; schattenNeu = bewegt = true; }
     haus.giebel.visible = haus.tafel.visible = kamera.position.z > -10.4;
     return bewegt;
   }

@@ -5,8 +5,12 @@ Konzept und Plan: `docs/superpowers/`. Adresse der Seite nie hier eintragen (Rep
 
 - `logik.js`: Zustände, Sperre gegen Doppelstart, Zeitplan. Test: `node --test buero/logik.test.mjs`
 - `szene.js`: Kamera, Licht, Bewegung (three.js 0.187.0 in `vendor/`, MIT)
-- `loft.js`: Räume und Möbel; `figuren.js`: Agenten; `bauteile.js`: Baukasten, verschmilzt feste Teile
-- `wege.js`: Laufwege über Gang und Treppe; `licht.js`: Tageslicht nach Zürcher Uhrzeit; `klang.js`: Geräusche ohne Dateien
+- `grundriss.js`: 14 Zimmer, Arbeitsplätze, Pausenplätze, Wegnetz (reine Daten). `leben.js`: wer geht wann wohin, wer trägt die Mappe. `kamera.js`, `wetter.js`: Kamerafahrt, Jahreszeit und Wetter aus dem Datum. Test: `node --test buero/villa.test.mjs`
+- `villa.js` Mauern, Treppen, Hof; `zimmer.js` Einrichtung; `garten.js` Pool, Kapelle, Einfahrt, Wetter; `figuren.js` Agenten und Katze (Test `figuren.test.mjs`); `bauteile.js` Baukasten, verschmilzt feste Teile
+- Was an einer Wand steht oder hängt, verschwindet mit ihr (`waende` in `zimmer.js`). Beim Blick in ein unteres Zimmer verschwinden Obergeschoss und Treppen.
+- `licht.js`: Tageslicht nach Zürcher Uhrzeit; `klang.js`: Geräusche, Regen, Donner, Glocke ohne Dateien
+- `chef.js`: Chefzimmer (alles, was auf den Besitzer wartet) und Bilder im Salon. `galerie.py` baut `galerie/` und `galerie.json` aus Plan und Thumbnails: nach jeder veröffentlichten Folge ausführen und Seite aktualisieren.
+- Grenzen: höchstens 250 Zeichenaufrufe, 450'000 sichtbare Dreiecke (dazu Schatten bei jedem zweiten Bild). Schwache Geräte zeigen weniger Details, nicht weniger Bilder.
 - `app.js`, `index.html`: Daten und Bedienung; `dom.js`: kleine Helfer
 - `publisher.js` + `termin.js`: Termin, Texte, Freigabe und Thumbnail auf YouTube (Windsor), immer erst nach Klick und Rückfrage, nie automatisch wiederholt
 - `kalender.js` + `plan.js`: Folgenplan ändern. Regeln doppelt in `northloom/nl.py plan`; `plan_beispiele.json` prüft beide. Test: `node --test buero/plan.test.mjs`

@@ -23,11 +23,13 @@ export class Kit {
   }
   box(b, h, t, f, x, y, z, o = {}) { return this.geo(Math.min(b, h, t) < 0.045 || (o.k ?? 1) < 0.012 ? new T.BoxGeometry(b, h, t) : new RoundedBoxGeometry(b, h, t, 1, Math.min(o.k ?? 0.025, b / 2.1, h / 2.1, t / 2.1)), f, [x, y, z], o); }
   rohr(o1, u, h, f, x, y, z, o = {}) { return this.geo(new T.CylinderGeometry(o1, u, h, o.n || rund(Math.max(o1, u)), 1, !!o.offen), f, [x, y, z], o); }
-  kugel(r, f, x, y, z, o = {}) { return this.geo(r > 0.3 ? new T.IcosahedronGeometry(r, 3) : new T.SphereGeometry(r, rund(r * 1.4), Math.ceil(rund(r * 1.4) * 0.6)), f, [x, y, z], o); }
+  kugel(r, f, x, y, z, o = {}) { return this.geo(r > 0.3 ? new T.IcosahedronGeometry(r, 2) : new T.SphereGeometry(r, rund(r * 1.4), Math.ceil(rund(r * 1.4) * 0.6)), f, [x, y, z], o); }
   kapsel(r, h, f, x, y, z, o = {}) { return this.geo(new T.CapsuleGeometry(r, h, r < 0.03 ? 2 : 4, rund(r)), f, [x, y, z], o); }
   ring(r, d, f, x, y, z, o = {}) { return this.geo(new T.TorusGeometry(r, d, d < 0.02 ? 5 : 7, r < 0.1 ? 14 : 24, o.bogen || Math.PI * 2), f, [x, y, z], o); }
   an(eltern, schatten = true) {
-    const l = Object.entries(this.teile).map(([m, g]) => { const o = new T.Mesh(mergeGeometries(g), MATERIAL[m]); o.castShadow = schatten && m !== 'glas' && m !== 'lampe'; o.receiveShadow = m !== 'glas'; o.name = m; eltern.add(o); return o; });
+    const netz = (m, g, wirft) => { const o = new T.Mesh(mergeGeometries(g), MATERIAL[m]); o.castShadow = wirft && schatten && m !== 'glas' && m !== 'lampe'; o.receiveShadow = m !== 'glas'; o.name = m; eltern.add(o); return o; };
+    const klein = g => { g.computeBoundingSphere(); return g.boundingSphere.radius < 0.3; };   // Kleinkram grosser Baugruppen wirft keinen Schatten, das spart viele Dreiecke
+    const l = Object.entries(this.teile).flatMap(([m, g]) => { if (m !== 'matt' || g.reduce((a, x) => a + x.attributes.position.count, 0) < 24e3) return [netz(m, g, true)]; const k = g.filter(klein), r = g.filter(x => !k.includes(x)); return [...(r.length ? [netz(m, r, true)] : []), ...(k.length ? [netz(m, k, false)] : [])]; });
     this.teile = {}; return l;
   }
 }
