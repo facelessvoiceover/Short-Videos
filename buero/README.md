@@ -6,8 +6,11 @@ Konzept und Plan: `docs/superpowers/`. Adresse der Seite nie hier eintragen (Rep
 - `logik.js`: Zustände, Sperre gegen Doppelstart, Zeitplan. Test: `node --test buero/logik.test.mjs`
 - `szene.js`: Kamera, Licht, Bewegung (three.js 0.187.0 in `vendor/`, MIT)
 - `grundriss.js`: 14 Zimmer, Arbeitsplätze, Pausenplätze, Wegnetz (reine Daten). `leben.js`: wer geht wann wohin, wer trägt die Mappe. `kamera.js`, `wetter.js`: Kamerafahrt, Jahreszeit und Wetter aus dem Datum. Test: `node --test buero/villa.test.mjs`
-- `villa.js` Mauern, Treppen, Hof; `zimmer.js` Einrichtung; `garten.js` Pool, Kapelle, Einfahrt, Wetter; `figuren.js` Agenten und Katze (Test `figuren.test.mjs`); `bauteile.js` Baukasten, verschmilzt feste Teile
-- Was an einer Wand steht oder hängt, verschwindet mit ihr (`waende` in `zimmer.js`). Beim Blick in ein unteres Zimmer verschwinden Obergeschoss und Treppen.
+- `villa.js` Mauern, Treppen, Hof; `zimmer.js` Einrichtung; `garten.js` Kapelle, Einfahrt, Wetter; `pool.js` Becken, Deck, Lounge; `figuren.js` Agenten und Katze (Test `figuren.test.mjs`); `bauteile.js` Baukasten, verschmilzt feste Teile
+- Zimmer gewählt: Die Kamera steht im geschlossenen Raum (`BLICK`, `halteDrin`, `wechsel` in `szene.js`), Wände und Decke bleiben deckend, nur die Türe ist offen. Nur in der Übersicht und während der Fahrt weichen Wände im Weg (`waende` in `zimmer.js`).
+- Feinheiten, die man nur von innen sieht (`nah`, `wandnah` in `zimmer.js`, Decken in `villa.js`), hängen an `decken[id]` und werden draussen nicht gezeichnet.
+- Werkstoffe (Holz, Stoff, Stein, Metall, Haut, Haar …) rechnet ein einziger Shader in `bauteile.js` (`ART`). Neue Teile mit `mattes()` statt `MATERIAL.matt.clone()`.
+- Figuren haben zwei Fassungen: fein im Zimmer, leicht aus der Ferne (`f.nah`, `groeber`). Ein Zeichenaufruf pro Figur.
 - `licht.js`: Tageslicht nach Zürcher Uhrzeit; `klang.js`: Geräusche, Regen, Donner, Glocke ohne Dateien
 - `chef.js`: Chefzimmer (alles, was auf den Besitzer wartet) und Bilder im Salon. `galerie.py` baut `galerie/` und `galerie.json` aus Plan und Thumbnails: nach jeder veröffentlichten Folge ausführen und Seite aktualisieren.
 - Grenzen: höchstens 250 Zeichenaufrufe, 450'000 sichtbare Dreiecke (dazu Schatten bei jedem zweiten Bild). Schwache Geräte zeigen weniger Details, nicht weniger Bilder.

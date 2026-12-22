@@ -7,22 +7,31 @@ import { baueFigur, pose, baueKatze, poseKatze } from './figuren.js';
 import { RAUM, AGENTEN, ORT, OG, TIEF, welt, wegAb, raumBei, hoehe } from './grundriss.js';
 import { erstelleLeben, partner } from './leben.js';
 import { fahrt as plane } from './kamera.js';
-import { baueVilla } from './villa.js';
+import { baueVilla, lichte } from './villa.js';
 import { richteEin } from './zimmer.js';
 import { baueGarten } from './garten.js';
 import { stimmung } from './wetter.js';
 
-const TEMPO = 1.75, MITTE = new T.Vector3(0, 1.4, -1);
+const TEMPO = 1.75;
+/** Blick beim Eintreten: Kamera [x, y, z] und Blickpunkt [x, y, z], örtlich im Zimmer. */
+const BLICK = {
+  skript: [1.9, 1.75, 2.2, -0.5, 1.1, -0.5], studio: [1.0, 1.7, 2.3, -0.35, 1.2, -0.7], schnitt: [0.6, 1.75, 2.3, -0.5, 1.2, -0.7], pruefung: [-1.7, 1.8, 2.2, 0.3, 1.15, -0.6], credits: [-1.3, 1.75, 2.2, 0.25, 1.1, -0.6],
+  shop: [1.2, 1.75, 2.3, -0.05, 1.2, -0.6], shorts: [-0.6, 1.7, 2.1, 0.4, 1.2, -0.6], plan: [1.7, 1.8, 2.2, -0.3, 1.15, -0.6], chef: [1.6, 1.8, 2.3, -0.1, 1.0, -0.6], analyse: [-2.3, 1.65, 0.7, 0.1, 1.2, -0.6],
+  upload: [-1.5, 1.8, 2.2, 0.45, 1.1, -0.6], community: [1.2, 1.75, 2.2, -0.05, 1.1, -0.7], salon: [-1.7, 1.8, 2.4, 0.75, 1.05, -1.0], kueche: [-1.5, 1.8, 2.3, 0.25, 1.05, -0.5],
+};
 export function erstelleSzene(canvas, { beiWahl, beiWisch, ruhig = false, datum = () => new Date() }) {
   const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true });
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFShadowMap; renderer.shadowMap.autoUpdate = false;
   renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05; renderer.localClippingEnabled = true;
-  const szene = new T.Scene(), kamera = new T.PerspectiveCamera(28, 1, 0.5, 220);
+  const szene = new T.Scene(), kamera = new T.PerspectiveCamera(28, 1, 0.5, 260);
   const pm = new T.PMREMGenerator(renderer), raum = new RoomEnvironment(); szene.environment = pm.fromScene(raum, 0.04).texture; raum.dispose(); pm.dispose();
   const steuer = new OrbitControls(kamera, canvas); Object.assign(steuer, { enableDamping: !ruhig, minPolarAngle: 0.25, maxPolarAngle: 1.36, zoomSpeed: 0.7, rotateSpeed: 0.75 });
   const himmel = new T.HemisphereLight(0xffffff, 0xb08a60, 1), sonne = new T.DirectionalLight(0xffffff, 1), klein = Math.min(innerWidth, 1200) < 700;
-  sonne.position.set(-17, 30, 24); sonne.castShadow = true; sonne.shadow.mapSize.setScalar(klein ? 2048 : 4096); sonne.shadow.bias = -0.0005; sonne.shadow.normalBias = 0.04; Object.assign(sonne.shadow.camera, { left: -28, right: 28, top: 22, bottom: -22, near: 2, far: 80 });
-  const lampe = new T.PointLight(0xffc27a, 0, 7, 1.5), warm = [[-8.4, 2.6, -7.4], [0, 2.6, -7.6], [8.4, 2.6, -7.4], [-8.6, 2.6, 0.8], [8.8, 2.6, 0.8], [-5.5, OG + 2.5, -7.4], [5.5, OG + 2.5, -7.4], [0, 3.2, 1]].map(p => { const l = new T.PointLight(0xffb868, 0, 11, 1.5); l.position.set(...p); return l; });
+  szene.add(sonne.target); const ZUR_SONNE = new T.Vector3(-17, 30, 24); sonne.castShadow = true; sonne.shadow.mapSize.setScalar(klein ? 2048 : 4096); sonne.shadow.bias = -0.0005; sonne.shadow.normalBias = 0.04; sonneAuf(0, 0, 0, 34, 26);
+  /** Schattenfeld: über die ganze Villa oder eng um ein Zimmer, dann wird der Schatten schärfer. */
+  function sonneAuf(x, y, z, b, h) { sonne.target.position.set(x, y, z); sonne.position.copy(ZUR_SONNE).add(sonne.target.position); Object.assign(sonne.shadow.camera, { left: -b, right: b, top: h, bottom: -h, near: 2, far: 84 }); sonne.shadow.camera.updateProjectionMatrix(); }
+  const LICHT = [[-10.2, 2.8, -9.6], [0, 2.8, -9.6], [10.2, 2.8, -9.6], [-11, 2.7, 1.2], [11, 2.7, 1.5], [-6, OG + 2.7, -9.6], [6, OG + 2.7, -9.6], [0, 3.4, 1.2]];
+  const lampe = new T.PointLight(0xffc27a, 0, 7, 1.5), warm = LICHT.map(p => { const l = new T.PointLight(0xffb868, 0, 11, 1.5); l.position.set(...p); return l; });
   szene.add(himmel, sonne, lampe, ...warm);
 
   const st = stimmung(datum()), haus = baueVilla(szene, st), innen = richteEin(haus, st), garten = baueGarten(szene, st); haus.k.an(haus.eg); haus.o.an(haus.og);
@@ -58,20 +67,42 @@ export function erstelleSzene(canvas, { beiWahl, beiWisch, ruhig = false, datum 
     innen.lampen.chef.emissiveIntensity = licht?.nacht ? 1.3 : 0.12; lampe.intensity = p.aktiv ? (licht?.nacht ? 14 : 6) : 0; if (p.aktiv) { const [x, y, z] = ORT[`a:${p.aktiv}`]; lampe.position.set(x, y + 2.1, z + 0.3); }
     dreckig = true;
   }
+  /** Im geschlossenen Zimmer kommt das Licht vom Kronleuchter und durch die Fenster, draussen vom Himmel. */
+  const himmelshell = () => licht.hell * (0.7 + 0.3 * tageslicht.t) * (drin ? 0.5 : 1);
+  function leuchte() {
+    if (!licht) return; himmel.intensity = himmelshell(); szene.environmentIntensity = licht.umgebung * (drin ? 0.75 : 1); MATERIAL.lampe.emissiveIntensity = drin ? Math.max(1.6, licht.lampe) : licht.lampe;
+    warm.forEach((w, i) => { w.position.set(...LICHT[i]); w.intensity = licht.nacht ? 15 : licht.lampe > 1 ? 8 : 0; });
+    if (drin) { const r = RAUM[drin], h = lichte(drin); [[0, h - 0.95, 0, 9], [-r.w * 0.33, 1.9, 1.7, 3.2], [r.w * 0.33, 1.9, -1.6, 3.2], [r.w * 0.33, 1.9, 1.7, 3.2]].forEach(([x, y, z, s], i) => { warm[i].position.set(...welt(drin, x, z, y)); warm[i].intensity = s * (licht.nacht ? 1.25 : 1); }); for (const i of [4, 5, 6]) warm[i].intensity = 0; }
+  }
   function tageslicht(l) {
     const s = stimmung(datum()); schlecht = s.wetter !== 'klar'; const trueb = schlecht ? (s.wetter === 'sturm' ? 0.45 : 0.65) : 1; garten.stelle(s.wetter); if (haus.uhr(datum(), naechste)) dreckig = true;
     if (licht === l && tageslicht.t === trueb) return s; licht = l; tageslicht.t = trueb;
-    himmel.color.set(l.hemi); himmel.intensity = l.hell * (0.7 + 0.3 * trueb); sonne.color.set(l.sonne); sonne.intensity = l.kraft * trueb; szene.environmentIntensity = l.umgebung; MATERIAL.lampe.emissiveIntensity = l.lampe; for (const w of warm) w.intensity = l.nacht ? 15 : l.lampe > 1 ? 8 : 0; haus.tafel.material.emissiveIntensity = l.nacht ? 0.75 : 0.12; wenden(); schattenNeu = true; dreckig = true; return s;
+    himmel.color.set(l.hemi); sonne.color.set(l.sonne); sonne.intensity = l.kraft * trueb; leuchte(); haus.tafel.material.emissiveIntensity = l.nacht ? 0.75 : 0.12; wenden(); schattenNeu = true; dreckig = true; return s;
   }
 
   // ---- Kamera
-  const HALB = T.MathUtils.degToRad(14); let hoch = false, fahrt = null, schattenNeu = true, og = 1;
+  const HALB = T.MathUtils.degToRad(14); let hoch = false, fahrt = null, schattenNeu = true, drin = null, soll = 4, zuvor = 4;
   function blick(mitte, richtung, breite, hoeheB) { const tb = Math.tan(HALB) * kamera.aspect, d = Math.max(breite / 2 / tb, hoeheB / 2 / Math.tan(HALB)); return { mitte, ort: richtung.normalize().multiplyScalar(d).add(mitte), d }; }
-  const ueberblick = () => blick(new T.Vector3(0, hoch ? 1.0 : 1.6, hoch ? 1 : 0.2), new T.Vector3(0.12, hoch ? 0.72 : 0.6, 1), hoch ? 25.5 : 33, hoch ? 20 : 22);
-  const zimmer = id => { const r = RAUM[id], v = new T.Vector3(id === 'salon' ? 0 : 0.32, 0.62, 1).applyAxisAngle(new T.Vector3(0, 1, 0), r.d); return blick(new T.Vector3(r.x, hoehe(r.e) + 0.95, r.z).add(new T.Vector3(0, 0, -0.2).applyAxisAngle(new T.Vector3(0, 1, 0), r.d)), v, Math.min(r.w + 0.5, hoch ? 5.2 : 9), 4.5); };
+  const ueberblick = () => blick(new T.Vector3(hoch ? 0.6 : -2.6, hoch ? 1.0 : 1.6, hoch ? 1 : 0.2), new T.Vector3(0.12, hoch ? 0.72 : 0.6, 1), hoch ? 34 : 42, hoch ? 23 : 25);
+  const zimmer = id => { const [x, y, z, a, b, c] = BLICK[id], ort = new T.Vector3(...welt(id, x, z, y)), mitte = new T.Vector3(...welt(id, a, c, b)); return { ort, mitte, d: ort.distanceTo(mitte), fov: hoch ? 72 : 52 }; };
+  const linse = f => { if (Math.abs(kamera.fov - f) > 0.01) { kamera.fov = f; kamera.updateProjectionMatrix(); } };
+  /** Ist die Kamera im gewählten Zimmer? Dann ist es rundum geschlossen: Wände, Decke, nur die Türe steht offen. */
+  const imZimmer = () => { if (!wahl) return null; const r = RAUM[wahl], p = kamera.position, y = p.y - hoehe(r.e); return y > 0 && y < lichte(wahl) && raumBei(p.x, p.z, r.e) === wahl ? wahl : null; };
+  const lokal = new T.Vector3(), HOCH = new T.Vector3(0, 1, 0);
+  /** Kamera bleibt im Zimmer: der gewünschte Abstand gilt, bis eine Wand kommt. Vor der Wand wird sie sanft herangezogen. */
+  function halteDrin() {
+    const r = RAUM[wahl], m = steuer.target, bx = r.w / 2 - 0.62, bz = [-TIEF / 2 + 0.75, TIEF / 2 - 0.35], y0 = hoehe(r.e); lokal.set(m.x - r.x, 0, m.z - r.z).applyAxisAngle(HOCH, -r.d); lokal.x = T.MathUtils.clamp(lokal.x, -bx + 0.4, bx - 0.4); lokal.z = T.MathUtils.clamp(lokal.z, bz[0] + 0.3, bz[1] - 0.6); lokal.applyAxisAngle(HOCH, r.d); m.set(r.x + lokal.x, T.MathUtils.clamp(m.y, y0 + 0.5, y0 + 2.1), r.z + lokal.z);
+    const ist = kamera.position.distanceTo(m); if (Math.abs(ist / zuvor - 1) > 1e-4) soll = ist;
+    v.copy(kamera.position).sub(m).normalize(); const q = d.copy(v).applyAxisAngle(HOCH, -r.d), o = lokal.set(m.x - r.x, m.y - y0, m.z - r.z).applyAxisAngle(HOCH, -r.d); let s = soll; const an = (p, a, u, w) => { if (a > 1e-5) s = Math.min(s, (w - p) / a); else if (a < -1e-5) s = Math.min(s, (u - p) / a); };
+    an(o.x, q.x, -bx, bx); an(o.z, q.z, bz[0], bz[1]); an(o.y, q.y, 0.35, lichte(wahl) - 0.4); s = Math.max(0.5, s); if (Math.abs(s - ist) > 1e-3) dreckig = true; zuvor = s; kamera.position.copy(m).addScaledVector(v, s); kamera.lookAt(m);
+  }
+  function wechsel(neu) {
+    if (drin) haus.decken[drin].visible = false; drin = neu; if (drin) { haus.decken[drin].visible = true; const r = RAUM[drin]; sonneAuf(r.x, hoehe(r.e) + 1.5, r.z, 7.5, 6.5); } else sonneAuf(0, 0, 0, 34, 26);
+    for (const [id, g] of Object.entries(innen.raeume)) g.visible = !drin || id === drin; kamera.near = drin ? 0.08 : 0.5; kamera.updateProjectionMatrix(); leuchte(); schattenNeu = dreckig = true;
+  }
   function fahre(z) {
-    steuer.minDistance = 4; steuer.maxDistance = Math.max(85, z.d * 1.15); steuer.enabled = true;
-    if (ruhig) { kamera.position.copy(z.ort); steuer.target.copy(z.mitte); steuer.update(); fahrt = null; } else fahrt = { f: plane({ ort: kamera.position.toArray(), mitte: steuer.target.toArray() }, { ort: z.ort.toArray(), mitte: z.mitte.toArray() }), t: 0 };
+    const fov = z.fov || 28; steuer.minDistance = z.fov ? 0.9 : 4; steuer.maxDistance = z.fov ? 9 : Math.max(95, z.d * 1.15); steuer.maxPolarAngle = z.fov ? 1.95 : 1.36; steuer.enabled = true; soll = zuvor = z.d;
+    if (ruhig) { linse(fov); kamera.position.copy(z.ort); steuer.target.copy(z.mitte); steuer.update(); fahrt = null; } else fahrt = { f: plane({ ort: kamera.position.toArray(), mitte: steuer.target.toArray() }, { ort: z.ort.toArray(), mitte: z.mitte.toArray() }), t: 0, von: kamera.fov, nach: fov };
     dreckig = true;
   }
   let schonGross = '', guete = 0;
@@ -80,11 +111,11 @@ export function erstelleSzene(canvas, { beiWahl, beiWisch, ruhig = false, datum 
     renderer.setPixelRatio(Math.min(devicePixelRatio, [b < 700 ? 1.75 : 2, 1.25, 1, 0.8][guete])); renderer.setSize(b, h, false); kamera.aspect = b / h; hoch = kamera.aspect < 0.95; gesten();
     kamera.setViewOffset(b, h, 0, -h * 0.045, b, h); dreckig = true;
     if (schonGross === `${b}x${h}`) return; const z = wahl ? zimmer(wahl) : ueberblick();
-    if (!schonGross) { kamera.position.copy(z.ort); steuer.target.copy(z.mitte); steuer.maxDistance = 120; steuer.minDistance = 4; steuer.update(); } else fahre(z); schonGross = `${b}x${h}`;
+    if (!schonGross) { kamera.position.copy(z.ort); steuer.target.copy(z.mitte); steuer.maxDistance = 120; steuer.minDistance = z.fov ? 0.9 : 4; linse(z.fov || 28); steuer.update(); } else fahre(z); schonGross = `${b}x${h}`;
   }
   const kl = new T.Vector3();
   const halt = () => { fahrt = null; }; steuer.addEventListener('start', halt);
-  steuer.addEventListener('change', () => { if (fahrt) return; const m = steuer.target; kl.copy(m); m.set(T.MathUtils.clamp(m.x, -18, 18), T.MathUtils.clamp(m.y, 0.4, 6), T.MathUtils.clamp(m.z, -11, 16)); kamera.position.add(m).sub(kl); dreckig = true; });
+  steuer.addEventListener('change', () => { if (fahrt || drin) { dreckig = true; return; } const m = steuer.target; kl.copy(m); m.set(T.MathUtils.clamp(m.x, -24, 24), T.MathUtils.clamp(m.y, 0.4, 6), T.MathUtils.clamp(m.z, -13, 18)); kamera.position.add(m).sub(kl); dreckig = true; });
   new ResizeObserver(groesse).observe(canvas);
 
   // Antippen, nicht nach dem Drehen
@@ -96,12 +127,12 @@ export function erstelleSzene(canvas, { beiWahl, beiWisch, ruhig = false, datum 
     if (hoch && wahl && Math.abs(dx) > 50 && Math.abs(dx) > 2 * Math.abs(dy) && e.timeStamp - abZeit < 700) return beiWisch?.(dx < 0 ? 1 : -1);
     if (Math.hypot(dx, dy) > 8) return;
     const r = canvas.getBoundingClientRect(); strahl.setFromCamera(new T.Vector2((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2), kamera);
-    const da = o => ogDa || (o.userData.e ?? RAUM[o.userData.id]?.e) !== 1, bild = strahl.intersectObjects(innen.galerie.filter(o => o.parent.visible), false)[0], alle = strahl.intersectObjects(treffer, false).filter(t => figurDa(t.object));
+    const da = o => !drin && (ogDa || (o.userData.e ?? RAUM[o.userData.id]?.e) !== 1), bild = strahl.intersectObjects(innen.galerie.filter(o => o.parent.visible), false)[0], alle = strahl.intersectObjects(treffer, false).filter(t => figurDa(t.object));
     const akte = !bild && strahl.intersectObjects(innen.akten.filter(o => o.parent.visible), false)[0];
-    const t = alle.find(x => x.object.parent !== szene) || alle.find(x => da(x.object)); if (bild && (!t || wahl === 'salon')) beiWahl('salon', bild.object.userData.folge); else if (akte && (!t || wahl === 'salon')) beiWahl('salon', `#${akte.object.userData.ids?.[akte.instanceId] || ''}`); else if (t) beiWahl(t.object.userData.id);
+    const t = alle.find(x => x.object.parent !== szene && (!drin || figuren[x.object.userData.id].wo === drin)) || alle.find(x => da(x.object)); if (bild && (!t || wahl === 'salon')) beiWahl('salon', bild.object.userData.folge); else if (akte && (!t || wahl === 'salon')) beiWahl('salon', `#${akte.object.userData.ids?.[akte.instanceId] || ''}`); else if (t) beiWahl(t.object.userData.id);
   });
   const figurDa = o => o.parent === szene || o.parent.visible;
-  const gesten = () => { steuer.touches.ONE = hoch && wahl ? null : T.TOUCH.ROTATE; steuer.touches.TWO = T.TOUCH.DOLLY_PAN; };   // im Zimmer wischt ein Finger ins nächste
+  const gesten = () => { steuer.touches.ONE = hoch && wahl ? null : T.TOUCH.ROTATE; steuer.touches.TWO = hoch && wahl ? T.TOUCH.DOLLY_ROTATE : T.TOUCH.DOLLY_PAN; };   // im Zimmer wischt ein Finger ins nächste, zwei Finger schauen sich um
   function waehle(id) {
     const alt = wahl; wahl = id; gesten(); for (const k of AGENTEN) figuren[k].ring.visible = k === id;
     if (id && id !== alt) { if (figuren[id]) figuren[id].gruss = 2.6; fahre(zimmer(id)); } else if (!id && alt) fahre(ueberblick()); wenden(); schattenNeu = true;
@@ -121,26 +152,28 @@ export function erstelleSzene(canvas, { beiWahl, beiWisch, ruhig = false, datum 
     if (geht) { pose(f, { geht: 1, art: f.art === 'bringt' ? 'bringt' : 'geht' }, t, dt, ruhig); return; }
     if (f.art === 'bringt') { const nach = f.ziel.slice(2), rz = RAUM[nach]; dreh(g, rz.d + Math.PI, weich); pose(f, { art: 'bringt' }, t, dt, ruhig); f.gibt = (f.gibt || 0) + dt; if (f.gibt > 0.7) { f.gibt = 0; f.g.updateMatrixWorld(true); flug = { von: f.rumpf.localToWorld(new T.Vector3(0, 0.2, 0.36)), nach: mappenort(nach), t: 0 }; mappe.position.copy(flug.von); leben.abgegeben(); wenden(); } return; }
     const platz = f.platz; if (platz) { dreh(g, platz.b, weich); pose(f, { art: platz.art, allein: platz.art === 'reden' && !f.freund, sitzt: platz.sitzt, blick: f.redet ? zuDir(f) : f.freund && platz.sitzt ? (platz.p[0] + platz.p[2] * 1.3 < ORT[`p:${f.freund}`][0] + ORT[`p:${f.freund}`][2] * 1.3 ? 0.6 : -0.6) * (Math.abs(Math.sin(platz.b)) > 0.7 ? -1 : 1) : undefined }, t, dt, ruhig); return; }
-    dreh(g, r.d + r.a[2], weich); const winkt = f.gruss > 0 && f.art !== 'arbeit'; if (f.gruss > 0) f.gruss -= dt; pose(f, { art: f.art, sitzt: r.a[3] && f.art !== 'ruft', winkt, blick: zuDir(f) }, t, dt, ruhig);
+    dreh(g, r.d + r.a[2], weich); const winkt = f.gruss > 0 && f.art !== 'arbeit'; if (f.gruss > 0) f.gruss -= dt; pose(f, { art: f.art, sitzt: r.a[3] && f.art !== 'ruft', winkt, blick: zuDir(f), spricht: f.redet }, t, dt, ruhig);
   }
 
   // ---- Mauern im Weg ausblenden, beim Blick in ein unteres Zimmer das ganze Obergeschoss
   function sicht(dt) {
-    const nah = wahl ? RAUM[wahl] : null, zeigOg = !nah || !!nah.e, k = ruhig ? 1 : 1 - Math.exp(-8 * dt); let bewegt = false;
+    const neu = imZimmer(); if (neu !== drin) wechsel(neu); const nah = wahl ? RAUM[wahl] : null, zeigOg = !nah || !!nah.e || !!drin, k = ruhig ? 1 : 1 - Math.exp(-8 * dt); let bewegt = false;
     if (zeigOg !== ogDa) { ogDa = zeigOg; haus.og.visible = haus.treppe.visible = ogDa; schattenNeu = bewegt = true; }
     for (const m of haus.mauern) {
       v.copy(kamera.position).sub(m.mitte); const [nx, nz] = m.dr ? [1, 0] : [0, 1], quer = (v.x * nx + v.z * nz) / Math.hypot(v.x, v.y * 0.4, v.z), s = Math.sign(quer);
       let weg = false; if (Math.abs(quer) > 0.2) for (const u of m.arkade ? [] : [-0.35, 0, 0.35]) { const a = m.dr ? 0 : u * m.lang, b = m.dr ? u * m.lang : 0; if (raumBei(m.mitte.x + a - nx * s * 0.7, m.mitte.z + b - nz * s * 0.7, m.e)) weg = true; }
       if (m.arkade && nah && !nah.e) { const t = m.dr ? [nah.x - m.mitte.x, v.x] : [nah.z - m.mitte.z, v.z]; weg = t[0] * t[1] < 0; }
       if (nah && !weg && !m.arkade) { const t = m.dr ? [nah.x - m.mitte.x, v.x] : [nah.z - m.mitte.z, v.z]; weg = t[0] * t[1] < 0 && Math.abs(m.dr ? nah.z - m.mitte.z : nah.x - m.mitte.x) < m.lang / 2 + 2.6; }
-      const ziel = weg ? 0 : 1; if (m.ziel !== ziel) { m.ziel = ziel; } if (Math.abs(m.sicht - ziel) > 0.004) { m.sicht += (ziel - m.sicht) * k; if (Math.abs(m.sicht - ziel) <= 0.01) m.sicht = ziel; const da = m.sicht > 0.01; if (m.o.visible !== da || m.sicht === 1) schattenNeu = true; m.o.visible = da; m.mat.transparent = m.sicht < 1; m.mat.opacity = m.sicht; m.mat.depthWrite = m.sicht > 0.6; m.o.castShadow = m.sicht > 0.5; bewegt = true; }
+      if (drin) weg = false; const ziel = weg ? 0 : 1; if (m.ziel !== ziel) { m.ziel = ziel; } if (Math.abs(m.sicht - ziel) > 0.004) { m.sicht += (ziel - m.sicht) * k; if (Math.abs(m.sicht - ziel) <= 0.01) m.sicht = ziel; const da = m.sicht > 0.01; if (m.o.visible !== da || m.sicht === 1) schattenNeu = true; m.o.visible = da; m.mat.transparent = m.sicht < 1; m.mat.opacity = m.sicht; m.mat.depthWrite = m.sicht > 0.6; m.o.castShadow = m.sicht > 0.5; bewegt = true; }
     }
-    for (const m of innen.waende) { const da = v.copy(kamera.position).sub(m.p).dot(m.n) / Math.hypot(v.x, v.y * 0.4, v.z) > -0.2; if (m.o.visible !== da) { m.o.visible = da; schattenNeu = bewegt = true; } }
-    const kap = !(wahl && kamera.position.x > 11); if (garten.kapelle.visible !== kap) { garten.kapelle.visible = kap; schattenNeu = bewegt = true; }
-    haus.giebel.visible = haus.tafel.visible = kamera.position.z > -10.4;
+    for (const m of innen.waende) { const da = drin || v.copy(kamera.position).sub(m.p).dot(m.n) / Math.hypot(v.x, v.y * 0.4, v.z) > -0.2; if (m.o.visible !== !!da) { m.o.visible = !!da; schattenNeu = bewegt = true; } }
+    const kap = drin || !(wahl && kamera.position.x > 14); if (garten.kapelle.visible !== !!kap) { garten.kapelle.visible = !!kap; schattenNeu = bewegt = true; }
+    haus.giebel.visible = haus.tafel.visible = kamera.position.z > -12.8 && !drin;
     return bewegt;
   }
   const oben = p => p.y > OG * 0.55;
+  /** Wer in einem anderen Zimmer ist, braucht nicht gezeichnet zu werden, solange man drin ist. */
+  const zuSehen = f => { const p = f.g.position, o = oben(p); f.wo = raumBei(p.x, p.z, o ? 1 : 0); return (ogDa || !o) && (!drin || !f.wo || f.wo === drin); };
 
   // ---- Bildschleife: jeder Bildschirmtakt ein Bild. Schwache Geräte zeigen weniger Details, nicht weniger Bilder
   let vor = 0, nr = 0, langsam = 0, gemessen = 0;
@@ -151,20 +184,20 @@ export function erstelleSzene(canvas, { beiWahl, beiWisch, ruhig = false, datum 
   renderer.setAnimationLoop(ms => {
     if (document.hidden) return; const roh = (ms - vor) / 1000, dt = Math.min(0.1, roh), t = ms / 1000; vor = ms; nr++; messe(roh);
     const lange = Date.now() - zuletzt > 5000 && zuletzt; if (lange) denke(true); else if (nr % 30 === 0) denke(false); zuletzt = Date.now();   // nach langer Pause stehen alle sofort richtig
-    if (fahrt) { fahrt.t = Math.min(1, fahrt.t + dt / 1.6); const p = fahrt.f(fahrt.t); kamera.position.set(...p.ort); steuer.target.set(...p.mitte); if (fahrt.t === 1) fahrt = null; dreckig = true; }
-    steuer.dampingFactor = 1 - Math.exp(-7 * dt); steuer.update(); const mauer = sicht(dt); if (ruhig && !dreckig && !mauer && !schattenNeu) return; dreckig = false;
-    for (const id of AGENTEN) { const f = figuren[id]; bewege(f, id, dt, t); f.g.visible = ogDa || !oben(f.g.position); }
-    const kg = laufe(katze, 1.1, dt); poseKatze(katze, kg, !kg && katze.ziel !== 'z:brunnen', t, dt, ruhig); katze.g.visible = ogDa || !oben(katze.g.position);
+    if (fahrt) { fahrt.t = Math.min(1, fahrt.t + dt / 1.6); const p = fahrt.f(fahrt.t); kamera.position.set(...p.ort); steuer.target.set(...p.mitte); linse(fahrt.von + (fahrt.nach - fahrt.von) * fahrt.t); if (fahrt.t === 1) { fahrt = null; soll = zuvor = kamera.position.distanceTo(steuer.target); } dreckig = true; }
+    steuer.dampingFactor = 1 - Math.exp(-7 * dt); steuer.update(); if (drin && !fahrt) halteDrin(); const mauer = sicht(dt); if (ruhig && !dreckig && !mauer && !schattenNeu) return; dreckig = false;
+    for (const id of AGENTEN) { const f = figuren[id]; bewege(f, id, dt, t); f.g.visible = zuSehen(f); f.nah(!!drin || kamera.position.distanceTo(f.g.position) < 16); }
+    const kg = laufe(katze, 1.1, dt); poseKatze(katze, kg, !kg && katze.ziel !== 'z:brunnen', t, dt, ruhig); katze.g.visible = zuSehen(katze);
     if (flug) { flug.t = Math.min(1, flug.t + dt * 2.2); mappe.position.lerpVectors(flug.von, flug.nach, flug.t); mappe.position.y += Math.sin(flug.t * Math.PI) * 0.12; if (flug.t === 1) flug = null; } const mz = mappe.visible && mappe.position.y > OG; if (mz && !ogDa) mappe.visible = false; else if (!mappe.visible && mappeBei && ogDa) mappe.visible = true;
-    if (!ruhig) { haus.brunnen(t); innen.feuer(t); const blitz = garten.bewege(t, dt); if (licht) himmel.intensity = licht.hell * (0.7 + 0.3 * tageslicht.t) + blitz; }
+    if (!ruhig) { haus.brunnen(t); innen.feuer(t); const blitz = garten.bewege(t, dt); if (licht) himmel.intensity = himmelshell() + blitz; }
     if (schattenNeu || !(nr % [2, 3, 6, 12][guete])) { renderer.shadowMap.needsUpdate = true; schattenNeu = false; } renderer.render(szene, kamera);
-    if (schilderRuf) for (const id of Object.keys(RAUM)) { const r = RAUM[id]; v.set(r.x, hoehe(r.e) + (id === wahl ? 2.65 : 2.05), r.z).project(kamera); schilderRuf(id, (v.x + 1) / 2 * canvas.clientWidth, (1 - v.y) / 2 * canvas.clientHeight, v.z < 1 && (ogDa || !r.e)); }
+    if (schilderRuf) for (const id of Object.keys(RAUM)) { const r = RAUM[id]; if (drin === id && r.a) v.set(...welt(id, r.a[0], r.a[1], r.a[3] ? 1.75 : 2.1)); else v.set(r.x, hoehe(r.e) + (id === wahl ? 2.65 : 2.05), r.z); v.project(kamera); schilderRuf(id, (v.x + 1) / 2 * canvas.clientWidth, (1 - v.y) / 2 * canvas.clientHeight, v.z < 1 && (drin ? id === drin : ogDa || !r.e)); }
     if (schilderRuf) schilderRuf(null, 0, 0, false, dt);
   });
   groesse();
   return {
     setze(s) { const neu = !stand; stand = s; if (neu) denke(true); wenden(); const f = s.rollen.upload?.zustand === 'fertig' ? s.lauf : null; if (f && letzteFolge === '' && !ruhig) garten.laeute(); letzteFolge = f || ''; },
     waehle, redet: id => { for (const k of AGENTEN) figuren[k].redet = k === id; dreckig = true; }, zurueck: () => fahre(ueberblick()), tageslicht, schilder: cb => { schilderRuf = cb; dreckig = true; }, zahlen: () => renderer.info.render, offenes: n => { innen.offenes(n); dreckig = true; }, bilder: l => { innen.bilder(l); dreckig = true; }, archiv: l => { innen.archiv(l); dreckig = true; }, naechsteFolge: t => { naechste = t; if (haus.uhr(datum(), naechste)) dreckig = true; },
-    pruefe: { figuren, kamera, haus, steuer, guete: () => guete, denke, katze },
+    pruefe: { figuren, kamera, haus, steuer, guete: () => guete, denke, katze, drin: () => drin },
   };
 }

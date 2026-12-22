@@ -17,7 +17,7 @@ test('Wege: kein Stück geht durch eine Mauer, nur durch Türen', () => {
     }
   }
 });
-test('Jeder Platz ist von jedem Zimmer aus erreichbar', () => { for (const id of Object.keys(RAUM)) for (const n of Object.keys(ORT)) assert.ok(route(`i:${id}`, n).laenge < 90, `${id} → ${n}`); });
+test('Jeder Platz ist von jedem Zimmer aus erreichbar', () => { for (const id of Object.keys(RAUM)) for (const n of Object.keys(ORT)) assert.ok(route(`i:${id}`, n).laenge < 110, `${id} → ${n}`); });
 test('Jeder Agent arbeitet in seinem eigenen Zimmer, der Rundgang zeigt alle', () => {
   for (const id of AGENTEN) { const p = ORT[`a:${id}`]; assert.equal(raumBei(p[0], p[2], RAUM[id].e), id); }
   assert.deepEqual([...RUNDGANG].sort(), Object.keys(RAUM).sort());
@@ -27,8 +27,8 @@ test('Pausenplätze: keiner doppelt, drinnen Platz für alle elf', () => {
   const l = Object.values(PAUSE); l.forEach((a, i) => l.slice(i + 1).forEach(b => assert.ok(Math.hypot(...a.p.map((v, k) => v - b.p[k])) > 0.8))); assert.ok(l.filter(p => !p.draussen).length > AGENTEN.length + 1);
 });
 test('Umkehren mitten auf der Treppe: zurück ohne Sprung', () => {
-  const w = wegAb([-4.6, 3.0, -3.0], 'tlo', 'tlu', 'a:plan'); assert.equal(w[0], 'tlo'); assert.equal(w.at(-1), 'a:plan');
-  assert.equal(wegAb([-4.6, 0.3, 1.5], 'tlo', 'tlu', 'a:credits')[0], 'tlu');
+  const w = wegAb([-5.7, 3.0, -4.0], 'tlo', 'tlu', 'a:plan'); assert.equal(w[0], 'tlo'); assert.equal(w.at(-1), 'a:plan');
+  assert.equal(wegAb([-5.7, 0.3, 1.0], 'tlo', 'tlu', 'a:credits')[0], 'tlu');
   assert.deepEqual(wegAb(ORT['a:plan'], 'a:plan', null, 'a:plan'), []);
 });
 
