@@ -232,7 +232,7 @@ const studio = erstelleStudio($('studio'), { ...gemeinsam, kaeufe: () => z.kaeuf
 const buchhalter = erstelleBuchhalter($('buchhalter'), { ...gemeinsam, konto: () => z.konto, berichte: () => z.berichte, kaeufe: () => z.kaeufe, grenze, zahlen: () => z.zahlen, setzeZahlen: w => { z.zahlen = w; } });
 const autor = erstelleAutor($('autor'), { ...gemeinsam, neuSchreiben: (folge, x) => weitermachen(folge, { neu: true, ...x }, 'Skript neu schreiben lassen?', `${x.szene ? `Nur Szene ${+x.szene}` : 'Ganzes Skript'}: ${x.wunsch}`) });
 const pruefer = erstellePruefer($('pruefer'), { plan, berichte: () => z.berichte });
-const hochladen = () => bereit({ ...gemeinsam, uploads, trage: (folge, u) => sendeAuftrag({ hochgeladen: { folge, video_id: u.video_id } }, 'In den Plan eintragen?', `${folge} gilt danach als erledigt und wird nicht nochmals produziert.`), meldung: melde, neu: () => arbeitNeu() });
+const hochladen = () => bereit({ ...gemeinsam, uploads, alleUploads: () => z.uploads, videos: () => publisher.videos(), trage: (folge, u) => sendeAuftrag({ hochgeladen: { folge, video_id: u.video_id } }, 'In den Plan eintragen?', `${folge} gilt danach als erledigt und wird nicht nochmals produziert.`), meldung: melde, neu: () => arbeitNeu() });
 const publisher = erstellePublisher($('publisher'), { bereit: hochladen, mcp: () => z.mcp, db: () => z.db, plan, wartet: idWartet, frage, fehlertext, schalter, warum, sende: sendeAuftrag, thumbs: () => gilt().filter(a => a.inhalt?.thumb).map(a => ({ ...a.inhalt.thumb, nr: a.id, sha: z.ergebnisse[a.id].sha })), geaendert: () => zeichne() });
 const erledigt = id => (plan().find(f => f.id === id)?.datum || '9') < tag(new Date()) || !!z.events?.some(e => e.folge === id);
 const kalender = erstelleKalender($('kalender'), { plan, erledigt, rest: () => z.rest, warum, sende: sendeAuftrag, stand: auftragsstand });
@@ -244,7 +244,7 @@ const shopAufgabe = () => z.aufgaben?.find(istShop);
 const shop = erstelleShop($('shop'), { ...gemeinsam, log: () => z.shoplog, shopauftraege: () => z.shopauftraege, vorschlaege: () => z.vorschlaege, aufgabe: () => (kann('fire_trigger') ? shopAufgabe() : null), sample: () => z.sample, setzeStand: (p, offen) => { const n = { offen, punkte: p.map(([titel, text]) => ({ titel, text })), zeit: new Date().toISOString() }; if (offen !== z.laden?.offen || JSON.stringify(n.punkte) !== JSON.stringify(z.laden?.punkte)) z.db?.doc('laden/stand').set(n).catch(() => {}); z.laden = n; zeichne(); } });
 const analyst = erstelleAnalyst($('analyst'), { ...gemeinsam, berichte: () => z.berichte, analyse: () => z.analyse, setzeAnalyse: w => { z.analyse = w; } });
 const community = erstelleCommunity($('community'), { ...gemeinsam, antworten: () => z.antworten, sample: () => z.sample, setzeOffen: n => { if (n === z.kommentare?.offen) return; z.kommentare = { offen: n }; z.db?.doc('laden/kommentare').set({ offen: n, zeit: new Date().toISOString() }).catch(() => {}); zeichne(); } });
-const shorts = erstelleShorts($('shorts'), { ...gemeinsam, shorts: () => z.shorts, uploads: () => z.uploads });
+const shorts = erstelleShorts($('shorts'), { ...gemeinsam, shorts: () => z.shorts, uploads: () => z.uploads, videos: () => publisher.videos() });
 const PLATZ = { shorts: ['shorts', shorts], shop: ['shop', shop], analyse: ['analyst', analyst], community: ['community', community], chef: ['chef', chef], salon: ['galerie', salon], upload: ['publisher', publisher], plan: ['kalender', kalender], schnitt: ['cutter', cutter], studio: ['studio', studio], skript: ['autor', autor], credits: ['buchhalter', buchhalter], pruefung: ['pruefer', pruefer] };
 
 // ---- Chat: Stand der Zimmer einsammeln, Karten ausführen
@@ -273,6 +273,7 @@ let arbeitWahl = '';
 function zeigeArbeit() {
   const w = PLATZ[z.wahl] ? z.wahl : ''; if (w === arbeitWahl) return; if (arbeitWahl === 'schnitt') cutter.halte(); arbeitWahl = w;
   $('arbeit').hidden = !w; for (const [id, [el, p]] of Object.entries(PLATZ)) { $(el).hidden = id !== w; if (id === w) p.zeige(); }
+  if (w === 'shorts' && z.mcp && !publisher.videos()) publisher.hole().then(() => { if (arbeitWahl === 'shorts') arbeitNeu(); });   // Uploads ausserhalb des Büros zählen beim Tageslimit mit
 }
 function arbeitNeu() { setzePakete(); regal(); zeichneFolgen(); setzeUhr(); const p = PLATZ[arbeitWahl]?.[1]; if (p && (!p.ruhig || p.ruhig())) p.zeige(); }
 

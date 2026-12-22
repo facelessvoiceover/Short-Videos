@@ -2,7 +2,7 @@
 import { neu, knopf, feld, eingabe, reihe } from './dom.js';
 import { kosten, vorschau, tausend } from './konto.js';
 import { WINDSOR, videoVon } from './publisher.js';
-import { tag, uhr } from './logik.js';
+import { tag, uhr, datenAb } from './logik.js';
 
 const STUNDE = 36e5, SERIE_AB = '2026-12-14';
 const datum = d => new Intl.DateTimeFormat('de-CH', { timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'numeric' }).format(new Date(d));
@@ -15,7 +15,7 @@ export function erstelleBuchhalter(wurzel, ctx) {
   async function lade() {
     if (z.laedt || !ctx.mcp()) return; z.laedt = true; z.m = ''; zeichne();
     try {
-      const args = { connector: 'youtube', fields: FELDER, date_from: SERIE_AB, date_to: tag(new Date()) }; let r;
+      const args = { connector: 'youtube', fields: FELDER, date_from: datenAb(Date.now(), SERIE_AB), date_to: tag(new Date()) }; let r;
       for (let i = 0; i < 6; i++) { r = (await ctx.mcp().callTool(WINDSOR, 'get_data', args, { cache: false })).payload; if (r?.status !== 'pending') break; }
       if (!Array.isArray(r?.data)) throw new Error(r?.status === 'pending' ? 'Windsor braucht länger. Später nochmals laden.' : 'Unerwartete Antwort von Windsor');
       const w = { zeit: new Date().toISOString(), zeilen: r.data.filter(v => v.video && v.video_title).map(v => Object.fromEntries(FELDER.map(f => [f, v[f] ?? null]))) };
@@ -58,8 +58,8 @@ export function erstelleBuchhalter(wurzel, ctx) {
   function youtube() {
     const y = ctx.zahlen(), alt = !y || Date.now() - Date.parse(y.zeit) >= STUNDE, box = neu('div', null, 'kasten'); box.append(neu('h3', 'YouTube-Zahlen'));
     if (y) {
-      const heute = tag(new Date()), ul = neu('ul', null, 'zahlen'); for (const f of ctx.plan().filter(f => !f.gestrichen && f.datum < heute || videoVon(f, y.zeilen)).reverse()) { const v = videoVon(f, y.zeilen), li = neu('li'); li.append(neu('strong', f.label)); if (v) li.append(neu('span', `${tausend(v.views || 0)} ${v.views === 1 ? 'Aufruf' : 'Aufrufe'}, ${Math.round(v.average_view_percentage || 0)} % angesehen`), neu('span', `${tausend(v.estimated_minutes_watched || 0)} Minuten, ${v.likes || 0} Likes, ${v.comments || 0} Kommentare, Abos +${v.subscribers_gained || 0}`, 'leise')); else li.append(neu('span', 'Noch keine Zahlen', 'leise')); ul.append(li); }
-      box.append(ul, neu('p', `Stand ${datum(tag(new Date(y.zeit)))} ${uhr(new Date(y.zeit))}. YouTube liefert neue Zahlen ein bis zwei Tage verspätet.`, 'leise'));
+      const heute = tag(new Date()), ul = neu('ul', null, 'zahlen'); for (const f of ctx.plan().filter(f => !f.gestrichen && f.datum < heute || videoVon(f, y.zeilen)).reverse()) { const v = videoVon(f, y.zeilen), li = neu('li'); li.append(neu('strong', f.label)); if (v) li.append(neu('span', `${tausend(v.views || 0)} ${v.views === 1 ? 'Aufruf' : 'Aufrufe'}, ${Math.round(v.average_view_percentage || 0)} % angesehen`), neu('span', `${tausend(v.estimated_minutes_watched || 0)} Minuten, ${v.likes || 0} Likes, ${v.comments || 0} Kommentare, Abos +${v.subscribers_gained || 0}`, 'leise')); else li.append(neu('span', f.datum < datenAb(heute) ? 'Keine Aufrufe in den letzten 30 Tagen' : 'Noch keine Zahlen', 'leise')); ul.append(li); }
+      box.append(ul, neu('p', `Stand ${datum(tag(new Date(y.zeit)))} ${uhr(new Date(y.zeit))}. Gezählt werden die letzten 30 Tage. YouTube liefert neue Zahlen ein bis zwei Tage verspätet.`, 'leise'));
     }
     if (z.m) { const m = neu('p', z.m, 'rot'); m.setAttribute('role', 'status'); box.append(m, reihe(knopf('Nochmals laden', lade))); } else if (z.laedt) box.append(neu('p', 'Wird geladen …', 'leise')); else if (alt && ctx.mcp()) queueMicrotask(lade); else if (!y) box.append(neu('p', 'Hier nicht verfügbar.', 'leise')); return box;
   }

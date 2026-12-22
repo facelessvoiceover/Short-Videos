@@ -18,10 +18,10 @@ export function abspruenge(kurve, sekunden, kap = [], n = 3) {
   for (let i = 1; i < l.length; i++) if (l[i][0] > 0.05 && l[i][0] <= 0.97) { const minus = l[i - 1][1] - l[i][1], s = l[i][0] * sekunden; if (minus >= 0.03) r.push({ s, minus, kapitel: kap.findLast(k => k[0] <= s)?.[1] || '' }); }
   const w = []; for (const x of r.sort((a, b) => b.minus - a.minus)) if (w.length < n && !w.some(y => Math.abs(y.s - x.s) < sekunden * 0.05)) w.push(x); return w;
 }
-/** Vergleich nur mit genug Aufrufen. Gezählt werden die ersten 7 Tage, sonst gewinnt immer die älteste Folge. */
-export function vergleich(folgen, zeilen) {
+/** Vergleich nur mit genug Aufrufen. Gezählt werden die ersten 7 Tage, sonst gewinnt immer die älteste Folge. Liegt der Start vor ab, fehlen diese Tage und die Folge zählt beim Start nicht mit. */
+export function vergleich(folgen, zeilen, ab = '') {
   const l = folgen.map(f => { const t = zeilen.filter(x => x.video === f.video && +x.views > 0).map(x => x.date).sort()[0], ende = t && new Date(Date.parse(t) + 6 * 864e5).toISOString().slice(0, 10); return { ...f, woche: t ? zeilen.filter(x => x.video === f.video && x.date >= t && x.date <= ende).reduce((s, x) => s + (+x.views || 0), 0) : 0 }; });
   const gut = l.filter(f => f.views >= GENUG); if (gut.length < 2) return { genug: false, fehlt: l.filter(f => f.views < GENUG).length, gut };
   const m = (x, k) => x.reduce((s, f) => s + f[k], 0) / x.length, art = g => gut.filter(f => f.spezial === g), a = art(true), b = art(false);
-  return { genug: true, start: [...gut].sort((x, y) => y.woche - x.woche), treue: [...gut].sort((x, y) => y.prozent - x.prozent), art: a.length > 1 && b.length > 1 ? { spezial: m(a, 'prozent'), reihe: m(b, 'prozent') } : null };
+  return { genug: true, start: gut.filter(f => !f.datum || f.datum >= ab).sort((x, y) => y.woche - x.woche), treue: [...gut].sort((x, y) => y.prozent - x.prozent), art: a.length > 1 && b.length > 1 ? { spezial: m(a, 'prozent'), reihe: m(b, 'prozent') } : null };
 }

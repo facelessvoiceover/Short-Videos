@@ -2,7 +2,7 @@
 import { neu, knopf, feld, eingabe, reihe } from './dom.js';
 import { zuerich, pruefeTermin, pruefeTexte } from './termin.js';
 import { zeitVon } from './plan.js';
-import { tag, uhr } from './logik.js';
+import { tag, uhr, datenAb } from './logik.js';
 
 export const WINDSOR = 'Windsor.ai for Social Media';
 const REPO = 'facelessvoiceover/Short-Videos', THUMB_AB = '2026-12-24';          // ab hier speichert nl.py die Szenenbilder
@@ -21,7 +21,7 @@ export function erstellePublisher(wurzel, ctx) {
   async function ladeJetzt() {
     if (z.laedt || !ctx.mcp()) return; z.laedt = true; zeichne();
     try {
-      const von = tag(Date.now() - 60 * 864e5), args = { connector: 'youtube', fields: ['video', 'video_title', 'privacy_status', 'published_at', 'video_tags', 'video_description'], date_from: von, date_to: tag(new Date()) };
+      const von = datenAb(), args = { connector: 'youtube', fields: ['video', 'video_title', 'privacy_status', 'published_at', 'video_tags', 'video_description'], date_from: von, date_to: tag(new Date()) };
       let r; for (let i = 0; i < 6; i++) { r = (await ctx.mcp().callTool(WINDSOR, 'get_data', args, { cache: false })).payload; if (r?.status !== 'pending') break; }
       if (!Array.isArray(r?.data)) throw new Error(r?.status === 'pending' ? 'Windsor braucht länger. Später nochmals laden.' : 'Unerwartete Antwort von Windsor');
       z.videos = r.data.filter(v => v.video && v.video_title).sort((a, b) => (a.published_at < b.published_at ? 1 : -1)); z.gelesen = new Date(); z.meldung = '';
@@ -94,7 +94,7 @@ export function erstellePublisher(wurzel, ctx) {
   function zeichne() {
     if (z.sendet) return; const v = z.videos?.find(x => x.video === z.offen), m = neu('p', z.meldung, 'leise'); m.setAttribute('role', 'status');
     wurzel.replaceChildren(neu('h2', v ? v.video_title.split(' | ')[0] : 'Videos auf YouTube'), ...(z.meldung ? [m] : []), ...(v ? [] : ctx.bereit()),
-      ...(v ? formular(v) : z.videos ? [z.videos.length ? liste() : neu('p', 'Keine Videos in den letzten 60 Tagen'), reihe(knopf(z.laedt ? 'Lädt …' : 'Neu laden', lade, { warum: z.laedt ? 'Lädt gerade' : '' })), neu('p', `Stand ${uhr(z.gelesen)}`, 'leise'), ctx.schalter()]
+      ...(v ? formular(v) : z.videos ? [z.videos.length ? liste() : neu('p', 'Keine Videos in den letzten 30 Tagen'), reihe(knopf(z.laedt ? 'Lädt …' : 'Neu laden', lade, { warum: z.laedt ? 'Lädt gerade' : '' })), neu('p', `Stand ${uhr(z.gelesen)}. Gezeigt werden die letzten 30 Tage, ältere Videos findest du in YouTube Studio.`, 'leise'), ctx.schalter()]
         : [neu('p', z.laedt ? 'Videos werden geladen …' : ctx.mcp() ? 'Noch nicht geladen' : 'Hier nicht verfügbar', 'leise'), ...(z.laedt || !ctx.mcp() ? [] : [reihe(knopf('Videos laden', lade))])]));
   }
   return { ruhig: () => !(document.activeElement?.matches('input,textarea,select') && wurzel.contains(document.activeElement)), zeige() { if (!z.videos && !z.meldung) lade(); if (!z.offen) zeichne(); }, termine(t) { z.termine = t; if (!z.offen) zeichne(); }, videos: () => z.videos, hole: async () => { if (!z.videos) await lade(); }, frei: () => (z.sendet ? 'Der Publisher sendet gerade.' : ''),

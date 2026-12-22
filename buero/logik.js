@@ -19,6 +19,8 @@ const MIN = 60e3, STUMM = 45 * MIN, SPERRE = 60 * MIN, TZ = 'Europe/Zurich';
 const TAGE = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
 
 export const tag = t => new Intl.DateTimeFormat('sv-SE', { timeZone: TZ, dateStyle: 'short' }).format(t);
+/** Windsor (Gratis-Konto) liefert nur die letzten 30 Tage und lehnt ältere Startdaten ganz ab. */
+export const datenAb = (jetzt = Date.now(), beginn = '') => { const d = tag(+new Date(jetzt) - 29 * 864e5); return d > beginn ? d : beginn; };
 export const uhr = t => new Intl.DateTimeFormat('de-CH', { timeZone: TZ, hour: '2-digit', minute: '2-digit' }).format(t);
 export const istAusfuehrer = a => /büro-ausführer/i.test(a?.name || '');
 export const istShop = a => /northloom shop-auftrag/i.test(a?.name || '');

@@ -65,3 +65,4 @@ test('Wartet auf Freigabe: Publisher wartet, Lauf ist zu Ende, Folge gilt als pr
   assert.equal(s.rollen.upload.zustand, 'wartet'); assert.equal(s.rollen.pruefung.zustand, 'fertig'); assert.equal(s.laeuft, false); assert.equal(s.problem, false);
   assert.equal(naechste([{ id: 'J1F05', datum: '2026-12-23' }], l, j).length, 0);
 });
+test('Datenfenster: höchstens 29 Tage zurück, nie vor dem Beginn', async () => { const { datenAb } = await import('./logik.js'); assert.equal(datenAb('2026-12-22T12:00:00Z', '2026-12-14'), '2026-12-14'); assert.equal(datenAb('2027-02-10T12:00:00Z', '2026-12-14'), '2027-01-12'); assert.equal(datenAb('2026-12-22T12:00:00Z'), '2026-11-23'); });
