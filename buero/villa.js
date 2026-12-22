@@ -38,7 +38,7 @@ export function baueVilla(szene, st) {
   boeden(eg, ids.filter(i => !RAUM[i].e && !stein.includes(i)).map(flaeche), holz, 4.4); boeden(eg, [...ids.filter(i => !RAUM[i].e && stein.includes(i)).map(flaeche), [-6.6, -5.6, 6.6, 6.6, 0.011]], fliesen, 4.8);
   boeden(og, ids.filter(i => RAUM[i].e && !stein.includes(i)).map(flaeche), holz, 4.4); boeden(og, [...ids.filter(i => RAUM[i].e && stein.includes(i)).map(flaeche), [-6.6, -5.6, 6.6, -4.2, OG + 0.011], [5.2, -4.2, 6.6, -1.6, OG + 0.011]], fliesen, 4.8);
   const k = new Kit(), o = new Kit();
-  k.box(23.6, 0.3, 17.6, F.stein, 0, -0.15, -2, { k: 0.04 });
+  k.geo(new T.BoxGeometry(23.6, 0.3, 17.6, 12, 1, 9), F.stein, [0, -0.15, -2]);   // in Felder geteilt: riesige Dreiecke verdecken sonst bei naher Kamera den Boden
   o.box(23.4, 0.3, 5.1, F.kalk, 0, OG - 0.16, -8.1, { k: 0.02 }).box(13.2, 0.3, 1.5, F.kalk, 0, OG - 0.16, -4.93, { k: 0.02 }).box(5.1, 0.3, 4.1, F.kalk, 9.12, OG - 0.16, -3.6, { k: 0.02 }).box(1.5, 0.3, 2.7, F.kalk, 5.88, OG - 0.16, -2.92, { k: 0.02 });
   for (let i = 0; i < 27; i++) o.box(0.11, 0.13, 1.5, F.nuss, -6.4 + i * 0.492, OG - 0.36, -4.95, { k: 0.02 });                      // Holzbalken unter der Galerie
 

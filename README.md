@@ -33,3 +33,4 @@ kein @-Handle in Texten · nie einen ElevenLabs-Aufruf wiederholen · Repo nur p
 
 Private Claude-Seite: zeigt die Agenten in einer Villa mit eigenen Zimmern, den Live-Stand der Serie, Credits und die geplanten Aufgaben. Aufbau in `buero/README.md`, Konzept in `docs/superpowers/specs/`.
 Publisher ändert Termin und Texte auf YouTube erst nach Klick. Planer schickt Aufträge, `nl.py plan` prüft sie und schreibt `plan_year1.json` und `longform/einstellungen.json` (Freigabe auto/warten, Uhrzeit, Vorproduktion).
+Buchhalter zeigt Kosten und Reichweite (`nl.py` stoppt über 9'000 Credits pro Folge oder unter 10'000 Reserve), Prüfer die Checkliste (`nl.py bericht`), das Archiv im Salon jede Folge mit Ablauf.

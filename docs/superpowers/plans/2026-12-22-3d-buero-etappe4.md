@@ -1,6 +1,8 @@
 # 3D-Büro Etappe 4 (Buchhalter, Prüfer, Verlauf): Umsetzungsplan
 
-Status: wartet auf Freigabe (22.12.2026). Umsetzung direkt in der Sitzung (superpowers:executing-plans).
+Status: gebaut am 22.12.2026, Schritte mit dem Besitzer abgestimmt. Offen: Satz für den Bericht in der Serie und Zusammenführen, beides nach Folge 5.
+
+**Entscheide des Besitzers:** Grenze 9'000 pro Folge, Reserve 10'000, beim Überschreiten stoppen und fragen, Reichweite zuoberst. Prüfer: neuste Folge zuoberst, immer alle Punkte, Warnungen halten nicht auf, Chefzimmer nur bei Fehlern. Archiv: Regal rechts neben dem Kamin, Leder und Gold, Rot bei Fehler, Bernstein bei unvollständig; Ablauf bleibt, bis der Besitzer ihn per Knopf löscht.
 
 **Ziel:** Im Büro sehen, was jede Folge gekostet hat, wie weit die Credits reichen, was geprüft wurde und was wann passiert ist.
 **Konzept:** `docs/superpowers/specs/2026-12-22-3d-buero-ausbau-design.md`
@@ -38,16 +40,16 @@ Status: wartet auf Freigabe (22.12.2026). Umsetzung direkt in der Sitzung (super
 5. YouTube liefert für eine neue Folge noch nichts: «noch keine Zahlen» statt 0.
 
 ## Teil A: Daten
-- [ ] 1. `pruefen` hält jeden Punkt mit Messwert fest, Verhalten beim Hochladen bleibt gleich. `upload --sicht` nimmt das Urteil des zweiten Agenten auf.
-- [ ] 2. `nl.py bericht J` mit Tests. Berichte für Folge 1 bis 5 nachtragen.
-- [ ] 3. Budgetgrenze in `nl.py` (vor `auftrag`) und in `buero/plan.js`, gemeinsame Beispiele prüfen beide.
+- [x] 1. `pruefen` hält jeden Punkt mit Messwert fest, Verhalten beim Hochladen bleibt gleich. `upload --sicht` nimmt das Urteil des zweiten Agenten auf.
+- [x] 2. `nl.py bericht J` mit Tests. Berichte für Folge 1 bis 5 nachtragen.
+- [x] 3. Budgetgrenze in `nl.py` (vor `auftrag`) und in `buero/plan.js`, gemeinsame Beispiele prüfen beide.
 
 ## Teil B: Büro
-- [ ] 4. `buero/konto.js`: Kosten, Vorschau, Grenze als reine Rechnung mit Tests.
-- [ ] 5. `buero/buchhalter.js`: Übersicht, Balken pro Folge, Grenze einstellen, YouTube-Zahlen.
-- [ ] 6. `buero/pruefer.js`: Checkliste, Folge wählbar, Fehler zuoberst.
-- [ ] 7. `buero/verlauf.js`: Archivregal im Salon (Tippen aufs Regal öffnet es), Filter, ältere laden.
-- [ ] 8. Chefzimmer: «Budgetgrenze erreicht» mit Sprung zum Buchhalter.
+- [x] 4. `buero/konto.js`: Kosten, Vorschau, Grenze als reine Rechnung mit Tests.
+- [x] 5. `buero/buchhalter.js`: Übersicht, Balken pro Folge, Grenze einstellen, YouTube-Zahlen.
+- [x] 6. `buero/pruefer.js`: Checkliste, Folge wählbar, Fehler zuoberst.
+- [x] 7. `buero/verlauf.js`: Archivregal im Salon (Tippen aufs Regal öffnet es), Filter; der ganze Ablauf einer Folge wird beim Öffnen geladen, Löschen per Knopf.
+- [x] 8. Chefzimmer: «Budgetgrenze erreicht» mit Sprung zum Buchhalter.
 
 ## Teil C: Anschluss
 - [ ] 9. Ablauf und Prompt der Serie: ein Satz für den Bericht, per `update_trigger`, nie neu anlegen.

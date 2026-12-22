@@ -219,6 +219,7 @@ Repo-Änderungen: **kurzer Branch → Pull Request per `gh api` (REST) → sofor
 - **3D-Büro Etappe 2** (22.12.2026): Publisher und Planer sind gebaut (`buero/README.md`). Offen: Aufgabe «Northloom Büro-Ausführer» anlegen (Prompt in `TASKS.md` 3b) und im Büro mit einer fernen Folge probeweise verschieben. `nl.py` nie zwischen 09:45 und 16:00 auf main ändern, dann läuft die Serie.
 - **3D-Büro Etappe 3** (22.12.2026): Cutter, Studio und Autor sind gebaut. Freischalten nach Folge 5: Branch zusammenführen, Aufgabe «Northloom Büro-Ausführer» anlegen (`TASKS.md` 3b), Satz «WEITER» in die Aufgabe «Northloom Serie» (`TASKS.md` 3). Schneidbar sind Folgen ab dem Zusammenführen, weil `nl.py` erst dann Bilder und Ton pro Szene in `<J>/material/` behält.
 - **3D-Büro als Villa** (22.12.2026): Haus mit 14 Zimmern, Garten, Chefzimmer und Bildergalerie ist gebaut und auf der privaten Seite (`buero/README.md`), Code im Branch `claude/3d-villa` (enthält Etappe 2 und 3). Nach Folge 5 zusammenführen. Nach jeder veröffentlichten Folge `python3 buero/galerie.py`, dann Seite aktualisieren.
+- **3D-Büro Etappe 4** (22.12.2026): Buchhalter, Prüfer und Archiv sind gebaut und auf der privaten Seite, Code im Branch `claude/3d-buero-etappe4` (enthält alle früheren). Budget: höchstens 9'000 Credits pro Folge, 10'000 Reserve pro Credits-Monat; darüber stoppt `nl.py skript` vor dem ersten bezahlten Schritt und fragt. Nach Folge 5: zusammenführen, Satz für den Bericht in die Serie (`TASKS.md` 3), Bericht für Folge 5 nachtragen.
 
 ## 11. Stolperfallen (gelernt)
 

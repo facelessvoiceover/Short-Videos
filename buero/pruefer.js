@@ -23,7 +23,7 @@ export function erstellePruefer(wurzel, ctx) {
   function zeichne() {
     const b = ctx.berichte(), l = ctx.plan().filter(f => b[f.id]).sort((a, c) => (a.datum < c.datum ? 1 : -1)), f = l.find(x => x.id === z.id) || l[0];
     if (!f) return wurzel.replaceChildren(neu('h2', 'Prüfliste'), neu('p', 'Noch keine Folge geprüft. Nach der nächsten Produktion steht hier das Ergebnis.'));
-    const d = b[f.id], u = urteil(d), alle = punkte(d), s = neu('select'); for (const x of l) s.append(Object.assign(neu('option', `${x.label}: ${urteil(b[x.id]).text}`), { value: x.id })); s.value = f.id; s.onchange = () => { z.id = s.value; zeichne(); };
+    const d = b[f.id], u = urteil(d), alle = punkte(d), s = neu('select'); for (const x of l) s.append(Object.assign(neu('option', `${x.label}, ${{ ok: 'bestanden', warnung: 'Warnung', fehler: 'Fehler', offen: 'unvollständig' }[urteil(b[x.id]).zustand]}`), { value: x.id })); s.value = f.id; s.onchange = () => { z.id = s.value; zeichne(); };
     const teile = [neu('h2', `${f.label}: ${u.text}`, u.zustand === 'fehler' ? 'rot' : ''), neu('p', `«${f.titel}», Stand ${new Intl.DateTimeFormat('de-CH', { timeZone: 'Europe/Zurich', day: 'numeric', month: 'numeric' }).format(new Date(d.zeit))} ${uhr(new Date(d.zeit))}${d.minuten ? `, ${String(d.minuten).replace('.', ',')} Minuten` : ''}`, 'leise')];
     if (d.nachtraeglich) teile.push(neu('p', 'Diese Folge entstand vor dem Büro. Video und Texte sind nachträglich gemessen, der Rest wurde damals nicht aufgezeichnet.', 'leise'));
     if (d.alt) teile.push(neu('p', 'Das Video wurde nach dieser Prüfung neu erstellt. Die Liste zeigt noch das alte.', 'rot')); else if (d.sicht_alt) teile.push(neu('p', 'Die Sichtprüfung gilt noch dem Video vor dem letzten Schnitt.', 'rot'));

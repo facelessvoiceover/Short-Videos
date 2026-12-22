@@ -97,7 +97,8 @@ export function erstelleSzene(canvas, { beiWahl, beiWisch, ruhig = false, datum 
     if (Math.hypot(dx, dy) > 8) return;
     const r = canvas.getBoundingClientRect(); strahl.setFromCamera(new T.Vector2((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2), kamera);
     const da = o => ogDa || (o.userData.e ?? RAUM[o.userData.id]?.e) !== 1, bild = strahl.intersectObjects(innen.galerie.filter(o => o.parent.visible), false)[0], alle = strahl.intersectObjects(treffer, false).filter(t => figurDa(t.object));
-    const t = alle.find(x => x.object.parent !== szene) || alle.find(x => da(x.object)); if (bild && (!t || wahl === 'salon')) beiWahl('salon', bild.object.userData.folge); else if (t) beiWahl(t.object.userData.id);
+    const akte = !bild && strahl.intersectObjects(innen.akten.filter(o => o.parent.visible), false)[0];
+    const t = alle.find(x => x.object.parent !== szene) || alle.find(x => da(x.object)); if (bild && (!t || wahl === 'salon')) beiWahl('salon', bild.object.userData.folge); else if (akte && (!t || wahl === 'salon')) beiWahl('salon', `#${akte.object.userData.ids?.[akte.instanceId] || ''}`); else if (t) beiWahl(t.object.userData.id);
   });
   const figurDa = o => o.parent === szene || o.parent.visible;
   const gesten = () => { steuer.touches.ONE = hoch && wahl ? null : T.TOUCH.ROTATE; steuer.touches.TWO = T.TOUCH.DOLLY_PAN; };   // im Zimmer wischt ein Finger ins nächste
@@ -161,7 +162,7 @@ export function erstelleSzene(canvas, { beiWahl, beiWisch, ruhig = false, datum 
   groesse();
   return {
     setze(s) { const neu = !stand; stand = s; if (neu) denke(true); wenden(); const f = s.rollen.upload?.zustand === 'fertig' ? s.lauf : null; if (f && letzteFolge === '' && !ruhig) garten.laeute(); letzteFolge = f || ''; },
-    waehle, zurueck: () => fahre(ueberblick()), tageslicht, schilder: cb => { schilderRuf = cb; dreckig = true; }, zahlen: () => renderer.info.render, bilder: l => { innen.bilder(l); dreckig = true; }, naechsteFolge: t => { naechste = t; if (haus.uhr(datum(), naechste)) dreckig = true; },
+    waehle, zurueck: () => fahre(ueberblick()), tageslicht, schilder: cb => { schilderRuf = cb; dreckig = true; }, zahlen: () => renderer.info.render, bilder: l => { innen.bilder(l); dreckig = true; }, archiv: l => { innen.archiv(l); dreckig = true; }, naechsteFolge: t => { naechste = t; if (haus.uhr(datum(), naechste)) dreckig = true; },
     pruefe: { figuren, kamera, haus, steuer, guete: () => guete, denke, katze },
   };
 }

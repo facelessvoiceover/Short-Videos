@@ -17,6 +17,10 @@ Konzept und Plan: `docs/superpowers/`. Adresse der Seite nie hier eintragen (Rep
 - `cutter.js` + `schnitt.js`: Schnittplatz mit Vorschau. Gespeichert wird nur eine Liste (`schnitt.json`), das Original bleibt. Regeln doppelt in `northloom/schnitt.py`; `schnitt_beispiele.json` prüft beide. Test: `node --test buero/schnitt.test.mjs`
 - `studio.js`: Bild ersetzen, Szene neu sprechen. Zuerst Preis, dann genau ein bezahlter Aufruf; vorher steht der Kauf in `kaeufe/<id>`. Bricht die Antwort ab: «unklar», nie automatisch nochmals.
 - `autor.js`: Titel, Stelle, Wünsche; Skript neu schreiben lassen, solange nichts bezahlt ist.
+- `buchhalter.js` + `konto.js`: Reichweite der Credits, Kosten pro Folge, Budgetgrenze (Regel doppelt in `nl.py budget_grund`, `budget_beispiele.json` prüft beide), YouTube-Zahlen auf Klick (`zahlen/youtube`).
+- `pruefer.js`: Checkliste pro Folge aus `berichte/<J>` (schreibt der Lauf mit `nl.py bericht`). Offene Punkte gelten nie als bestanden.
+- `verlauf.js`: Archiv im Salon, ein Ordner pro Folge (Ablauf, Kosten, Prüfung, Klicks, Link). Der Ablauf einer Folge wird beim Öffnen ganz aus `events` geladen und nur auf Knopfdruck gelöscht. Regal in `zimmer.js` (`archiv`), höchstens 58 Ordner sichtbar.
+- Grosse Flächen immer in Felder teilen (`villa.js` Grundplatte): riesige Dreiecke verdecken bei naher Kamera den Boden.
 - `hochladen.js`: fertige Folge aus dem Büro auf YouTube laden (ein Aufruf, Sperre in `uploads/<J>`), danach Planeintrag über den Ausführer.
 - `pakete.js`: lädt `paket.json` einer wartenden Folge (Bilder klein, Ton, Untertitel, Texte; baut `nl.py paket`, liegt als Asset bei der Seite, Verweis in `pakete/<J>`).
 - Schalter «Auf mich warten» nach Skript, Bildern oder Schnitt: `stopp` in `einstellungen.json`; Stand pro Folge in `<J>/stand.json`; «Weiter produzieren» startet die Serie mit «WEITER <J>».
