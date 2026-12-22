@@ -119,7 +119,7 @@ Spezialfolgen: Weihnachten 24.12.2026, Karfreitag 26.03., Ostern 28.03., Auffahr
 | Northloom Serie – Folge Mi+Sa+So | trig_018zRiixGXnribNPvy1BfE8y | täglich 10:47 (Folge an Mi/Sa/So + Spezial-Tagen laut Plan, sonst still) | **eingeschaltet**, kurzer Prompt: `nl.py` + `ABLAUF_KURZ.md` |
 | Daily credits and performance report | trig_01UJyTA4jvrLDbYXJJQ5GKWF | täglich 08:07 | nur noch Credits: übrig, Folgen möglich, Summe der geplanten Folgen bis zur Erneuerung, was danach bleibt |
 | Northloom Desktop-Ablage | trig_01EGbANjEDZA3qFtcXaozHAm | täglich 07:41, an den PC gebunden | kopiert lange Folgen + Backup in den PC-Ordner (läuft nur, wenn der PC an ist) |
-| Einmalig: Folge 4 auf YouTube hochladen | trig_01C6PMdNrcxgQbraCBqLohUV | Di 22.12.2026 09:15 | danach erledigt |
+| Einmalig: Folge 4 auf YouTube hochladen | trig_01C6PMdNrcxgQbraCBqLohUV | Di 22.12.2026 09:15 | **erledigt**: https://www.youtube.com/watch?v=pw7JOc2c7uA (Thumbnail gesetzt, in Playlist, erscheint 22.12. 16:00) |
 
 **Gelöscht am 21.12.2026** (Besitzer: «Jegliche Aufgaben löschen, die nicht mit der YouTube-Serie zu tun haben»): Northloom producer (Werbe-Videos), Northloom poster, Northloom Montags-Recherche, Erinnerung Meta-App Produkt-Markierung. **Nicht neu anlegen**, ausser der Besitzer verlangt es.
 
