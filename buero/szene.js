@@ -155,7 +155,7 @@ export function erstelleSzene(canvas, { beiWahl, beiWisch, ruhig = false, datum 
     if (flug) { flug.t = Math.min(1, flug.t + dt * 2.2); mappe.position.lerpVectors(flug.von, flug.nach, flug.t); mappe.position.y += Math.sin(flug.t * Math.PI) * 0.12; if (flug.t === 1) flug = null; } const mz = mappe.visible && mappe.position.y > OG; if (mz && !ogDa) mappe.visible = false; else if (!mappe.visible && mappeBei && ogDa) mappe.visible = true;
     if (!ruhig) { haus.brunnen(t); innen.feuer(t); const blitz = garten.bewege(t, dt); if (licht) himmel.intensity = licht.hell * (0.7 + 0.3 * tageslicht.t) + blitz; }
     if (schattenNeu || !(nr % [2, 3, 6, 12][guete])) { renderer.shadowMap.needsUpdate = true; schattenNeu = false; } renderer.render(szene, kamera);
-    if (schilderRuf) for (const id of Object.keys(RAUM)) { const r = RAUM[id]; v.set(r.x, hoehe(r.e) + 2.05, r.z).project(kamera); schilderRuf(id, (v.x + 1) / 2 * canvas.clientWidth, (1 - v.y) / 2 * canvas.clientHeight, v.z < 1 && (ogDa || !r.e)); }
+    if (schilderRuf) for (const id of Object.keys(RAUM)) { const r = RAUM[id]; v.set(r.x, hoehe(r.e) + (id === wahl ? 2.65 : 2.05), r.z).project(kamera); schilderRuf(id, (v.x + 1) / 2 * canvas.clientWidth, (1 - v.y) / 2 * canvas.clientHeight, v.z < 1 && (ogDa || !r.e)); }
     if (schilderRuf) schilderRuf(null, 0, 0, false, dt);
   });
   groesse();
