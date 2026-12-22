@@ -225,6 +225,16 @@ case "$*" in *merge*) cd {t} && rm -rf w && git clone -q o.git w && cd w && git 
         h = json.loads(self.nl("heute", NL_JETZT="2027-01-20T10:47")); self.assertEqual((h["titel"], h["wunsch"]["ton"]), ("Neues Thema", "tröstlich"))
         self.auftrag(code=1, nr="test-0007", aenderungen=[{"id": "J1F06", "wunsch": {"befehl": "x"}}])
 
+    def test_buero_short(self):
+        o = self.plan.parent / "J1F04"; (o / "material").mkdir(); (o / "new_scenes.json").write_text(json.dumps({"01": {"img": "x", "parts": [{"voice": "narr", "vo": "Was ist Odem? Odem ist Atem."}]}}))
+        sh(f"{FF}-f lavfi -i sine=300 -t 40 {o}/material/01.mp3"); (o / "material/01.subs.json").write_text(json.dumps([[0.2, 12, "Was ist Odem?"], [12.5, 38, "Odem ist Atem."]]))
+        sh(f"{FF}-f lavfi -i color=blue:s=1920x1080:r=5 -f lavfi -i sine=300 -t 60 -c:v libx264 -preset ultrafast -pix_fmt yuv420p -c:a aac {o}/J1F04.mp4")
+        for x in ({"folge": "J1F05", "von": 0, "bis": 1, "titel": "abc"}, {"folge": "J1F04", "von": 0, "bis": 0, "titel": "abc"}, {"folge": "J1F04", "von": 0, "bis": 1, "titel": "Strasse ß"}, "x"):
+            self.auftrag(code=1, short=x)
+        d = json.loads(self.auftrag(short={"folge": "J1F04", "von": 0, "bis": 1, "titel": "Was ist Odem?"}))["danach"]
+        self.assertEqual(d[0], "nl short J1F04"); self.nl("short", "J1F04"); p = json.loads((o / "shortpaket.json").read_text())
+        self.assertEqual((p["von"], p["bis"], p["titel"], p["genau"], len(p["saetze"])), (0, 1, "Was ist Odem?", True, 2)); self.assertAlmostEqual(p["dauer"], 38.85, 1)
+
     def test_pruefen_findet_fehler(self):
         self.test_bauen_bis_upload()
         o = self.o

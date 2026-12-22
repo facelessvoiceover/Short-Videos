@@ -627,7 +627,17 @@ def short(a):
     fehler = pruefe_mp4(o / "short.mp4", lang)
     if fehler:
         raise Fehler("Short: " + "; ".join(fehler))
+    short_paket(a.folge)
     print(f"Short: Satz {i} bis {j}, {lang} s, {(o / 'short.mp4').stat().st_size / 1e6:.1f} MB: {' '.join(x['text'] for x in s[i:j + 1])}")
+
+
+def short_paket(folge):
+    """Video und Sätze in einer Datei fürs Büro."""
+    o = LONG / folge
+    d = lies(o / "short.json")
+    d["saetze"] = [dict(k=k, a=x, b=y, t=t) for k, x, y, t in d["saetze"]]
+    d["mp4"] = base64.b64encode((o / "short.mp4").read_bytes()).decode()
+    (o / "shortpaket.json").write_text(json.dumps(d, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
 
 def pruefe_mp4(p, soll):
@@ -637,8 +647,8 @@ def pruefe_mp4(p, soll):
 
 
 def SHORT_SCHRITTE(folge):
-    return [f"Werkzeug Artifact, genau ein Aufruf: action \"publish\", asset true, file_path = voller Pfad von northloom/longform/{folge}/short.mp4, url = Adresse des Büros (steht in der Aufgabe) → Asset-ID",
-            f'ArtifactData set collection "shorts" doc_id "{folge}": Inhalt = northloom/longform/{folge}/short.json, saetze als Liste von {{"k":Szene,"a":Zahl,"b":Zahl,"t":Text}}, dazu "asset":"<Asset-ID>","sha":"<sha aus nl repo>","zeit":"<UTC>"']
+    return [f"Werkzeug Artifact, genau ein Aufruf: action \"publish\", asset true, file_path = voller Pfad von northloom/longform/{folge}/shortpaket.json, url = Adresse des Büros (steht in der Aufgabe) → Asset-ID",
+            f'ArtifactData set collection "shorts" doc_id "{folge}": {{"asset":"<Asset-ID>","sha":"<sha aus nl repo>","zeit":"<UTC>"}}']
 
 
 def dauer(p):

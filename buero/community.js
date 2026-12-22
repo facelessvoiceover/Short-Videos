@@ -48,7 +48,7 @@ export function erstelleCommunity(wurzel, ctx) {
   }
   function zeichne() {
     const t = [neu('h2', 'Kommentare')], st = ctx.antworten(); if (z.m) { const m = neu('p', z.m); m.setAttribute('role', 'status'); t.push(m); }
-    if (z.l) { const n = z.l.filter(c => !st[c.comment_id]).length, ul = neu('ul', null, 'kommentare'); t.push(neu('p', z.l.length ? `${n} offen, ${z.l.length} insgesamt` : 'Noch keine Kommentare. Neue erscheinen hier.')); for (const c of sortiere(z.l, st).slice(0, 60)) ul.append(karte(c)); t.push(ul, neu('p', `Gelesen ${uhr(new Date(z.zeit))}. Du siehst nur veröffentlichte Kommentare.`, 'leise')); }
+    if (z.l) { const n = z.l.filter(c => !st[c.comment_id]).length; queueMicrotask(() => ctx.setzeOffen(n)); const ul = neu('ul', null, 'kommentare'); t.push(neu('p', z.l.length ? `${n} offen, ${z.l.length} insgesamt` : 'Noch keine Kommentare. Neue erscheinen hier.')); for (const c of sortiere(z.l, st).slice(0, 60)) ul.append(karte(c)); t.push(ul, neu('p', `Gelesen ${uhr(new Date(z.zeit))}. Du siehst nur veröffentlichte Kommentare.`, 'leise')); }
     if (z.laedt) t.push(neu('p', 'Wird geladen …', 'leise')); else if (!ctx.mcp()) t.push(neu('p', 'Hier nicht verfügbar.', 'leise')); else if (z.l || z.m) { t.push(reihe(knopf('Neu laden', lade))); if (z.l && Date.now() - z.zeit > STUNDE && !z.offen && !z.m) queueMicrotask(lade); } else queueMicrotask(lade); wurzel.replaceChildren(...t);
   }
   return { zeige: zeichne, ruhig: () => !z.offen };

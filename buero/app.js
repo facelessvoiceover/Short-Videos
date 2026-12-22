@@ -68,11 +68,14 @@ $('ton').onclick = () => { ton = !ton; ton ? klang.an() : klang.aus(); $('ton').
 
 // ---- Anzeige
 function waehle(id) { z.wahl = id; szene?.waehle(id); zeichne(); }
+/** Was in den neuen Zimmern offen ist: Bestellungen, Kommentare, fertige Shorts. */
+const offen5 = () => ({ shop: z.laden?.offen || 0, community: z.kommentare?.offen || 0, shorts: z.shorts.filter(s => s.asset && !(z.uploads[`${s.id}-short`]?.zustand && z.uploads[`${s.id}-short`].zustand !== 'frei')).length });
 function zeichne() {
   const stand = ableiten(z.beispiel || z.events || [], new Date());
   szene?.setze(stand); klang.arbeit(stand.laeuft);
   const jetztig = stand.problem ? 'problem' : stand.ende ? 'ende' : 'offen'; if (letzte === 'offen' && jetztig !== 'offen' && (z.events || z.beispiel)) { klang.zeichen(jetztig); if (jetztig === 'ende' && stand.rollen.upload.zustand === 'fertig') klang.glocke(); } if (z.events || z.beispiel) letzte = jetztig;
-  for (const r of NEUE) { const b = schilder[r.id], da = !!PLATZ[r.id]; b.dataset.z = da ? 'raum' : 'bald'; b.setAttribute('aria-pressed', z.wahl === r.id); b.setAttribute('aria-label', da ? r.name : `${r.name}: kommt bald`); }
+  for (const r of NEUE) { const b = schilder[r.id], da = !!PLATZ[r.id], n = offen5()[r.id] || 0; b.dataset.z = da ? 'raum' : 'bald'; b.textContent = n ? `${r.name} ${n}` : r.name; b.setAttribute('aria-pressed', z.wahl === r.id); b.setAttribute('aria-label', da ? `${r.name}${n ? `: ${n} offen` : ''}` : `${r.name}: kommt bald`); }
+  szene?.offenes?.(offen5());
   for (const r of ROLLEN) { const b = schilder[r.id], x = stand.rollen[r.id].zustand; b.dataset.z = x; b.textContent = ['problem', 'stumm', 'wartet'].includes(x) ? `${r.name} !` : r.name; b.setAttribute('aria-pressed', z.wahl === r.id); b.setAttribute('aria-label', `${r.name}: ${WORT[x]}`); }
   const offenes = wartet(); for (const r of RAEUME) { const b = schilder[r.id]; b.dataset.z = r.id === 'chef' && offenes.length ? 'wartet' : 'raum'; b.setAttribute('aria-pressed', z.wahl === r.id); if (r.id === 'chef') { b.textContent = offenes.length ? `${r.name} ${offenes.length}` : r.name; b.setAttribute('aria-label', `${r.name}: ${offenes.length ? `${offenes.length} offen` : 'nichts offen'}`); } }
   const wer = ROLLEN.find(r => ['arbeitet', 'problem', 'stumm'].includes(stand.rollen[r.id].zustand)), titel = stand.titel ? `«${stand.titel}»` : stand.folge;
@@ -234,9 +237,9 @@ const salon = erstelleSalon($('galerie'), e => erstelleGalerie(e, { folgen: () =
 const regal = () => szene?.archiv(salon.ordner().map(o => [o.id, o.zustand]));
 const chef = erstelleChef($('chef'), { liste: wartet, gehe: (id, folge) => { if (id === 'pruefung' && folge) pruefer.waehle(folge); waehle(id); }, name: id => TEAM.find(r => r.id === id).name });
 const shopAufgabe = () => z.aufgaben?.find(istShop);
-const shop = erstelleShop($('shop'), { ...gemeinsam, log: () => z.shoplog, shopauftraege: () => z.shopauftraege, vorschlaege: () => z.vorschlaege, aufgabe: () => (kann('fire_trigger') ? shopAufgabe() : null), sample: () => z.sample, setzeStand: p => { const n = { punkte: p.map(([titel, text]) => ({ titel, text })), zeit: new Date().toISOString() }; if (JSON.stringify(n.punkte) !== JSON.stringify(z.laden?.punkte)) z.db?.doc('laden/stand').set(n).catch(() => {}); z.laden = n; } });
+const shop = erstelleShop($('shop'), { ...gemeinsam, log: () => z.shoplog, shopauftraege: () => z.shopauftraege, vorschlaege: () => z.vorschlaege, aufgabe: () => (kann('fire_trigger') ? shopAufgabe() : null), sample: () => z.sample, setzeStand: (p, offen) => { const n = { offen, punkte: p.map(([titel, text]) => ({ titel, text })), zeit: new Date().toISOString() }; if (offen !== z.laden?.offen || JSON.stringify(n.punkte) !== JSON.stringify(z.laden?.punkte)) z.db?.doc('laden/stand').set(n).catch(() => {}); z.laden = n; zeichne(); } });
 const analyst = erstelleAnalyst($('analyst'), { ...gemeinsam, berichte: () => z.berichte, analyse: () => z.analyse, setzeAnalyse: w => { z.analyse = w; } });
-const community = erstelleCommunity($('community'), { ...gemeinsam, antworten: () => z.antworten, sample: () => z.sample });
+const community = erstelleCommunity($('community'), { ...gemeinsam, antworten: () => z.antworten, sample: () => z.sample, setzeOffen: n => { if (n === z.kommentare?.offen) return; z.kommentare = { offen: n }; z.db?.doc('laden/kommentare').set({ offen: n, zeit: new Date().toISOString() }).catch(() => {}); zeichne(); } });
 const shorts = erstelleShorts($('shorts'), { ...gemeinsam, shorts: () => z.shorts, uploads: () => z.uploads });
 const PLATZ = { shorts: ['shorts', shorts], shop: ['shop', shop], analyse: ['analyst', analyst], community: ['community', community], chef: ['chef', chef], salon: ['galerie', salon], upload: ['publisher', publisher], plan: ['kalender', kalender], schnitt: ['cutter', cutter], studio: ['studio', studio], skript: ['autor', autor], credits: ['buchhalter', buchhalter], pruefung: ['pruefer', pruefer] };
 let arbeitWahl = '';
@@ -268,7 +271,7 @@ nimm('db').then(db => {
   hoer('videos', l => publisher.termine(Object.fromEntries(l.map(d => [d.id, d])))); hoer('auftraege', l => { z.auftraege = l.sort((a, b) => (a.zeit < b.zeit ? -1 : 1)); }); hoer('pakete', l => { z.pakete = l; }); hoer('kaeufe', l => { z.kaeufe = l.sort((a, b) => (a.zeit < b.zeit ? -1 : 1)); }); hoer('uploads', l => { z.uploads = Object.fromEntries(l.map(d => [d.id, d])); }); hoer('weiter', l => { z.weiter = Object.fromEntries(l.map(d => [d.id, d])); });
   hoer('ergebnisse', l => { z.ergebnisse = Object.fromEntries(l.map(d => [d.id, d])); });
   hoer('berichte', l => { z.berichte = Object.fromEntries(l.map(d => [d.id, d])); }); hoer('zahlen', l => { z.zahlen = l.find(d => d.id === 'youtube') || z.zahlen; z.analyse = l.find(d => d.id === 'analyse') || z.analyse; });
-  hoer('shopauftraege', l => { z.shopauftraege = l.sort((a, b) => (a.zeit < b.zeit ? -1 : 1)); }); hoer('shorts', l => { z.shorts = l; }); hoer('vorschlaege', l => { z.vorschlaege = l; }); hoer('antworten', l => { z.antworten = Object.fromEntries(l.map(d => [d.id, d])); }); hoer('laden', l => { z.laden = l.find(d => d.punkte) || z.laden; });
+  hoer('shopauftraege', l => { z.shopauftraege = l.sort((a, b) => (a.zeit < b.zeit ? -1 : 1)); }); hoer('shorts', l => { z.shorts = l; zeichne(); }); hoer('vorschlaege', l => { z.vorschlaege = l; }); hoer('antworten', l => { z.antworten = Object.fromEntries(l.map(d => [d.id, d])); }); hoer('laden', l => { z.laden = l.find(d => d.punkte) || z.laden; z.kommentare = l.find(d => d.id === 'kommentare') || z.kommentare; zeichne(); });
   db.collection('shoplog').orderBy('zeit', 'desc').limit(300).onSnapshot(s => { z.shoplog = s.docs.map(d => ({ ...d.data(), id: d.id })); if (arbeitWahl === 'shop') arbeitNeu(); }, () => {});
   const warte = setTimeout(() => { z.fehler = 'Die Meldungen des Teams laden noch'; zeichne(); }, 10e3);
   db.collection('events').orderBy('zeit', 'desc').limit(60).onSnapshot(s => { if (s.metadata?.fromCache && !z.events) return; clearTimeout(warte); z.fehler = ''; z.events = s.docs.map(d => d.data()); zeichne(); regal(); },

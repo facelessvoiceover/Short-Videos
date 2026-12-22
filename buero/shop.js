@@ -31,7 +31,7 @@ export function erstelleShop(wurzel, ctx) {
       const [p, r] = await Promise.all([laden.produkte(), laden.rest()]); z.p = p; z.shop = (r.shop?.myshopifyDomain || '').split('.')[0]; z.koll = r.collections.nodes; z.best = r.orders.nodes; z.rabatte = r.discountNodes.nodes.filter(x => x.discount.__typename === 'DiscountCodeBasic'); z.pub = r.publications.nodes.find(x => x.channels.nodes.some(c => c.handle === 'online_store'))?.id || '';
       const von = p.reduce((s, x) => s + x.anzahl, 0); z.laedt = 'Preise werden gelesen …'; zeichne();
       const m = await laden.varianten(n => { z.laedt = `Preise werden gelesen: ${Math.min(n, von)} von ${von}`; const e = wurzel.querySelector('[data-laedt]'); if (e) e.textContent = z.laedt; });
-      for (const x of p) x.varianten = m[x.id] || []; z.stand = Date.now(); ctx.setzeStand(zusammen(waechter(p), offene().length));
+      for (const x of p) x.varianten = m[x.id] || []; z.stand = Date.now(); ctx.setzeStand(zusammen(waechter(p), offene().length), offene().length);
     } catch (e) { z.fehler = ctx.fehlertext(e, SHOPIFY); } finally { z.laedt = ''; zeichne(); }
   }
   const offene = () => z.best.filter(b => ['UNFULFILLED', 'PARTIALLY_FULFILLED', 'IN_PROGRESS', 'ON_HOLD', 'SCHEDULED'].includes(b.displayFulfillmentStatus) && !['REFUNDED', 'VOIDED'].includes(b.displayFinancialStatus));

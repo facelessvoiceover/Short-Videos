@@ -162,7 +162,7 @@ export function erstelleSzene(canvas, { beiWahl, beiWisch, ruhig = false, datum 
   groesse();
   return {
     setze(s) { const neu = !stand; stand = s; if (neu) denke(true); wenden(); const f = s.rollen.upload?.zustand === 'fertig' ? s.lauf : null; if (f && letzteFolge === '' && !ruhig) garten.laeute(); letzteFolge = f || ''; },
-    waehle, zurueck: () => fahre(ueberblick()), tageslicht, schilder: cb => { schilderRuf = cb; dreckig = true; }, zahlen: () => renderer.info.render, bilder: l => { innen.bilder(l); dreckig = true; }, archiv: l => { innen.archiv(l); dreckig = true; }, naechsteFolge: t => { naechste = t; if (haus.uhr(datum(), naechste)) dreckig = true; },
+    waehle, zurueck: () => fahre(ueberblick()), tageslicht, schilder: cb => { schilderRuf = cb; dreckig = true; }, zahlen: () => renderer.info.render, offenes: n => { innen.offenes(n); dreckig = true; }, bilder: l => { innen.bilder(l); dreckig = true; }, archiv: l => { innen.archiv(l); dreckig = true; }, naechsteFolge: t => { naechste = t; if (haus.uhr(datum(), naechste)) dreckig = true; },
     pruefe: { figuren, kamera, haus, steuer, guete: () => guete, denke, katze },
   };
 }

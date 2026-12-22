@@ -112,5 +112,12 @@ export function richteEin({ eg, og, k: kE, o: kO }, st) {
   for (const x of [1.6]) k.box(0.7, 0.05, 0.28, F.eiche, x, 1.95, HI + 0.16).rohr(0.05, 0.05, 0.14, F.ofen, x - 0.25, 2.05, HI + 0.16).rohr(0.05, 0.05, 0.18, F.creme, x, 2.07, HI + 0.16).rohr(0.05, 0.05, 0.12, F.salbei, x + 0.22, 2.04, HI + 0.16);
   k.rohr(0.62, 0.62, 0.05, F.eicheHell, 0.1, 0.78, 0.2, { n: 36 }).rohr(0.05, 0.07, 0.74, F.nuss, 0.1, 0.38, 0.2).rohr(0.3, 0.34, 0.04, F.nuss, 0.1, 0.03, 0.2).rohr(0.13, 0.09, 0.06, F.creme, 0.1, 0.84, 0.2); for (let i = 0; i < 4; i++) k.kapsel(0.03, 0.06, 0xc58a4e, 0.05 + (i % 2) * 0.08, 0.88, 0.16 + (i / 2 | 0) * 0.07, { r: [0, i, P2] }); stuhl(-0.75, 0.2, P2, F.ziegel); stuhl(0.95, 0.2, -P2, F.ziegel); pflanze(1.65, 1.75, 0.8, 0);
   for (const x of waende) x.kit.an(x.o); kE.lage = kO.lage = null;
-  return { archiv, akten, lampen, extra, waende, bilder, galerie, feuer: t => feuer.forEach((o, i) => { o.scale.set(1, 0.85 + Math.sin(t * (7 + i * 2.3) + i * 2) * 0.16, 1); }) };
+  // Offenes liegt sichtbar im Zimmer: Pakete (Bestellungen), Briefe (Kommentare), Handys (Shorts)
+  const stapel = { shop: [], community: [], shorts: [] };
+  { const m = (f, r = 0.8) => new T.MeshStandardMaterial({ color: f, roughness: r }), karton = m(0xb98a58), brief = m(0xf5ecdd), handy = m(0x22262b, 0.35);
+    in_('shop'); for (let i = 0; i < 5; i++) stapel.shop.push(lose(new T.BoxGeometry(0.3, 0.2, 0.26), karton, i < 3 ? -0.8 + i * 0.36 : -0.62 + (i - 3) * 0.36, i < 3 ? 1.08 : 1.28, 0.05, [0, i * 0.2 - 0.3, 0]));
+    in_('community'); for (let i = 0; i < 5; i++) stapel.community.push(lose(new T.BoxGeometry(0.3, 0.012, 0.2), brief, -0.55 + (i % 2) * 0.05, 0.81 + i * 0.016, 0.1, [0, i * 0.35, 0]));
+    in_('shorts'); for (let i = 0; i < 5; i++) stapel.shorts.push(lose(new T.BoxGeometry(0.1, 0.012, 0.2), handy, 0.75 + i * 0.16, 0.055, -1.7, [0, 0.12, 0])); }
+  const offenes = n => { for (const [k, l] of Object.entries(stapel)) l.forEach((o, i) => { o.visible = i < (n[k] || 0); }); }; offenes({});
+  return { offenes, archiv, akten, lampen, extra, waende, bilder, galerie, feuer: t => feuer.forEach((o, i) => { o.scale.set(1, 0.85 + Math.sin(t * (7 + i * 2.3) + i * 2) * 0.16, 1); }) };
 }

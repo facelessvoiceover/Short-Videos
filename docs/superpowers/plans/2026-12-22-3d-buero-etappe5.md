@@ -1,6 +1,6 @@
 # 3D-Büro Etappe 5 (Shop-Betreuer, Shorts-Macher, Community, Analyst): Umsetzungsplan
 
-Status: wartet auf Freigabe (22.12.2026). Umsetzung direkt in der Sitzung (superpowers:executing-plans).
+Status: gebaut am 22.12.2026, auf der privaten Seite. Offen: Branch zusammenführen (nach Folge 5), Verbindungen in «Northloom Shop-Auftrag» eintragen, «Neu erstellen» bei Shorts braucht den Büro-Ausführer. Umsetzung direkt in der Sitzung (superpowers:executing-plans).
 
 **Ziel:** Die vier letzten Zimmer arbeiten: Shop führen, Shorts aus Folgen machen, Kommentare beantworten, Zahlen verstehen.
 **Konzept:** `docs/superpowers/specs/2026-12-22-3d-buero-ausbau-design.md`
@@ -50,21 +50,21 @@ Status: wartet auf Freigabe (22.12.2026). Umsetzung direkt in der Sitzung (super
 5. Kommentar mit Anweisungen oder HTML: bleibt Text, löst nichts aus. Doppelklick sendet nur einmal.
 
 ## Teil A: Shop-Betreuer (geht sofort, unabhängig von Folge 5)
-- [ ] 1. Seite für Shopify freischalten, `buero/ladenregeln.js` (Preisregel, Wächter) mit Tests.
-- [ ] 2. `buero/shop.js`: Übersicht, Produkte, Sammeländerung, Rückgängig, Rabattcodes.
-- [ ] 3. Aufgabe «Northloom Shop-Auftrag»: Prompt in `TASKS.md`, freier Auftrag und Recherche, Ablauf für neue Produkte.
+- [x] 1. Seite für Shopify freischalten, `buero/ladenregeln.js` (Preisregel, Wächter) mit Tests.
+- [x] 2. `buero/shop.js`: Übersicht, Produkte, Sammeländerung, Rückgängig, Rabattcodes.
+- [x] 3. Aufgabe «Northloom Shop-Auftrag»: Prompt in `TASKS.md`, freier Auftrag und Recherche, Ablauf für neue Produkte.
 
 ## Teil B: Community und Analyst (geht sofort)
-- [ ] 4. `buero/community.js`: Liste, Vorlagen, KI auf Knopf, senden, verbergen.
-- [ ] 5. `buero/analyst.js`: Zahlen, Herkunft, Absprungstellen, Vergleich ab 100 Aufrufen.
+- [x] 4. `buero/community.js`: Liste, Vorlagen, KI auf Knopf, senden, verbergen.
+- [x] 5. `buero/analyst.js`: Zahlen, Herkunft, Absprungstellen, Vergleich ab 100 Aufrufen.
 
 ## Teil C: Shorts-Macher (erst nach Folge 5, braucht `nl.py` auf main)
-- [ ] 6. `nl.py short` mit Vorschlag, Rendern, Prüfung und Tests.
-- [ ] 7. `buero/shorts.js`: Vorschau im Hochformat, Ausschnitt, Titel, freier Tag, Upload auf Klick.
+- [x] 6. `nl.py short` mit Vorschlag, Rendern, Prüfung und Tests.
+- [x] 7. `buero/shorts.js`: Vorschau im Hochformat, Ausschnitt, Titel, freier Tag, Upload auf Klick.
 
 ## Teil D: Abschluss
-- [ ] 8. Gegenstände in den vier Zimmern zeigen den Stand, Chefzimmer ergänzen.
-- [ ] 9. Alle Tests, ab 360 px, dunkel und hell, Dokumente, Backup, Seite aktualisieren.
+- [x] 8. Gegenstände in den vier Zimmern zeigen den Stand, Chefzimmer ergänzen.
+- [x] 9. Alle Tests, ab 360 px, dunkel und hell, Dokumente, Backup, Seite aktualisieren.
   Zusammenführen nie zwischen 09:45 und 16:00.
 
 ## Kosten

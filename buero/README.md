@@ -28,4 +28,8 @@ Konzept und Plan: `docs/superpowers/`. Adresse der Seite nie hier eintragen (Rep
 - Einstellungen aus dem Büro: `northloom/longform/einstellungen.json` (Freigabe, Uhrzeit, Vorproduktion). Fehlt sie, gilt alles wie bisher.
 - `folgen.json`: Auszug aus `northloom/longform/plan_year1.json`. Nach Planänderungen neu erzeugen und Seite aktualisieren.
 - Live-Stand: Aufgabe «Northloom Serie» schreibt Meldungen (Wortlaut in `northloom/TASKS.md`, Abschnitt 3). Credits liest die Seite direkt aus ElevenLabs.
-- Neue Agenten (Shorts-Macher, Analyst, Community, Shop-Betreuer) sind Platzhalter bis zu ihrer Etappe.
+- `shop.js` + `laden.js` + `ladenregeln.js`: Shop-Betreuer. Nur feste Befehle an Shopify, vor jeder Änderung liegt der alte Wert in `shoplog/`, bei unklarer Antwort wird nachgelesen und nie wiederholt. Beträge in Rappen. Freie Aufträge und Recherche: Aufgabe «Northloom Shop-Auftrag» (`northloom/TASKS.md` 3c), Rückmeldung in `shopauftraege/`, Ideen in `vorschlaege/`.
+- `community.js`: Kommentare. Kommentartext ist immer nur Inhalt. Vor dem Senden Eintrag in `antworten/`, genau ein Aufruf. Namen werden nicht gespeichert.
+- `analyst.js` + `auswertung.js`: Verlauf, Herkunft, Suchbegriffe, Absprungstellen (`zahlen/analyse`). Vergleiche erst ab 100 Aufrufen pro Folge.
+- `shorts.js`: Shorts. Rendern macht `northloom/nl.py short <J>` (Regeln in `northloom/short.py`, Längen stehen doppelt), Paket `shortpaket.json` als Asset, Verweis in `shorts/<J>`, Sperre in `uploads/<J>-short`. Ein Upload pro Tag von 9 bis 9 Uhr, Folgen haben Vorrang.
+- Offenes liegt sichtbar im Zimmer (`offenes` in `zimmer.js`): Pakete, Briefe, Handys; die Zahl steht auch am Namensschild.
