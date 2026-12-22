@@ -200,11 +200,11 @@ def halt(a):
     material_speichern(a.folge)
     schreib(LONG / a.folge / "stand.json", {**{k: v for k, v in s.items() if k == "frei"}, "wartet": a.schritt, "zeit": jetzt().isoformat(timespec="minutes")})
     paket(a)
-    zeige(halt=a.schritt, danach=[f'nl repo "{a.folge}: wartet nach {a.schritt}" --folge {a.folge} --teil', *PAKET_SCHRITTE(a.folge, a.schritt), "Lauf beenden, Push: wartet im Büro auf dich"])
+    zeige(halt=a.schritt, danach=[f'nl repo "{a.folge}: wartet nach {a.schritt}" --folge {a.folge}' + ("" if a.schritt == "schnitt" else " --teil"), *PAKET_SCHRITTE(a.folge, a.schritt), "Lauf beenden, Push: wartet im Büro auf dich"])
 
 
 def PAKET_SCHRITTE(folge, was):
-    return [f"northloom/longform/{folge}/paket.json als EIN Asset in die Büro-Seite laden",
+    return [f"Werkzeug Artifact, genau ein Aufruf: action \"publish\", asset true, file_path = voller Pfad von northloom/longform/{folge}/paket.json, url = Adresse des Büros (steht in der Aufgabe) → Asset-ID",
             f'ArtifactData set collection "pakete" doc_id "{folge}": {{"asset":"<Asset-ID>","sha":"<sha aus nl repo>","stand":"{was}","zeit":"<UTC>"}}']
 
 
@@ -531,14 +531,14 @@ def paket(a):
     o, z = LONG / a.folge, zeile(a.folge)
     sz, meta = szenen(o), lies(o / "meta.json")
     d = {"folge": a.folge, "label": label(z), "titel": titel(z), "stelle": stelle(z), "stand": stand(a.folge), "kapitel": meta.get("kapitel", {}),
-         "woerter": sum(len(woerter(ohne_tags(p["vo"]))) for _, s in sz for p in s["parts"]), "karten": karten(z), "flow": None, "szenen": {}}
+         "woerter": sum(len(woerter(ohne_tags(p["vo"]))) for _, s in sz for p in s["parts"]), "karten": karten(z), "flow": None, "stil": STIL, "szenen": {}, "jobs": [[k, t, x] for k, t, x in alle_jobs(sz)]}
     if (o / "gen.json").exists():
         d["flow"] = lies(o / "gen.json").get("flow")
     if all(datei(o, art, k).exists() for k, _ in sz for art in ("mp3", "subs", "bild")):
         for (k, s), m in zip(sz, material(o, sz).values()):
             jpg = subprocess.run(["ffmpeg", "-v", "error", "-i", str(datei(o, "bild", k)), "-vf", "scale=960:540", "-q:v", "5", "-f", "mjpeg", "-"], capture_output=True, check=True).stdout
             mp3 = subprocess.run(["ffmpeg", "-v", "error", "-i", str(datei(o, "mp3", k)), "-ac", "1", "-b:a", "64k", "-f", "mp3", "-"], capture_output=True, check=True).stdout
-            d["szenen"][k] = {**m, "img": s["img"], "parts": s["parts"], "jpg": base64.b64encode(jpg).decode(), "mp3": base64.b64encode(mp3).decode()}
+            d["szenen"][k] = {**m, "jpg": base64.b64encode(jpg).decode(), "mp3": base64.b64encode(mp3).decode()}
     if (o / "schnitt.json").exists():
         d["schnitt"] = lies(o / "schnitt.json")
     if (o / "youtube.txt").exists():

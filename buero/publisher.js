@@ -92,9 +92,9 @@ export function erstellePublisher(wurzel, ctx) {
   }
   function zeichne() {
     if (z.sendet) return; const v = z.videos?.find(x => x.video === z.offen), m = neu('p', z.meldung, 'leise'); m.setAttribute('role', 'status');
-    wurzel.replaceChildren(neu('h2', v ? v.video_title.split(' | ')[0] : 'Videos auf YouTube'), ...(z.meldung ? [m] : []),
+    wurzel.replaceChildren(neu('h2', v ? v.video_title.split(' | ')[0] : 'Videos auf YouTube'), ...(z.meldung ? [m] : []), ...(v ? [] : ctx.bereit()),
       ...(v ? formular(v) : z.videos ? [z.videos.length ? liste() : neu('p', 'Keine Videos in den letzten 60 Tagen'), reihe(knopf(z.laedt ? 'Lädt …' : 'Neu laden', lade, { warum: z.laedt ? 'Lädt gerade' : '' })), neu('p', `Stand ${uhr(z.gelesen)}`, 'leise'), ctx.schalter()]
         : [neu('p', z.laedt ? 'Videos werden geladen …' : ctx.mcp() ? 'Noch nicht geladen' : 'Hier nicht verfügbar', 'leise'), ...(z.laedt || !ctx.mcp() ? [] : [reihe(knopf('Videos laden', lade))])]));
   }
-  return { zeige() { if (!z.videos && !z.meldung) lade(); if (!z.offen) zeichne(); }, termine(t) { z.termine = t; if (!z.offen) zeichne(); }, videos: () => z.videos, wartet: () => z.videos?.some(wartet) };
+  return { ruhig: () => !(document.activeElement?.matches('input,textarea,select') && wurzel.contains(document.activeElement)), zeige() { if (!z.videos && !z.meldung) lade(); if (!z.offen) zeichne(); }, termine(t) { z.termine = t; if (!z.offen) zeichne(); }, videos: () => z.videos, wartet: () => z.videos?.some(wartet) };
 }

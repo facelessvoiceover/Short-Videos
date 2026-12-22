@@ -4,6 +4,11 @@ import { wende, produktion, auftragstext } from './plan.js';
 import { erstellePublisher, WINDSOR } from './publisher.js';
 import { erstelleKalender } from './kalender.js';
 import { knopf as taste, reihe } from './dom.js';
+import { erstellePakete } from './pakete.js';
+import { erstelleCutter } from './cutter.js';
+import { erstelleStudio } from './studio.js';
+import { erstelleAutor } from './autor.js';
+import { bereit } from './hochladen.js';
 import { licht } from './licht.js';
 import { erstelleKlang } from './klang.js';
 
@@ -11,7 +16,7 @@ const TEAM = [...ROLLEN, ...NEUE], RAEUME = ['skript', 'studio', 'schnitt', 'pru
 const S = 'Claude Code Remote', $ = id => document.getElementById(id), setz = (id, t) => { $(id).textContent = t; };
 const neu = (n, t, k) => { const e = document.createElement(n); if (t != null) e.textContent = t; if (k) e.className = k; return e; };
 const WORT = { pause: 'Hat Pause', arbeitet: 'Arbeitet', fertig: 'Fertig', problem: 'Meldet ein Problem', stumm: 'Keine Meldung mehr', bald: 'Kommt bald', wartet: 'Wartet auf dein OK' };
-const z = { events: null, aufgaben: null, folgen: [], wahl: null, beispiel: null, mcp: null, werkzeuge: null, beschaeftigt: false, fehler: '', db: null, auftraege: [], ergebnisse: {}, rest: null };
+const z = { events: null, aufgaben: null, folgen: [], wahl: null, beispiel: null, mcp: null, werkzeuge: null, beschaeftigt: false, fehler: '', db: null, auftraege: [], ergebnisse: {}, rest: null, pakete: [], kaeufe: [], uploads: {}, weiter: {} };
 const tausend = n => String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g, "'");
 const wann = t => { const d = new Date(t); if (isNaN(d)) return ''; const heute = tag(new Date()), morgen = tag(Date.now() + 864e5), x = tag(d);
   return `${x === heute ? 'heute' : x === morgen ? 'morgen' : new Intl.DateTimeFormat('de-CH', { timeZone: 'Europe/Zurich', weekday: 'short', day: 'numeric', month: 'numeric' }).format(d)} ${uhr(d)}`; };
@@ -50,7 +55,7 @@ function zeichne() {
   const serie = z.aufgaben?.find(istSerie);
   if (wer && stand.laeuft) { setz('lage', `${wer.name} arbeitet`); setz('lage2', [titel, stand.rollen[wer.id].text].filter(Boolean).join(': ')); }
   else if (wer) { setz('lage', stand.problem ? `${wer.name} meldet ein Problem` : `Keine Meldung seit ${uhr(stand.zeit)}`); setz('lage2', [titel, stand.rollen[wer.id].text].filter(Boolean).join(': ')); }
-  else if (stand.rollen.upload.zustand === 'wartet') { setz('lage', 'Publisher wartet auf dein OK'); setz('lage2', titel); }
+  else if (ROLLEN.some(r => stand.rollen[r.id].zustand === 'wartet')) { setz('lage', `${ROLLEN.find(r => stand.rollen[r.id].zustand === 'wartet').name} wartet auf dein OK`); setz('lage2', titel); }
   else if (stand.ende && stand.rollen.upload.zustand === 'fertig') { setz('lage', 'Folge ist fertig'); setz('lage2', titel); }
   else if (serie && laeuftAufgabe(serie)) { setz('lage', 'Die Serie läuft'); setz('lage2', 'Noch keine Meldung vom Team'); }
   else if (!z.events && z.fehler) { setz('lage', 'Stand unbekannt'); setz('lage2', z.fehler); }
@@ -145,12 +150,12 @@ async function sendeAuftrag(inhalt, titel, text) {
   if (warum() || !await frage({ titel, text, ja: 'Übernehmen' }) || warum()) return false;
   const jetzt = new Date(), nr = `${jetzt.toISOString().slice(0, 16).replace(/\D/g, '')}-${crypto.randomUUID().slice(0, 6)}`, a = await auftragstext(nr, inhalt);
   try { await z.db.doc(`auftraege/${nr}`).set({ inhalt, sha: a.sha, zeit: jetzt.toISOString() }); } catch { melde('Nicht gesendet: Der Auftrag liess sich nicht speichern.'); return false; }
-  try { await z.mcp.callTool(S, 'fire_trigger', { trigger_id: ausfuehrer().id, text: a.text }, { cache: false }); return true; }
+  try { await z.mcp.callTool(S, 'fire_trigger', { trigger_id: ausfuehrer().id, text: a.text }, { cache: false }); return nr; }
   catch (e) { if (e?.code) z.db.doc(`ergebnisse/${nr}`).set({ ok: false, grund: `Start nicht möglich. ${fehlertext(e)}`, zeit: new Date().toISOString() }).catch(() => {}); return false; }
 }
 function auftragsstand() {
   const l = z.auftraege.slice(-3).reverse(); if (!l.length) return []; const ul = neu('ul', null, 'entwurf');
-  for (const a of l) { const r = z.ergebnisse[a.id], was = a.inhalt?.thumb ? 'Thumbnail' : a.inhalt?.freigabe ? 'OK-Schalter' : 'Plan'; ul.append(neu('li', `${was}, ${wann(a.zeit)}: ${r ? (r.ok ? 'übernommen' : `abgelehnt. ${r.grund || ''}`) : offen()?.id === a.id ? 'gesendet, wird eingetragen' : 'keine Rückmeldung. Du kannst ihn gefahrlos neu senden.'}`, r && !r.ok ? 'rot' : '')); }
+  for (const a of l) { const r = z.ergebnisse[a.id], was = a.inhalt?.thumb ? 'Thumbnail' : a.inhalt?.freigabe || a.inhalt?.stopp ? 'OK-Schalter' : a.inhalt?.schnitt ? 'Video erstellen' : a.inhalt?.ersatz ? 'Bild oder Stimme' : a.inhalt?.hochgeladen ? 'Planeintrag' : 'Plan'; ul.append(neu('li', `${was}, ${wann(a.zeit)}: ${r ? (r.ok ? 'übernommen' : `abgelehnt. ${r.grund || ''}`) : offen()?.id === a.id ? 'gesendet, wird eingetragen' : 'keine Rückmeldung. Du kannst ihn gefahrlos neu senden.'}`, r && !r.ok ? 'rot' : '')); }
   return [neu('h3', 'Letzte Aufträge'), ul];
 }
 function schalter() {
@@ -159,15 +164,48 @@ function schalter() {
     reihe(taste(warten ? 'Auf automatisch stellen' : 'Auf mein OK warten', () => sendeAuftrag({ freigabe: warten ? 'auto' : 'warten' }, warten ? 'Folgen automatisch veröffentlichen?' : 'Auf dein OK warten?', warten ? 'Gilt ab der nächsten Produktion. Bereits wartende Folgen gibst du weiter selbst frei.' : 'Gilt ab der nächsten Produktion. Ohne dein OK erscheint die Folge nicht, auch wenn der Termin verstreicht.'), { warum: w })), ...(w ? [neu('p', w, 'leise')] : []), ...auftragsstand());
   return box;
 }
-const idWartet = label => { const f = plan().find(x => x.label === label); return !!f && !!z.events?.some(e => e.folge === f.id && e.zustand === 'wartet'); };
-const publisher = erstellePublisher($('publisher'), { mcp: () => z.mcp, db: () => z.db, plan, wartet: idWartet, frage, fehlertext, schalter, warum, sende: sendeAuftrag, thumbs: () => gilt().filter(a => a.inhalt?.thumb).map(a => ({ ...a.inhalt.thumb, nr: a.id, sha: z.ergebnisse[a.id].sha })), geaendert: () => zeichne() });
+const idWartet = label => { const f = plan().find(x => x.label === label); return !!f && !!z.events?.some(e => e.folge === f.id && e.zustand === 'wartet' && e.schritt === 'upload'); };
+
+// ---- Anhalten und weitermachen, Pakete, Käufe, Uploads
+const STOPP = { skript: ['Nach dem Skript', 'Das Skript wartet auf dich, bevor Bilder und Stimme Credits kosten.'], bilder: ['Nach Bildern und Stimme', 'Bilder und Stimme warten auf dich, bevor das Video entsteht.'], schnitt: ['Nach dem Schnitt', 'Das fertige Video wartet hier. Hochgeladen wird erst nach deinem Klick beim Publisher.'] };
+const gestoppt = () => gilt().findLast(a => Array.isArray(a.inhalt?.stopp))?.inhalt.stopp || [];
+function stopp(s) {
+  const an = gestoppt().includes(s), w = warum(), box = neu('div', null, 'kasten');
+  box.append(neu('h3', STOPP[s][0]), neu('p', an ? STOPP[s][1] : 'Es geht automatisch weiter.'), reihe(taste(an ? 'Auf automatisch stellen' : 'Auf mich warten', () => sendeAuftrag({ stopp: an ? gestoppt().filter(x => x !== s) : [...gestoppt(), s] }, an ? 'Automatisch weitermachen?' : 'Auf dich warten?', an ? 'Gilt ab der nächsten Produktion.' : `${STOPP[s][1]} Ohne deinen Klick erscheint die Folge nicht, auch wenn der Termin verstreicht.`), { warum: w })), ...(w ? [neu('p', w, 'leise')] : []));
+  return box;
+}
+const ergebnis = nr => z.ergebnisse[nr] ? (z.ergebnisse[nr].ok ? 'ok' : 'nein') : z.auftraege.some(a => a.id === nr && Date.now() - Date.parse(a.zeit) < 30 * 6e4) ? 'offen' : 'nein';
+const uploads = () => Object.fromEntries(Object.entries(z.uploads).filter(([, u]) => u.zustand !== 'frei').map(([f, u]) => [f, { ...u, eingetragen: gilt().some(a => a.inhalt?.hochgeladen?.folge === f) }]));
+const pakete = erstellePakete(() => {});
+/** Eine Folge, die schon weiterläuft oder auf YouTube ist, liegt auf keinem Arbeitsplatz mehr. */
+const setzePakete = () => pakete.setze(z.pakete.map(p => ({ ...p, stand: z.weiter[p.id]?.asset === p.asset ? 'unterwegs' : uploads()[p.id]?.eingetragen ? 'fertig' : p.stand })));
+const serie = () => z.aufgaben?.find(istSerie);
+const weiterWarum = () => !z.db ? 'Der Speicher des Büros ist hier nicht verfügbar.' : !kann('fire_trigger') || !serie() ? 'Die Serie lässt sich hier nicht starten.' : !JSON.stringify(serie()).includes('WEITER <J>') ? 'Noch gesperrt: Die Serie ist noch nicht auf «Weiter» eingestellt.' : laeuftAufgabe(serie()) ? 'Die Serie läuft gerade.' : offen() ? 'Ein Auftrag läuft noch.' : '';
+async function weitermachen(folge, inhalt, titel, text) {
+  const p = z.pakete.find(x => x.id === folge); if (!p || weiterWarum() || !await frage({ titel, text, ja: inhalt.neu ? 'Neu schreiben' : 'Weitermachen' }) || weiterWarum() || z.weiter[folge]?.asset === p.asset) return;
+  const doc = z.db.doc(`weiter/${folge}`); try { await doc.set({ asset: p.asset, zeit: new Date().toISOString() }); } catch { return melde('Nicht gestartet: Der Klick liess sich nicht vormerken.'); }
+  try { await z.mcp.callTool(S, 'fire_trigger', { trigger_id: serie().id, text: `WEITER ${folge}\n${JSON.stringify(inhalt)}` }, { cache: false }); melde(`${folge} läuft weiter.`); }
+  catch (e) { if (NICHTS.includes(e?.code)) { doc.set({ asset: '', zeit: new Date().toISOString() }).catch(() => {}); melde(`Nicht gestartet. ${fehlertext(e)}`); } else melde('Unklar, ob gestartet wurde. Nicht nochmals starten, zuerst den letzten Lauf der Serie prüfen.'); }
+}
+function weiter(folge, schritt) {
+  if (pakete.stand(folge)?.stand !== schritt) return null; const w = weiterWarum(), f = plan().find(x => x.id === folge), box = neu('div', null, 'kasten');
+  box.append(neu('h3', 'Alles gut?'), reihe(taste('Weiter produzieren', () => weitermachen(folge, {}, 'Weiter produzieren?', schritt === 'skript' ? `Jetzt entstehen Bilder und Stimme. Das kostet laut Plan rund ${tausend(f?.credits || 7000)} ElevenLabs-Credits${z.rest == null ? '' : `, übrig sind ${tausend(z.rest)}`}.` : 'Jetzt entsteht das Video. Das kostet keine weiteren Credits.'), { haupt: true, warum: w })), ...(w ? [neu('p', w, 'leise')] : [])); return box;
+}
+const NICHTS = ['server_not_connected', 'needs_reauth', 'consent_required', 'approval_required', 'blocked_by_policy'];
+const gemeinsam = { mcp: () => z.mcp, db: () => z.db, pakete, plan, frage, fehlertext, sende: sendeAuftrag, warum, stopp, stand: auftragsstand, weiter, weiterWarum, rest: () => z.rest, ergebnis, sicherNichts: e => NICHTS.includes(e?.code) };
+const cutter = erstelleCutter($('cutter'), gemeinsam);
+const studio = erstelleStudio($('studio'), { ...gemeinsam, kaeufe: () => z.kaeufe });
+const autor = erstelleAutor($('autor'), { ...gemeinsam, neuSchreiben: (folge, x) => weitermachen(folge, { neu: true, ...x }, 'Skript neu schreiben lassen?', `${x.szene ? `Nur Szene ${+x.szene}` : 'Ganzes Skript'}: ${x.wunsch}`) });
+const hochladen = () => bereit({ ...gemeinsam, uploads, trage: (folge, u) => sendeAuftrag({ hochgeladen: { folge, video_id: u.video_id } }, 'In den Plan eintragen?', `${folge} gilt danach als erledigt und wird nicht nochmals produziert.`), meldung: melde, neu: () => arbeitNeu() });
+const publisher = erstellePublisher($('publisher'), { bereit: hochladen, mcp: () => z.mcp, db: () => z.db, plan, wartet: idWartet, frage, fehlertext, schalter, warum, sende: sendeAuftrag, thumbs: () => gilt().filter(a => a.inhalt?.thumb).map(a => ({ ...a.inhalt.thumb, nr: a.id, sha: z.ergebnisse[a.id].sha })), geaendert: () => zeichne() });
 const kalender = erstelleKalender($('kalender'), { plan, erledigt: id => id === 'J1F04' || !!z.events?.some(e => e.folge === id), rest: () => z.rest, warum, sende: sendeAuftrag, stand: auftragsstand });
+const PLATZ = { upload: ['publisher', publisher], plan: ['kalender', kalender], schnitt: ['cutter', cutter], studio: ['studio', studio], skript: ['autor', autor] };
 let arbeitWahl = '';
 function zeigeArbeit() {
-  const w = ['upload', 'plan'].includes(z.wahl) ? z.wahl : ''; if (w === arbeitWahl) return; arbeitWahl = w;
-  $('arbeit').hidden = !w; $('publisher').hidden = w !== 'upload'; $('kalender').hidden = w !== 'plan'; if (w === 'upload') publisher.zeige(); if (w === 'plan') kalender.zeige();
+  const w = PLATZ[z.wahl] ? z.wahl : ''; if (w === arbeitWahl) return; if (arbeitWahl === 'schnitt') cutter.halte(); arbeitWahl = w;
+  $('arbeit').hidden = !w; for (const [id, [el, p]] of Object.entries(PLATZ)) { $(el).hidden = id !== w; if (id === w) p.zeige(); }
 }
-function arbeitNeu() { zeichneFolgen(); if (arbeitWahl === 'upload') publisher.zeige(); if (arbeitWahl === 'plan' && kalender.ruhig()) kalender.zeige(); }
+function arbeitNeu() { setzePakete(); zeichneFolgen(); const p = PLATZ[arbeitWahl]?.[1]; if (p && (!p.ruhig || p.ruhig())) p.zeige(); }
 
 // ---- Beispiel
 let takt = null;
@@ -187,7 +225,8 @@ nimm('db').then(db => {
   if (!db) { z.fehler = 'Die Meldungen des Teams sind hier nicht verfügbar'; return zeichne(); }
   z.db = db;
   const hoer = (n, tu) => db.collection(n).onSnapshot(s => { tu(s.docs.map(d => ({ id: d.id, ...d.data() }))); arbeitNeu(); }, () => {});
-  hoer('videos', l => publisher.termine(Object.fromEntries(l.map(d => [d.id, d])))); hoer('auftraege', l => { z.auftraege = l.sort((a, b) => (a.zeit < b.zeit ? -1 : 1)); }); hoer('ergebnisse', l => { z.ergebnisse = Object.fromEntries(l.map(d => [d.id, d])); });
+  hoer('videos', l => publisher.termine(Object.fromEntries(l.map(d => [d.id, d])))); hoer('auftraege', l => { z.auftraege = l.sort((a, b) => (a.zeit < b.zeit ? -1 : 1)); }); hoer('pakete', l => { z.pakete = l; }); hoer('kaeufe', l => { z.kaeufe = l.sort((a, b) => (a.zeit < b.zeit ? -1 : 1)); }); hoer('uploads', l => { z.uploads = Object.fromEntries(l.map(d => [d.id, d])); }); hoer('weiter', l => { z.weiter = Object.fromEntries(l.map(d => [d.id, d])); });
+  hoer('ergebnisse', l => { z.ergebnisse = Object.fromEntries(l.map(d => [d.id, d])); });
   const warte = setTimeout(() => { z.fehler = 'Die Meldungen des Teams laden noch'; zeichne(); }, 10e3);
   db.collection('events').orderBy('zeit', 'desc').limit(60).onSnapshot(s => { if (s.metadata?.fromCache && !z.events) return; clearTimeout(warte); z.fehler = ''; z.events = s.docs.map(d => d.data()); zeichne(); },
     () => { clearTimeout(warte); z.events = null; z.fehler = 'Keine Verbindung zu den Meldungen. Seite neu laden.'; zeichne(); });
