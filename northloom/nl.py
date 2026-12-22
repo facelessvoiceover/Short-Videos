@@ -206,6 +206,12 @@ def umgebung():
     f = [f"Programm fehlt: {x}" for x in ("ffmpeg", "ffprobe", "git", "gh") if not shutil.which(x)]
     if any(importlib.util.find_spec(m) is None for m in ("cv2", "skimage", "PIL", "numpy")):
         f.append("zuerst: pip install --break-system-packages opencv-python-headless scikit-image pillow numpy")
+    if (ROOT / ".git").exists():        # ohne Schreibzugriff wäre die bezahlte Folge nicht hochladbar
+        for was, cmd in (("git push", ["git", "-C", str(ROOT), "push", "--dry-run", "origin", "HEAD:refs/heads/claude/nl-probe"]),
+                         ("gh api", ["gh", "api", f"repos/{REPO}"])):
+            r = subprocess.run(cmd, capture_output=True, text=True)
+            if r.returncode:
+                f.append(f"kein GitHub-Zugriff ({was}): {r.stderr.strip()[-200:]}. Nichts erzeugen, Besitzer melden.")
     return f
 
 
@@ -578,7 +584,7 @@ def repo(a):
     if not pfade:
         raise Fehler("--folge oder Pfade angeben")
     git("fetch", "origin", "main")
-    zweig = f"nl-{int(time.time())}"
+    zweig = f"claude/nl-{int(time.time())}"     # geplante Läufe dürfen evtl. nur claude/… pushen
     git("checkout", "-b", zweig, "origin/main")
     try:
         git("add", "--", *pfade)
