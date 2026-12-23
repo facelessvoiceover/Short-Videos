@@ -44,9 +44,13 @@ class Short(unittest.TestCase):
         for i, j, t in ((0, 1, "abc"), (1, 0, "abc"), (0, 9, "abc"), (True, 0, "abc"), (0, 0, "Strasse ß"), (0, 0, "a\nbcd"), (0, 0, None)):
             self.assertTrue(nl.pruefe_short(s, i, j, t), (i, j, t))
 
+    def test_untertitel_im_bild(self):
+        """Neue Optik brennt Untertitel ein, auch wenn die Szenendateien fehlen: der Short schneidet sie weg."""
+        self.assertEqual([nl.untertitel_im_bild(f"J1F0{i}") for i in range(1, 6)], [False] * 4 + [True])
+
     def test_echte_folgen(self):
-        """Folge 1 bis 4: Datei, Sätze und Ausschnitt passen zusammen."""
-        for i in range(1, 5):
+        """Folge 1 bis 5: Datei, Sätze und Ausschnitt passen zusammen."""
+        for i in range(1, 6):
             o = nl.LONG / f"J1F0{i}"; d = json.loads((o / "short.json").read_text())
             s = d["saetze"]
             self.assertTrue(all(a[1] < a[2] <= b[1] + 0.01 for a, b in zip(s, s[1:])), i)

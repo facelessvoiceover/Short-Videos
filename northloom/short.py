@@ -1,5 +1,5 @@
 """Short aus einer fertigen Folge: Sätze mit Zeiten, Vorschlag nach Regel, Hochformat 1080x1920 auf Papier. 0 Credits.
-Folgen mit Material (ab Folge 5) haben genaue Untertitelzeiten. Bei Folge 1 bis 4 werden die Satzgrenzen über Sprechpausen gesucht."""
+Folgen mit Material (ab Folge 6) haben genaue Untertitelzeiten. Bei Folge 1 bis 5 werden die Satzgrenzen über Sprechpausen gesucht."""
 import math, re, subprocess, tempfile
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont

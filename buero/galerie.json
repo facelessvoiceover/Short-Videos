@@ -1,5 +1,12 @@
 [
  {
+  "folge": "J1F05",
+  "label": "Folge 5",
+  "titel": "Adam und Eva",
+  "url": "https://www.youtube.com/watch?v=fR3p99YsrE0",
+  "bild": "galerie/J1F05.jpg"
+ },
+ {
   "folge": "J1F04",
   "label": "Folge 4",
   "titel": "Der siebte Tag und der Garten Eden",

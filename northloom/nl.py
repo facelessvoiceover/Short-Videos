@@ -659,6 +659,11 @@ def short_saetze(folge):
     return sh.aus_video(mp4, reihe, folge, zeit, dauer(mp4)), False
 
 
+def untertitel_im_bild(folge):
+    """Ab Folge 5 sind Untertitel ins Video eingebrannt; nach eigenem Schnitt können sie fehlen."""
+    return any(x.get("subs") or x.get("cues") for x in lies(LONG / folge / "episode.json")["scenes"])
+
+
 def pruefe_short(s, i, j, name):
     import short as sh
     f = []
@@ -686,7 +691,7 @@ def short(a):
     fehler = pruefe_short(s, i, j, name)
     if fehler:
         raise Fehler("Short: " + "; ".join(fehler))
-    lang = sh.rendere(o / f"{a.folge}.mp4", o / "short.mp4", s, i, j, name, f"{label(z)}, {titel(z)}", genau)
+    lang = sh.rendere(o / f"{a.folge}.mp4", o / "short.mp4", s, i, j, name, f"{label(z)}, {titel(z)}", genau or untertitel_im_bild(a.folge))
     schreib(o / "short.json", {"folge": a.folge, "von": i, "bis": j, "titel": name, "dauer": lang, "genau": genau, "saetze": [[x["szene"], x["a"], x["b"], x["text"]] for x in s]})
     fehler = pruefe_mp4(o / "short.mp4", lang)
     if fehler:
