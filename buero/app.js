@@ -55,8 +55,10 @@ async function starteSzene() {
 }
 // Schilder folgen der Kamera und weichen einander aus
 const lage = Object.fromEntries(TEAM.map(r => [r.id, { x: 0, y: 0, da: false, dy: null, b: 0, h: 0 }])); let masse = '';
-function ordneSchilder(id, x, y, da, dt) {
-  if (id) { Object.assign(lage[id], { x, y, da }); return; }
+/** Von weitem nur, was auf den Besitzer wartet. Alles andere steht in der Zimmerliste. */
+const ruft = id => { const b = schilder[id]; return ['problem', 'stumm', 'wartet'].includes(b.dataset.z) || +b.dataset.offen > 0; };
+function ordneSchilder(id, x, y, da, dt, fern) {
+  if (id) { Object.assign(lage[id], { x, y, da: da && (!fern || ruft(id)) }); return; }
   const W = $('bild').clientWidth, H = $('bild').clientHeight, m = W + Object.values(schilder).map(b => b.textContent).join(); if (m !== masse) { masse = m; for (const i in lage) { lage[i].b = schilder[i].offsetWidth; lage[i].h = schilder[i].offsetHeight; } }
   const fest = [];
   for (const [i, l] of Object.entries(lage).sort((a, b) => (b[0] === z.wahl) - (a[0] === z.wahl) || a[1].y - b[1].y)) {
@@ -65,6 +67,12 @@ function ordneSchilder(id, x, y, da, dt) {
     fest.push({ x: px, y: py, b: l.b, h: l.h }); const dy = py - l.y; l.dy = l.dy === null || ruhig ? dy : l.dy + (dy - l.dy) * (1 - Math.exp(-8 * dt)); s.transform = `translate(${px}px,${l.y + l.dy}px) translate(-50%,-50%)`; s.visibility = '';
   }
 }
+// Zimmerliste: führt von überall in jedes Zimmer
+const zettel = Object.fromEntries(TEAM.map(r => { const b = neu('button', r.name); b.onclick = () => { zeigeZimmer(false); waehle(r.id); $('zimmer').focus({ preventScroll: true }); }; $('zimmerliste').append(b); return [r.id, b]; }));
+function zeigeZimmer(an) { $('zimmerliste').hidden = !an; $('zimmer').setAttribute('aria-expanded', an); if (an) zettel[z.wahl || TEAM[0].id].focus({ preventScroll: true }); }
+$('zimmer').onclick = () => zeigeZimmer($('zimmerliste').hidden);
+$('zimmerliste').addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); zeigeZimmer(false); $('zimmer').focus(); } });
+addEventListener('pointerdown', e => { if (!e.target.closest?.('#zimmerliste,#zimmer')) zeigeZimmer(false); });
 $('zurueck').onclick = () => { if (z.wahl) waehle(null); else szene?.zurueck(); };
 function tageslicht() { const l = licht(new Date()); szene?.tageslicht(l); klang.wetter(stimmung(new Date()).wetter); $('buehne').style.setProperty('--raum', l.grund); $('buehne').style.setProperty('--aufraum', l.text); }
 const klang = erstelleKlang(); let ton = false, letzte = '';
@@ -80,10 +88,11 @@ function zeichne() {
   const stand = ableiten(z.beispiel || z.events || [], new Date());
   szene?.setze(stand); klang.arbeit(stand.laeuft);
   const jetztig = stand.problem ? 'problem' : stand.ende ? 'ende' : 'offen'; if (letzte === 'offen' && jetztig !== 'offen' && (z.events || z.beispiel)) { klang.zeichen(jetztig); if (jetztig === 'ende' && stand.rollen.upload.zustand === 'fertig') klang.glocke(); } if (z.events || z.beispiel) letzte = jetztig;
-  for (const r of NEUE) { const b = schilder[r.id], da = !!PLATZ[r.id], n = offen5()[r.id] || 0; b.dataset.z = da ? 'raum' : 'bald'; b.textContent = n ? `${r.name} ${n}` : r.name; b.setAttribute('aria-pressed', z.wahl === r.id); b.setAttribute('aria-label', da ? `${r.name}${n ? `: ${n} offen` : ''}` : `${r.name}: kommt bald`); }
+  for (const r of NEUE) { const b = schilder[r.id], da = !!PLATZ[r.id], n = offen5()[r.id] || 0; b.dataset.z = da ? 'raum' : 'bald'; b.dataset.offen = n; b.textContent = n ? `${r.name} ${n}` : r.name; b.setAttribute('aria-pressed', z.wahl === r.id); b.setAttribute('aria-label', da ? `${r.name}${n ? `: ${n} offen` : ''}` : `${r.name}: kommt bald`); }
   szene?.offenes?.(offen5());
   for (const r of ROLLEN) { const b = schilder[r.id], x = stand.rollen[r.id].zustand; b.dataset.z = x; b.textContent = ['problem', 'stumm', 'wartet'].includes(x) ? `${r.name} !` : r.name; b.setAttribute('aria-pressed', z.wahl === r.id); b.setAttribute('aria-label', `${r.name}: ${WORT[x]}`); }
   const offenes = wartet(); for (const r of RAEUME) { const b = schilder[r.id]; b.dataset.z = r.id === 'chef' && offenes.length ? 'wartet' : 'raum'; b.setAttribute('aria-pressed', z.wahl === r.id); if (r.id === 'chef') { b.textContent = offenes.length ? `${r.name} ${offenes.length}` : r.name; b.setAttribute('aria-label', `${r.name}: ${offenes.length ? `${offenes.length} offen` : 'nichts offen'}`); } }
+  for (const r of TEAM) { const b = zettel[r.id], q = schilder[r.id]; b.textContent = q.textContent; b.dataset.z = q.dataset.z; b.dataset.ruft = ruft(r.id); b.setAttribute('aria-label', q.getAttribute('aria-label')); b.setAttribute('aria-current', z.wahl === r.id); }
   const wer = ROLLEN.find(r => ['arbeitet', 'problem', 'stumm'].includes(stand.rollen[r.id].zustand)), titel = stand.titel ? `«${stand.titel}»` : stand.folge;
   const serie = z.aufgaben?.find(istSerie);
   if (wer && stand.laeuft) { setz('lage', `${wer.name} arbeitet`); setz('lage2', [titel, stand.rollen[wer.id].text].filter(Boolean).join(': ')); }

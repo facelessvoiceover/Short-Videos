@@ -6,6 +6,7 @@ import { fahrt } from './kamera.js';
 import { stimmung } from './wetter.js';
 
 const kanten = Object.entries(NETZ).flatMap(([a, l]) => l.filter(b => a < b).map(b => [a, b]));
+import { stufe, GRENZE, SPIEL } from './stufen.js';
 test('Wege: kein Stück geht durch eine Mauer, nur durch Türen', () => {
   for (const [a, b] of kanten) {
     const p = ORT[a], q = ORT[b]; if (p[1] !== q[1]) { assert.ok(/^t[lr]/.test(a) && /^t[lr]/.test(b), `${a}-${b} wechselt die Ebene`); continue; }
@@ -69,4 +70,15 @@ test('Wetter: 20 bis 30 % der Tage, Winter Schnee, Schmuck nur bis Dreikönig', 
   assert.ok(nass >= 0.2 && nass <= 0.3, String(nass)); assert.ok(s.some(x => x.tagesart === 'sturm')); assert.ok(s.every(x => (x.tagesart === 'schnee') <= (x.jahreszeit === 'winter')));
   assert.equal(s.filter(x => x.schmuck).length, 37); assert.ok(stimmung(new Date('2026-12-22T11:00:00Z')).schmuck); assert.equal(stimmung(new Date('2027-01-07T11:00:00Z')).schmuck, false);
   assert.deepEqual(stimmung(tage[40]), stimmung(tage[40]));
+});
+
+test('Zoomstufen: zuerst das Dach, dann die Wände, zurück umgekehrt, ohne Flackern', () => {
+  assert.deepEqual([1, 0.7, 0.3].map(w => stufe(null, w)), [0, 1, 2]);
+  let s = 0; const hin = [], her = []; for (let w = 1; w > 0.2; w -= 0.01) hin.push(s = stufe(s, w)); for (let w = 0.2; w < 1; w += 0.01) her.push(s = stufe(s, w));
+  assert.deepEqual([...new Set(hin)], [0, 1, 2]); assert.deepEqual([...new Set(her)], [2, 1, 0]);
+  for (const g of GRENZE) { s = stufe(stufe(0, g + SPIEL / 2), g - 0.001); let n = 0; for (let i = 0; i < 50; i++) { const a = s; s = stufe(s, g + (i % 2 ? 1 : -1) * SPIEL * 0.4); n += a !== s; } assert.equal(n, 0); }
+  assert.equal(stufe(0, 0.05), 2); assert.equal(stufe(2, 1), 0);
+});
+test('Innenhof hat ein Glasdach: Regen vertreibt dort niemanden, nur aus dem Garten', () => {
+  for (const [n, p] of Object.entries(PAUSE)) assert.equal(!!p.draussen, n[0] === 't', n);
 });

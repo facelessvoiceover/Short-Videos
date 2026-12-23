@@ -1,7 +1,9 @@
 // Das Haus: Böden, Mauern mit Täfelung und Vorhängen, Decken, Hof mit Brunnen, Treppen, Galerie, Uhr. Einrichtung: zimmer.js, draussen: garten.js.
+import { wasserflaeche } from './wasser.js';
 import * as T from './vendor/three.module.js';
 import { mergeGeometries } from './vendor/BufferGeometryUtils.js';
 import { Kit, FARBE as F, ART, mattes, textur, flicken } from './bauteile.js';
+import { baueDach } from './dach.js';
 import { MAUERN, RAUM, OG, TIEF, hoehe, raumBei } from './grundriss.js';
 
 const P2 = Math.PI / 2, DICK = 0.22;
@@ -38,8 +40,11 @@ function boeden(eltern, teile, map, mass, roughness = 0.38) {
 }
 /** Mauerstück als Platte mit ausgeschnittenen Bögen, liegt auf der x-Achse ab 0. */
 function platte(lang, hoch, offen, dick = DICK) {
-  const s = new T.Shape([[0, 0], [lang, 0], [lang, hoch], [0, hoch]].map(p => new T.Vector2(...p)));
-  for (const [m, b, unten, scheitel] of offen) { const r = b / 2, h = new T.Path(), y = scheitel - r; h.moveTo(m - r, unten || 0.001); h.lineTo(m + r, unten || 0.001); h.lineTo(m + r, y); h.absarc(m, y, r, 0, Math.PI, false); h.lineTo(m - r, unten || 0.001); s.holes.push(h); }
+  const s = new T.Shape(); s.moveTo(0, 0);
+  // Türen und Arkaden sind unten offen, Fenster sind Löcher in der Platte
+  for (const [m, b, , scheitel] of offen.filter(o => !o[2]).sort((a, c) => a[0] - c[0])) { const r = b / 2, y = scheitel - r; s.lineTo(m - r, 0); s.lineTo(m - r, y); s.absarc(m, y, r, Math.PI, 0, true); s.lineTo(m + r, 0); }
+  s.lineTo(lang, 0); s.lineTo(lang, hoch); s.lineTo(0, hoch); s.lineTo(0, 0);
+  for (const [m, b, unten, scheitel] of offen.filter(o => o[2])) { const r = b / 2, h = new T.Path(), y = scheitel - r; h.moveTo(m - r, unten); h.lineTo(m + r, unten); h.lineTo(m + r, y); h.absarc(m, y, r, 0, Math.PI, false); h.lineTo(m - r, unten); s.holes.push(h); }
   return new T.ExtrudeGeometry(s, { depth: dick, bevelEnabled: false, curveSegments: 9 }).translate(0, 0, -dick / 2);
 }
 const quer = (x1, z1, x2) => x1 === x2 ? -P2 : 0;
@@ -48,11 +53,11 @@ const quer = (x1, z1, x2) => x1 === x2 ? -P2 : 0;
 const ohneTuer = (lang, loch, rand) => { const l = []; let von = 0; for (const [m, b, u] of [...loch, [lang + 9, 18, 0]].sort((a, b2) => a[0] - b2[0])) { if (u) continue; const bis = m - b / 2 - rand; if (Math.min(bis, lang) - von > 0.06) l.push([von, Math.min(bis, lang)]); von = m + b / 2 + rand; } return l; };
 /** Vorhang: eine gefaltete Stoffbahn, oben gerafft gehalten, in der Mitte gebunden. */
 const vorhang = (w, f, x, y, hoch, zz, s) => w.geo(flicken(16, 5, (u, v) => { const h = v * hoch, taille = 1 - 0.45 * Math.exp(-(((h - 1.05) / 0.42) ** 2)); return [(u - (s > 0 ? 0 : 1)) * 0.42 * taille, h, Math.sin(u * 28) * 0.028 + 0.05]; }), f, [x, y, zz], { r: [0, zz < 0 ? Math.PI : 0, 0], a: ART.stoff });
-const olive = (k, x, y, z, s, schnee) => { k.rohr(0.36 * s, 0.27 * s, 0.6 * s, F.stein, x, y + 0.3 * s, z).ring(0.35 * s, 0.035 * s, F.stein, x, y + 0.58 * s, z, { r: [P2, 0, 0] }).rohr(0.31 * s, 0.31 * s, 0.02, 0x3a2a1e, x, y + 0.59 * s, z).rohr(0.035 * s, 0.06 * s, 0.9 * s, 0x6d5a47, x, y + 1.0 * s, z, { r: [0, 0, 0.08] }); for (let i = 0; i < 11; i++) { const a = i * 2.4, r = (i ? 0.3 : 0) * s, f = schnee ? 0x74826e : [0x6d7f62, 0x7d8d6c, 0x5c6f55][i % 3]; k.geo(new T.IcosahedronGeometry(0.24 * s, 1), f, [x + Math.cos(a) * r, y + (1.55 + (i % 4) * 0.13) * s, z + Math.sin(a) * r], { s: [1, 0.8, 1], r: [i, i * 2, 0] }); } };
+const olive = (k, x, y, z, s) => { k.rohr(0.36 * s, 0.27 * s, 0.6 * s, F.stein, x, y + 0.3 * s, z).ring(0.35 * s, 0.035 * s, F.stein, x, y + 0.58 * s, z, { r: [P2, 0, 0] }).rohr(0.31 * s, 0.31 * s, 0.02, 0x3a2a1e, x, y + 0.59 * s, z).rohr(0.035 * s, 0.06 * s, 0.9 * s, 0x6d5a47, x, y + 1.0 * s, z, { r: [0, 0, 0.08] }); for (let i = 0; i < 11; i++) { const a = i * 2.4, r = (i ? 0.3 : 0) * s, f = [0x6d7f62, 0x7d8d6c, 0x5c6f55][i % 3]; k.geo(new T.IcosahedronGeometry(0.24 * s, 1), f, [x + Math.cos(a) * r, y + (1.55 + (i % 4) * 0.13) * s, z + Math.sin(a) * r], { s: [1, 0.8, 1], r: [i, i * 2, 0] }); } };
 
 export function baueVilla(szene, st) {
   const eg = new T.Group(), og = new T.Group(), treppe = new T.Group(); szene.add(eg, og, treppe);
-  const schnee = st.jahreszeit === 'winter', kappe = schnee ? 0xf4f6f8 : F.ziegel;
+  const schnee = st.jahreszeit === 'winter';
   // ---- Böden
   const feld = id => { const r = RAUM[id], q = Math.abs(Math.sin(r.d)) > 0.5, b = (q ? TIEF : r.w) / 2, t = (q ? r.w : TIEF) / 2; return [r.x - b, r.z - t, r.x + b, r.z + t, hoehe(r.e) + 0.012]; };
   const ids = Object.keys(RAUM), stein = ['kueche', 'shop'];
@@ -73,7 +78,13 @@ export function baueVilla(szene, st) {
     const zimmer = { 1: null, [-1]: null }; for (const s of [-1, 1]) zimmer[s] = raumBei(mx + (dr ? -s * 0.7 : 0), mz + (dr ? 0 : s * 0.7), e);
     const farbe = s => zimmer[s] ? KLEID[zimmer[s]][0] : F.kalk;
     w.geo(platte(lang + DICK * 0.98, h, loch.map(([m, ...r]) => [m + DICK * 0.49, ...r])), v => farbe(v.z > 0 ? 1 : -1), [-DICK * 0.49, 0, 0], { a: ART.putz });
-    if (deckel) { w.box(lang + 0.36, 0.08, 0.42, kappe, lang / 2, h + 0.02, 0, { k: 0.03 }).box(lang + 0.3, 0.07, 0.34, F.stein, lang / 2, h - 0.05, 0, { k: 0.02 }); for (let i = 0; i < lang / 0.3; i++) w.geo(new T.CylinderGeometry(0.1, 0.1, 0.46, 5, 1, false, -P2, Math.PI), i % 3 && !schnee ? F.ziegel : schnee ? 0xe9edf1 : 0x6d5a50, [0.12 + i * 0.3, h + 0.04, 0], { r: [P2, Math.PI, Math.PI] }); }
+    if (deckel) w.box(lang + 0.3, 0.07, 0.3, F.stein, lang / 2, h + 0.01, 0, { k: 0.02 });
+    // Fassade: Sockel, Gesims und Eckquader aus Stein
+    const fass = [-1, 1].find(s => !zimmer[s]); if (fass && (dr ? Math.abs(x1) === 14 : z1 === -13 || z1 === 8 || (e && z1 === -2))) {
+      const d = t => fass * (DICK / 2 + t); w.box(lang + 0.2, 0.2, 0.16, F.stein, lang / 2, h - 0.2, d(0.06), { k: 0.03 }).box(lang + 0.12, 0.07, 0.1, F.stein, lang / 2, h - 0.36, d(0.03), { k: 0.02 });
+      if (e) w.box(lang + 0.16, 0.36, 0.12, F.stein, lang / 2, -0.14, d(0.04), { k: 0.03 }).box(lang + 0.18, 0.08, 0.18, F.stein, lang / 2, 0.06, d(0.06), { k: 0.02 }); else w.box(lang + 0.14, 0.46, 0.09, F.stein, lang / 2, 0.23, d(0.03), { k: 0.02 }).box(lang + 0.16, 0.07, 0.13, F.stein, lang / 2, 0.48, d(0.045), { k: 0.02 });
+      for (const [q, r] of [[0, 1], [lang, -1]]) { const ax = dr ? x1 : x1 + q, az = dr ? z1 + q : z1; if (Math.abs(ax) !== 14 || ![-13, 8, e ? -2 : 99].includes(az)) { if (r > 0 && Math.abs(ax) !== 8) w.box(0.44, h - 0.3, 0.07, F.kalk, q, h / 2 - 0.05, d(0.02), { k: 0.015, a: ART.putz }); continue; } for (let i = 0, y0 = e ? 0.28 : 0.68; y0 + i * 0.3 < h - 0.5; i++) { const b = i % 2 ? 0.3 : 0.5; w.box(b, 0.28, 0.05, F.stein, q + r * (b / 2 - 0.14), y0 + i * 0.3, d(0.015), { k: 0.015 }); } }
+    }
     for (const s of [-1, 1]) {
       const id = zimmer[s], zz = s * DICK / 2, d = t => zz + s * t; if (!id) { for (const [a, b] of ohneTuer(lang, loch, 0.1)) w.box(b - a, 0.05, 0.03, F.stein, (a + b) / 2, 0.98, d(0.012), { k: 0.005 }); continue; }
       const [, taefel, rahm, stoff] = KLEID[id], hoch = 0.84;
@@ -122,11 +133,11 @@ export function baueVilla(szene, st) {
     w.geo(platte(lang, hoch - 1.95, Array.from({ length: n }, (_, i) => [f * (i + 0.5), f - 0.4, 0, Math.min(hoch - 2.12, f / 2 - 0.12)]), 0.3), F.kalk, [0, 1.95, 0]);
     for (let i = 0; i < n; i++) w.box(0.16, 0.26, 0.36, F.stein, f * (i + 0.5), 1.95 + Math.min(hoch - 2.12, f / 2 - 0.12) + 0.08, 0, { k: 0.03 });
     for (let i = 0; i <= n; i++) w.rohr(0.115, 0.14, 1.62, F.stein, i * f, 1.05, 0, { n: 16 }).ring(0.135, 0.022, F.stein, i * f, 0.27, 0, { r: [P2, 0, 0] }).ring(0.122, 0.018, F.stein, i * f, 1.8, 0, { r: [P2, 0, 0] }).box(0.4, 0.12, 0.4, F.stein, i * f, 1.92, 0, { k: 0.03 }).box(0.42, 0.22, 0.42, F.stein, i * f, 0.12, 0, { k: 0.03 });
-    if (hoch < 3.3) { w.box(lang + 0.3, 0.07, 0.46, kappe, lang / 2, hoch + 0.02, 0).box(lang + 0.2, 0.07, 0.38, F.stein, lang / 2, hoch - 0.05, 0); for (let i = 0; i < lang / 0.3; i++) w.geo(new T.CylinderGeometry(0.1, 0.1, 0.5, 5, 1, false, -P2, Math.PI), schnee ? 0xe9edf1 : i % 3 ? F.ziegel : 0x6d5a50, [0.12 + i * 0.3, hoch + 0.04, 0], { r: [P2, Math.PI, Math.PI] }); }
+    if (hoch < 3.3) w.box(lang + 0.3, 0.07, 0.46, F.stein, lang / 2, hoch + 0.02, 0, { k: 0.02 });
     const [m] = w.an(eg, true, true), mat = m.material = mattes(); mauern.push({ o: m, mat, e, arkade: 1, mitte: new T.Vector3((x1 + x2) / 2, 1.5, (z1 + z2) / 2), dr, lang, sicht: 1, ziel: 1 }); };
   arkade(-6.4, -5.4, 6.4, -5.4, 5, OG - 0.3); arkade(-6.4, -5.4, -6.4, 6.6, 5, 2.95); arkade(6.4, -5.4, 6.4, 6.6, 5, 2.95);
   // Vorne niedrig mit Portal, damit man in den Hof sieht
-  for (const s of [-1, 1]) { k.box(6.1, 0.85, 0.26, F.kalk, s * 4.85, 0.42, 8, { k: 0.02 }).box(6.2, 0.1, 0.4, F.stein, s * 4.85, 0.88, 8, { k: 0.03 }).box(0.5, 1.45, 0.5, F.kalk, s * 1.65, 0.72, 8, { k: 0.02 }).box(0.62, 0.12, 0.62, F.stein, s * 1.65, 1.48, 8).box(0.6, 0.16, 0.6, F.stein, s * 1.65, 0.08, 8).kugel(0.2, F.stein, s * 1.65, 1.74, 8).ring(0.13, 0.025, F.messing, s * 1.65, 1.56, 8, { r: [P2, 0, 0] }); if (schnee) k.box(6.2, 0.05, 0.4, 0xf4f6f8, s * 4.85, 0.95, 8, { k: 0.02 }); for (const x of [2.9, 4.85, 6.8]) { k.rohr(0.19, 0.13, 0.3, F.ziegel, s * x, 1.08, 8).ring(0.19, 0.016, F.messing, s * x, 1.2, 8, { r: [P2, 0, 0] }).kugel(0.23, schnee ? 0x6f8068 : 0x56734a, s * x, 1.36, 8); } }
+  for (const s of [-1, 1]) { k.box(6.1, 0.85, 0.26, F.kalk, s * 4.85, 0.42, 8, { k: 0.02 }).box(6.2, 0.1, 0.4, F.stein, s * 4.85, 0.88, 8, { k: 0.03 }).box(0.5, 1.45, 0.5, F.kalk, s * 1.65, 0.72, 8, { k: 0.02 }).box(0.62, 0.12, 0.62, F.stein, s * 1.65, 1.48, 8).box(0.6, 0.16, 0.6, F.stein, s * 1.65, 0.08, 8).kugel(0.2, F.stein, s * 1.65, 1.74, 8).ring(0.13, 0.025, F.messing, s * 1.65, 1.56, 8, { r: [P2, 0, 0] }); for (const x of [2.9, 4.85, 6.8]) { k.rohr(0.19, 0.13, 0.3, F.ziegel, s * x, 1.08, 8).ring(0.19, 0.016, F.messing, s * x, 1.2, 8, { r: [P2, 0, 0] }).kugel(0.23, 0x56734a, s * x, 1.36, 8); } }
 
   // ---- Freitreppen: Marmorstufen, Läufer mit Messingstangen, schmiedeeisernes Geländer
   const q = new Kit(), TV = -5.15, TL = 6.7, neig = Math.atan2(OG, TL), schraeg = Math.hypot(OG, TL); for (const s of [-1, 1]) { const x = s * 5.7, n = 20; for (let i = 0; i < n; i++) { const y = OG - (i + 0.5) * OG / n, z = TV + (i + 0.5) * TL / n, d = TL / n; q.box(1.05, OG / n + 0.02, d + 0.05, F.kalk, x, y, z, { k: 0.005 }).box(1.1, 0.035, d + 0.07, F.stein, x, y + OG / n / 2, z, { k: 0.01 }).box(0.66, 0.012, d + 0.075, 0x5f2529, x, y + OG / n / 2 + 0.024, z, { k: 0.004, a: ART.stoff }).box(0.66, OG / n, 0.012, 0x5f2529, x, y - 0.0, z + d / 2 + 0.035, { k: 0.004, a: ART.stoff }).rohr(0.009, 0.009, 0.74, F.messing, x, y + OG / n / 2 - 0.13, z + d / 2 + 0.05, { r: [0, 0, P2] }); }
@@ -148,15 +159,15 @@ export function baueVilla(szene, st) {
   const BZ = 1.2, rund = (r1, r2, h, f, y) => k.geo(new T.LatheGeometry([[r1, 0], [r2, 0], [r2, h * 0.3], [r2 - 0.05, h * 0.4], [r2 - 0.05, h * 0.8], [r2 + 0.05, h * 0.86], [r2 + 0.05, h], [r2 - 0.16, h], [r2 - 0.16, 0.05], [r1, 0.05]].map(p => new T.Vector2(...p)), 48), f, [0, y, BZ]);
   const schale = (r, y) => k.geo(new T.LatheGeometry([[0.05, 0], [r * 0.5, 0.05], [r * 0.94, 0.2], [r, 0.27], [r * 0.9, 0.25], [0.05, 0.1]].map(p => new T.Vector2(...p)), 32), F.stein, [0, y, BZ]);
   rund(0, 1.75, 0.5, F.stein, 0.01); k.ring(1.95, 0.05, F.stein, 0, 0.03, BZ, { r: [P2, 0, 0] }).rohr(0.17, 0.28, 0.95, F.stein, 0, 0.48, BZ).ring(0.2, 0.04, F.stein, 0, 0.6, BZ, { r: [P2, 0, 0] }); schale(0.85, 0.92); k.rohr(0.09, 0.14, 0.55, F.stein, 0, 1.4, BZ); schale(0.46, 1.62); k.rohr(0.05, 0.08, 0.3, F.stein, 0, 1.95, BZ).kugel(0.1, F.messing, 0, 2.14, BZ);
-  const wasser = new T.MeshStandardMaterial({ color: 0x5f9fa6, roughness: 0.08, metalness: 0.1, transparent: true, opacity: 0.85 }), spiegel = new T.Mesh(mergeGeometries([new T.CircleGeometry(1.6, 40).rotateX(-P2).translate(0, 0.42, BZ), new T.CircleGeometry(0.78, 30).rotateX(-P2).translate(0, 1.15, BZ), new T.CircleGeometry(0.42, 24).rotateX(-P2).translate(0, 1.85, BZ)]), wasser); eg.add(spiegel);
+  const wasser = wasserflaeche({ farbe: 0x4f929b, unruhe: 0.8, klar: 0.55, eigen: 0 }), spiegel = new T.Mesh(mergeGeometries([new T.CircleGeometry(1.6, 40).rotateX(-P2).translate(0, 0.42, BZ), new T.CircleGeometry(0.78, 30).rotateX(-P2).translate(0, 1.15, BZ), new T.CircleGeometry(0.42, 24).rotateX(-P2).translate(0, 1.85, BZ)]), wasser); eg.add(spiegel);
   const tropfen = new T.InstancedMesh(new T.SphereGeometry(0.022, 4, 3), new T.MeshStandardMaterial({ color: 0xe4f4f6, roughness: 0.1, transparent: true, opacity: 0.8 }), 96); tropfen.frustumCulled = false; eg.add(tropfen);
   const M = new T.Matrix4(); const brunnen = t => { for (let i = 0; i < 96; i++) { const oben = i < 32, mitte = i < 64, u = (t * (oben ? 0.9 : 1.1) + i * 0.618) % 1, a = i * 2.399, r = oben ? 0.05 + u * 0.24 : mitte ? 0.45 + u * 0.24 : 0.83 + u * 0.34, y = oben ? 2.2 + u * 0.9 - u * u * 1.25 : mitte ? 1.88 + u * 0.1 - u * u * 0.82 : 1.18 + u * 0.12 - u * u * 0.88; M.makeTranslation(Math.cos(a) * r, y, BZ + Math.sin(a) * r); tropfen.setMatrixAt(i, M); } tropfen.instanceMatrix.needsUpdate = true; }; brunnen(0.3);
-  for (const [x, z, s] of [[3.4, -2.05, 0.85], [4.05, 5.2, 0.85], [-4.2, 5.0, 1], [-3.9, 1.3, 0.8], [3.9, 1.4, 0.8]]) olive(k, x, 0, z, s, schnee);
-  for (const s of [-1, 1]) for (const v of [-1, 1]) { for (let i = 0; i < 7; i++) { const a = (0.28 + i * 0.165) * P2 * 1.0, x = Math.cos(a) * 2.75 * s, z = BZ + Math.sin(a) * 2.75 * v; k.box(0.5, 0.36, 0.3, schnee ? 0x5f7259 : 0x4c6a45, x, 0.18, z, { k: 0.08, r: [0, s * v * (P2 - a), 0] }); if (i % 2) k.kugel(0.07, [0xf1e4dc, 0xc06a5c, 0xd9a99c][i % 3], x, 0.4, z); } }
+  for (const [x, z, s] of [[3.4, -2.05, 0.85], [4.05, 5.2, 0.85], [-4.2, 5.0, 1], [-3.9, 1.3, 0.8], [3.9, 1.4, 0.8]]) olive(k, x, 0, z, s);
+  for (const s of [-1, 1]) for (const v of [-1, 1]) { for (let i = 0; i < 7; i++) { const a = (0.28 + i * 0.165) * P2 * 1.0, x = Math.cos(a) * 2.75 * s, z = BZ + Math.sin(a) * 2.75 * v; k.box(0.5, 0.36, 0.3, 0x4c6a45, x, 0.18, z, { k: 0.08, r: [0, s * v * (P2 - a), 0] }); if (i % 2) k.kugel(0.07, [0xf1e4dc, 0xc06a5c, 0xd9a99c][i % 3], x, 0.4, z); } }
 
   // ---- Uhrgiebel über dem Hof: zählt bis zur nächsten Folge
   const gk = new Kit(), GZ = -13.15; gk.geo(new T.ExtrudeGeometry(new T.Shape([[-2.1, 0], [2.1, 0], [2.1, 1.0], [1.5, 1.35], [1.15, 1.95], [0, 2.6], [-1.15, 1.95], [-1.5, 1.35], [-2.1, 1.0]].map(p => new T.Vector2(...p))), { depth: 0.3, bevelEnabled: false }), F.kalk, [0, OG + WAND + 0.05, GZ]);
-  for (const [x1, y1, x2, y2] of [[2.1, 1, 1.5, 1.35], [1.5, 1.35, 1.15, 1.95], [1.15, 1.95, 0, 2.6]]) for (const s of [-1, 1]) gk.box(Math.hypot(x2 - x1, y2 - y1) + 0.06, 0.09, 0.42, kappe === F.ziegel ? F.stein : kappe, s * (x1 + x2) / 2, OG + WAND + 0.07 + (y1 + y2) / 2, GZ + 0.15, { r: [0, 0, s * Math.atan2(y2 - y1, x2 - x1) + (s < 0 ? 0 : 0)], k: 0.02 });
+  for (const [x1, y1, x2, y2] of [[2.1, 1, 1.5, 1.35], [1.5, 1.35, 1.15, 1.95], [1.15, 1.95, 0, 2.6]]) for (const s of [-1, 1]) gk.box(Math.hypot(x2 - x1, y2 - y1) + 0.06, 0.09, 0.42, F.stein, s * (x1 + x2) / 2, OG + WAND + 0.07 + (y1 + y2) / 2, GZ + 0.15, { r: [0, 0, s * Math.atan2(y2 - y1, x2 - x1) + (s < 0 ? 0 : 0)], k: 0.02 });
   gk.ring(0.62, 0.05, F.messing, 0, OG + WAND + 1.35, GZ + 0.31); const [giebel] = gk.an(og, true, true);
   const zeit = textur(512, 640, () => {}), tafel = new T.Mesh(new T.PlaneGeometry(1.6, 2.0), new T.MeshStandardMaterial({ map: zeit, roughness: 0.9, transparent: true, emissive: 0xffffff, emissiveMap: zeit, emissiveIntensity: 0.12 })); tafel.position.set(0, OG + WAND + 1.0, GZ + 0.315); og.add(tafel);
   let schonUhr = '';
@@ -171,5 +182,6 @@ export function baueVilla(szene, st) {
   const lk = new Kit(), laterne = (x, y, z) => lk.rohr(0.006, 0.006, 0.35, F.messing, x, y + 0.38, z).box(0.18, 0.27, 0.18, F.stahl, x, y, z, { k: 0.02 }).box(0.13, 0.19, 0.19, 0, x, y, z, { m: 'lampe' }).box(0.19, 0.19, 0.13, 0, x, y, z, { m: 'lampe' }).geo(new T.ConeGeometry(0.15, 0.1, 4), F.messing, [x, y + 0.18, z], { r: [0, Math.PI / 4, 0] });
   for (const x of [-7.2, 7.2]) for (const z of [0.8, 5.4]) laterne(x, 2.5, z); for (const x of [-5.12, -2.56, 0, 2.56, 5.12]) laterne(x, 2.85, -6.2);
   lk.an(treppe);
-  return { eg, og, treppe, k, o, mauern, decken, brunnen, uhr, schnee, tafel, giebel };
+  const dach = baueDach(szene, { schnee, tafel }); mauern.push(dach.front);
+  return { eg, og, treppe, k, o, mauern, decken, brunnen, uhr, schnee, tafel, giebel, dach };
 }

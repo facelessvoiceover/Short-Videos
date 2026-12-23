@@ -11,8 +11,15 @@ import { baueVilla, lichte } from './villa.js';
 import { richteEin } from './zimmer.js';
 import { baueGarten } from './garten.js';
 import { stimmung } from './wetter.js';
+import { stufe } from './stufen.js';
+import { sonnenlicht } from './sonne.js';
+import { WASSER, ring as wellenring } from './wasser.js';
+import { spiegelbild, spiegelglas } from './spiegel.js';
+import { baueTeilchen } from './teilchen.js';
 
-const TEMPO = 1.75;
+const TEMPO = 1.4;
+/** Höhe der Arbeitsfläche, auf der die Hände liegen. */
+const TISCH = { plan: 0.98, pruefung: 0.98, shop: 0.98, skript: 0.8, credits: 0.8, upload: 0.8, community: 0.8, schnitt: 0.86, studio: 0, shorts: 0, analyse: 0 };
 /** Blick beim Eintreten: Kamera [x, y, z] und Blickpunkt [x, y, z], örtlich im Zimmer. */
 const BLICK = {
   skript: [1.9, 1.75, 2.2, -0.5, 1.1, -0.5], studio: [1.0, 1.7, 2.3, -0.35, 1.2, -0.7], schnitt: [0.6, 1.75, 2.3, -0.5, 1.2, -0.7], pruefung: [-1.7, 1.8, 2.2, 0.3, 1.15, -0.6], credits: [-1.3, 1.75, 2.2, 0.25, 1.1, -0.6],
@@ -27,14 +34,20 @@ export function erstelleSzene(canvas, { beiWahl, beiWisch, beiVerlust = () => {}
   const umgebung = () => { const pm = new T.PMREMGenerator(renderer), raum = new RoomEnvironment(); szene.environment = pm.fromScene(raum, 0.04).texture; raum.dispose(); pm.dispose(); }; umgebung();
   const steuer = new OrbitControls(kamera, canvas); Object.assign(steuer, { enableDamping: !ruhig, minPolarAngle: 0.25, maxPolarAngle: 1.36, zoomSpeed: 0.7, rotateSpeed: 0.75 });
   const himmel = new T.HemisphereLight(0xffffff, 0xb08a60, 1), sonne = new T.DirectionalLight(0xffffff, 1), klein = Math.min(innerWidth, 1200) < 700;
-  szene.add(sonne.target); const ZUR_SONNE = new T.Vector3(-17, 30, 24); sonne.castShadow = true; sonne.shadow.mapSize.setScalar(klein ? 2048 : 4096); sonne.shadow.bias = -0.0005; sonne.shadow.normalBias = 0.04; sonneAuf(0, 0, 0, 34, 26);
+  szene.add(sonne.target); const ZUR_SONNE = new T.Vector3(-17, 30, 24); let feldlage = null; sonne.castShadow = true; sonne.shadow.mapSize.setScalar(klein ? 2048 : 4096); sonne.shadow.bias = -0.0005; sonne.shadow.normalBias = 0.04; sonneAuf(0, 0, 0, 34, 26);
   /** Schattenfeld: über die ganze Villa oder eng um ein Zimmer, dann wird der Schatten schärfer. */
-  function sonneAuf(x, y, z, b, h) { sonne.target.position.set(x, y, z); sonne.position.copy(ZUR_SONNE).add(sonne.target.position); Object.assign(sonne.shadow.camera, { left: -b, right: b, top: h, bottom: -h, near: 2, far: 84 }); sonne.shadow.camera.updateProjectionMatrix(); }
+  function sonneAuf(x, y, z, b, h) { sonne.target.position.set(x, y, z); feldlage = [x, y, z, b, h]; sonne.position.copy(ZUR_SONNE).add(sonne.target.position); Object.assign(sonne.shadow.camera, { left: -b, right: b, top: h, bottom: -h, near: 2, far: 84 }); sonne.shadow.camera.updateProjectionMatrix(); }
   const LICHT = [[-10.2, 2.8, -9.6], [0, 2.8, -9.6], [10.2, 2.8, -9.6], [-11, 2.7, 1.2], [11, 2.7, 1.5], [-6, OG + 2.7, -9.6], [6, OG + 2.7, -9.6], [0, 3.4, 1.2]];
   const lampe = new T.PointLight(0xffc27a, 0, 7, 1.5), warm = LICHT.map(p => { const l = new T.PointLight(0xffb868, 0, 11, 1.5); l.position.set(...p); return l; });
-  szene.add(himmel, sonne, lampe, ...warm);
+  // Der Leuchter wirft im geschlossenen Zimmer echte Schatten nach unten
+  const leuchter = new T.SpotLight(0xffc684, 0, 9, 1.22, 0.55, 1.4); leuchter.castShadow = true; leuchter.shadow.mapSize.setScalar(klein ? 512 : 1024); leuchter.shadow.bias = -0.0012; leuchter.shadow.normalBias = 0.02; leuchter.shadow.camera.near = 0.15; leuchter.shadow.radius = 3; leuchter.shadow.autoUpdate = false; leuchter.shadow.needsUpdate = true;
+  szene.add(himmel, sonne, lampe, ...warm, leuchter, leuchter.target);
 
   const st = stimmung(datum()), haus = baueVilla(szene, st), innen = richteEin(haus, st), garten = baueGarten(szene, st); haus.k.an(haus.eg); haus.o.an(haus.og);
+  // ---- Natur: Spiegelbilder, Tropfen, Dampf, Spuren im Schnee
+  const winter = st.jahreszeit === 'winter', teile = baueTeilchen(szene), bildWasser = spiegelbild(renderer), bildWand = spiegelbild(renderer), wandglas = spiegelglas(bildWand); WASSER.bild.value = bildWasser.bild; WASSER.M.value = bildWasser.M;
+  const spiegel = innen.spiegelorte.map(s => { const o = new T.Mesh(new T.CircleGeometry(s.r, 48), wandglas); o.position.copy(s.p); o.lookAt(s.p.clone().add(s.n)); o.visible = false; szene.add(o); return { ...s, o, kugel: new T.Sphere(s.p, s.r) }; });
+  if (garten.schnee) for (const [ax, az, bx, bz] of [[-8.75, 11.4, -8.8, 12.6], [-8.8, 12.6, -8.4, 15.2], [6.5, 13.0, 8.6, 13.5], [8.6, 13.5, 8.8, 16.2]]) for (const h of [0, 1]) { const w = Math.atan2(bx - ax, bz - az) + h * Math.PI, l = Math.hypot(bx - ax, bz - az), n = Math.floor(l / 0.61); for (let i = 0; i < n; i++) { const u = (i + 0.4 + h * 0.3) / n, s = i % 2 ? 1 : -1, q = s * 0.075 + (h ? 0.16 : -0.14); garten.schnee.spur(ax + (bx - ax) * u + Math.cos(w) * q, az + (bz - az) * u - Math.sin(w) * q, w + s * 0.12, i % 2); } }
   const leben = erstelleLeben(), treffer = [], figuren = {}, unsichtbar = new T.MeshBasicMaterial();
   const vonPlatz = n => new T.Vector3(...ORT[n]);
   AGENTEN.forEach((id, nr) => {
@@ -46,7 +59,7 @@ export function erstelleSzene(canvas, { beiWahl, beiWisch, beiVerlust = () => {}
   const katze = baueKatze(); szene.add(katze.g); Object.assign(katze, { letzter: 'z:kissen', weg: [], ziel: 'z:kissen' }); katze.g.position.copy(vonPlatz('z:kissen'));
   // Schatten der Galerie hängen an den Figuren im Obergeschoss, darum gehören sie beim Ausblenden dazu
   const mappe = new T.Group(); szene.add(mappe); mappe.visible = false; new Kit().box(0.34, 0.03, 0.25, F.ofen, 0, 0, 0, { k: 0.008 }).box(0.32, 0.022, 0.235, F.creme, 0, 0.01, 0.002, { k: 0.004 }).box(0.345, 0.008, 0.25, F.ofen, 0, 0.025, 0, { k: 0.003 }).box(0.1, 0.004, 0.06, F.creme, 0, 0.031, 0.02).an(mappe);
-  let wahl = null, stand = null, licht = null, dreckig = true, schilderRuf = null, ogDa = true, letzteFolge = null, flug = null, mappeBei = null, schlecht = false, zuletzt = 0, naechste = null;
+  let wahl = null, stand = null, licht = null, dreckig = true, schilderRuf = null, ogDa = true, letzteFolge = null, nahe = null, flug = null, mappeBei = null, schlecht = false, zuletzt = 0, naechste = null;
 
   // ---- Wer geht wohin
   function schicke(f, ziel, sofort) {
@@ -56,7 +69,7 @@ export function erstelleSzene(canvas, { beiWahl, beiWisch, beiVerlust = () => {}
   }
   const mappenort = id => { const r = RAUM[id]; return new T.Vector3(...welt(id, r.m[0], r.m[2], r.m[1])); };
   function denke(sofort) {
-    if (!stand) return; const jetzt = Date.now(), p = leben.schritt(jetzt, stand.rollen, { wahl, schlechtesWetter: schlecht || st.jahreszeit === 'winter', ruhig }), besetzt = AGENTEN.map(id => p.ziele[id].ort).filter(o => o[0] === 'p').map(o => o.slice(2));
+    if (!stand) return; const jetzt = Date.now(), p = leben.schritt(jetzt, stand.rollen, { wahl, schlechtesWetter: schlecht, winter, ruhig }), besetzt = AGENTEN.map(id => p.ziele[id].ort).filter(o => o[0] === 'p').map(o => o.slice(2));
     for (const id of AGENTEN) { const z = p.ziele[id], f = figuren[id]; f.art = z.art; f.platz = z.platz || null; f.freund = z.platz ? partner(z.ort.slice(2), besetzt) : null; schicke(f, z.ort, sofort || ruhig); f.ruf.visible = stand.rollen[id]?.zustand === 'problem'; }
     schicke(katze, p.katze, sofort || ruhig);
     const m = p.mappe; if (m.traeger) mappe.visible = false; else if (m.bei && RAUM[m.bei].m) { const o = mappenort(m.bei); if (mappeBei !== m.bei || !mappe.visible) { mappe.rotation.y = RAUM[m.bei].d; if (!flug) mappe.position.copy(o); } mappe.visible = true; } else mappe.visible = false; mappeBei = m.bei; return p;
@@ -72,18 +85,28 @@ export function erstelleSzene(canvas, { beiWahl, beiWisch, beiVerlust = () => {}
   function leuchte() {
     if (!licht) return; himmel.intensity = himmelshell(); szene.environmentIntensity = licht.umgebung * (drin ? 0.75 : 1); MATERIAL.lampe.emissiveIntensity = drin ? Math.max(1.6, licht.lampe) : licht.lampe;
     warm.forEach((w, i) => { w.position.set(...LICHT[i]); w.intensity = licht.nacht ? 15 : licht.lampe > 1 ? 8 : 0; });
-    if (drin) { const r = RAUM[drin], h = lichte(drin); [[0, h - 0.95, 0, 9], [-r.w * 0.33, 1.9, 1.7, 3.2], [r.w * 0.33, 1.9, -1.6, 3.2], [r.w * 0.33, 1.9, 1.7, 3.2]].forEach(([x, y, z, s], i) => { warm[i].position.set(...welt(drin, x, z, y)); warm[i].intensity = s * (licht.nacht ? 1.25 : 1); }); for (const i of [4, 5, 6]) warm[i].intensity = 0; }
+    if (drin) { const r = RAUM[drin], h = lichte(drin); [[0, h - 0.95, 0, 9], [-r.w * 0.33, 1.9, 1.7, 3.2], [r.w * 0.33, 1.9, -1.6, 3.2], [r.w * 0.33, 1.9, 1.7, 3.2]].forEach(([x, y, z, s], i) => { warm[i].position.set(...welt(drin, x, z, y)); warm[i].intensity = s * (licht.nacht ? 1.25 : 1); }); for (const i of [4, 5, 6]) warm[i].intensity = 0; warm[0].intensity *= 0.45; const [lx, ly, lz] = welt(drin, 0, 0, h - 1.3); leuchter.position.set(lx, ly, lz); leuchter.target.position.set(lx, ly - 3, lz); }
+    leuchter.intensity = drin ? 19 * (licht.nacht ? 1.2 : 1) : 0;
   }
+  /** Die Sonne steht, wo sie über Zürich wirklich steht: morgens rechts, mittags vorn, abends links. */
+  let sonnenkraft = 1; function sonneNach(l) {
+    const s = sonnenlicht(datum(), !!l.nacht); v.set(...s.zur).multiplyScalar(42); if (v.angleTo(ZUR_SONNE) > 0.004 || licht !== l) { ZUR_SONNE.copy(v); sonneAuf(...feldlage); schattenNeu = dreckig = true; }
+    sonnenkraft = s.kraft; if (!l.nacht) sonne.color.set(0xfff2dc).lerp(kalt.set(0xff9a55), s.warm); sonne.intensity = l.kraft * (tageslicht.t || 1) * s.kraft;
+    WASSER.oben.value.set(l.himmel[0]); WASSER.unten.value.set(l.himmel[2]); teile.licht(kalt.setScalar(l.nacht ? 0.34 : l.lampe > 1 ? 0.72 : 1), canvas.height || 800);
+  }
+  const kalt = new T.Color();
   function tageslicht(l) {
-    const s = stimmung(datum()); schlecht = s.wetter !== 'klar'; const trueb = schlecht ? (s.wetter === 'sturm' ? 0.45 : 0.65) : 1; garten.stelle(s.wetter); if (haus.uhr(datum(), naechste)) dreckig = true;
+    const s = stimmung(datum()); schlecht = s.wetter !== 'klar'; const trueb = schlecht ? (s.wetter === 'sturm' ? 0.45 : 0.65) : 1; garten.stelle(s.wetter); garten.nass(!!s.nass); sonneNach(l); if (haus.uhr(datum(), naechste)) dreckig = true;
     if (licht === l && tageslicht.t === trueb) return s; licht = l; tageslicht.t = trueb;
-    himmel.color.set(l.hemi); sonne.color.set(l.sonne); sonne.intensity = l.kraft * trueb; leuchte(); haus.tafel.material.emissiveIntensity = l.nacht ? 0.75 : 0.12; wenden(); schattenNeu = true; dreckig = true; return s;
+    himmel.color.set(l.hemi); if (l.nacht) sonne.color.set(l.sonne); sonne.intensity = l.kraft * trueb * sonnenkraft; leuchte(); haus.dach.himmel(l); haus.tafel.material.emissiveIntensity = l.nacht ? 0.75 : 0.12; wenden(); schattenNeu = true; dreckig = true; return s;
   }
 
   // ---- Kamera
   const HALB = T.MathUtils.degToRad(14); let hoch = false, fahrt = null, schattenNeu = true, drin = null, soll = 4, zuvor = 4;
   function blick(mitte, richtung, breite, hoeheB) { const tb = Math.tan(HALB) * kamera.aspect, d = Math.max(breite / 2 / tb, hoeheB / 2 / Math.tan(HALB)); return { mitte, ort: richtung.normalize().multiplyScalar(d).add(mitte), d }; }
   const ueberblick = () => blick(new T.Vector3(hoch ? 0.6 : -2.6, hoch ? 1.0 : 1.6, hoch ? 1 : 0.2), new T.Vector3(0.12, hoch ? 0.72 : 0.6, 1), hoch ? 34 : 42, hoch ? 23 : 25);
+  /** Beim Antippen der geschlossenen Villa: so nah heran, dass sie sich öffnet. */
+  const naeher = p => { const u = ueberblick(), m = new T.Vector3(T.MathUtils.clamp(p.x, -11, 11), 1.4, T.MathUtils.clamp(p.z, -9, 6)), r = new T.Vector3(kamera.position.x - steuer.target.x, 0, kamera.position.z - steuer.target.z).normalize().setY(1.05); return { mitte: m, ort: r.normalize().multiplyScalar(u.d * 0.44).add(m), d: u.d * 0.44 }; };
   const zimmer = id => { const [x, y, z, a, b, c] = BLICK[id], ort = new T.Vector3(...welt(id, x, z, y)), mitte = new T.Vector3(...welt(id, a, c, b)); return { ort, mitte, d: ort.distanceTo(mitte), fov: hoch ? 72 : 52 }; };
   const linse = f => { if (Math.abs(kamera.fov - f) > 0.01) { kamera.fov = f; kamera.updateProjectionMatrix(); } };
   /** Ist die Kamera im gewählten Zimmer? Dann ist es rundum geschlossen: Wände, Decke, nur die Türe steht offen. */
@@ -97,20 +120,21 @@ export function erstelleSzene(canvas, { beiWahl, beiWisch, beiVerlust = () => {}
     an(o.x, q.x, -bx, bx); an(o.z, q.z, bz[0], bz[1]); an(o.y, q.y, 0.35, lichte(wahl) - 0.4); s = Math.max(0.5, s); if (Math.abs(s - ist) > 1e-3) dreckig = true; zuvor = s; kamera.position.copy(m).addScaledVector(v, s); kamera.lookAt(m);
   }
   function wechsel(neu) {
-    if (drin) haus.decken[drin].visible = false; drin = neu; if (drin) { haus.decken[drin].visible = true; const r = RAUM[drin]; sonneAuf(r.x, hoehe(r.e) + 1.5, r.z, 7.5, 6.5); } else sonneAuf(0, 0, 0, 34, 26);
+    if (drin) haus.decken[drin].visible = false; drin = neu; dachAn(0); if (drin) { haus.decken[drin].visible = true; const r = RAUM[drin]; sonneAuf(r.x, hoehe(r.e) + 1.5, r.z, 7.5, 6.5); } else sonneAuf(0, 0, 0, 34, 26);
     for (const [id, g] of Object.entries(innen.raeume)) g.visible = !drin || id === drin; kamera.near = drin ? 0.08 : 0.5; kamera.updateProjectionMatrix(); leuchte(); schattenNeu = dreckig = true;
   }
+  function dachAn(a) { const zu = a > 0.5; if (zu !== haus.dach.sicht > 0.5 || !a || a === 1) schattenNeu = true; haus.dach.zeige(a); garten.dach(zu); }
   function fahre(z) {
     const fov = z.fov || 28; steuer.minDistance = z.fov ? 0.9 : 4; steuer.maxDistance = z.fov ? 9 : Math.max(95, z.d * 1.15); steuer.maxPolarAngle = z.fov ? 1.95 : 1.36; steuer.enabled = true; soll = zuvor = z.d;
     if (ruhig) { linse(fov); kamera.position.copy(z.ort); steuer.target.copy(z.mitte); steuer.update(); fahrt = null; } else fahrt = { f: plane({ ort: kamera.position.toArray(), mitte: steuer.target.toArray() }, { ort: z.ort.toArray(), mitte: z.mitte.toArray() }), t: 0, von: kamera.fov, nach: fov };
     dreckig = true;
   }
-  let schonGross = '', guete = 0;
+  let schonGross = '', guete = 0, weitest = 50;
   function groesse() {
     const b = canvas.clientWidth, h = canvas.clientHeight; if (!b || !h) return;
-    renderer.setPixelRatio(Math.min(devicePixelRatio, [b < 700 ? 1.75 : 2, 1.25, 1, 0.8][guete])); renderer.setSize(b, h, false); kamera.aspect = b / h; hoch = kamera.aspect < 0.95; gesten();
+    renderer.setPixelRatio(Math.min(devicePixelRatio, [b < 700 ? 1.75 : 2, 1.25, 1, 0.8][guete])); renderer.setSize(b, h, false); teile.hoehe(canvas.height); bildWand.groesse(canvas.width * 0.75, canvas.height * 0.75); bildWasser.groesse(canvas.width * 0.5, canvas.height * 0.5); kamera.aspect = b / h; hoch = kamera.aspect < 0.95; gesten();
     kamera.setViewOffset(b, h, 0, -h * 0.045, b, h); dreckig = true;
-    if (schonGross === `${b}x${h}`) return; const z = wahl ? zimmer(wahl) : ueberblick();
+    weitest = ueberblick().d; if (schonGross === `${b}x${h}`) return; const z = wahl ? zimmer(wahl) : ueberblick();
     if (!schonGross) { kamera.position.copy(z.ort); steuer.target.copy(z.mitte); steuer.maxDistance = 120; steuer.minDistance = z.fov ? 0.9 : 4; linse(z.fov || 28); steuer.update(); } else fahre(z); schonGross = `${b}x${h}`;
   }
   const kl = new T.Vector3();
@@ -129,8 +153,10 @@ export function erstelleSzene(canvas, { beiWahl, beiWisch, beiVerlust = () => {}
     const r = canvas.getBoundingClientRect(); strahl.setFromCamera(new T.Vector2((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2), kamera);
     const da = o => !drin && (ogDa || (o.userData.e ?? RAUM[o.userData.id]?.e) !== 1), bild = strahl.intersectObjects(innen.galerie.filter(o => o.parent.visible), false)[0], alle = strahl.intersectObjects(treffer, false).filter(t => figurDa(t.object));
     const akte = !bild && strahl.intersectObjects(innen.akten.filter(o => o.parent.visible), false)[0];
+    if (nahe === 0 && !wahl) { const draussen = alle.find(x => x.object.parent !== szene && !imHaus(x.object.parent.position)), h = alle.find(x => x.object.parent === szene); if (draussen) beiWahl(draussen.object.userData.id); else if (h) fahre(naeher(h.point)); return; }
     const t = alle.find(x => x.object.parent !== szene && (!drin || figuren[x.object.userData.id].wo === drin)) || alle.find(x => da(x.object)); if (bild && (!t || wahl === 'salon')) beiWahl('salon', bild.object.userData.folge); else if (akte && (!t || wahl === 'salon')) beiWahl('salon', `#${akte.object.userData.ids?.[akte.instanceId] || ''}`); else if (t) beiWahl(t.object.userData.id);
   });
+  const imHaus = p => Math.abs(p.x) < 14.2 && p.z > -13.2 && p.z < 8.5;
   const figurDa = o => o.parent === szene || o.parent.visible;
   const gesten = () => { steuer.touches.ONE = hoch && wahl ? null : T.TOUCH.ROTATE; steuer.touches.TWO = hoch && wahl ? T.TOUCH.DOLLY_ROTATE : T.TOUCH.DOLLY_PAN; };   // im Zimmer wischt ein Finger ins nächste, zwei Finger schauen sich um
   function waehle(id) {
@@ -147,29 +173,78 @@ export function erstelleSzene(canvas, { beiWahl, beiWisch, beiVerlust = () => {}
   }
   /** Wer dir im Chat antwortet, dreht den Kopf zu dir. */
   const zuDir = f => { if (!f.redet) return undefined; const w = Math.atan2(kamera.position.x - f.g.position.x, kamera.position.z - f.g.position.z) - f.g.rotation.y; return T.MathUtils.clamp(Math.atan2(Math.sin(w), Math.cos(w)), -1.1, 1.1); };
+  /** Nummer der Person am Platz gegenüber, sobald sie dort angekommen ist. */
+  const paar = ort => { const id = AGENTEN.find(a => figuren[a].ziel === `p:${ort}` && !figuren[a].weg.length); return id ? figuren[id].nr : undefined; };
   function bewege(f, id, dt, t) {
     const g = f.g, geht = laufe(f, f.art === 'bringt' ? TEMPO * 1.15 : TEMPO, dt), r = RAUM[id], weich = ruhig ? 1 : 1 - Math.exp(-6 * dt);
     if (geht) { pose(f, { geht: 1, art: f.art === 'bringt' ? 'bringt' : 'geht' }, t, dt, ruhig); return; }
-    if (f.art === 'bringt') { const nach = f.ziel.slice(2), rz = RAUM[nach]; dreh(g, rz.d + Math.PI, weich); pose(f, { art: 'bringt' }, t, dt, ruhig); f.gibt = (f.gibt || 0) + dt; if (f.gibt > 0.7) { f.gibt = 0; f.g.updateMatrixWorld(true); flug = { von: f.rumpf.localToWorld(new T.Vector3(0, 0.2, 0.36)), nach: mappenort(nach), t: 0 }; mappe.position.copy(flug.von); leben.abgegeben(); wenden(); } return; }
-    const platz = f.platz; if (platz) { dreh(g, platz.b, weich); pose(f, { art: platz.art, allein: platz.art === 'reden' && !f.freund, sitzt: platz.sitzt, blick: f.redet ? zuDir(f) : f.freund && platz.sitzt ? (platz.p[0] + platz.p[2] * 1.3 < ORT[`p:${f.freund}`][0] + ORT[`p:${f.freund}`][2] * 1.3 ? 0.6 : -0.6) * (Math.abs(Math.sin(platz.b)) > 0.7 ? -1 : 1) : undefined }, t, dt, ruhig); return; }
-    dreh(g, r.d + r.a[2], weich); const winkt = f.gruss > 0 && f.art !== 'arbeit'; if (f.gruss > 0) f.gruss -= dt; pose(f, { art: f.art, sitzt: r.a[3] && f.art !== 'ruft', winkt, blick: zuDir(f), spricht: f.redet }, t, dt, ruhig);
+    if (f.art === 'bringt') { const nach = f.ziel.slice(2), rz = RAUM[nach]; dreh(g, rz.d + Math.PI, weich); pose(f, { art: 'bringt' }, t, dt, ruhig); f.gibt = (f.gibt || 0) + dt; if (f.gibt > 0.7) { f.gibt = 0; f.g.updateMatrixWorld(true); flug = { von: f.g.localToWorld(new T.Vector3(0, 1.13, 0.36)), nach: mappenort(nach), t: 0 }; mappe.position.copy(flug.von); leben.abgegeben(); wenden(); } return; }
+    const platz = f.platz; if (platz) { dreh(g, platz.b, weich); pose(f, { art: platz.art, allein: platz.art === 'reden' && !f.freund, mit: f.freund ? paar(f.freund) : undefined, tisch: platz.raum === 'kueche' && platz.sitzt ? 0.76 : 0, sitzt: platz.sitzt, spricht: f.redet, blick: f.redet ? zuDir(f) : f.freund && platz.sitzt ? (platz.p[0] + platz.p[2] * 1.3 < ORT[`p:${f.freund}`][0] + ORT[`p:${f.freund}`][2] * 1.3 ? 0.6 : -0.6) * (Math.abs(Math.sin(platz.b)) > 0.7 ? -1 : 1) : undefined }, t, dt, ruhig); return; }
+    dreh(g, r.d + r.a[2], weich); const winkt = f.gruss > 0 && f.art !== 'arbeit'; if (f.gruss > 0) f.gruss -= dt; pose(f, { art: f.art, tisch: TISCH[id], sitzt: r.a[3] && f.art !== 'ruft', winkt, blick: zuDir(f), spricht: f.redet }, t, dt, ruhig);
   }
 
   // ---- Mauern im Weg ausblenden, beim Blick in ein unteres Zimmer das ganze Obergeschoss
   function sicht(dt) {
     const neu = imZimmer(); if (neu !== drin) wechsel(neu); const nah = wahl ? RAUM[wahl] : null, zeigOg = !nah || !!nah.e || !!drin, k = ruhig ? 1 : 1 - Math.exp(-8 * dt); let bewegt = false;
+    // Drei Stufen: weit weg ist alles zu, näher verschwindet das Dach, noch näher weichen die Wände im Blickweg
+    nahe = wahl ? 2 : stufe(nahe, kamera.position.distanceTo(steuer.target) / weitest); const dz = nahe ? 0 : 1, da0 = haus.dach.sicht; if (da0 !== dz) { const a = da0 + (dz - da0) * k; dachAn(Math.abs(a - dz) < 0.01 ? dz : a); bewegt = true; }
+    if (haus.dach.tor(AGENTEN.some(id => { const p = figuren[id].g.position; return Math.abs(p.x) < 1.6 && Math.abs(p.z - 8.3) < 2.6; }), ruhig ? 0 : dt)) bewegt = true;
     if (zeigOg !== ogDa) { ogDa = zeigOg; haus.og.visible = haus.treppe.visible = ogDa; schattenNeu = bewegt = true; }
     for (const m of haus.mauern) {
       v.copy(kamera.position).sub(m.mitte); const [nx, nz] = m.dr ? [1, 0] : [0, 1], quer = (v.x * nx + v.z * nz) / Math.hypot(v.x, v.y * 0.4, v.z), s = Math.sign(quer);
       let weg = false; if (Math.abs(quer) > 0.2) for (const u of m.arkade ? [] : [-0.35, 0, 0.35]) { const a = m.dr ? 0 : u * m.lang, b = m.dr ? u * m.lang : 0; if (raumBei(m.mitte.x + a - nx * s * 0.7, m.mitte.z + b - nz * s * 0.7, m.e)) weg = true; }
       if (m.arkade && nah && !nah.e) { const t = m.dr ? [nah.x - m.mitte.x, v.x] : [nah.z - m.mitte.z, v.z]; weg = t[0] * t[1] < 0; }
       if (nah && !weg && !m.arkade) { const t = m.dr ? [nah.x - m.mitte.x, v.x] : [nah.z - m.mitte.z, v.z]; weg = t[0] * t[1] < 0 && Math.abs(m.dr ? nah.z - m.mitte.z : nah.x - m.mitte.x) < m.lang / 2 + 2.6; }
-      if (drin) weg = false; const ziel = weg ? 0 : 1; if (m.ziel !== ziel) { m.ziel = ziel; } if (Math.abs(m.sicht - ziel) > 0.004) { m.sicht += (ziel - m.sicht) * k; if (Math.abs(m.sicht - ziel) <= 0.01) m.sicht = ziel; const da = m.sicht > 0.01; if (m.o.visible !== da || m.sicht === 1) schattenNeu = true; m.o.visible = da; m.mat.transparent = m.sicht < 1; m.mat.opacity = m.sicht; m.mat.depthWrite = m.sicht > 0.6; m.o.castShadow = m.sicht > 0.5; bewegt = true; }
+      if (m.front) weg = v.z > 0;
+      if (drin || nahe < 2) weg = false; const ziel = weg ? 0 : 1; if (m.ziel !== ziel) { m.ziel = ziel; } if (Math.abs(m.sicht - ziel) > 0.004) { m.sicht += (ziel - m.sicht) * k; if (Math.abs(m.sicht - ziel) <= 0.01) m.sicht = ziel; const da = m.sicht > 0.01; if (m.o.visible !== da || m.sicht === 1) schattenNeu = true; m.o.visible = da; m.mat.transparent = m.sicht < 1; m.mat.opacity = m.sicht; m.mat.depthWrite = m.sicht > 0.6; m.o.castShadow = m.sicht > 0.5; bewegt = true; }
     }
-    for (const m of innen.waende) { const da = drin || v.copy(kamera.position).sub(m.p).dot(m.n) / Math.hypot(v.x, v.y * 0.4, v.z) > -0.2; if (m.o.visible !== !!da) { m.o.visible = !!da; schattenNeu = bewegt = true; } }
+    for (const m of innen.waende) { const da = drin || nahe < 2 || v.copy(kamera.position).sub(m.p).dot(m.n) / Math.hypot(v.x, v.y * 0.4, v.z) > -0.2; if (m.o.visible !== !!da) { m.o.visible = !!da; schattenNeu = bewegt = true; } }
     const kap = drin || !(wahl && kamera.position.x > 14); if (garten.kapelle.visible !== !!kap) { garten.kapelle.visible = !!kap; schattenNeu = bewegt = true; }
-    haus.giebel.visible = haus.tafel.visible = kamera.position.z > -12.8 && !drin;
+    haus.giebel.visible = haus.tafel.visible = kamera.position.z > -12.8 && !drin && haus.dach.sicht < 0.5;
+    // Schwache Geräte zeichnen die Einrichtung nicht, solange das Haus zu ist
+    if (!drin) { const voll = nahe > 0 || haus.dach.sicht < 1 || guete < 1; for (const g of Object.values(innen.raeume)) if (g.visible !== voll) { g.visible = voll; bewegt = true; } }
     return bewegt;
+  }
+  // ---- Spiegelbilder: im Zimmer der grösste sichtbare Wandspiegel, draussen Pool und Pfützen. Nie mehr als eines je Bild
+  const kegel = new T.Frustum(), k4 = new T.Matrix4(), OBEN = new T.Vector3(0, 1, 0), WAGE = new T.Vector3(), poolkugel = new T.Sphere(new T.Vector3(garten.POOL.x, 0, garten.POOL.z), 6), pfuetzkugel = new T.Sphere(new T.Vector3(0, 0, 14), 13), zuletztVon = new T.Vector3(1e9, 0, 0); let spiegelNr = 0;
+  // Spiegelbilder brauchen eigene Fassungen aller Werkstoffe. Die entstehen erst nach dem Start im Hintergrund, damit das Büro sofort da ist
+  let bereit = 0; function vorbereiten() { if (bereit || guete >= 2) return; bereit = 1; renderer.setRenderTarget(bildWasser.ziel); renderer.compileAsync(szene, kamera).catch(() => {}); renderer.setRenderTarget(null); setTimeout(() => { bereit = 2; dreckig = true; }, 1500); }
+  if (ruhig) setTimeout(vorbereiten, 2500);      // sonst meldet messe(), dass das Gerät flüssig läuft
+  function spiegeln() {
+    for (const s of spiegel) s.o.visible = false; const geht = guete < 2 && bereit === 2; spiegelNr++; kamera.updateMatrixWorld(); kegel.setFromProjectionMatrix(k4.multiplyMatrices(kamera.projectionMatrix, kamera.matrixWorldInverse));
+    if (!geht) { WASSER.da.value = 0; return; }
+    if (drin) {
+      WASSER.da.value = 0; const s = spiegel.filter(q => q.id === drin && kegel.intersectsSphere(q.kugel)).sort((a, b) => a.p.distanceTo(kamera.position) - b.p.distanceTo(kamera.position))[0]; if (!s) return;
+      if (guete && spiegelNr % 2 && s === spiegeln.war) { s.o.visible = true; return; } spiegeln.war = s; s.o.visible = bildWand.male(szene, kamera, s.p, s.n); return;
+    }
+    const nass = garten.pfuetzen.visible && kegel.intersectsSphere(pfuetzkugel), pool = kegel.intersectsSphere(poolkugel); if (!nass && !pool) return;
+    const bewegt = zuletztVon.distanceToSquared(kamera.position) > 1e-6; if (WASSER.da.value && spiegelNr % (bewegt ? 1 + guete : 5 + guete * 5)) return; zuletztVon.copy(kamera.position);
+    // Im Spiegelbild fehlen das Wasser selbst, der Niederschlag und die Einrichtung im geschlossenen Haus
+    const weg = [garten.becken.wasser, garten.pfuetzen, ...(nahe === 0 ? Object.values(innen.raeume) : [])].filter(o => o.visible); for (const o of weg) o.visible = false;
+    WAGE.set(garten.POOL.x, nass && !(pool && kamera.position.distanceTo(poolkugel.center) < 16) ? 0.004 : -0.12, garten.POOL.z); WASSER.da.value = 0; WASSER.bild.value = null; const ja = bildWasser.male(szene, kamera, WAGE, OBEN); WASSER.bild.value = bildWasser.bild; WASSER.da.value = ja ? 1 : 0; for (const o of weg) o.visible = true;
+  }
+
+  // ---- Was tropft, spritzt und dampft
+  const hahnstrahl = new T.Mesh(new T.CylinderGeometry(0.0075, 0.005, 1, 10), new T.MeshStandardMaterial({ color: 0xcfe6ea, transparent: true, opacity: 0.5, roughness: 0.05, depthWrite: false })); hahnstrahl.visible = false; szene.add(hahnstrahl);
+  const w3 = new T.Vector3(), w4 = new T.Vector3(), zufall = Math.random, wirr = a => (zufall() - 0.5) * a;
+  function natur(dt, t) {
+    WASSER.zeit.value = t % 3600; if (dt <= 0 || guete >= 3) { if (guete >= 3) teile.leer(); teile.bewege(dt); return; }
+    const kp = kamera.position, fern = drin ? 0 : kp.distanceTo(steuer.target);
+    for (const id of AGENTEN) {
+      const f = figuren[id], g = f.g; if (!g.visible) continue; const nah = kp.distanceTo(g.position) < 16;
+      if (nah && f.giesst) { const o = f.dinge.kanne.o; w3.set(0, 0.112, 0.302); o.localToWorld(w3); w4.set(0, 0.56, 0.83).transformDirection(o.matrixWorld); const boden = g.position.y + 0.42; for (let i = teile.strom(`k${id}`, 150, dt); i > 0; i--) { const u = zufall() * dt; teile.tropfen(w3.x + wirr(0.03) + w4.x * 0.9 * u, w3.y + wirr(0.012) - 4.9 * u * u, w3.z + wirr(0.03) + w4.z * 0.9 * u, w4.x * 0.9 + wirr(0.16), w4.y * 0.3 - 9.8 * u, w4.z * 0.9 + wirr(0.16), boden, { gr: 0.009 + zufall() * 0.005, enkel: zufall() < 0.25 }); } }
+      const tasse = f.dinge.tasse; if (nah && tasse?.w > 0.9 && f.art === 'kaffee') { tasse.o.getWorldPosition(w3); for (let i = teile.strom(`t${id}`, 7, dt); i > 0; i--) teile.dampf(w3.x, w3.y + 0.04, w3.z, { gr: 0.11, hoch: 0.13, dauer: 1.7, dicht: 0.55, weit: 0.035 }); }
+      if (f.planscht) for (const i of [0, 1]) { const q = f.fuss[i], z = f[`pl${i}`] ||= {}; w3.set(q.x, -0.12, q.z + 0.05); g.localToWorld(w3); const v2 = (q.z - (z.z ?? q.z)) / dt; if (v2 * (z.v || 0) < 0) { wellenring(w3.x, w3.z, 0.35 + 0.45 * Math.min(1, f.planscht)); if (nah && f.planscht > 0.9) for (let j = 0; j < 9; j++) teile.tropfen(w3.x + wirr(0.12), -0.1, w3.z + wirr(0.12), wirr(1.1) - 0.5, 1.1 + zufall() * 1.6, wirr(1.1), -0.12, { gr: 0.011 + zufall() * 0.01, auf: 'wasser' }); } z.z = q.z; z.v = v2; }
+      if (garten.schnee && f.weg.length && !oben(g.position)) f.auf.forEach((a, i) => { const z = `tr${i}`; if (a >= 0.12 && (f[z] ?? 1) < 0.12) { f.n[`fuss${i}`].getWorldPosition(w3); garten.schnee.spur(w3.x + Math.sin(g.rotation.y) * 0.03, w3.z + Math.cos(g.rotation.y) * 0.03, g.rotation.y + (i ? 0.1 : -0.1), i); } f[z] = a; });
+      // Im Kalten sieht man den Atem
+      if (winter && nah && !imHaus(g.position)) { const a = (t * 0.27 + f.nr * 0.31) % 1, los = f.haucht > 0.5 ? 26 : a < 0.16 ? 16 : 0; if (los) { w3.set(0, 1.545, 0.13); g.localToWorld(w3); w4.set(Math.sin(g.rotation.y), 0, Math.cos(g.rotation.y)); for (let i = teile.strom(`a${id}`, los, dt); i > 0; i--) { const u = zufall() * 0.12; teile.dampf(w3.x + w4.x * u, w3.y - u * 0.2, w3.z + w4.z * u, { gr: 0.2, hoch: 0.07, dauer: 1.3, dicht: 0.32, weit: 0.03 }); } } }
+    }
+    const spuelt = AGENTEN.some(id => figuren[id].spuelt && !figuren[id].weg.length && figuren[id].platz?.art === 'spuelen'), hahn = innen.tassen.hahn; hahnstrahl.visible = spuelt; if (spuelt) { hahnstrahl.scale.set(1 + 0.12 * Math.sin(t * 31), 0.1, 1 + 0.12 * Math.sin(t * 27)); hahnstrahl.position.set(hahn.x, hahn.y - 0.05, hahn.z); } if (spuelt && kp.distanceTo(hahn) < 14) for (let i = teile.strom('hahn', 190, dt); i > 0; i--) { const u = zufall() * dt; teile.tropfen(hahn.x + wirr(0.008), hahn.y - 0.8 * u, hahn.z + wirr(0.008), wirr(0.05), -0.8, wirr(0.05), zufall() < 0.45 ? 1.15 : 0.965, { gr: 0.011, enkel: zufall() < 0.3 }); }
+    if (drin) for (const [i, s] of innen.tassen.entries()) if (s.id === drin) for (let j = teile.strom(`s${i}`, 5, dt); j > 0; j--) teile.dampf(s.p.x, s.p.y, s.p.z, { gr: 0.1, hoch: 0.12, dauer: 1.8, dicht: 0.5, weit: 0.03 });
+    if (!drin || drin === null) { garten.becken.leben(teile, dt, kp.distanceTo(poolkugel.center) < 34 && guete < 2);
+      if (nahe && fern < 40) for (let i = teile.strom('brunnen', 45, dt); i > 0; i--) { const a = zufall() * 6.283, r = 1.12 + wirr(0.14); teile.tropfen(Math.cos(a) * r, 0.43, 1.2 + Math.sin(a) * r, wirr(0.7), 0.5 + zufall() * 0.8, wirr(0.7), 0.42, { gr: 0.012 }); }
+      if (WASSER.regen.value && fern < 45) for (let i = teile.strom('regen', 170 * WASSER.regen.value, dt); i > 0; i--) { const x = steuer.target.x + wirr(26), z = steuer.target.z + wirr(22); if (imHaus({ x, z }) || Math.abs(x) > 30 || z > 25.5 || z < -19.5) continue; const pool = Math.abs(x - garten.POOL.x) < 3 && Math.abs(z - garten.POOL.z) < 5, y = pool ? -0.12 : 0; for (let j = 0; j < 2; j++) teile.tropfen(x, y + 0.01, z, wirr(0.7), 0.7 + zufall() * 0.8, wirr(0.7), y, { gr: 0.013 }); } }
+    teile.bewege(dt, schlecht ? 0.05 : 0);
   }
   const oben = p => p.y > OG * 0.55;
   /** Wer in einem anderen Zimmer ist, braucht nicht gezeichnet zu werden, solange man drin ist. */
@@ -179,8 +254,8 @@ export function erstelleSzene(canvas, { beiWahl, beiWisch, beiVerlust = () => {}
   let seit = 0, vor = 0, nr = 0, langsam = 0, gemessen = 0, vorher = 0, fest = false, imBild = true, weg = false;
   function messe(dt) {
     if (ruhig || fest || guete >= 3 || dt > 0.25 || (seit += dt) < 6) { langsam = gemessen = 0; return; } gemessen += dt; langsam++; if (gemessen < 2) return; const bps = langsam / gemessen; langsam = gemessen = 0;
-    if (guete === 1 && bps >= 26 && bps < vorher * 1.1) { guete = 0; fest = true; return groesse(); }      // Stromsparmodus: das Gerät begrenzt auf 30 Bilder, weniger Schärfe hilft nicht
-    if (bps < 45) { vorher = bps; guete++; if (guete === 2) { sonne.shadow.mapSize.setScalar(1024); sonne.shadow.map?.dispose(); sonne.shadow.map = null; schattenNeu = true; } if (guete === 3) garten.sparen(); groesse(); }
+    if (guete === 1 && bps >= 26 && bps < vorher * 1.1) { guete = 0; fest = true; vorbereiten(); return groesse(); }      // Stromsparmodus: das Gerät begrenzt auf 30 Bilder, weniger Schärfe hilft nicht
+    if (bps >= 45) vorbereiten(); else { vorher = bps; guete++; if (guete === 2) { leuchter.castShadow = false; sonne.shadow.mapSize.setScalar(1024); sonne.shadow.map?.dispose(); sonne.shadow.map = null; schattenNeu = true; } if (guete === 3) garten.sparen(); groesse(); }
   }
   new IntersectionObserver(l => { imBild = l.at(-1).isIntersecting; dreckig = true; }).observe(canvas);
   canvas.addEventListener('webglcontextlost', () => { weg = true; beiVerlust(true); });
@@ -190,18 +265,18 @@ export function erstelleSzene(canvas, { beiWahl, beiWisch, beiVerlust = () => {}
     const lange = Date.now() - zuletzt > 5000 && zuletzt; if (lange) denke(true); else if (nr % 30 === 0) denke(false); zuletzt = Date.now();   // nach langer Pause stehen alle sofort richtig
     if (fahrt) { fahrt.t = Math.min(1, fahrt.t + dt / 1.6); const p = fahrt.f(fahrt.t); kamera.position.set(...p.ort); steuer.target.set(...p.mitte); linse(fahrt.von + (fahrt.nach - fahrt.von) * fahrt.t); if (fahrt.t === 1) { fahrt = null; soll = zuvor = kamera.position.distanceTo(steuer.target); } dreckig = true; }
     steuer.dampingFactor = 1 - Math.exp(-7 * dt); steuer.update(); if (wahl && drin && !fahrt) halteDrin(); const mauer = sicht(dt); if (ruhig && !dreckig && !mauer && !schattenNeu) return; dreckig = false;
-    for (const id of AGENTEN) { const f = figuren[id]; bewege(f, id, dt, t); f.g.visible = zuSehen(f); f.nah(!!drin || kamera.position.distanceTo(f.g.position) < 16); }
+    for (const id of AGENTEN) { const f = figuren[id]; bewege(f, id, dt, t); f.g.visible = zuSehen(f); f.nah(f.g.visible && guete < 2 && (!!drin || kamera.position.distanceTo(f.g.position) < 9)); }
     const kg = laufe(katze, 1.1, dt); poseKatze(katze, kg, !kg && katze.ziel !== 'z:brunnen', t, dt, ruhig); katze.g.visible = zuSehen(katze);
     if (flug) { flug.t = Math.min(1, flug.t + dt * 2.2); mappe.position.lerpVectors(flug.von, flug.nach, flug.t); mappe.position.y += Math.sin(flug.t * Math.PI) * 0.12; if (flug.t === 1) flug = null; } const mz = mappe.visible && mappe.position.y > OG; if (mz && !ogDa) mappe.visible = false; else if (!mappe.visible && mappeBei && ogDa) mappe.visible = true;
-    if (!ruhig) { haus.brunnen(t); innen.feuer(t); const blitz = garten.bewege(t, dt); if (licht) himmel.intensity = himmelshell() + blitz; }
-    if (schattenNeu || !(nr % [2, 3, 6, 12][guete])) { renderer.shadowMap.needsUpdate = true; schattenNeu = false; } renderer.render(szene, kamera);
-    if (schilderRuf) for (const id of Object.keys(RAUM)) { const r = RAUM[id]; if (drin === id && r.a) v.set(...welt(id, r.a[0], r.a[1], r.a[3] ? 1.75 : 2.1)); else v.set(r.x, hoehe(r.e) + (id === wahl ? 2.65 : 2.05), r.z); v.project(kamera); schilderRuf(id, (v.x + 1) / 2 * canvas.clientWidth, (1 - v.y) / 2 * canvas.clientHeight, v.z < 1 && (drin ? id === drin : ogDa || !r.e)); }
+    if (!ruhig) { haus.brunnen(t); innen.feuer(t); const blitz = garten.bewege(t, dt); if (licht) himmel.intensity = himmelshell() + blitz; natur(dt, t); }
+    if (schattenNeu || !(nr % [2, 3, 6, 12][guete])) { renderer.shadowMap.needsUpdate = true; leuchter.shadow.needsUpdate = !!drin; schattenNeu = false; } spiegeln(); renderer.render(szene, kamera);
+    if (schilderRuf) for (const id of Object.keys(RAUM)) { const r = RAUM[id]; if (drin === id && r.a) v.set(...welt(id, r.a[0], r.a[1], r.a[3] ? 1.75 : 2.1)); else v.set(r.x, hoehe(r.e) + (id === wahl ? 2.65 : 2.05), r.z); v.project(kamera); schilderRuf(id, (v.x + 1) / 2 * canvas.clientWidth, (1 - v.y) / 2 * canvas.clientHeight, v.z < 1 && (drin ? id === drin : ogDa || !r.e), 0, nahe === 0); }
     if (schilderRuf) schilderRuf(null, 0, 0, false, dt);
   });
   groesse();
   return {
     setze(s) { const neu = !stand; stand = s; if (neu) denke(true); wenden(); const f = s.rollen.upload?.zustand === 'fertig' ? s.lauf : null; if (f && letzteFolge === '' && !ruhig) garten.laeute(); letzteFolge = f || ''; },
     waehle, redet: id => { for (const k of AGENTEN) figuren[k].redet = k === id; dreckig = true; }, zurueck: () => fahre(ueberblick()), tageslicht, schilder: cb => { schilderRuf = cb; dreckig = true; }, zahlen: () => renderer.info.render, offenes: n => { innen.offenes(n); dreckig = true; }, bilder: l => { innen.bilder(l); dreckig = true; }, archiv: l => { innen.archiv(l); dreckig = true; }, naechsteFolge: t => { naechste = t; if (haus.uhr(datum(), naechste)) dreckig = true; },
-    pruefe: { figuren, kamera, haus, steuer, guete: () => guete, denke, katze, drin: () => drin },
+    pruefe: { bereit: () => bereit, teile, garten, spiegel, wasser: WASSER, sonne, renderer, leben, figuren, kamera, haus, steuer, guete: () => guete, haltGuete: () => { fest = true; vorbereiten(); }, denke, katze, drin: () => drin, stufe: () => nahe },
   };
 }
