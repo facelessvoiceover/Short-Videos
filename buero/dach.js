@@ -1,4 +1,5 @@
 // Alles, was die Villa von aussen schliesst: Ziegeldächer, Glasdach über dem Hof, Uhrgaube, Vorderfront mit Portal.
+import { nassesGlas } from './wasser.js';
 import * as T from './vendor/three.module.js';
 import { Kit, FARBE as F, ART, MATERIAL, mattes, textur } from './bauteile.js';
 
@@ -101,7 +102,7 @@ export function baueDach(szene, { schnee, tafel }) {
   const netze = k.an(g, true, true), mat = mattes(); netze[0].material = mat;
   const quad = [], q4 = (a, b, c, d) => quad.push(...a, ...b, ...c, ...a, ...c, ...d); for (const s of [-1, 1]) { const ab = s > 0 ? -1.9 : zh; q4([0, SPITZE + 0.05, zh], [s * sx, TRAUFE + 0.05, zh], [s * sx, TRAUFE + 0.05, zv], [0, SPITZE + 0.05, zv]); q4([s * sx, TRAUFE, ab], [s * sx, yu, ab], [s * sx, yu, zv], [s * sx, TRAUFE, zv]); }
   const gg = new T.BufferGeometry(); gg.setAttribute('position', new T.Float32BufferAttribute(quad, 3)); gg.computeVertexNormals();
-  const glas = new T.MeshStandardMaterial({ color: 0xbfd2d4, transparent: true, opacity: 0.34, roughness: 0.04, metalness: 0.35, side: T.DoubleSide, depthWrite: false, emissive: 0xffbf78, emissiveIntensity: 0 }), scheibe = new T.Mesh(gg, glas); scheibe.renderOrder = 2; g.add(scheibe);
+  const glas = nassesGlas(new T.MeshStandardMaterial({ color: 0xbfd2d4, transparent: true, opacity: 0.34, roughness: 0.04, metalness: 0.35, side: T.DoubleSide, depthWrite: false, emissive: 0xffbf78, emissiveIntensity: 0 })), scheibe = new T.Mesh(gg, glas); scheibe.renderOrder = 2; g.add(scheibe);
   const uhr = g.children.find(o => o.name === 'uhr'), alle = [[mat, 1], [glas, 0.34], [uhr.material, 1]];
   const { front, tor } = baueFront(szene); let himmel = null;
   return {

@@ -9,7 +9,7 @@ import { CHARAKTER, jetzt, waehleGeste, gruss, bringt } from './gesten.js';
 export { LOOK, HUEFTE };
 
 /** Beckenhöhe im Sitzen und auf der Liege. */
-export const SITZ = 0.64, LIEGE = 0.56;
+export const SITZ = 0.64, LIEGE = 0.56, RANDSITZ = 0.215;
 export class Haut {
   constructor() { this.knochen = []; this.geos = []; this.wurzel = this.glied(null, 0, 0, 0); }
   glied(eltern, x, y, z, baue) {
@@ -37,6 +37,12 @@ export function baueFigur(id) {
   f.nah = (an, sofort) => {
     if (an && !fein && (sofort || !baustelle || baustelle === f)) { baustelle = f; const a = performance.now(); bau ||= (() => { const s = skelett(frau); return baueSchritte(id, s.n, false); })(); do { const r = bau.next(); if (r.done) { fein = r.value; bau = null; baustelle = null; break; } } while (sofort || performance.now() - a < 5); }
     const soll = an && fein ? fein : fern; if (netz.geometry !== soll) netz.geometry = soll; return !!fein;
+  };
+  /** Schuhe aus: nackte Füsse mit hochgekrempelter Hose, die Schuhe stehen daneben. */
+  f.barfuss = an => {
+    if (!an && !f.nackt) return; f.nackt ||= [0, 1].map(i => { const s = i ? 1 : -1, o = new T.Group(), q = new Kit(), H = { a: ART.haut }; q.kugel(0.036, l.haut, 0, -0.032, -0.036, { s: [0.95, 1, 1.05], ...H }).kapsel(0.031, 0.1, l.haut, 0, -0.035, 0.035, { r: [PI / 2 + 0.2, 0, 0], ...H }).kugel(0.043, l.haut, 0, -0.05, 0.1, { s: [1, 0.5, 0.9], ...H }); [[0, 0.0165, 0.152], [0.021, 0.0115, 0.153], [0.037, 0.0105, 0.146], [0.051, 0.0098, 0.136], [0.062, 0.009, 0.123]].forEach(([x, r, z]) => q.kugel(r, l.haut, s * (x - 0.026), -0.056, z, { s: [1, 0.85, 1.35], ...H })); q.an(o); g.add(o); const u = new T.Group(), k = new Kit(); k.rohr(0.036, 0.034, 0.16, l.haut, 0, 0.07, 0, H).ring(0.05, 0.015, l.hose, 0, 0.135, 0, { r: [PI / 2, 0, 0], a: ART.stoff }).rohr(0.054, 0.051, 0.05, l.hose, 0, 0.16, 0, { a: ART.stoff }); k.an(u); g.add(u); o.userData.bein = u; return o; });
+    if (!f.schuhe) { f.schuhe = new T.Group(); const q = new Kit(); for (const s of [-1, 1]) q.kugel(0.042, 0x2f241d, s * 0.055, 0.032, 0.09, { s: [1, 0.75, 1.6], a: ART.leder }).kapsel(0.037, 0.1, 0x2f241d, s * 0.055, 0.042, 0, { r: [PI / 2, 0, 0], a: ART.leder }).ring(0.034, 0.008, 0x3a2d24, s * 0.055, 0.082, -0.02, { r: [PI / 2, 0, 0], s: [1, 1.3, 1], a: ART.leder }).box(0.078, 0.014, 0.25, 0x1a1512, s * 0.055, 0.008, 0.045, { k: 0.006 }); q.an(f.schuhe); f.schuhe.position.set(-0.48, 0.02, -0.12); f.schuhe.rotation.y = 0.25; f.schuhe.scale.setScalar(1.12); g.add(f.schuhe); }
+    f.schuhe.visible = an; for (const i of [0, 1]) { const u = f.nackt[i].userData.bein; u.visible = f.nackt[i].visible = an; n[`fuss${i}`].scale.setScalar(an ? 0.001 : 1); if (an) { const z = lage(n[`fuss${i}`]); f.nackt[i].position.copy(z.p); f.nackt[i].quaternion.copy(z.q); u.position.copy(z.p); u.quaternion.copy(lage(n[`ubein${i}`]).q); } }
   };
   f.ding = name => dinge[name] ||= { o: baueDing(name, l, g), z: null, w: 0 };
   return f;
@@ -73,10 +79,11 @@ const KANAL = ['becken', 'rumpfr', 'bauch', 'brust', 'hals', 'kopf'];
 export const redner = (a, b, t) => { const i = min(a, b), j = max(a, b), takt = Math.floor(t / 4.6 + i * 0.37 + j * 0.11), x = sin(takt * 12.9898 + i * 78.2 + j * 37.7) * 43758.5453; return (x - Math.floor(x) + (takt % 2) * 0.55) % 1 > 0.5 ? i : j; };
 
 /** Eine Haltung für diesen Augenblick. p: { art, geht, sitzt, tisch, allein, mit, blick, winkt, spricht } */
+const puls1 = s => klemm((s - 0.9) * 4, 0, 1);
 export function pose(f, p, t, dt, ruhig) {
-  const id = f.id, ch = CHARAKTER[id], n = f.n, geht = !!p.geht, sitzt = !!p.sitzt && !geht, liegt = sitzt && p.art === 'ausruhen', erst = !f.a; dt = min(dt, 0.25); f.zeit += dt; if (erst) f.a = new Float64Array(96); const a = f.a, sofort = erst || ruhig, w = 7.5 * ch.tempo ** 0.5, fe = (i, z, wi = w) => sofort ? (a[i + 1] = 0, a[i] = z) : feder(a, i, z, wi, dt);
+  const id = f.id, ch = CHARAKTER[id], n = f.n, geht = !!p.geht, sitzt = !!p.sitzt && !geht, liegt = sitzt && p.art === 'ausruhen', amrand = sitzt && p.art === 'planschen', erst = !f.a; dt = min(dt, 0.25); f.zeit += dt; if (erst) f.a = new Float64Array(96); const a = f.a, sofort = erst || ruhig, w = 7.5 * ch.tempo ** 0.5, fe = (i, z, wi = w) => sofort ? (a[i + 1] = 0, a[i] = z) : feder(a, i, z, wi, dt);
   // ---- Was tut die Person gerade?
-  const senk = sitzt ? (liegt ? LIEGE : SITZ) - HUEFTE : 0, tisch = p.tisch ?? (p.art === 'arbeit' || (sitzt && ['da', 'traurig', 'ruft'].includes(p.art)) ? (sitzt ? 0.8 : 0.98) : 0);
+  const senk = sitzt ? (liegt ? LIEGE : amrand ? RANDSITZ : SITZ) - HUEFTE : 0, tisch = p.tisch ?? (p.art === 'arbeit' || (sitzt && ['da', 'traurig', 'ruft'].includes(p.art)) ? (sitzt ? 0.8 : 0.98) : 0);
   const c = { t: f.zeit + f.nr * 7.3, te: ch.tempo, art: p.art, werk: p.art === 'arbeit' ? f.werk : null, sitzt, ruhig, stand: f.stand || (f.nr % 2 ? 1 : -1), T: (tisch || 0.8) - senk, tischda: !!tisch };
   if (p.art === 'reden') c.rede = p.allein || p.mit === undefined ? null : redner(f.nr, p.mit, t) === f.nr ? 'spricht' : 'hoert'; if (p.spricht && ['da', 'reden', 'schauen'].includes(p.art)) { c.art = 'reden'; c.rede = 'spricht'; }
   const lageart = `${geht}|${c.art}|${c.werk}|${sitzt}|${c.rede}`; if (f.lageart !== lageart) { if (f.geste && f.lageart) f.letzte = f.geste.n; f.geste = null; f.lageart = lageart; f.bis = f.zeit + (c.rede ? 0.15 : 0.6) + f.zufall() * (c.rede ? 0.4 : ch.pause[0] * 0.8); }
@@ -99,7 +106,7 @@ export function pose(f, p, t, dt, ruhig) {
   const schnell = gang > 0.5 ? 26 : 0, W = {}; KANAL.forEach((k, i) => { W[k] = [0, 1, 2].map(j => fe(2 + i * 6 + j * 2, H[k][j], schnell || (i > 3 ? w * 1.15 : w * 0.85))); }); const hoehe = fe(38, senk, 5.2), sitz = klemm(hoehe / (SITZ - HUEFTE), 0, 1.3);
   const rumpf = n.rumpf; rumpf.position.set(W.becken[0], HUEFTE + hoehe + W.becken[1], W.becken[2]); fuehre(n.wurzel);
   // Füsse: gehen, stehen oder sitzen
-  const fuss = f.fuss ||= [{}, {}], bodenvor = [0, 1].map(i => { const s = i ? 1 : -1, g = gangfuss((ph + (i ? 0.5 : 0)) % 1, S, FA), st = H.stand || 1, q = fuss[i], sx = s * (sitz > 0.5 ? (f.frau ? 0.085 : 0.125) : 0.105), sz = liegt ? 0.78 : sitz > 0.5 ? 0.4 - (i ? 0.03 : -0.03) : s * st > 0 ? -0.01 : 0.055; const k = 40 + i * 6; q.x = fe(k, sx, 7) * (1 - gang) + s * 0.055 * gang; q.z = fe(k + 2, sz, 7) * (1 - gang) + g.z * gang; q.y = (KNOECHEL + fe(k + 4, liegt ? 0.36 : 0, 7)) * (1 - gang) + g.y * gang; q.dreh = g.dreh * gang + (1 - gang) * (fe(52 + i * 2, liegt ? -0.5 : i ? 0 : H.fusswippt - (H.fusswippt ? 0.15 : 0), 14)); q.zeh = g.zeh * gang; q.aus = s * (0.17 * (1 - gang) + 0.06 * gang); return q; });
+  const fuss = f.fuss ||= [{}, {}], bodenvor = [0, 1].map(i => { const s = i ? 1 : -1, g = gangfuss((ph + (i ? 0.5 : 0)) % 1, S, FA), st = H.stand || 1, q = fuss[i], sx = s * (sitz > 0.5 ? (f.frau ? 0.085 : 0.125) : 0.105), sz = liegt ? 0.78 : amrand ? 0.46 - i * 0.03 : sitz > 0.5 ? 0.4 - (i ? 0.03 : -0.03) : s * st > 0 ? -0.01 : 0.055; const k = 40 + i * 6; q.x = fe(k, sx, 7) * (1 - gang) + s * 0.055 * gang; q.z = fe(k + 2, sz, 7) * (1 - gang) + g.z * gang; q.y = (KNOECHEL + fe(k + 4, liegt ? 0.36 : amrand ? -0.3 : 0, 7)) * (1 - gang) + g.y * gang; if (amrand) { const w = c.t * 2.6 + i * PI, k2 = H.planscht * puls1(sitz); q.z += sin(w) * 0.07 * k2; q.y += max(0, cos(w)) * 0.07 * k2; } q.dreh = g.dreh * gang + (1 - gang) * (fe(52 + i * 2, liegt ? -0.5 : i ? 0 : H.fusswippt - (H.fusswippt ? 0.15 : 0), 14)); q.zeh = g.zeh * gang; q.aus = s * (0.17 * (1 - gang) + 0.06 * gang); return q; });
   // Becken so tief, dass jedes Bein seinen Fuss erreicht: kein Schweben, kein Durchstrecken
   let tief = 0; beuge(rumpf, ...W.rumpfr); for (const i of [0, 1]) { const h = n[`obein${i}`], q = bodenvor[i], hp = fuehre(h).p, dx = hypot(hp.x - q.x, hp.z - q.z), L = OBERBEIN + UNTERBEIN - 0.006; if (dx < L) tief = max(tief, hp.y - q.y - sqrt(L * L - dx * dx)); } if (sitz < 0.6) rumpf.position.y -= tief; fuehre(rumpf);
   const atem = ruhig ? 0 : sin(c.t * (liegt ? 1.1 : 1.65)); beuge(n.bauch, ...W.bauch); beuge(n.brust, W.brust[0] - atem * 0.006, W.brust[1], W.brust[2]); n.atem.position.copy(n.atem.userData.ort); n.atem.position.z += 0.0035 * atem; n.atem.position.y += 0.002 * atem; fuehre(n.atem); beuge(n.hals, W.hals[0] + W.kopf[0] * 0.4, W.kopf[1] * 0.35, W.kopf[2] * 0.4); const kopf = beuge(n.kopf, W.kopf[0] * 0.6, W.kopf[1] * 0.65, W.kopf[2] * 0.6);
@@ -115,6 +122,8 @@ export function pose(f, p, t, dt, ruhig) {
   gesicht(f, H, fe, dt, ruhig, c);
   // ---- Gegenstände erscheinen erst, wenn eine Hand sie hat
   for (const [name, d] of Object.entries(f.dinge)) { const halter = [0, 1].filter(i => H.hand[i].an?.[0] === name), griff = halter.length ? max(...halter.map(i => f.arme[i].w)) : name === 'paket' ? 1 : 0; const da = d.soll && !H.leer[name] && (name === 'paket' || griff > 0.55) ? 1 : 0; d.w = sofort ? da : klemm(d.w + (da ? 1 : -1) * dt * 7, 0, 1); d.o.visible = d.w > 0.01; d.o.scale.setScalar(max(0.01, d.w)); if (!d.soll && !d.o.visible) d.z = null; if (name === 'buch') { const s = d.o.userData.seite; s.visible = H.seite > 0; const a2 = PI * (1 - H.seite); s.rotation.y = a2; s.scale.z = cos(a2) || 0.01; } }
+  if (amrand ? sitz > 0.75 : f.nackt) f.barfuss(amrand);
+  f.planscht = amrand && sitz > 1.2 ? H.planscht : 0; f.spuelt = !geht && H.spuelt; f.haucht = H.haucht; f.auf = [0, 1].map(i => geht ? (ph + (i ? 0.5 : 0)) % 1 : 1);
   f.giesst = H.giesst && f.dinge.kanne?.w > 0.9 ? 1 : 0; if (f.ruf.visible) f.ruf.position.y = (sitzt ? 1.85 : 2.12) + sin(t * 4) * 0.05 * (ruhig ? 0 : 1);
 }
 const RAND = V().set(0, 0.043, -0.04), qd = Q(), LIPPE = V().set(0, MUNDY + 0.001, 0.1);

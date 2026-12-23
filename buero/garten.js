@@ -3,9 +3,10 @@ import * as T from './vendor/three.module.js';
 import { mergeGeometries } from './vendor/BufferGeometryUtils.js';
 import { Kit, FARBE as F, ART, textur, bild, flicken } from './bauteile.js';
 import { lavendel, baueBecken } from './pool.js';
+import { FELD, baueSchnee } from './schnee.js';
+import { WASSER, wasserflaeche } from './wasser.js';
 
 const P2 = Math.PI / 2, zufall = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
-export const FELD = { x: 0, z: 3, b: 62, t: 46 };
 export function baueGarten(szene, st) {
   const winter = st.jahreszeit === 'winter', herbst = st.jahreszeit === 'herbst', bluete = st.jahreszeit === 'fruehling', k = new Kit(), z = zufall(11), g = new T.Group(); szene.add(g);
   // ---- Gelände als gemalte Karte, mit Aussparung für das Becken
@@ -22,8 +23,8 @@ export function baueGarten(szene, st) {
     c.fillStyle = rand; c.beginPath(); c.arc(X(0), Z(14), 2.14 * m, 0, 7); c.fill(); c.fillStyle = wiese; c.beginPath(); c.arc(X(0), Z(14), 2 * m, 0, 7); c.fill();
     feld(-28.6, -5.6, -14.1, 8.6, 0.1, winter ? '#a49c8e' : '#b3a68e'); for (let x = -28.6; x < -14.2; x += 0.9) for (let y = -5.6; y < 8.5; y += 0.9) { const v = z(); feld(x + 0.02, y + 0.02, Math.min(x + 0.88, -14.12), Math.min(y + 0.88, 8.58), 0.02, `hsl(${36 + v * 6} ${winter ? 10 : 20 + v * 6}% ${winter ? 72 + v * 8 : 73 + v * 8}%)`); }
   });
-  { const s = new T.Shape([[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([x, y]) => new T.Vector2(x * FELD.b / 2, y * FELD.t / 2))), px = POOL.x - FELD.x, pz = FELD.z - POOL.z; s.holes.push(new T.Path([[-1, -1], [-1, 1], [1, 1], [1, -1]].map(([x, y]) => new T.Vector2(px + x * POOL.b / 2, pz + y * POOL.t / 2)))); const geo = new T.ShapeGeometry(s), p = geo.attributes.position, u = geo.attributes.uv; for (let i = 0; i < p.count; i++) u.setXY(i, p.getX(i) / FELD.b + 0.5, p.getY(i) / FELD.t + 0.5); geo.rotateX(-P2);
-    const boden = new T.Mesh(geo, new T.MeshStandardMaterial({ map: karte, roughness: 0.95 })); boden.position.set(FELD.x, -0.02, FELD.z); boden.receiveShadow = true; g.add(boden); }
+  let boden; { const s = new T.Shape([[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([x, y]) => new T.Vector2(x * FELD.b / 2, y * FELD.t / 2))), px = POOL.x - FELD.x, pz = FELD.z - POOL.z; s.holes.push(new T.Path([[-1, -1], [-1, 1], [1, 1], [1, -1]].map(([x, y]) => new T.Vector2(px + x * POOL.b / 2, pz + y * POOL.t / 2)))); const geo = new T.ShapeGeometry(s), p = geo.attributes.position, u = geo.attributes.uv; for (let i = 0; i < p.count; i++) u.setXY(i, p.getX(i) / FELD.b + 0.5, p.getY(i) / FELD.t + 0.5); geo.rotateX(-P2);
+    boden = new T.Mesh(geo, new T.MeshStandardMaterial({ map: karte, roughness: 0.95 })); boden.position.set(FELD.x, -0.02, FELD.z); boden.receiveShadow = true; g.add(boden); }
   { const f = winter ? 0x8d8577 : 0x6d5640, x0 = -FELD.b / 2, x1 = FELD.b / 2, z0 = FELD.z - FELD.t / 2, z1 = FELD.z + FELD.t / 2, pl = POOL.x - POOL.b / 2, pr = POOL.x + POOL.b / 2, po = POOL.z - POOL.t / 2, pu = POOL.z + POOL.t / 2, klotz = (a, b, c, d) => k.box(c - a, 1.6, d - b, f, (a + c) / 2, -0.84, (b + d) / 2, { k: 0.005 }); klotz(x0 - 0.1, z0 - 0.1, pl, z1 + 0.1); klotz(pr, z0 - 0.1, x1 + 0.1, z1 + 0.1); klotz(pl, z0 - 0.1, pr, po); klotz(pl, pu, pr, z1 + 0.1); }
 
   // ---- Pflanzen: Kronen mit unruhiger Oberfläche, im Winter liegt oben Schnee
@@ -46,6 +47,13 @@ export function baueGarten(szene, st) {
   for (const [x, y] of [[-3.05, 9.2], [3.05, 9.2], [-6, 9.0], [-10, 11.4], [-13.6, 11.4], [7, 11.5], [12, 11.5], [17, 11.5], [21.2, 8], [23.8, 8]]) k.rohr(0.045, 0.055, 0.6, F.stahl, x, 0.3, y).rohr(0.04, 0.04, 0.1, 0, x, 0.64, y, { m: 'lampe' }).rohr(0.075, 0.075, 0.025, F.messing, x, 0.71, y);
   const becken = baueBecken(g, k, POOL, { winter, topf, krone });
 
+  const decke = winter ? baueSchnee(g) : null;
+  // ---- Pfützen: nach dem Regen stehen sie auf Wegen und Terrasse und spiegeln Haus und Himmel
+  const pfuetzen = new T.Mesh(mergeGeometries([[1.0, 10.0, 0.8], [-1.6, 9.2, 0.55], [-3.4, 13.1, 0.75], [3.1, 15.7, 0.9], [1.3, 19.8, 0.75], [-1.2, 22.4, 0.95], [-6.1, 10.2, 0.7], [-11.4, 10.0, 0.95], [6.9, 12.6, 0.6], [12.8, 12.4, 0.8], [18.4, 12.8, 0.5], [22.4, 8.6, 0.6], [-27.2, -3.2, 0.75], [-26.7, 4.6, 0.85], [-14.9, 8.7, 0.5]].map(([x, y, r], i) => {
+    const n = 40, p = [x, 0, y], u = [0.5, 0.5], ix = []; for (let j = 0; j < n; j++) { const a = j / n * Math.PI * 2, q = r * (1 + 0.22 * Math.sin(a * 2 + i) + 0.13 * Math.sin(a * 3 + i * 2.1) + 0.07 * Math.sin(a * 7 + i)); p.push(x + Math.cos(a) * q * 1.3, 0, y + Math.sin(a) * q * 0.85); u.push(0.5 + Math.cos(a) / 2, 0.5 + Math.sin(a) / 2); ix.push(0, (j + 1) % n + 1, j + 1); }
+    const o = new T.BufferGeometry(); o.setAttribute('position', new T.Float32BufferAttribute(p, 3)); o.setAttribute('uv', new T.Float32BufferAttribute(u, 2)); o.setIndex(ix); o.computeVertexNormals(); return o; })), wasserflaeche({ farbe: 0x4a4238, unruhe: 0.12, klar: 0.62, rand: 1 }));
+  pfuetzen.material.defines = { ...pfuetzen.material.defines, USE_UV: '' }; pfuetzen.position.y = 0.004; pfuetzen.visible = false; pfuetzen.receiveShadow = true; g.add(pfuetzen);
+
   // ---- Kapelle
   const kapelle = new T.Group(), kq = new Kit(); g.add(kapelle); const kx = 22.5, kz = 2.0, dach = winter ? 0xf1f5f7 : F.ziegel; kq.box(3.6, 3.0, 5.0, F.kalk, kx, 1.5, kz, { k: 0.02 }).box(3.8, 0.2, 5.2, F.stein, kx, 0.1, kz); kq.geo(new T.ExtrudeGeometry(new T.Shape([[-1.8, 0], [1.8, 0], [0, 1.3]].map(p => new T.Vector2(...p))), { depth: 5.0, bevelEnabled: false }), F.kalk, [kx, 3.0, kz - 2.5]); for (const s of [-1, 1]) for (let i = 0; i < 9; i++) kq.box(2.45, 0.09, 0.56, i % 2 && !winter ? 0x6d5a50 : dach, kx + s * 0.95, 3.66, kz - 2.45 + i * 0.61, { r: [0, 0, s * -0.625], k: 0.03 });
   kq.geo(new T.CylinderGeometry(0.62, 0.62, 0.12, 24, 1, false, 0, Math.PI), F.nuss, [kx, 1.75, kz + 2.5], { r: [P2, P2, 0] }).box(1.24, 1.75, 0.12, F.nuss, kx, 0.88, kz + 2.5).ring(0.68, 0.06, F.stein, kx, 1.75, kz + 2.53, { bogen: Math.PI }).kugel(0.04, F.messing, kx + 0.12, 0.95, kz + 2.6).rohr(0.36, 0.36, 0.08, F.messing, kx, 3.35, kz + 2.49, { r: [P2, 0, 0] }).rohr(0.3, 0.3, 0.1, 0x6fa3b8, kx, 3.35, kz + 2.49, { r: [P2, 0, 0] }); for (const y of [-1.3, 0.3]) for (const s of [-1, 1]) kq.box(0.1, 1.2, 0.5, 0x7fa9b8, kx + s * 1.78, 1.6, kz + y);
@@ -67,8 +75,10 @@ export function baueGarten(szene, st) {
   const regenHaus = fall(420, 0.55, regen.material.clone(), true), schneeHaus = fall(420, 0, schnee.material.clone(), true); let zu = true;
   let wetter = 'klar', laeuten = 0, fahrt = 1, viel = true;
   return {
-    kapelle,
-    g, stelle(w) { wetter = w; regen.visible = viel && (w === 'regen' || w === 'sturm'); schnee.visible = viel && w === 'schnee'; regenHaus.visible = zu && regen.visible; schneeHaus.visible = zu && schnee.visible; if (blatt) blatt.visible = viel && w !== 'regen'; }, dach(d) { zu = d; this.stelle(wetter); }, sparen() { viel = false; this.stelle(wetter); },
+    kapelle, becken, schnee: decke, pfuetzen, POOL,
+    /** Nasser Boden ist dunkler und glänzt. */
+    nass(n) { if (pfuetzen.visible === n) return; pfuetzen.visible = n; boden.material.roughness = n ? 0.42 : 0.95; boden.material.color.setScalar(n ? 0.74 : 1); },
+    g, stelle(w) { wetter = w; WASSER.regen.value = w === 'regen' ? 1 : w === 'sturm' ? 1.4 : 0; regen.visible = viel && (w === 'regen' || w === 'sturm'); schnee.visible = viel && w === 'schnee'; regenHaus.visible = zu && regen.visible; schneeHaus.visible = zu && schnee.visible; if (blatt) blatt.visible = viel && w !== 'regen'; }, dach(d) { zu = d; this.stelle(wetter); }, sparen() { viel = false; this.stelle(wetter); },
     laeute() { laeuten = 7; fahrt = 0; },
     bewege(t, dt) {
       const sturm = wetter === 'sturm'; if (regen.visible) { regen.position.y = -(t * 15 % HOCH); regen.rotation.z = sturm ? 0.09 : 0.02; } if (schnee.visible) { schnee.position.y = -(t * 1.3 % HOCH); schnee.position.x = Math.sin(t * 0.5) * 0.5; } regenHaus.position.y = regen.position.y; schneeHaus.position.y = schnee.position.y; if (blatt?.visible) { blatt.position.y = -(t * 0.7 % HOCH); blatt.position.x = Math.sin(t * 0.8) * 0.6; }

@@ -45,15 +45,18 @@ export const MAUERN = [
 // ---- Pausenplätze: art, Blick in der Villa, sitzt, draussen (bei Wetter geschlossen)
 const PAUSE = {};
 const imRaum = (n, id, x, z, b, art, sitzt, via = []) => { PAUSE[n] = { p: welt(id, x, z), b: b + RAUM[id].d, art, sitzt, raum: id, via: via.map(q => welt(id, ...q)) }; };
-imRaum('k1', 'kueche', -0.75, 0.2, P2, 'kaffee', 1, [[-1.1, 1.3]]); imRaum('k2', 'kueche', 0.95, 0.2, -P2, 'kaffee', 1, [[1.2, 1.3]]); imRaum('k3', 'kueche', -1.45, -1.15, 2.2, 'kaffee', 0, [[-1.45, 1.2]]);
+imRaum('k1', 'kueche', -0.75, 0.2, P2, 'kaffee', 1, [[-1.1, 1.3]]); imRaum('k2', 'kueche', 0.95, 0.2, -P2, 'kaffee', 1, [[1.2, 1.3]]); imRaum('k3', 'kueche', -1.62, -1.12, 2.2, 'kaffee', 0, [[-1.45, 1.2]]); imRaum('k4', 'kueche', -0.75, -1.85, Math.PI, 'spuelen', 0, [[-1.45, 1.2], [-1.3, -0.9]]);
 imRaum('s1', 'salon', -2.55, -0.55, P2, 'reden', 1, [[-1.75, 1.5], [-1.75, -0.55]]); imRaum('s2', 'salon', -2.55, 0.45, P2, 'reden', 1, [[-1.75, 1.5], [-1.75, 0.45]]);
 imRaum('s3', 'salon', 2.05, -0.3, -P2, 'lesen', 1, [[1.3, 1.2], [1.3, -0.3]]); imRaum('s4', 'salon', -0.65, -1.35, 2.7, 'kaffee', 0, [[-1.1, 0.8]]); imRaum('s5', 'salon', 2.7, -1.45, Math.PI, 'schauen', 0, [[2.95, 1.2]]);
-const frei = (n, x, y, z, b, art, sitzt, an, draussen = 0, via = []) => { PAUSE[n] = { p: [x, y, z], b, art, sitzt, an, draussen, via }; };
+const frei = (n, x, y, z, b, art, sitzt, an, draussen = 0, via = [], mehr = {}) => { PAUSE[n] = { p: [x, y, z], b, art, sitzt, an, draussen, via, ...mehr }; };
 frei('a1', -4.6, 0, 7.05, P2, 'reden', 0, 'v1'); frei('a2', -3.65, 0, 7.05, -P2, 'reden', 0, 'v1');
 frei('g1', -1.5, OG, -5.68, 0, 'kaffee', 0, 'og1'); frei('g2', 1.5, OG, -5.68, 0, 'schauen', 0, 'og2'); frei('g3', 6.78, OG, -2.9, -P2, 'kaffee', 0, 'og3');
 frei('h1', -4.35, 0, -3.8, 0, 'reden', 1, 'hof1'); frei('h2', -3.45, 0, -3.8, 0, 'reden', 1, 'hof1');
 frei('h3', 2.9, 0, -2.9, 0.5, 'giessen', 0, 'hof2'); frei('h4', 3.55, 0, 4.3, 0.5, 'giessen', 0, 'v2');
 frei('t1', -15.35, 0, 1.2, -P2, 'ausruhen', 1, 'gart2', 1); frei('t2', -15.35, 0, 3.6, -P2, 'lesen', 1, 'gart2', 1);
+// Poolrand: Füsse im Wasser. Im Garten: im Winter durch den Schnee, sonst auf dem Rasen
+frei('t4', -17.86, 0, 2.4, -P2, 'planschen', 1, 'gart2', 1, [[-16.9, 0, 6.2], [-16.9, 0, 2.4]], { rand: 1 });
+frei('t3', -8.4, 0, 15.2, Math.PI - 0.35, 'schauen', 0, 'gart0', 1, [[-8.8, 0, 12.6]], { winter: 'schnee' }); frei('t5', 8.8, 0, 16.2, Math.PI + 0.35, 'schauen', 0, 'tor', 1, [[6.4, 0, 12.6], [8.6, 0, 13.4]], { winter: 'schnee' });
 export { PAUSE };
 
 // ---- Wegnetz: Knoten mit Ort, Kanten sind gerade und frei
@@ -72,7 +75,7 @@ kante('d:skript', 'hl'); kante('d:pruefung', 'hr'); kante('d:plan', 'ohl'); kant
 gang(['ohl', 'ohr', 'og1', 'og2', 'otl', 'otr', ...tuer(['chef', 'analyse'])], 0); gang(['ohr', 'og3', ...tuer(['community'])], 2);
 for (const [s, x, g] of [['l', -5.7, 'l1'], ['r', 5.7, 'r1']]) { ort(`t${s}o`, [x, OG, -5.15]); ort(`t${s}u`, [x, 0, 1.55]); ort(`t${s}f`, [x, 0, 2.5]); kette([`ot${s}`, `t${s}o`, `t${s}u`, `t${s}f`, g]); }
 ort('hof1', [-2.56, 0, -3.0]); kante('hof1n', 'hof1'); ort('hof2', [2.56, 0, -3.5]); kante('hof2n', 'hof2');
-ort('tor', [0, 0, 10.2]); kante('v0', 'tor'); ort('gart1', [-15.2, 0, 10.2]); kante('tor', 'gart1'); ort('gart2', [-14.7, 0, 6.2]); kante('gart1', 'gart2');
+ort('tor', [0, 0, 10.2]); kante('v0', 'tor'); ort('gart1', [-15.2, 0, 10.2]); ort('gart0', [-8.6, 0, 10.2]); kette(['tor', 'gart0', 'gart1']); ort('gart2', [-14.7, 0, 6.2]); kante('gart1', 'gart2');
 function platz(n, p, via, von) { const l = [von, ...via.map((q, i) => ort(`${n}/${i}`, q)), ort(n, p)]; kette(l); }
 for (const id of AGENTEN) { const r = RAUM[id]; platz(`a:${id}`, welt(id, r.a[0], r.a[1]), r.via.map(q => welt(id, ...q)), `i:${id}`); if (r.u) { platz(`u:${id}`, welt(id, ...r.u), [], `i:${id}`); } }
 for (const [n, p] of Object.entries(PAUSE)) platz(`p:${n}`, p.p, p.via, p.raum ? `i:${p.raum}` : p.an);

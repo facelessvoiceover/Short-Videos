@@ -247,6 +247,42 @@ const PAUSE = {
       zufrieden: [3, 4.4, (H, c) => { ding(H, 'kanne', [-0.31, 0.735, 0.05], [0, 0, 0]); haelt(H, 0, 'kanne', 'trag'); H.giesst = 0; hand(H, 1, HUEFTHAND); plus(H, 'rumpfr', -0.1); plus(H, 'kopf', -0.16, 0, 0.1); H.lachen += 0.7; }],
     },
   },
+  // Am Poolrand: Füsse im Wasser, Hände stützen sich auf den Rand
+  planschen: {
+    haltung(H, c) { beide(H, { p: [0.27, 0.815, -0.07], f: [0.35, -0.1, 0.9], i: [0, -1, 0], h: 'flach', pol: [0.8, 0.2, -0.8] }); plus(H, 'rumpfr', 0.03); plus(H, 'kopf', 0.12, 0.1 * sin(c.t * 0.3)); H.planscht = 0.55 + 0.25 * sin(c.t * 0.4); H.lachen += 0.35; },
+    gesten: {
+      strampeln: [3, 5, (H, c) => { H.planscht = 1.5 * puls(c.u, 0.05, 0.95); H.lachen += 0.5; plus(H, 'kopf', 0.12); }],
+      geniessen: [5, 8, (H, c) => { H.planscht = 0.25; plus(H, 'rumpfr', -0.14); plus(H, 'kopf', -0.3); H.lid += 0.95; H.lachen += 0.4; }],
+      wasser_fuehlen: [4, 6, (H, c) => { const s = c.s; H.planscht = 0.3; plus(H, 'rumpfr', 0.3); plus(H, 'kopf', 0.15, seite(c) * 0.2); hand(H, s, { p: [0.2 + 0.05 * cos(c.t * 2.4), 0.66, 0.33 + 0.06 * sin(c.t * 2.4)], f: [0, -0.75, 0.65], i: [-0.3, -0.5, -0.6], h: 'offen' }); }],
+      umsehen: [3, 5, (H, c) => ALLGEMEIN.umschauen[2](H, c)],
+      haar_richten: [3, 4, (H, c) => { hand(H, c.s, HAAR); plus(H, 'kopf', 0, 0, seite(c) * -0.12); H.lachen += 0.3; }],
+      winken: [2.6, 3.6, (H, c) => { hand(H, c.s, { p: [0.25 + 0.04 * sin(c.t * 7), 1.7, 0.14], f: [0.14 * sin(c.t * 7), 1, 0.05], i: [-0.1, 0, 1], h: 'offen', w: 13 }); H.lachen += 0.5; H.braue += 0.4; }],
+    },
+  },
+  // Am Spülbecken: Tasse unter dem Wasserstrahl
+  spuelen: {
+    haltung(H, c) { H.spuelt = 1; lehnt(H, 0.17, 0.2); ding(H, 'tasse', [-0.02 + 0.012 * sin(c.t * 1.7), 1.12, 0.47], [0.35 + 0.2 * sin(c.t * 1.1), 0.8, 0.25 * sin(c.t * 1.3)]); haelt(H, 0, 'tasse'); hand(H, 1, { p: [0.05 + 0.02 * cos(c.t * 5.5), 1.15 + 0.016 * sin(c.t * 5.5), 0.45], f: [-0.8, 0.0, 0.6], i: [-0.5, -0.5, -0.6], h: 'locker', w: 13 }); blick(H, -0.25, 0); },
+    gesten: {
+      kreisen: [3, 4.6, (H, c) => { ding(H, 'tasse', [-0.02 + 0.02 * cos(c.t * 5), 1.12, 0.47 + 0.015 * sin(c.t * 5)], [0.5, 0.8 + 0.3 * sin(c.t * 5), 0.25 * cos(c.t * 5)]); haelt(H, 0, 'tasse'); }],
+      ausleeren: [2.6, 3.6, (H, c) => { const a = puls(c.u, 0.2, 0.8, 0.15); ding(H, 'tasse', [-0.05, 1.14, 0.45], [0.2 + 1.5 * a, 0.8, 0]); haelt(H, 0, 'tasse'); }],
+      pruefen: [3, 4.4, (H, c) => { const a = puls(c.u, 0.12, 0.88, 0.18); ding(H, 'tasse', [-0.05, 1.12 + 0.24 * a, 0.46 - 0.13 * a], [0.35 * (1 - a) - 0.5 * a, 0.8 + 1.2 * sin(c.t * 1.4) * a, 0]); haelt(H, 0, 'tasse'); hand(H, 1, { p: [0.17, 1.1, 0.4], f: [-0.4, -0.4, 0.8], i: [-0.4, -0.6, -0.4], h: 'locker' }); plus(H, 'kopf', -0.12 * a); H.braue += 0.4 * a; }],
+      abschuetteln: [2, 3, (H, c) => { hand(H, 1, { p: [0.17, 1.13 + 0.03 * sin(c.t * 17), 0.4], f: [-0.2, -0.75, 0.6], i: [-0.4, -0.5, -0.6], h: 'locker', w: 20 }); }],
+      summen: [4, 6, (H, c) => { plus(H, 'kopf', 0, 0, 0.09 * sin(c.t * 3)); plus(H, 'rumpfr', 0, 0, 0.03 * sin(c.t * 3)); H.lachen += 0.4; H.mund += 0.08 * max(0, sin(c.t * 6)); }],
+      umsehen: [3, 4, (H, c) => { plus(H, 'kopf', -0.15, seite(c) * 0.5); plus(H, 'brust', 0, seite(c) * 0.08); }],
+    },
+  },
+  // Im Schnee: Hände warm halten, staunen
+  schnee: {
+    haltung(H, c) { beide(H, { p: [0.05, 1.16, 0.24], f: [-0.55, 0.45, 0.5], i: [-0.8, 0, -0.5], h: 'locker' }); tief(H, 0.09); plus(H, 'kopf', 0.03, 0.12 * sin(c.t * 0.35)); H.lachen += 0.25; },
+    gesten: {
+      haende_reiben: [3, 4.6, (H, c) => { const a = sin(c.t * 11) * 0.02; for (const s of [0, 1]) hand(H, s, { p: [0.028, 1.2 + (s ? a : -a), 0.27], f: [-0.25, 0.75, 0.6], i: [-1, 0, 0], h: 'flach', w: 18 }); tief(H, 0.06); }],
+      hauchen: [3.4, 4.6, (H, c) => { const a = puls(c.u, 0.12, 0.85, 0.15); beide(H, { p: [0.045, 1.18 + 0.25 * a, 0.25 - 0.03 * a], f: [-0.35, 0.8, 0.1], i: [-0.4, 0.1, -0.9], h: 'locker' }); plus(H, 'kopf', 0.14 * a); H.mund += 0.3 * a; H.haucht = a; }],
+      himmel: [4, 6, (H, c) => { const a = puls(c.u, 0.05, 0.9, 0.2); plus(H, 'kopf', -0.36 * a, 0.1 * seite(c)); blick(H, 0.4, 0); H.lachen += 0.5; hand(H, c.s, { p: [0.23, 1.3, 0.32], f: [0.05, 0.2, 1], i: [0, 1, 0], h: 'offen' }); }],
+      arme_reiben: [3, 4.4, (H, c) => { const a = sin(c.t * 7) * 0.035; for (const s of [0, 1]) hand(H, s, { p: [-0.115, 1.27 + (s ? a : -a), 0.17 + s * 0.03], f: [-0.9, 0.35, -0.1], i: [-0.1, 0, -1], h: 'flach', w: 15, pol: [0.9, -0.6, 0.2] }); tief(H, 0.12); }],
+      wippen: [3, 5, (H, c) => { H.becken[1] += abs(sin(c.t * 5)) * 0.014; plus(H, 'rumpfr', 0, 0.05 * sin(c.t * 5)); H.lachen += 0.3; }],
+      freuen: [2.4, 3.6, (H, c) => { H.lachen += 0.9; H.braue += 0.4; beide(H, { p: [0.21, 1.28 + 0.02 * sin(c.t * 5), 0.27], f: [0.1, 0.6, 0.7], i: [-0.5, 0.7, 0], h: 'offen' }); }],
+    },
+  },
   ausruhen: {
     haltung(H, c) { beide(H, { p: [0.07, 1.13, 0.2], f: [-0.75, 0.1, 0.45], i: [-0.15, -0.6, -0.7], h: 'locker' }); plus(H, 'kopf', 0.22); H.lid += 0.55 + 0.45 * weich(sin(c.t * 0.23), -0.2, 0.3); H.lachen += 0.2; },
     gesten: {
@@ -306,7 +342,7 @@ export function waehleGeste(id, c, letzte, zufall = Math.random) { const l = Obj
 
 /** Leere Haltung: aufrecht, Arme hängen oder liegen im Schoss. */
 export function haltung(id, c) {
-  const ch = CHARAKTER[id], w = c.ruhig ? 0 : 1, H = { becken: [0, 0, 0], rumpfr: [0, 0, 0], bauch: [ch.neig * 0.4, 0, 0], brust: [ch.neig, 0, 0], hals: [0.06, 0, 0], kopf: [-0.05 - ch.neig * 0.7, 0, 0], schulter: [0, 0], auge: [0, 0], lid: 0, braue: 0, lachen: ch.lach, mund: 0, hand: [], ding: {}, leer: {}, stand: c.stand || 1, zwinker: 0, seite: 0, trinkt: 0, giesst: 0, fusswippt: 0 };
+  const ch = CHARAKTER[id], w = c.ruhig ? 0 : 1, H = { becken: [0, 0, 0], rumpfr: [0, 0, 0], bauch: [ch.neig * 0.4, 0, 0], brust: [ch.neig, 0, 0], hals: [0.06, 0, 0], kopf: [-0.05 - ch.neig * 0.7, 0, 0], schulter: [0, 0], auge: [0, 0], lid: 0, braue: 0, lachen: ch.lach, mund: 0, hand: [], ding: {}, leer: {}, stand: c.stand || 1, zwinker: 0, seite: 0, trinkt: 0, giesst: 0, planscht: 0, spuelt: 0, haucht: 0, fusswippt: 0 };
   for (const s of [0, 1]) hand(H, s, c.sitzt ? SCHOSS : HAENGT);
   // Ein lebender Körper steht nie ganz still
   const t = c.t * w; plus(H, 'rumpfr', 0.006 * sin(t * 0.7), 0.014 * sin(t * 0.31), 0.007 * sin(t * 0.43)); plus(H, 'kopf', 0.018 * sin(t * 0.53), 0.045 * sin(t * 0.37), 0.014 * sin(t * 0.29)); if (!c.sitzt) { H.becken[0] += 0.006 * sin(t * 0.36); }

@@ -1,4 +1,5 @@
 // Das Haus: Böden, Mauern mit Täfelung und Vorhängen, Decken, Hof mit Brunnen, Treppen, Galerie, Uhr. Einrichtung: zimmer.js, draussen: garten.js.
+import { wasserflaeche } from './wasser.js';
 import * as T from './vendor/three.module.js';
 import { mergeGeometries } from './vendor/BufferGeometryUtils.js';
 import { Kit, FARBE as F, ART, mattes, textur, flicken } from './bauteile.js';
@@ -158,7 +159,7 @@ export function baueVilla(szene, st) {
   const BZ = 1.2, rund = (r1, r2, h, f, y) => k.geo(new T.LatheGeometry([[r1, 0], [r2, 0], [r2, h * 0.3], [r2 - 0.05, h * 0.4], [r2 - 0.05, h * 0.8], [r2 + 0.05, h * 0.86], [r2 + 0.05, h], [r2 - 0.16, h], [r2 - 0.16, 0.05], [r1, 0.05]].map(p => new T.Vector2(...p)), 48), f, [0, y, BZ]);
   const schale = (r, y) => k.geo(new T.LatheGeometry([[0.05, 0], [r * 0.5, 0.05], [r * 0.94, 0.2], [r, 0.27], [r * 0.9, 0.25], [0.05, 0.1]].map(p => new T.Vector2(...p)), 32), F.stein, [0, y, BZ]);
   rund(0, 1.75, 0.5, F.stein, 0.01); k.ring(1.95, 0.05, F.stein, 0, 0.03, BZ, { r: [P2, 0, 0] }).rohr(0.17, 0.28, 0.95, F.stein, 0, 0.48, BZ).ring(0.2, 0.04, F.stein, 0, 0.6, BZ, { r: [P2, 0, 0] }); schale(0.85, 0.92); k.rohr(0.09, 0.14, 0.55, F.stein, 0, 1.4, BZ); schale(0.46, 1.62); k.rohr(0.05, 0.08, 0.3, F.stein, 0, 1.95, BZ).kugel(0.1, F.messing, 0, 2.14, BZ);
-  const wasser = new T.MeshStandardMaterial({ color: 0x5f9fa6, roughness: 0.08, metalness: 0.1, transparent: true, opacity: 0.85 }), spiegel = new T.Mesh(mergeGeometries([new T.CircleGeometry(1.6, 40).rotateX(-P2).translate(0, 0.42, BZ), new T.CircleGeometry(0.78, 30).rotateX(-P2).translate(0, 1.15, BZ), new T.CircleGeometry(0.42, 24).rotateX(-P2).translate(0, 1.85, BZ)]), wasser); eg.add(spiegel);
+  const wasser = wasserflaeche({ farbe: 0x4f929b, unruhe: 0.8, klar: 0.55, eigen: 0 }), spiegel = new T.Mesh(mergeGeometries([new T.CircleGeometry(1.6, 40).rotateX(-P2).translate(0, 0.42, BZ), new T.CircleGeometry(0.78, 30).rotateX(-P2).translate(0, 1.15, BZ), new T.CircleGeometry(0.42, 24).rotateX(-P2).translate(0, 1.85, BZ)]), wasser); eg.add(spiegel);
   const tropfen = new T.InstancedMesh(new T.SphereGeometry(0.022, 4, 3), new T.MeshStandardMaterial({ color: 0xe4f4f6, roughness: 0.1, transparent: true, opacity: 0.8 }), 96); tropfen.frustumCulled = false; eg.add(tropfen);
   const M = new T.Matrix4(); const brunnen = t => { for (let i = 0; i < 96; i++) { const oben = i < 32, mitte = i < 64, u = (t * (oben ? 0.9 : 1.1) + i * 0.618) % 1, a = i * 2.399, r = oben ? 0.05 + u * 0.24 : mitte ? 0.45 + u * 0.24 : 0.83 + u * 0.34, y = oben ? 2.2 + u * 0.9 - u * u * 1.25 : mitte ? 1.88 + u * 0.1 - u * u * 0.82 : 1.18 + u * 0.12 - u * u * 0.88; M.makeTranslation(Math.cos(a) * r, y, BZ + Math.sin(a) * r); tropfen.setMatrixAt(i, M); } tropfen.instanceMatrix.needsUpdate = true; }; brunnen(0.3);
   for (const [x, z, s] of [[3.4, -2.05, 0.85], [4.05, 5.2, 0.85], [-4.2, 5.0, 1], [-3.9, 1.3, 0.8], [3.9, 1.4, 0.8]]) olive(k, x, 0, z, s);
