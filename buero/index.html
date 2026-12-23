@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="de-CH"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Northloom Büro</title>
-<meta name="claude:search" content="Interaktives 3D-Büro als helles Design-Loft mit Galerie: elf Figuren zeigen, welcher Schritt einer Videoproduktion gerade läuft. Daneben geplante Aufgaben zum Starten, Pausieren und Ändern sowie die nächsten Folgen.">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Manrope:wght@400;500;600&display=swap">
+<meta name="claude:search" content="Interaktives 3D-Büro als mediterrane Villa mit Innenhof: elf Figuren in eigenen Zimmern zeigen, welcher Schritt einer Videoproduktion gerade läuft. Daneben geplante Aufgaben zum Starten, Pausieren und Ändern sowie die nächsten Folgen. In den Zimmern lassen sich auch ein Onlineshop, Kommentare und Kanalzahlen bearbeiten.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Manrope:wght@400;500;600&display=swap">
 <style>
 :root{color-scheme:light dark;--raum:#ddd2c0;--aufraum:#2b211a;--bg:light-dark(#fbf9f5,#211c19);--ink:light-dark(#2b241f,#f1e9dd);--leise:light-dark(#6b6057,#b8aa99);--linie:light-dark(#ded6ca,#453b34);--rot:light-dark(#a8371f,#f39a80);--tat:light-dark(#39443f,#d3a85c);--auftat:light-dark(#fff,#211a14)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -19,36 +19,73 @@ button:hover:not(:disabled){border-color:var(--ink)}button:disabled{opacity:.55;
 #kopf{position:absolute;inset:16px 16px auto;z-index:2;pointer-events:none}#kopf p{margin-top:6px;font-weight:500}
 #schilder button{position:absolute;left:0;top:0;min-height:32px;padding:3px 8px;border-radius:99px;border:0;background:#fbf6ec;color:#2b241f;font-size:12.5px;line-height:1.2;white-space:nowrap;box-shadow:0 1px 4px #0004}
 #schilder button::after{content:"";position:absolute;inset:-7px -2px}
-#schilder [data-z=fertig]{background:#d9e3cd}#schilder [data-z=bald]{background:#fbf6ecb8;font-weight:400}#schilder [data-z=arbeitet]{background:#39443f;color:#fff}#schilder [data-z=problem],#schilder [data-z=stumm]{background:#a8371f;color:#fff}#schilder [aria-pressed=true]{outline:3px solid #2b241f;outline-offset:2px}
+#schilder [data-z=fertig]{background:#d9e3cd}#schilder [data-z=raum]{background:#f0dfc4}#schilder [data-z=wartet]{background:#c79a4b;font-weight:600}#schilder [data-z=bald]{background:#fbf6ecb8;font-weight:400}#schilder [data-z=arbeitet]{background:#39443f;color:#fff}#schilder [data-z=problem],#schilder [data-z=stumm]{background:#a8371f;color:#fff}#schilder [aria-pressed=true]{outline:3px solid #2b241f;outline-offset:2px}
 :root[data-theme=dark] #schilder [aria-pressed=true]{outline-color:#fff}
 #wahl{position:absolute;right:12px;bottom:12px;display:flex;gap:8px;z-index:2}#wahl button{background:#fbf6ec;color:#2b241f;border-color:#fbf6ec;font-size:14px}
+.liste #schilder{position:absolute;inset:120px 16px auto;display:flex;flex-wrap:wrap;gap:14px}.liste #schilder button{position:relative;transform:none!important;visibility:visible!important}.liste::after{display:none}.liste #bild,.liste #zurueck{visibility:hidden}#ohne{position:absolute;left:16px;right:130px;bottom:20px;margin:0;font-size:14px;font-weight:500}
+#lage2{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}#tafel{overflow-wrap:anywhere}
 #beispielband{position:absolute;left:12px;bottom:66px;z-index:3;display:flex;gap:10px;align-items:center;background:#2b241f;color:#fff;border-radius:12px;padding:6px 6px 6px 14px;font-size:14px}#beispielband button{border-color:#fff8}
 [hidden]{display:none!important}
 #tafel{padding:22px 18px 40px;display:grid;gap:30px;align-content:start}
-#tafel section{display:grid;gap:12px}ul{list-style:none;margin:0;padding:0}
+button[aria-pressed=true]:not(#ton){border-color:var(--ink)}#tafel section,#arbeit>div,.platz{display:grid;gap:12px}ul{list-style:none;margin:0;padding:0}
 .aufgabe{padding:14px 0;border-top:1px solid var(--linie);display:grid;gap:8px}.reihe{display:flex;flex-wrap:wrap;gap:8px}
 .gross{font-size:36px;line-height:1.1;font-weight:600;font-variant-numeric:tabular-nums}
 #folgen li{display:grid;grid-template-columns:76px 1fr;gap:12px;padding:9px 0;border-top:1px solid var(--linie)}#folgen time{font-weight:500}
 #karte{background:light-dark(#efe9de,#322a25);border-radius:16px;padding:16px;grid-template-columns:1fr auto}#karte>div:first-child{display:grid;gap:4px}#kraum{grid-column:1/-1;margin-top:12px}#karte #kzu{align-self:start;border:0}
 dialog{border:0;border-radius:18px;padding:22px;width:min(440px,calc(100vw - 32px));background:var(--bg);color:var(--ink)}dialog::backdrop{background:#0009}dialog form{display:grid;gap:16px}
 input[type=time]{font:inherit;min-height:44px;padding:6px 12px;border-radius:12px;border:1.5px solid var(--linie);background:transparent;color:inherit;justify-self:start}
+.feld{display:grid;gap:5px;font-size:14px;flex:1 1 130px}.feld input,.feld textarea,.feld select{font:inherit;font-size:16px;width:100%;min-height:44px;padding:8px 11px;border-radius:12px;border:1.5px solid var(--linie);background:transparent;color:inherit;resize:vertical}.feld input:disabled{opacity:.55}
+#arbeit form,#arbeit .kasten,#arbeit details>div{display:grid;gap:13px}#arbeit .kasten{border-top:1px solid var(--linie);padding-top:13px}#arbeit h2{overflow-wrap:anywhere}#arbeit summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:500}
+.videos li{border-top:1px solid var(--linie)}.videos button{display:grid;gap:3px;width:100%;text-align:left;border:0;border-radius:0;padding:12px 0}.videos strong{font-weight:600}.videos button:hover strong{text-decoration:underline}
+.monatskopf{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;text-align:center}.monat{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}.monat button{padding:0;border-color:transparent;font-variant-numeric:tabular-nums}
+.monat [data-art=folge]{background:light-dark(#dfe6d5,#46513c)}.monat [data-art=spezial]{background:light-dark(#efd9a8,#6b5427)}.monat [data-fertig]{opacity:.6}.monat [data-neu]{border:2px solid var(--ink)}.monat [data-heute]{text-decoration:underline;text-underline-offset:4px;font-weight:600}
+.entwurf li{padding:6px 0;border-top:1px solid var(--linie);font-size:15px}#dtext{white-space:pre-line;overflow-wrap:anywhere;max-height:45vh;overflow:auto}
 fieldset{border:0;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:6px}legend{padding:0 0 6px}fieldset label{position:relative;display:grid;place-items:center;width:44px;height:44px;border-radius:12px;border:1.5px solid var(--linie);cursor:pointer}
 fieldset label:has(:checked){background:var(--tat);color:var(--auftat);border-color:var(--tat)}fieldset label:has(:focus-visible){outline:3px solid var(--tat);outline-offset:2px}fieldset input{position:absolute;opacity:0;inset:0}
 a{color:inherit}
-@media(min-width:900px){#buehne::after{height:190px}body{display:grid;grid-template-columns:minmax(0,1fr) 390px;height:100vh}#buehne{height:100vh}#tafel{height:100vh;overflow-y:auto;padding:28px 24px 48px}#kopf{inset:32px 32px auto}#schilder button{font-size:13.5px;padding:5px 11px}#karte{position:sticky;top:0;z-index:2}#schilder [data-z=fertig]::before{content:"✓ "}}
+#arbeit summary::after{content:"+";margin-left:auto;font-size:22px;line-height:1}#arbeit details[open]>summary::after{content:"–"}#arbeit details{border-top:1px solid var(--linie)}
+.pruefliste li{display:grid;grid-template-columns:24px 1fr;gap:10px;padding:8px 0;border-top:1px solid var(--linie)}.pruefliste li>div{display:grid}.marke{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:14px;font-weight:600;border:1.5px solid var(--linie)}[data-z=ok]>.marke{background:light-dark(#dfe6d5,#46513c);border-color:transparent}[data-z=warnung]>.marke{background:light-dark(#efd9a8,#6b5427);border-color:transparent}[data-z=fehler]>.marke{background:var(--rot);color:var(--bg);border-color:transparent}
+.zahlen li{border-top:1px solid var(--linie);padding:9px 0;display:grid;gap:2px}.zahlen{font-variant-numeric:tabular-nums}.balken{display:grid;gap:14px;font-variant-numeric:tabular-nums}.balken li{display:grid;gap:5px}.balken p:first-child{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}.spur{height:10px;border-radius:0 4px 4px 0;background:var(--linie);overflow:hidden}.spur i{display:block;height:100%;background:var(--tat);border-radius:0 4px 4px 0}.spur .geschaetzt{background:repeating-linear-gradient(135deg,var(--tat) 0 3px,transparent 3px 7px)}#buchhalter .gross{font-size:26px}
+select{appearance:auto;background:var(--bg)!important}ol{margin:0;padding-left:22px}input[type=checkbox]{width:20px;height:20px;vertical-align:-4px}#arbeit input[type=range]{width:100%;min-height:44px;padding:0;border:0;accent-color:var(--tat)}
+.cbild,.sbild{width:100%;aspect-ratio:16/9;border-radius:12px;display:block;background:#f5ecdd;object-fit:cover}.czeit{align-self:center;font-variant-numeric:tabular-nums}.cplay{min-width:110px}
+.streifen{display:flex;gap:4px;overflow-x:auto;padding:4px;margin:0 -4px}.streifen button{flex:none;height:64px;padding:0;border-radius:8px;border:2px solid transparent;background-size:cover;background-position:center;position:relative}.streifen span,.galerie span{position:absolute;left:4px;bottom:4px;background:#2b241f;color:#fff;border-radius:6px;padding:0 6px;font-size:13px;line-height:20px}
+.streifen [aria-pressed=true],.galerie [aria-pressed=true]{outline:3px solid var(--tat);outline-offset:1px}.streifen [data-laeuft]{border-color:var(--ink)}
+.galerie{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}.galerie button{padding:0;border:0;position:relative;overflow:hidden;border-radius:10px;aspect-ratio:16/9}.galerie img{width:100%;height:100%;object-fit:cover;display:block}
+#galerie .folgenbilder{display:grid;gap:14px}.folgenbilder a{display:grid;gap:4px;text-decoration:none;border-radius:12px}.folgenbilder a:hover strong{text-decoration:underline}.folgenbilder img{width:100%;aspect-ratio:16/9;border-radius:12px;display:block}
+a.knopf{justify-self:start;display:inline-flex;align-items:center;text-decoration:none}
+.waren li{display:grid;grid-template-columns:44px 1fr;align-items:center;border-top:1px solid var(--linie)}.waren input{width:22px;height:22px;justify-self:center}.waren button{display:grid;gap:2px;width:100%;text-align:left;border:0;border-radius:0;padding:10px 0}.waren strong{font-weight:600}
+#shop .reihe:has(>.feld){align-items:end}.hakenliste{display:grid;gap:2px}.haken{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}
+.kommentare li{border-top:1px solid var(--linie);padding:14px 0;display:grid;gap:9px}.kommentar{white-space:pre-line;overflow-wrap:anywhere}
+.saeulen{display:flex;align-items:end;gap:2px;height:110px;border-bottom:1px solid var(--linie)}.saeulen span{flex:1;height:100%;display:flex;align-items:end;justify-content:center}.saeulen i{display:block;width:100%;max-width:24px;background:var(--tat);border-radius:4px 4px 0 0}.saeulen span:hover i{opacity:.7}.achse{display:flex;justify-content:space-between;color:var(--leise);font-size:14px}
+.kurve{width:100%;display:block;overflow:visible;touch-action:pan-y}.kurve path{fill:none;vector-effect:non-scaling-stroke}.kurve .linie{stroke:var(--tat);stroke-width:2}.kurve .grund{stroke:var(--linie)}.kurve .faden{stroke:var(--leise)}
+#arbeit .hoch{width:min(100%,260px);aspect-ratio:9/16;border-radius:12px;background:#f5ecdd;display:block}
+#chat form{display:grid;gap:10px}.chatlog{display:grid;gap:14px;max-height:min(56vh,520px);overflow-y:auto;overscroll-behavior:contain;align-content:start}.chatlog p{white-space:pre-line;overflow-wrap:anywhere}.chatlog>div{display:grid;gap:6px}.chatlog .ich{justify-self:end;max-width:88%;background:light-dark(#efe9de,#322a25);border-radius:14px 14px 4px 14px;padding:9px 13px}
+.vorschlag{display:grid;gap:10px;border:1.5px solid var(--linie);border-radius:14px;padding:14px;margin-top:4px}.vorschlag dl{margin:0;display:grid;gap:9px}.vorschlag dt{font-size:14px;color:var(--leise)}.vorschlag dd{margin:0;display:grid;gap:2px;white-space:pre-line;overflow-wrap:anywhere;max-height:220px;overflow-y:auto}.vorschlag del{color:var(--leise)}.vorschlag ins{text-decoration:none;font-weight:600}.vorschlag .stand{font-weight:600}
+@media(max-width:360px){.liste #schilder{gap:9px 10px;inset:104px 16px auto}#ohne{font-size:12.5px;bottom:10px}}
+@media(max-width:600px){#schilder button{font-size:11.5px;padding:2px 7px;min-height:26px}#schilder button::after{inset:-9px -1px}}
+.utexte input:not([type=checkbox]){font:inherit;font-size:15px;width:100%;min-height:44px;padding:8px 11px;border-radius:10px;border:1.5px solid var(--linie);background:transparent;color:inherit}
+@media(max-height:500px) and (max-width:899px){#buehne{height:78svh}#buehne::after{height:76px}#kopf{inset:8px 210px auto 12px}#wahl{top:8px;bottom:auto}#schilder button{font-size:11.5px;padding:2px 7px;min-height:26px}#schilder button::after{inset:-5px -1px}h1{font-size:24px}#kopf p{margin-top:2px;font-size:13px}#lage2{-webkit-line-clamp:1}.liste #schilder{inset:74px 12px auto;gap:10px}}
+@media(min-width:900px){.liste #schilder{inset:190px 32px auto}#ohne{left:32px;bottom:32px}#buehne::after{height:190px}body{display:grid;grid-template-columns:minmax(0,1fr) 390px;height:100vh}#buehne{height:100vh}#tafel{height:100vh;overflow-y:auto;padding:28px 24px 48px}#kopf{inset:32px 32px auto}#schilder button{font-size:13.5px;padding:5px 11px}#schilder [data-z=fertig]::before{content:"✓ "}}
+@media(min-width:900px) and (max-height:500px){#buehne::after{height:90px}#kopf{inset:12px 20px auto}h1{font-size:24px}#kopf p{margin-top:2px;font-size:13px}#lage2{-webkit-line-clamp:1}.liste #schilder{inset:84px 20px auto;gap:10px}#ohne{left:20px;bottom:14px}}
 </style></head><body>
-<main id="buehne"><div id="kopf"><h1 id="lage">Northloom Büro</h1><p id="lage2">Wird geladen …</p></div>
-<canvas id="bild" aria-label="3D-Büro. Die Figuren sind auch über die Namensschilder wählbar."></canvas><div id="schilder"></div>
+<main id="buehne" class="liste"><div id="kopf" role="status"><h1 id="lage">Northloom Büro</h1><p id="lage2">Wird geladen …</p></div>
+<canvas id="bild" aria-label="3D-Büro. Die Figuren sind auch über die Namensschilder wählbar."></canvas><div id="schilder"></div><p id="ohne" hidden></p>
 <div id="beispielband" hidden><span>Beispiel, keine echte Arbeit</span><button id="beispielstop">Beenden</button></div>
-<div id="wahl"><button id="ton" aria-pressed="false">Ton an</button><button id="zurueck">Ganzes Büro</button></div></main>
+<div id="wahl"><button id="ton" aria-label="Ton" aria-pressed="false">Ton an</button><button id="zurueck">Ganze Villa</button></div></main>
 <aside id="tafel">
 <section id="karte" aria-live="polite" hidden><div><h2 id="kname"></h2><p id="kjob" class="leise"></p><p id="kzustand"></p><p id="ktext"></p></div><button id="kzu" aria-label="Karte schliessen">Schliessen</button><div class="reihe" id="kraum"><button id="kback">Voriger Raum</button><button id="kvor">Nächster Raum</button></div></section>
-<section><h2>Geplante Aufgaben</h2><p id="ameldung" class="leise" role="status">Wird geladen …</p><ul id="aufgaben"></ul></section>
+<section id="chat" hidden></section>
+<section id="arbeit" hidden><div id="publisher"></div><div id="kalender"></div><div id="cutter"></div><div id="studio"></div><div id="autor"></div><div id="buchhalter"></div><div id="pruefer"></div><div id="shop"></div><div id="shorts"></div><div id="community"></div><div id="analyst"></div><div id="chef"></div><div id="galerie"></div></section>
+<section><h2>Geplante Aufgaben</h2><p id="ameldung" tabindex="-1" class="leise" role="status">Wird geladen …</p><ul id="aufgaben"></ul></section>
 <section><h2>ElevenLabs-Credits</h2><p id="credits" class="gross">–</p><p id="creditszeit" class="leise">Wird geladen …</p></section>
 <section><h2>Nächste Folgen</h2><ul id="folgen"></ul></section>
 <section><div class="reihe"><button id="beispiel">Beispiel abspielen</button><a class="knopf" href="https://claude.ai/code" style="text-decoration:none">Claude-Sitzungen öffnen</a></div></section>
 </aside>
-<dialog id="dlg"><form method="dialog"><h2 id="dtitel"></h2><p id="dtext"></p><p id="dwarn" class="rot"></p>
+<dialog id="dlg" aria-labelledby="dtitel"><form method="dialog"><h2 id="dtitel"></h2><p id="dtext"></p><p id="dwarn" class="rot"></p>
 <div id="dplan" hidden style="display:grid;gap:14px"><label style="display:grid;gap:6px">Uhrzeit (Zürich)<input type="time" id="dzeit"></label><fieldset id="dtage"><legend>Tage</legend></fieldset><p id="dklar" class="leise"></p></div>
-<div class="reihe"><button id="dja" class="haupt" value="ja"></button><button value="nein">Abbrechen</button></div></form></dialog>
+<div class="reihe"><button id="dja" class="haupt" value="ja"></button><button value="nein" autofocus>Abbrechen</button></div></form></dialog>
+<script>
+{ const kaputt = () => { if (!window.bueroDa) document.getElementById('lage2').textContent = 'Die Seite konnte nicht ganz laden. Bitte neu laden.'; };
+  addEventListener('error', e => { if (e.target?.type === 'module') kaputt(); }, true); setTimeout(kaputt, 20e3); }
+</script>
 <script type="module" src="app.js"></script></body></html>

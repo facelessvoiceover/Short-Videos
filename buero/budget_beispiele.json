@@ -1,0 +1,9 @@
+[
+ {"name": "unter beiden Grenzen", "gesamt": 5700, "offen": 5700, "rest": 85569, "grenze": {"folge": 9000, "reserve": 10000}, "stopp": ""},
+ {"name": "genau auf der Folgengrenze", "gesamt": 9000, "offen": 9000, "rest": 85569, "grenze": {"folge": 9000, "reserve": 10000}, "stopp": ""},
+ {"name": "ein Credit darüber", "gesamt": 9001, "offen": 9001, "rest": 85569, "grenze": {"folge": 9000, "reserve": 10000}, "stopp": "pro Folge"},
+ {"name": "genau auf der Reserve", "gesamt": 7000, "offen": 7000, "rest": 17000, "grenze": {"folge": 9000, "reserve": 10000}, "stopp": ""},
+ {"name": "Reserve um einen Credit angegriffen", "gesamt": 7000, "offen": 7000, "rest": 16999, "grenze": {"folge": 9000, "reserve": 10000}, "stopp": "Reserve"},
+ {"name": "bereits bezahlt, nichts mehr offen", "gesamt": 7000, "offen": 0, "rest": 3000, "grenze": {"folge": 9000, "reserve": 10000}, "stopp": ""},
+ {"name": "beide aus", "gesamt": 50000, "offen": 50000, "rest": 50000, "grenze": {"folge": 0, "reserve": 0}, "stopp": ""}
+]

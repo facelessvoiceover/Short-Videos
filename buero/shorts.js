@@ -1,0 +1,68 @@
+// Arbeitsplatz Shorts: Vorschau, Ausschnitt satzgenau wählen, neu erstellen, an einem freien Tag hochladen. 0 Credits.
+import { neu, knopf, feld, eingabe, reihe } from './dom.js';
+import { videoId, tageslimit, verbraucht, fenster, klaere, falscherLink, VOLL } from './hochladen.js';
+import { reserviere, abschluss, antwortFehler } from './sperre.js';
+import { zuerich, pruefeTermin, pruefeTexte } from './termin.js';
+import { produktion, freierTag } from './plan.js';
+export { freierTag };
+import { tag } from './logik.js';
+
+const W = 'Windsor.ai for Social Media', REPO = 'facelessvoiceover/Short-Videos', KONTO = '174106', DAZU = 1.05, KURZ = 20, LANG = 59;   // wie northloom/short.py
+export const laenge = (s, i, j) => (s[i] && s[j] ? s[j].b - s[i].a + DAZU : 0);
+/** Warum jetzt kein Short hochgeladen werden darf, sonst ''. Folgen haben immer Vorrang. */
+export function uploadSperre(plan, uploads, jetzt, videos, pakete = []) {
+  const f = fenster(jetzt), x = plan.find(p => !p.gestrichen && produktion(p) === f); if (x) return `Heute gehört der einzige Upload ${x.label}. Morgen ab 9 Uhr geht es wieder.`;
+  const w = pakete.find(p => p.stand === 'schnitt' && !uploads[p.id]?.video_id); if (w) return `Zuerst kommt ${plan.find(p => p.id === w.id)?.label || w.id}: Das fertige Video wartet beim Publisher.`;
+  return verbraucht(uploads, videos, jetzt) ? VOLL : '';
+}
+export function pruefeAusschnitt(s, i, j, titel) {
+  const f = [], d = laenge(s, i, j), t = titel.trim(); if (j < i) return ['Das Ende liegt vor dem Anfang.']; if (d < KURZ || d > LANG) f.push(`Der Ausschnitt dauert ${Math.round(d)} Sekunden, erlaubt sind ${KURZ} bis ${LANG}.`);
+  if (t.length < 3 || t.length > 60) f.push('Der Titel braucht 3 bis 60 Zeichen.'); if (/[ß@<>]/.test(t)) f.push('Titel bitte ohne ß, @ und spitze Klammern.'); return f;
+}
+
+/** ctx: gemeinsam plus gelesen(name), shorts(), uploads() (alle, auch frei), videos() (YouTube-Liste des Publishers oder null) */
+export function erstelleShorts(wurzel, ctx) {
+  const z = { folge: '', entwurf: {}, m: '', sendet: false };
+  const zeit = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+  function hoch(s, f, geaendert) {
+    const box = neu('div', null, 'kasten'), id = `${s.id}-short`, u = ctx.uploads()[id], m = neu('p', '', 'rot'); m.setAttribute('role', 'status'); box.append(neu('h3', 'Auf YouTube'));
+    if (u && u.zustand !== 'frei') {
+      if (u.video_id) { box.append(neu('p', `Hochgeladen. ${Date.parse(u.publish_at) > Date.now() ? 'Erscheint' : 'Erschienen'} am ${tag(new Date(u.publish_at)).split('-').reverse().join('.')}.`), ...falscherLink(ctx, id, u)); return box; }
+      box.append(...klaere(ctx, id, u, 'Der Short')); return box;
+    }
+    const e = z.entwurf[s.id], plan = ctx.plan(), sperre = z.sendet ? 'Wird gesendet …' : !ctx.mcp() || !ctx.db() ? 'Hier nicht verfügbar' : geaendert ? 'Zuerst den geänderten Short neu erstellen.' : !/^[0-9a-f]{40}$/.test(s.sha || '') ? 'Das fertige Video ist nicht eindeutig benannt. Bitte neu erstellen.' : !ctx.gelesen('uploads') ? 'Der Stand der Uploads ist noch nicht gelesen.' : uploadSperre(plan, ctx.uploads(), Date.now(), ctx.videos(), ctx.pakete.liste());
+    e.yt ??= `${s.titel} | Bibel einfach erklärt #Shorts`; e.text ??= `${s.titel}\n\nDie ganze Erklärung hörst du in ${f?.label || s.id}: ${f?.titel || ''}${f?.stelle ? ` (${f.stelle})` : ''}. Du findest sie auf unserem Kanal in der Playlist «Die Geschichte von Jesus».\n\nBibeltext: Lutherbibel 1912.\nnorthloom-ch.com`; e.datum ??= freierTag(plan, tag(Date.now() + 864e5)); e.zeit ??= '18:00';
+    const t = eingabe('text', e.yt, { maxLength: 100 }), b = eingabe('textarea', e.text, { rows: 6 }), d = eingabe('date', e.datum), h = eingabe('time', e.zeit); for (const [k, x] of [['yt', t], ['text', b], ['datum', d], ['zeit', h]]) x.oninput = () => { e[k] = x.value; };
+    const los = knopf('Hochladen und planen', async () => {
+      const iso = zuerich(d.value, h.value), p = pruefeTermin(iso, { privacy_status: 'private' }), tags = ['Bibel', 'Shorts', 'Bibel erklärt', 'christlich', ...(f ? [f.titel] : [])], fehler = pruefeTexte({ titel: t.value, beschreibung: b.value, tags }); if (!p.ok) fehler.push(p.grund); const x = plan.find(q => !q.gestrichen && q.datum === d.value); if (x) fehler.push(`An diesem Tag erscheint ${x.label}. Bitte einen freien Tag wählen.`);
+      if (fehler.length) { m.textContent = fehler.join(' '); return; } if (!await ctx.frage({ titel: 'Short hochladen?', text: `«${t.value.trim()}»\nErscheint am ${d.value.split('-').reverse().join('.')} um ${h.value}. Bis dahin bleibt er privat.`, ja: 'Hochladen' }) || z.sendet) return;
+      const jetzt = pruefeTermin(iso, { privacy_status: 'private' }).grund || uploadSperre(ctx.plan(), ctx.uploads(), Date.now(), ctx.videos(), ctx.pakete.liste()); if (jetzt) { z.m = `Nicht gesendet. ${jetzt}`; return zeichne(); }
+      z.sendet = true; zeichne(); const stand = { zustand: 'gesendet', titel: t.value.trim(), sha: s.sha, publish_at: iso, zeit: new Date().toISOString() };
+      const res = await reserviere(ctx.db(), `uploads/${id}`, stand); if (!res.ok) { z.sendet = false; z.m = `Nicht gesendet: ${res.grund}`; return zeichne(); } const fest = d => abschluss(ctx.db(), `uploads/${id}`, res.nr, d);
+      try {
+        const r = (await ctx.mcp().callTool(W, 'youtube_upload_video', { account: KONTO, video_url: `https://raw.githubusercontent.com/${REPO}/${s.sha}/northloom/longform/${s.id}/short.mp4`, title: t.value.trim(), description: b.value.trim(), tags, category_id: '27', made_for_kids: false, privacy_status: 'private', publish_at: iso }, { cache: false })).payload; const f1 = antwortFehler(r); if (f1) throw new Error(f1);
+        const v = videoId(r); if (!v) throw new Error('Antwort ohne Video-Kennung'); ctx.db().doc(`videos/${v}`).set({ publish_at: iso, folge: id, gesetzt: new Date().toISOString() }).catch(() => {}); z.m = await fest({ ...stand, zustand: 'da', video_id: v }) ? 'Short hochgeladen und geplant.' : `Hochgeladen, aber das Büro konnte es sich nicht merken. Nicht nochmals senden: https://youtu.be/${v}`;
+      } catch (x2) { const voll = tageslimit(x2), klar = voll || ctx.sicherNichts(x2); await fest(klar ? { zustand: 'frei', ...(voll && { voll: stand.zeit }) } : { ...stand, zustand: 'unklar', grund: String(x2?.message || x2).slice(0, 200) }); z.m = klar ? `Nicht hochgeladen. ${voll ? VOLL : ctx.fehlertext(x2, W)}` : 'Unklar, ob der Short angekommen ist.'; } finally { z.sendet = false; zeichne(); }
+    }, { haupt: true, warum: sperre });
+    box.append(feld('Titel auf YouTube', t), feld('Beschreibung', b), reihe(feld('Datum', d), feld('Uhrzeit (Zürich)', h)), m, reihe(los), ...(sperre ? [neu('p', sperre, 'leise')] : [])); return box;
+  }
+  const da = new Map();                                     // Paket pro Asset: Sätze und Video in einer Datei
+  function hole(e) {
+    let p = da.get(e.asset); if (p) return p; p = {}; da.set(e.asset, p);
+    p.da = (async () => { try { const a = await fetch(`/_blob/${encodeURIComponent(e.asset)}`); if (!a.ok) throw new Error(a.status); const d = await a.json(); if (d.folge !== e.id || !d.saetze?.length) throw new Error('Paket gehört nicht zu dieser Folge'); const url = URL.createObjectURL(new Blob([Uint8Array.from(atob(d.mp4), c => c.charCodeAt(0))], { type: 'video/mp4' })); delete d.mp4; Object.assign(p, { d, url }); } catch (x) { p.fehler = `Der Short lässt sich nicht laden (${x.message}).`; } zeichne(); })(); return p;
+  }
+  function zeichne() {
+    const l = [...ctx.shorts()].filter(s => s.asset).sort((a, b) => (a.id < b.id ? 1 : -1)), t = [neu('h2', 'Shorts')]; if (z.m) { const m = neu('p', z.m); m.setAttribute('role', 'status'); t.push(m); }
+    if (!l.length) { wurzel.replaceChildren(...t, neu('p', ctx.db() ? 'Noch kein Short bereit.' : 'Hier nicht verfügbar.', 'leise')); return; }
+    const g = l.find(x => x.id === z.folge) || l[0], f = ctx.plan().find(x => x.id === g.id), w = neu('select'); for (const x of l) { const y = ctx.plan().find(q => q.id === x.id), o = neu('option', y ? `${y.label}: ${y.titel}` : x.id); o.value = x.id; w.append(o); } w.value = g.id; w.onchange = () => { z.folge = w.value; z.m = ''; zeichne(); };
+    const pk = hole(g); if (!pk.d) { wurzel.replaceChildren(...t, feld('Folge', w), neu('p', pk.fehler || 'Wird geladen …', pk.fehler ? 'rot' : 'leise'), ...(pk.fehler ? [reihe(knopf('Nochmals laden', () => { da.delete(g.asset); zeichne(); }))] : [])); return; }
+    const s = { ...pk.d, ...g }, e = (z.entwurf[s.id] ||= {}); if (e.asset !== s.asset) z.entwurf[s.id] = Object.assign(e, { asset: s.asset, von: s.von, bis: s.bis, titel: s.titel, yt: undefined, text: undefined });
+    const alt = wurzel.querySelector('video'), src = pk.url; let v = alt?.getAttribute('src') === src ? alt : null; if (!v) { v = neu('video', null, 'hoch'); Object.assign(v, { controls: true, playsInline: true, preload: 'metadata' }); v.setAttribute('src', src); v.setAttribute('aria-label', `Vorschau: ${s.titel}`); }
+    const box = neu('div', null, 'kasten'), satz = (k, n) => { const x = neu('select'); s.saetze.forEach((q, i) => { const o = neu('option', `${zeit(q.a)}  ${q.t}`); o.value = i; x.append(o); }); x.value = e[k]; x.onchange = () => { e[k] = +x.value; zeichne(); }; return feld(n, x); }, ti = eingabe('text', e.titel, { maxLength: 60 }), neuDa = () => e.von !== s.von || e.bis !== s.bis || e.titel.trim() !== s.titel, d = laenge(s.saetze, e.von, e.bis), sp = ctx.warum();
+    ti.onchange = () => { e.titel = ti.value; zeichne(); }; ti.oninput = () => { e.titel = ti.value; }; const text = neu('p', s.saetze.slice(e.von, e.bis + 1).map(q => q.t).join(' '), 'entwurf'), info = neu('p', `${Math.round(d)} Sekunden`, d < KURZ || d > LANG ? 'rot' : ''), m = neu('p', '', 'rot'); m.setAttribute('role', 'status');
+    box.append(neu('h3', 'Ausschnitt und Titel im Bild'), satz('von', 'Beginnt mit'), satz('bis', 'Endet mit'), info, text, feld('Titel im Bild', ti), m, reihe(knopf('Neu erstellen', () => { const x = pruefeAusschnitt(s.saetze, e.von, e.bis, e.titel); if (x.length) { m.textContent = x.join(' '); return; } if (!neuDa()) { m.textContent = 'Nichts geändert.'; return; } ctx.sende({ short: { folge: s.id, von: e.von, bis: e.bis, titel: e.titel.trim() } }, 'Short neu erstellen?', `«${e.titel.trim()}», ${Math.round(d)} Sekunden. Dauert ein paar Minuten und kostet keine Credits.`); }, { warum: sp }), ...(neuDa() ? [knopf('Verwerfen', () => { Object.assign(e, { von: s.von, bis: s.bis, titel: s.titel }); zeichne(); })] : [])), ...(sp ? [neu('p', `${/Ausführer/.test(sp) ? 'Ausschnitt ändern geht erst, wenn der Büro-Ausführer eingerichtet ist. Hochladen geht schon jetzt.' : sp}`, 'leise')] : []));
+    const teile = [...t, feld('Folge', w), v, hoch(s, f, neuDa()), box, ...ctx.stand()]; if (alt === v) { while (wurzel.firstChild && wurzel.firstChild !== v) wurzel.firstChild.remove(); while (v.nextSibling) v.nextSibling.remove(); const i = teile.indexOf(v); v.before(...teile.slice(0, i)); v.after(...teile.slice(i + 1)); } else wurzel.replaceChildren(...teile);
+  }
+  return { saetze: async id => { const e = ctx.shorts().find(s => s.id === id && s.asset); if (!e) return null; const p = hole(e); await p.da; if (p.fehler) da.delete(e.asset); return p.d || null; }, daten: () => ctx.shorts().filter(s => s.asset).map(s => { const d = da.get(s.asset)?.d, u = ctx.uploads()[`${s.id}-short`]; return { id: s.id, label: ctx.plan().find(f => f.id === s.id)?.label || s.id, oben: !!u && u.zustand !== 'frei', ...(d && { titel: d.titel, von: d.von, bis: d.bis, saetze: d.saetze, dauer: laenge(d.saetze, d.von, d.bis) }) }; }),
+    vorbereiten(t) { z.folge = t.folge; z.m = ''; Object.assign((z.entwurf[t.folge] ||= {}), { datum: t.datum, zeit: t.zeit }); zeichne(); }, zeige: zeichne, ruhig: () => !z.sendet && !wurzel.contains(document.activeElement?.closest?.('input,textarea,select')) };
+}

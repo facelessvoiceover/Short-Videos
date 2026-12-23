@@ -116,8 +116,8 @@ Spezialfolgen: Weihnachten 24.12.2026, Karfreitag 26.03., Ostern 28.03., Auffahr
 
 | Name | ID | Wann | Stand 21.12.2026 |
 |---|---|---|---|
-| Northloom Serie – Folge Mi+Sa+So | trig_018zRiixGXnribNPvy1BfE8y | täglich 10:47 (Folge an Mi/Sa/So + Spezial-Tagen laut Plan, sonst still) | **eingeschaltet**, kurzer Prompt: `nl.py` + `ABLAUF_KURZ.md` |
-| Daily credits and performance report | trig_01UJyTA4jvrLDbYXJJQ5GKWF | täglich 08:07 | nur noch Credits: übrig, Folgen möglich, Summe der geplanten Folgen bis zur Erneuerung, was danach bleibt |
+| Northloom Serie – Folge Mi+Sa+So | trig_018zRiixGXnribNPvy1BfE8y | täglich 08:47 (Folge an Mi/Sa/So + Spezial-Tagen laut Plan, sonst still) | **eingeschaltet**, kurzer Prompt: `nl.py` + `ABLAUF_KURZ.md` |
+| Daily credits and performance report | trig_01UJyTA4jvrLDbYXJJQ5GKWF | täglich 05:07 | nur noch Credits: übrig, Folgen möglich, Summe der geplanten Folgen bis zur Erneuerung, was danach bleibt |
 | Northloom Desktop-Ablage | trig_01EGbANjEDZA3qFtcXaozHAm | täglich 07:41, an den PC gebunden | kopiert lange Folgen + Backup in den PC-Ordner (läuft nur, wenn der PC an ist) |
 | Einmalig: Folge 4 auf YouTube hochladen | trig_01C6PMdNrcxgQbraCBqLohUV | Di 22.12.2026 09:15 | **erledigt**: https://www.youtube.com/watch?v=pw7JOc2c7uA (Thumbnail gesetzt, in Playlist, erscheint 22.12. 16:00) |
 
@@ -132,8 +132,8 @@ Offen bei der Desktop-Ablage: Der Besitzer möchte, dass auch `YOUTUBE_AUTOMATIO
 | Zeit | Mo | Di | Mi | Do | Fr | Sa | So |
 |---|---|---|---|---|---|---|---|
 | 07:41 Desktop-Ablage | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| 08:07 Credits-Bericht (Push) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| 10:47 Serie: Folge produzieren + Upload (nur an Folgentagen) | – | – | ✓ | – | – | ✓ | ✓ |
+| 05:07 Credits-Bericht (Push) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| 08:47 Serie: Folge produzieren + Upload (nur an Folgentagen) | – | – | ✓ | – | – | ✓ | ✓ |
 | 16:00 YouTube-Folge erscheint | – | – | ✓ | – | – | ✓ | ✓ |
 
 Plus Spezialfolgen an Feiertagen (z. B. Do 24.12.). Keine Montags-Sitzung mehr (TikTok eingestellt).
@@ -215,6 +215,14 @@ Repo-Änderungen: **kurzer Branch → Pull Request per `gh api` (REST) → sofor
 | C5 | Repo-Speicher: lange Folgen-MP4 nach Upload aus dem Repo entfernen? (je Folge ca. 35–100 MB, 3 Folgen pro Woche) – Vorschlag in `research/OFFENE_VORSCHLAEGE.md`, nur auf Wunsch | offen |
 
 ---
+
+- **3D-Büro Etappe 2** (22.12.2026): Publisher und Planer sind gebaut (`buero/README.md`). Offen: Aufgabe «Northloom Büro-Ausführer» anlegen (Prompt in `TASKS.md` 3b) und im Büro mit einer fernen Folge probeweise verschieben. `nl.py` nie zwischen 09:45 und 16:00 auf main ändern, dann läuft die Serie.
+- **3D-Büro Etappe 3** (22.12.2026): Cutter, Studio und Autor sind gebaut. Freischalten nach Folge 5: Branch zusammenführen, Aufgabe «Northloom Büro-Ausführer» anlegen (`TASKS.md` 3b), Satz «WEITER» in die Aufgabe «Northloom Serie» (`TASKS.md` 3). Schneidbar sind Folgen ab dem Zusammenführen, weil `nl.py` erst dann Bilder und Ton pro Szene in `<J>/material/` behält.
+- **3D-Büro als Villa** (22.12.2026): Haus mit 14 Zimmern, Garten, Chefzimmer und Bildergalerie ist gebaut und auf der privaten Seite (`buero/README.md`), Code im Branch `claude/3d-villa` (enthält Etappe 2 und 3). Nach Folge 5 zusammenführen. Nach jeder veröffentlichten Folge `python3 buero/galerie.py`, dann Seite aktualisieren.
+- **3D-Büro Etappe 4** (22.12.2026): Buchhalter, Prüfer und Archiv sind gebaut und auf der privaten Seite, Code im Branch `claude/3d-buero-etappe4` (enthält alle früheren). Budget: höchstens 9'000 Credits pro Folge, 10'000 Reserve pro Credits-Monat; darüber stoppt `nl.py skript` vor dem ersten bezahlten Schritt und fragt. Nach Folge 5: zusammenführen, Satz für den Bericht in die Serie (`TASKS.md` 3), Bericht für Folge 5 nachtragen.
+- **3D-Büro Etappe 5** (22.12.2026): Shop-Betreuer, Community, Analyst und Shorts-Macher sind gebaut und auf der privaten Seite, Code im Branch `claude/3d-buero-etappe4`. Shorts zu Folge 1 bis 4 sind gerendert (`short.mp4`). Aufgabe «Northloom Shop-Auftrag» ist angelegt (`TASKS.md` 3c), der Besitzer muss dort Shopify und Firecrawl eintragen. `nl.py short` läuft über den Büro-Ausführer erst, wenn der Branch auf main ist.
+- **3D-Büro Etappe 6** (22.12.2026): Chat mit jedem Agenten (Karten, ausgeführt wird nur nach Klick) ist gebaut und auf der privaten Seite, Code im Branch `claude/3d-buero-etappe4`. Nach Folge 5: Branch zusammenführen, Aufgabe «Northloom Abendmeldung» anlegen (`TASKS.md` 3d, 18:08 Zürich), danach trägt der Besitzer Repo, Shopify, Windsor und ElevenLabs in ihren Einstellungen ein.
+- **3D-Büro, edle Villa** (22.12.2026): Haus grösser, Nussbaumparkett und Marmor, geschlossene Zimmer, menschlichere Figuren, Pool mit Deck und Lounge. Auf der privaten Seite, Code im Branch `claude/3d-buero-etappe4`.
 
 ## 11. Stolperfallen (gelernt)
 

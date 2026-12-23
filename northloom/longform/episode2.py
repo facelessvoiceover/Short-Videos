@@ -106,7 +106,8 @@ def ease(x): return 0.5 - 0.5 * np.cos(np.pi * min(max(x, 0.0), 1.0))
 
 class Scene:
     """col: final colour image (BGR, W x H). t: draw lines in [T0,T1], bloom colour in [T1-0.3, T2], hold, wipe."""
-    def __init__(self, col, dur, T1, T2, wipe=1.5, seed=0, oil=False):
+    def __init__(self, col, dur, T1, T2, wipe=1.5, seed=0, oil=False, fade=False):
+        self.fade = fade                              # Schnittplatz: ganzes Bild ausblenden statt wischen
         col = cv2.resize(col, (W, H), interpolation=cv2.INTER_CUBIC)
         gray = cv2.cvtColor(col, cv2.COLOR_BGR2GRAY)
         if oil:
@@ -179,6 +180,7 @@ class Scene:
         if wipe_t > 0:
             e = ease(wipe_t / self.wipe) * (W + 600) - 300
             wv = np.clip((e - np.arange(W, dtype=np.float32)) / 300, 0, 1).astype(np.float32)
+            if self.fade: wv = np.full(W, ease(wipe_t / self.wipe), np.float32)
             wm = np.ascontiguousarray(np.broadcast_to(wv, (H, W)))
             f = cv2.blendLinear(self.paper, f, wm, 1 - wm)
         self.last, self.lastkey = f, key
@@ -188,6 +190,7 @@ class Scene:
 def dur(f): return float(subprocess.check_output(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f]))
 
 
+EXTRA = {}         # segment index -> scene entry with values from the cutting list (nl.py bauen, northloom/schnitt.py)
 SUBS = {}          # segment index -> list of subtitle cues [start, end, text] (seconds from scene audio start)
 SUB_CACHE = {}
 
@@ -215,6 +218,12 @@ def sub_band(text):
     return res
 
 
+def zoomed(fr, z):
+    """Langsamer Zoom auf die Bildmitte (Schnittplatz)."""
+    if z == 1: return fr
+    return cv2.warpAffine(fr, np.float32([[z, 0, W / 2 * (1 - z)], [0, z, H / 2 * (1 - z)]]), (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+
+
 def with_subs(fr, cues, ta):
     for a, b, text in cues:
         if a - 0.1 <= ta < b:
@@ -231,17 +240,22 @@ t = 0.0
 ti = cfg['title']
 GOLD, DARK = (150, 110, 40), (40, 34, 30)
 TITLE_DUR = 9.0   # title card: drawn by 2.2 s, colour by 3.2 s, fully readable until the wipe starts at 7.5 s (owner 21 Dec 2026: title must be visible)
+TITLE_DUR = float(ti.get('dauer', TITLE_DUR))
 segs.append((t, ('card', [(ti['series'], 64, 330, True, GOLD), (ti['episode'], 120, 430, False, DARK), (ti['ref'], 58, 610, True, DARK)]), TITLE_DUR, 2.2, 3.2, None)); t += TITLE_DUR
 for i, sc in enumerate(cfg['scenes']):
-    d = dur(sc['audio'])
-    L = LEAD_IN + d + TAIL + WIPE
+    d = dur(sc['audio']) if 'von' not in sc else sc['bis'] - sc['von']
+    lead, tail, wipe = sc.get('vor', LEAD_IN), sc.get('nach', TAIL), sc.get('wisch', WIPE)
+    L = lead + d + tail + wipe
     T1 = LEAD_IN + (0.50 if STYLE == 'oil' else 0.58) * d       # oil: colour has the second half of the narration to arrive
     T2 = LEAD_IN + (0.97 if STYLE == 'oil' else 0.88) * d
     if STYLE == 'oil': T1 = max(min(T1, T2 - 10.0), 3.5)           # colour entry lasts at least ~10 s (owner: gentle, not too fast)
-    if sc.get('subs'): SUBS[len(segs)] = json.load(open(sc['subs']))
-    segs.append((t, ('img', sc['image']), L, T1, T2, (sc['audio'], t + LEAD_IN))); t += L
+    if sc.get('weiter'): T1, T2 = -9.0, -8.0                       # Fortsetzung desselben Bildes: ist schon fertig gemalt
+    EXTRA[len(segs)] = sc
+    if 'cues' in sc: SUBS[len(segs)] = sc['cues']
+    elif sc.get('subs'): SUBS[len(segs)] = json.load(open(sc['subs']))
+    segs.append((t, ('img', sc['image']), L, T1, T2, (sc['audio'], t + lead))); t += L
 e = cfg['end']
-END_DUR = 9.0     # end card: drawn by 2.2 s, colour by 3.2 s, readable until the wipe starts at 7.5 s (before: readable only ~1.5 s)
+END_DUR = float(e.get('dauer', 9.0))     # end card: drawn by 2.2 s, colour by 3.2 s, readable until the wipe starts at 7.5 s (before: readable only ~1.5 s)
 end_lines = [(e['l1'], 58, 330, True, GOLD), (e['l2'], 104, 420, False, DARK), (e['l3'], 52, 610, True, DARK)]
 if e.get('l4'): end_lines.append((e['l4'], 46, 740, True, GOLD))    # optional shop line, owner interview 21 Dec 2026
 segs.append((t, ('card', end_lines), END_DUR, 2.2, 3.2, None)); t += END_DUR
@@ -269,7 +283,17 @@ def pad(total):
 def build(s, i):
     kind, arg = s[1]
     col = text_card(arg) if kind == 'card' else cv2.imread(arg)
-    return Scene(col, s[2], s[3], s[4], WIPE, seed=i, oil=(STYLE == 'oil' and kind == 'img'))
+    x = EXTRA.get(i, {})
+    sc = Scene(col, s[2], s[3], s[4], x.get('wisch', WIPE), seed=i, oil=(STYLE == 'oil' and kind == 'img'), fade=x.get('uebergang') == 'blende')
+    if x.get('weiter'): sc.T0 = -10.0
+    return sc
+
+
+def finish(fr, i, t):
+    """Zoom und Untertitel über das gemalte Bild."""
+    x = EXTRA.get(i, {}); z0, z1 = x.get('z0', 1), x.get('z1', 1)
+    fr = zoomed(fr, z0 + (z1 - z0) * min(1.0, t / segs[i][2]))
+    return with_subs(fr, SUBS[i], t - x.get('vor', LEAD_IN)) if SUBS.get(i) else fr
 
 
 preview = next(([float(x) for x in a.split(',')] for a in args if a[0].isdigit()), None)
@@ -279,16 +303,22 @@ if preview:
             if s[0] <= pt < s[0] + s[2]:
                 sc = build(s, i); f = None
                 for fi in range(int((pt - s[0]) * FPS) + 1): f = sc.frame(fi / FPS)
-                if SUBS.get(i): f = with_subs(f, SUBS[i], pt - s[0] - LEAD_IN)
+                f = finish(f, i, pt - s[0])
                 cv2.imwrite(f'prev_{pt:.0f}.jpg', f, [cv2.IMWRITE_JPEG_QUALITY, 85])
     sys.exit()
 
 voice = np.zeros(int(TOTAL * SR), np.float32)
-for s in segs:
+for i, s in enumerate(segs):
     if s[5]:
         pcm = subprocess.check_output(['ffmpeg', '-v', 'error', '-i', s[5][0], '-f', 'f32le', '-ac', '1', '-ar', str(SR), '-'])
-        a = np.frombuffer(pcm, np.float32); o = int(s[5][1] * SR); voice[o:o + len(a)] += a[:len(voice) - o]
-np.clip(voice * 0.95 + pad(TOTAL), -1, 1).astype(np.float32).tofile('mix.f32')
+        a = np.frombuffer(pcm, np.float32); x = EXTRA[i]
+        if 'von' in x:
+            a = a[int(x['von'] * SR):int(x['bis'] * SR)].copy(); n = min(480, len(a) // 2)      # 10 ms weich, sonst knackt der Schnitt
+            if n: a[:n] *= np.linspace(0, 1, n, dtype=np.float32); a[-n:] *= np.linspace(1, 0, n, dtype=np.float32)
+        o = int(s[5][1] * SR); voice[o:o + len(a)] += a[:len(voice) - o]
+mix = voice * (0.95 * cfg.get('stimme', 1)) + pad(TOTAL) * cfg.get('musik', 1)
+if 'stimme' in cfg: mix *= min(1.0, 0.66 / (float(np.abs(mix).max()) + 1e-9))       # Schnittplatz: nie lauter als die Prüfung erlaubt
+np.clip(mix, -1, 1).astype(np.float32).tofile('mix.f32')
 p = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-',
                       '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', 'mix.f32', '-map', '0:v', '-map', '1:a',
                       '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '21', '-pix_fmt', 'yuv420p',
@@ -299,7 +329,7 @@ for i, s in enumerate(segs):
     nfr = int(round((s[0] + s[2]) * FPS)) - frame_no
     for fi in range(nfr):
         fr = sc.frame(fi / FPS)
-        if SUBS.get(i): fr = with_subs(fr, SUBS[i], fi / FPS - LEAD_IN)
+        fr = finish(fr, i, fi / FPS)
         p.stdin.write(fr.tobytes())
     frame_no += nfr
     print('scene done', round(s[0] + s[2], 1), flush=True)

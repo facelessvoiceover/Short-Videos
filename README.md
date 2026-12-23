@@ -13,8 +13,8 @@ Staffeln im Wechsel chronologisch ↔ Jesus (1 Urgeschichte, 2 Lukas, 3 1. Mose 
 | Zeit | Aufgabe | Was |
 |---|---|---|
 | täglich 07:41 | Northloom Desktop-Ablage | kopiert neue lange Folgen und das Backup auf den PC (`C:\Users\sandr\Desktop\Nortloom Videos`) |
-| täglich 08:07 | Daily credits and performance report | nur ElevenLabs-Credits: übrig, Folgen möglich, geplante Folgen bis zur Erneuerung (Push) |
-| täglich 10:47 (Folge Mi/Sa/So + Feiertage) | Northloom Serie | produziert die Folge (`northloom/longform/episode2.py`, `"style": "oil"`), Upload privat für 16:00, Thumbnail, Playlist |
+| täglich 05:07 | Daily credits and performance report | nur ElevenLabs-Credits: übrig, Folgen möglich, geplante Folgen bis zur Erneuerung (Push) |
+| täglich 08:47 (Folge Mi/Sa/So + Feiertage) | Northloom Serie | produziert die Folge (`northloom/longform/episode2.py`, `"style": "oil"`), Upload privat für 16:00, Thumbnail, Playlist |
 
 Gelöscht am 21.12.2026: Producer (Werbe-Videos), Poster, Montags-Recherche. Windsor erlaubt **1 YouTube-Upload pro Tag** (Reset 09:00 Zürich).
 
@@ -31,4 +31,8 @@ kein @-Handle in Texten · nie einen ElevenLabs-Aufruf wiederholen · Repo nur p
 
 ## 3D-Büro (`buero/`)
 
-Private Claude-Seite: zeigt die Agenten im Loft, den Live-Stand der Serie, Credits und die geplanten Aufgaben. Aufbau in `buero/README.md`, Konzept in `docs/superpowers/specs/`.
+Private Claude-Seite: zeigt die Agenten in einer Villa mit eigenen Zimmern, den Live-Stand der Serie, Credits und die geplanten Aufgaben. Aufbau in `buero/README.md`, Konzept in `docs/superpowers/specs/`.
+Publisher ändert Termin und Texte auf YouTube erst nach Klick. Planer schickt Aufträge, `nl.py plan` prüft sie und schreibt `plan_year1.json` und `longform/einstellungen.json` (Freigabe auto/warten, Uhrzeit, Vorproduktion).
+Buchhalter zeigt Kosten und Reichweite (`nl.py` stoppt über 9'000 Credits pro Folge oder unter 10'000 Reserve), Prüfer die Checkliste (`nl.py bericht`), das Archiv im Salon jede Folge mit Ablauf.
+Shop-Betreuer, Community, Analyst und Shorts-Macher arbeiten auf Klick: Shop führen (mit Rückgängig), Kommentare beantworten, Zahlen lesen, Shorts aus fertigen Folgen (`nl.py short`, 0 Credits) hochladen.
+Chat mit jedem Agenten und im Chefzimmer (`buero/chat.js`, Regeln `buero/chatregeln.js`): Claude schlägt vor, der Code prüft und zeigt eine Karte, ausgeführt wird nur nach Klick. Abends rechnet `nl.py abend` (`northloom/abend.py`) höchstens eine Push-Nachricht.

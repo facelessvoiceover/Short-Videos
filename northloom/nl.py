@@ -5,14 +5,19 @@ Claude schreibt nur noch das Skript, ruft ElevenLabs/Windsor auf und schaut Bild
 Ablauf und Befehle: northloom/longform/ABLAUF_KURZ.md. Nur Standardbibliothek + ffmpeg, git, gh.
 Exit-Code 0 = gut, 1 = Fehler (Text sagt was), 3 = heute keine Folge.
 """
-import argparse, datetime as dt, hashlib, importlib.util, json, math, os, re, shutil, subprocess, sys, time
+import argparse, base64, datetime as dt, hashlib, importlib.util, json, math, os, re, shutil, subprocess, sys, time
 from difflib import SequenceMatcher
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import abend as ab
+import schnitt as sn
+
 ROOT = Path(os.environ.get("NL_ROOT") or Path(__file__).resolve().parent.parent)
 LONG = ROOT / "northloom/longform"
 PLAN = LONG / "plan_year1.json"
+EINST = LONG / "einstellungen.json"             # aus dem 3D-Büro: Freigabe, Uhrzeit, Vorproduktion; fehlt sie, gilt der Standard
 TZ = ZoneInfo("Europe/Zurich")
 REPO = "facelessvoiceover/Short-Videos"
 KONTO, PLAYLIST = "174106", "PLRX3wy7r1Acc"
@@ -23,6 +28,7 @@ STIL = ("Classical oil painting in the style of a 19th-century Bible illustratio
         "wide 16:9 landscape composition.")
 CR_SEK, CR_FOLGE = 7.5, 7000      # gemessen 21.12.2026
 CR_QUAL = {"medium": 63, "high": 190}           # Besitzer 21.12.2026: medium ist Standard, high nur für wichtige, detailreiche Szenen
+BUDGET = {"folge": 9000, "reserve": 10000}        # Besitzer 22.12.2026; 0 = aus. Gleicher Startwert in buero/konto.js
 MAX_HIGH = 4                                    # mehr als so viele high-Bilder pro Folge: Warnung
 WOERTER_SEK = 2.2                               # 130 Wörter = ca. 60 s
 KARTE, SZENE_EXTRA = 9.0, 0.7 + 1.2 + 1.5       # Sekunden, YOUTUBE_AUTOMATION.md Abschnitt 8
@@ -92,10 +98,26 @@ def zeile(kenn):
     raise Fehler(f"{kenn} steht nicht in plan_year1.json")
 
 
+def einstellungen():
+    return {"freigabe": "auto", "stopp": [], "folgen": {}, "auftraege": [], "budget": dict(BUDGET), **(lies(EINST) if EINST.exists() else {})}
+
+
+def termin(z, e=None):
+    """(Veröffentlichung, Produktionstag). Vor 14:00 mindestens ein Tag Vorlauf: die Serie startet erst am Vormittag."""
+    x = (e or einstellungen())["folgen"].get(kennung(z), {})
+    zeit = x.get("uhrzeit", "16:00")
+    t = dt.datetime.fromisoformat(f"{z[DATUM]}T{zeit}").replace(tzinfo=TZ)
+    return t, t.date() - dt.timedelta(days=max(x.get("vorlauf", 0), 1 if zeit < "14:00" else 0))
+
+
+def gestrichen(z):
+    return str(z[STATUS]).startswith("gestrichen")
+
+
 def nachbarn(z):
-    zz = sorted(plan(), key=lambda x: x[DATUM])
+    zz = sorted((x for x in plan() if not gestrichen(x)), key=lambda x: x[DATUM])
     i = [kennung(x) for x in zz].index(kennung(z))
-    vor = next((x for x in reversed(zz[:i]) if "http" in str(x[STATUS])), None)
+    vor = next((x for x in reversed(zz[:i]) if "http" in str(x[STATUS]) and "wartet auf Freigabe" not in x[STATUS]), None)     # nie auf ein privates Video verweisen
     return vor, (zz[i + 1] if i + 1 < len(zz) else None)
 
 
@@ -118,21 +140,47 @@ def label(z):
     return f"{'Spezialfolge' if spezial(z) else 'Folge'} {nummer(z)}"
 
 
+def haengt_ab(seit):
+    """Ab wann ein Lauf als tot gilt: 110 Minuten, über den Wechsel des Tageslimits hinweg länger (er wartet dann auf den Upload)."""
+    return seit + dt.timedelta(minutes=230 if tageswechsel(seit) - seit < dt.timedelta(minutes=230) else 110)
+
+
 def heute(a):
     tag = jetzt().date().isoformat()
     offen = [z for z in plan() if z[STATUS] == "geplant"]
-    heutige = sorted((z for z in offen if z[DATUM] == tag), key=lambda z: not spezial(z))
+    e = einstellungen()
+    if a.weiter:                                # Klick «Weiter» im Büro
+        z, s = zeile(a.weiter), stand(a.weiter)
+        haengt = s.get("weiter_ab") and s.get("seit") and jetzt() > haengt_ab(dt.datetime.fromisoformat(s["seit"]))
+        if z[STATUS] != "geplant" or not (s.get("wartet") or haengt):
+            raise Fehler(f"{a.weiter} wartet auf nichts" + (f", der letzte Lauf darf noch bis {haengt_ab(dt.datetime.fromisoformat(s['seit'])):%H:%M} arbeiten" if z[STATUS] == "geplant" and s.get("weiter_ab") and s.get("seit") else "") + ". Nicht nochmals produzieren.")
+        heutige = [z]
+        if a.neu and (s.get("wartet") or s["weiter_ab"]) not in ("skript", "budget", "skript neu"):
+            raise Fehler("Skript neu geht nur, solange noch keine Stimme bezahlt ist.")
+        if s.get("wartet"):
+            s = {"frei": sorted({*s.get("frei", []), s["wartet"]} - ({"skript", "budget"} if a.neu else set())), "weiter_ab": "skript neu" if a.neu else s["wartet"]}
+        schreib(LONG / a.weiter / "stand.json", {**s, "seit": jetzt().isoformat(timespec="minutes")})      # hängt der Lauf, darf der Besitzer später nochmals starten
+    else:
+        heutige = sorted((z for z in offen if termin(z, e)[1].isoformat() == tag and not stand(kennung(z)).get("wartet")), key=lambda z: not spezial(z))
     if not heutige:
         print("KEINE FOLGE")
         return 3
     z = heutige[0]
     vor, nach = nachbarn(z)
-    rest = sum(x[DATUM] > tag for x in offen)
+    rest = sum(x[DATUM] > tag and not spezial(x) for x in offen)
+    begonnen = LONG / kennung(z) / "gen.json"
+    fertig, lief = not a.weiter and (LONG / kennung(z) / f"{kennung(z)}.mp4").exists(), (LONG / kennung(z) / "upload.json").exists()
+    gesehen = fertig and (LONG / kennung(z) / "sicht.json").exists() and lies(LONG / kennung(z) / "sicht.json").get("mp4") == abdruck(LONG / kennung(z) / f"{kennung(z)}.mp4")
+    frage = f"Zuerst mit get_data prüfen, ob «{label(z)}» schon auf YouTube ist. Ja: nichts hochladen, nur Schritt 11 mit dieser Video-ID."
     (LONG / kennung(z)).mkdir(exist_ok=True)
     zeige(folge=kennung(z), label=label(z), titel=titel(z), stelle=stelle(z) or "frei: Stellen in meta.json «stellen» angeben", botschaft=z[BOTSCHAFT],
           plan_credits=z[CREDITS], mindest_credits=max(7000, int(z[CREDITS]) + 500),
           vorher=vor and [label(vor), titel(vor)], naechste=nach and [titel(nach), stelle(nach)],
-          plan_verlaengern=rest < 6)
+          plan_verlaengern=rest < 6, **({"termin": termin(z, e)[0].isoformat(), "freigabe": e["freigabe"]} if e["freigabe"] != "auto" or kennung(z) in e["folgen"] else {}),
+          **({"angefangen": "Aufträge stehen schon im Repo: new_scenes.json und meta.json nicht ändern, weiter mit Schritt 5"} if not (fertig or lief) and begonnen.exists() and lies(begonnen).get("jobs") else {}),
+          **({"upload_lief_schon": f"Nichts neu erzeugen. {frage} Nein: Schritt 9, dann Schritt 10 mit --fehlt"} if lief else {"video_liegt_schon_im_repo": f"Nichts neu erzeugen. {frage} Nein: weiter mit `nl pruefen` (Schritt 7)" + (", Schritt 8 ist schon gemacht" if gesehen else "")} if fertig else {}),
+          **({"wunsch": e["folgen"][kennung(z)]["wunsch"]} if e["folgen"].get(kennung(z), {}).get("wunsch") else {}),
+          **({"weiter_ab": stand(a.weiter)["weiter_ab"]} if a.weiter and not lief else {}))
 
 
 def credits(a):
@@ -147,6 +195,46 @@ def credits(a):
             f"Es fehlen {f(-danach)} Credits (≈ {math.ceil(-danach / CR_FOLGE)} Folgen nicht gedeckt).")
     print(f"ElevenLabs: {f(links)} Credits übrig = {max(links, 0) // CR_FOLGE} Folgen möglich. Bis Erneuerung "
           f"({reset:%d.%m.%Y}) geplant: {len(offen)} Folgen ({f(kosten)} Credits). {ende}")
+
+
+# ---------------------------------------------------------------- Anhalten und weitermachen (Schalter im 3D-Büro)
+
+SCHRITTE = ("skript", "bilder", "schnitt")
+
+
+def budget_grund(gesamt, offen, rest, b):
+    """Leer oder der Grund, warum die Folge vor dem ersten bezahlten Aufruf stoppt. buero/budget_beispiele.json prüft auch buero/konto.js."""
+    f = lambda n: f"{n:,}".replace(",", "'")
+    if b["folge"] and gesamt > b["folge"]:
+        return f"Die Folge kostet rund {f(gesamt)} Credits, deine Grenze pro Folge ist {f(b['folge'])}."
+    if b["reserve"] and offen and rest - offen < b["reserve"]:
+        return f"Danach blieben {f(rest - offen)} Credits, deine Reserve ist {f(b['reserve'])}."
+    return ""
+
+
+def stand(folge):
+    p = LONG / folge / "stand.json"
+    return lies(p) if p.exists() else {}
+
+
+def halt(a):
+    """Nach einem Schritt: WEITER, oder HALT, wenn der Besitzer diesen Schritt zuerst sehen will."""
+    s = stand(a.folge)
+    if a.schritt == "budget" and not s.get("budget"):
+        raise Fehler("Die Budgetgrenze ist nicht erreicht.")
+    if a.schritt != "budget" and a.schritt not in einstellungen()["stopp"] or a.schritt in s.get("frei", []):
+        print("WEITER")
+        return
+    material_speichern(a.folge)
+    schreib(LONG / a.folge / "stand.json", {**{k: v for k, v in s.items() if k in ("frei", *(["budget"] if a.schritt == "budget" else []))}, "wartet": a.schritt, "zeit": jetzt().isoformat(timespec="minutes")})
+    paket(a)
+    zeige(halt=a.schritt, danach=[f'nl repo "{a.folge}: wartet nach {a.schritt}" --folge {a.folge}' + ("" if a.schritt == "schnitt" else " --teil"), *PAKET_SCHRITTE(a.folge, a.schritt, s.get("budget", "") if a.schritt == "budget" else ""), "Lauf beenden, Push: wartet im Büro auf dich"])
+
+
+def PAKET_SCHRITTE(folge, was, grund=""):
+    return [f"Werkzeug Artifact, genau ein Aufruf: action \"publish\", asset true, file_path = voller Pfad von northloom/longform/{folge}/paket.json, url = Adresse des Büros (steht in der Aufgabe) → Asset-ID",
+            f'ArtifactData set collection "pakete" doc_id "{folge}": {{"asset":"<Asset-ID>","sha":"<sha aus nl repo>","stand":"{was}",{f'"grund":"{grund}",' if grund else ""}"zeit":"<UTC>"}}',
+            f"nl bericht {folge} → den gezeigten ArtifactData-Aufruf einmal ausführen"]
 
 
 # ---------------------------------------------------------------- Bibel + Skript
@@ -212,6 +300,8 @@ def umgebung():
             r = subprocess.run(cmd, capture_output=True, text=True)
             if r.returncode:
                 f.append(f"kein GitHub-Zugriff ({was}): {r.stderr.strip()[-200:]}. Nichts erzeugen, Besitzer melden.")
+        if subprocess.run(["curl", "-sI", "-m", "20", "--retry", "2", "-o", "/dev/null", "https://storage.googleapis.com"]).returncode:
+            f.append("storage.googleapis.com ist gesperrt: Bilder und Stimmen liessen sich nicht laden. Nichts erzeugen, Besitzer melden.")
     return f
 
 
@@ -223,6 +313,15 @@ def pruefe_skript(z, sz):
     q, gelesen = [w for x in wo_steht for w in quelle(x) + ["|"]], 0     # «|» trennt Stellen
     if not q:
         fehler.append("keine Bibelstelle: in meta.json «stellen» angeben")
+    da = {k for k, _ in sz}                     # jetzt prüfen, nicht erst nach dem Rendern
+    warn += [f"meta.json: {k} fehlt" for k in ("kurztext", "kapitel", "thumb_szene") if k not in meta]
+    if meta.get("thumb_szene", "") and meta["thumb_szene"] not in da or set(meta.get("kapitel", {})) - da:
+        fehler.append("meta.json: thumb_szene oder kapitel nennt eine Szene, die es nicht gibt (Schreibweise «03»)")
+    t = yt_titel(z, meta)
+    if len(t) > 100 or re.search(r"[ß@<>]", t):
+        fehler.append(f"YouTube-Titel {len(t)} Zeichen (höchstens 100, ohne ß, @ und spitze Klammern): in meta.json «titel» setzen")
+    if f"Folge {nummer(z)}" not in t and f"folge {nummer(z)}" not in t:
+        warn.append(f"YouTube-Titel ohne «{label(z)}»")
     wo_steht = "; ".join(wo_steht)
     alles = []
     for n, (k, s) in enumerate(sz):
@@ -278,10 +377,23 @@ def pruefe_skript(z, sz):
     return fehler, warn, len(alles), dauer, round(sprech * CR_SEK + sum(CR_QUAL.get(qualitaet(s), 190) for _, s in sz))
 
 
+def schaetzung(sz, g):
+    """(ganze Folge, davon noch nicht beauftragt) in Credits: gemessen, wo ElevenLabs den Preis schon gemeldet hat."""
+    gesamt = offen = 0
+    for k, s in sz:
+        for j, c in [*((f"{k}_{i}", len(woerter(ohne_tags(p["vo"]))) / WOERTER_SEK * CR_SEK) for i, p in enumerate(s["parts"], 1)), (f"{k}_bild", CR_QUAL.get(qualitaet(s), 190))]:
+            v = g["jobs"].get(j)
+            gesamt += v["credits"] + v.get("vorher", 0) if v and "credits" in v else c
+            offen += 0 if v else c
+    return round(gesamt), round(offen)
+
+
 def skript(a):
     o, z = LONG / a.folge, zeile(a.folge)
     fehler, warn, n, dauer, kosten = pruefe_skript(z, szenen(o))
     noetig = max(7000, kosten + 500)
+    if (o / "meta.json").exists() and len(lies(o / "meta.json").get("kapitel") or {}) < 3:
+        fehler.append("meta.json: mindestens 3 Kapitel, sonst zeigt YouTube keine")
     fehler += umgebung()
     if a.rest < noetig:
         fehler.append(f"zu wenig Credits: {a.rest} übrig, {noetig} nötig")
@@ -290,7 +402,15 @@ def skript(a):
         neu = abdruck(o / "new_scenes.json")
         if g["jobs"] and g.get("skript") != neu:
             raise Fehler("Skript nach dem Start der Generierung geändert. Bezahlte Teile passen evtl. nicht mehr.")
-        schreib(o / "gen.json", {**g, "skript": neu})
+        s, b = stand(a.folge), einstellungen()["budget"]
+        grund = "" if "budget" in s.get("frei", []) else budget_grund(*schaetzung(szenen(o), g), a.rest, b)
+        if grund:                               # ohne «skript» in gen.json gibt «nl auftrag» nichts aus
+            schreib(o / "stand.json", {**s, "budget": grund})
+            zeige(ok=False, budget=grund, danach=f"Nichts erzeugen, Skript nicht kürzen: nl halt {a.folge} budget")
+            return 1
+        if "budget" in s:
+            schreib(o / "stand.json", {k: v for k, v in s.items() if k != "budget"})
+        schreib(o / "gen.json", {**g, "skript": neu, "plan": g.get("plan") or int(z[CREDITS]), "geschaetzt": g.get("geschaetzt") or kosten})
     zeige(ok=not fehler, fehler=fehler, warnungen=warn, woerter=n, minuten=round(dauer / 60, 1), credits_geschaetzt=kosten)
     return bool(fehler)
 
@@ -318,7 +438,15 @@ def auftrag(a):
     if g.setdefault("flow", a.flow) != a.flow:
         raise Fehler(f"Diese Folge gehört zu Flow {g['flow']}, nicht {a.flow}.")
     jobs = g["jobs"]
-    if a.bild_neu:
+    if a.stimme_neu:
+        alt = jobs.get(a.stimme_neu)
+        if not alt or a.stimme_neu.endswith("_bild") or not alt["session"] or alt.get("da"):
+            raise Fehler("Nur für eine Stimme, die beauftragt ist und laut Status fehlgeschlagen ist.")
+        if alt.get("ersatz"):
+            raise Fehler("Diese Stimme wurde schon einmal ersetzt (Regel: höchstens einmal).")
+        jobs[a.stimme_neu] = {"session": None, "ersatz": True, "alt": alt["session"], "vorher": alt.get("credits", 0)}
+        neue = [j for j in alle_jobs(szenen(o)) if j[0] == a.stimme_neu]
+    elif a.bild_neu:
         alt = jobs.get(f"{a.bild_neu}_bild")
         if not alt or not alt["session"]:
             raise Fehler("Dieses Bild wurde noch nicht erzeugt.")
@@ -326,6 +454,12 @@ def auftrag(a):
             raise Fehler("Dieses Bild wurde schon einmal ersetzt (Regel: höchstens einmal).")
         jobs[f"{a.bild_neu}_bild"] = {"session": None, "ersatz": True, "alt": alt["session"], "vorher": alt.get("credits", 0)}
         neue = [j for j in alle_jobs(szenen(o), ersatz=True) if j[0] == f"{a.bild_neu}_bild"]     # Ersatz immer in high
+    elif a.fehlt:                               # der Lauf starb zwischen Merken und Aufrufen: im Flow gibt es diese Aufträge nicht
+        if schlecht := [k for k in a.fehlt if k not in jobs or jobs[k]["session"] or jobs[k].get("nochmal")]:
+            raise Fehler(f"Nur für Aufträge ohne Session, und je höchstens einmal: {' '.join(schlecht)}")
+        for k in a.fehlt:
+            jobs[k]["nochmal"] = True
+        neue = [j for er in (False, True) for j in alle_jobs(szenen(o), ersatz=er) if j[0] in a.fehlt and bool(jobs[j[0]].get("ersatz") and j[0].endswith("_bild")) == er]
     else:
         neue = [j for j in alle_jobs(szenen(o)) if j[0] not in jobs][:a.anzahl]
         for k, *_ in neue:
@@ -333,9 +467,11 @@ def auftrag(a):
     schreib(o / "gen.json", g)                  # zuerst merken, dann ausgeben: nie doppelt bezahlen
     for k, werkzeug, args in neue:
         zeige(id=k, tool=werkzeug, args={"flow_id": a.flow, "generations_count": 1, **args})
+    if neue:
+        print(f'Vor dem ersten Aufruf merken (stirbt der Lauf, kauft der nächste nichts doppelt): nl repo "{a.folge}: Aufträge" --folge {a.folge} --teil')
     unklar = [k for k, v in jobs.items() if not v["session"] and k not in {n[0] for n in neue}]
     if unklar:
-        print("UNKLAR (schon ausgegeben, keine Session gemeldet; im Flow nachsehen, NICHT neu aufrufen): " + " ".join(unklar))
+        print("UNKLAR (schon ausgegeben, keine Session gemeldet; im Flow nachsehen, NICHT neu aufrufen; nur was dort sicher fehlt: --fehlt NN_i …): " + " ".join(unklar))
     if not neue and not unklar:
         print("ALLE AUFTRÄGE ERTEILT")
 
@@ -376,20 +512,21 @@ def laden(a):
     g, sz = lies(o / "gen.json"), szenen(o)
     for d in "pia":
         (o / d).mkdir(exist_ok=True)
-    wer = {v["session"]: k for k, v in g["jobs"].items() if v["session"]}
+    wer, neu_da = {v["session"]: k for k, v in g["jobs"].items() if v["session"]}, set()
     for datei in a.status:
         d = lies(datei)
         d = d if "generation_links" in d else json.loads(d[0]["text"]) if isinstance(d, list) else d
         preis = {x["id"]: (x.get("price") or {}).get("credits", 0) for x in d.get("generations", [])}
         for link in d.get("generation_links", []):
             gid = link["generation_id"]
-            k = next((v for s, v in wer.items() if f"/{s}/" in link.get("download_url", "") + link.get("fallback_download_url", "")), None)
+            k = next((v for s, v in wer.items() if f"/{s}/" in (link.get("download_url") or "") + (link.get("fallback_download_url") or "")), None)
             if not k:
                 print(f"übersprungen (gehört nicht zu {a.folge}): {gid}")
                 continue
             if k.endswith("_bild"):
                 hole(link, o / f"i/{k[:-5]}.png")
             else:
+                neu_da.add(k[:2])
                 hole(link, o / f"p/{k}.mp3")
                 schreib(o / f"p/{k}.json", {"media": [m for m in d.get("media", []) if m["generation_id"] == gid]})
             g["jobs"][k].update(da=True, credits=round(preis.get(gid, 0), 1))
@@ -397,7 +534,7 @@ def laden(a):
     fertig = []
     for k, s in sz:
         teile = [f"{k}_{i}" for i in range(1, len(s["parts"]) + 1)]
-        if all(g["jobs"].get(t, {}).get("da") for t in teile):
+        if all(g["jobs"].get(t, {}).get("da") for t in teile) and all((o / f"p/{t}.mp3").exists() for t in teile):
             lauf([sys.executable, LONG / "make_scene.py", f"a/{k}", *(f"p/{t}.mp3:p/{t}.json" for t in teile)], cwd=o)
             fertig.append(k)
     fehlt = [k for k, *_ in alle_jobs(sz) if not g["jobs"].get(k, {}).get("da")]
@@ -412,6 +549,179 @@ def verbraucht(g):
 
 # ---------------------------------------------------------------- Bauen
 
+def datei(o, art, k):
+    """Szenendatei aus dem Arbeitsordner, sonst aus dem gespeicherten Material."""
+    p = o / {"mp3": f"a/{k}.mp3", "subs": f"a/{k}.subs.json", "bild": f"i/{k}.png"}[art]
+    return p if p.exists() else o / "material" / {"mp3": f"{k}.mp3", "subs": f"{k}.subs.json", "bild": f"{k}.jpg"}[art]
+
+
+def schnitt_anpassen(o):
+    """Neu gesprochene Szene: ihr alter Schnitt passt nicht mehr, sie läuft wieder ganz. Wie passeAn in buero/schnitt.js."""
+    if not (o / "schnitt.json").exists():
+        return
+    neu = {}
+    for k, _ in szenen(o):
+        a, b = o / f"a/{k}.mp3", o / f"material/{k}.mp3"
+        if a.exists() and b.exists() and abs(dauer(a) - dauer(b)) > 0.02:
+            neu[k] = round(dauer(a), 2)
+    if neu:
+        li = sn.passe_an(lies(o / "schnitt.json"), neu)
+        schreib(o / "schnitt.json", li)
+        print("Schnitt angepasst, neu gesprochen: " + " ".join(sorted(neu)))
+
+
+def material_speichern(folge):
+    """Bilder und Ton pro Szene behalten: ohne sie ist kein späterer Schnitt möglich."""
+    o = LONG / folge
+    schnitt_anpassen(o)
+    (o / "material").mkdir(exist_ok=True)
+    for k, _ in szenen(o):
+        if (o / f"i/{k}.png").exists():
+            lauf(["ffmpeg", "-y", "-v", "error", "-i", f"i/{k}.png", "-vf", "scale=1920:1080:flags=lanczos", "-q:v", "3", f"material/{k}.jpg"], cwd=o)
+        if (o / f"a/{k}.mp3").exists():
+            shutil.copy(o / f"a/{k}.mp3", o / f"material/{k}.mp3")
+            shutil.copy(o / f"a/{k}.subs.json", o / f"material/{k}.subs.json")
+
+
+def material(o, sz):
+    return {k: {"dauer": round(dauer(datei(o, "mp3", k)), 2), "cues": lies(datei(o, "subs", k)), "vers": any(p["voice"] == "vers" for p in s["parts"])} for k, s in sz}
+
+
+def karten(z):
+    _, nach = nachbarn(z)
+    return ({"l1": "Die Geschichte von Jesus", "l2": titel(z), "l3": "  ·  ".join(filter(None, [label(z), stelle(z)]))},
+            {"l1": "Nächste Folge", "l2": titel(nach) if nach else "", "l3": "Gott segne dich", "l4": "Northloom  ·  northloom-ch.com"})
+
+
+def ersatz(a):
+    """Bild oder Stimme einer Szene, im Büro nach Preisanzeige gekauft, in die Folge übernehmen."""
+    o, x = LONG / a["folge"], a["sessions"]
+    g, erlaubt = lies(o / "gen.json"), {k for k, *_ in alle_jobs(szenen(o))}
+    if not x or set(x) - erlaubt or any(not re.fullmatch(r"[\w-]{4,80}", str(s)) for s in x.values()):
+        raise Fehler("Ersatz: Szene oder Session ungültig")
+    for k in {k[:2] for k in x if not k.endswith("_bild")}:      # eine Szene wird immer ganz neu gesprochen
+        if {j for j in erlaubt if j.startswith(k) and not j.endswith("_bild")} - set(x):
+            raise Fehler(f"Ersatz: Stimme von Szene {k} ist unvollständig")
+    for k, s in x.items():
+        alt = g["jobs"].get(k, {})
+        g["jobs"][k] = {"session": s, "alt": alt.get("session"), "vorher": alt.get("credits", 0) + alt.get("vorher", 0)}
+    if a.get("flow"):
+        g["flow"] = a["flow"]
+    sz = lies(o / "new_scenes.json")
+    for k, t in (a.get("bilder") or {}).items():
+        if k not in sz or not isinstance(t, str) or not 10 <= len(t) <= 1200:
+            raise Fehler("Ersatz: Bildbeschreibung ungültig")
+        sz[k]["img"] = t
+    schreib(o / "new_scenes.json", sz)
+    g["skript"] = abdruck(o / "new_scenes.json")
+    schreib(o / "gen.json", g)
+    ks = sorted(x)
+    zeige(tool="creative_get_flow_run_status", args=dict(flow_id=g["flow"], session_ids=[x[k] for k in ks]), hinweis="gratis; nur lesen, bis all_completed; Antwort als status1.json in den Folgenordner")
+
+
+def paket(a):
+    """Alles, was das Büro zum Ansehen und Schneiden braucht, in einer Datei (Bilder klein, Ton 64 kbit)."""
+    o, z = LONG / a.folge, zeile(a.folge)
+    sz, meta = szenen(o), lies(o / "meta.json")
+    d = {"folge": a.folge, "label": label(z), "titel": titel(z), "stelle": stelle(z), "stand": stand(a.folge), "kapitel": meta.get("kapitel", {}),
+         "woerter": sum(len(woerter(ohne_tags(p["vo"]))) for _, s in sz for p in s["parts"]), "karten": karten(z), "flow": None, "stil": STIL, "szenen": {}, "jobs": [[k, t, x] for k, t, x in alle_jobs(sz)]}
+    if (o / "gen.json").exists():
+        d["flow"] = lies(o / "gen.json").get("flow")
+    if all(datei(o, art, k).exists() for k, _ in sz for art in ("mp3", "subs", "bild")):
+        for (k, s), m in zip(sz, material(o, sz).values()):
+            jpg = subprocess.run(["ffmpeg", "-v", "error", "-i", str(datei(o, "bild", k)), "-vf", "scale=960:540", "-q:v", "5", "-f", "mjpeg", "-"], capture_output=True, check=True).stdout
+            mp3 = subprocess.run(["ffmpeg", "-v", "error", "-i", str(datei(o, "mp3", k)), "-ac", "1", "-b:a", "64k", "-f", "mp3", "-"], capture_output=True, check=True).stdout
+            d["szenen"][k] = {**m, "jpg": base64.b64encode(jpg).decode(), "mp3": base64.b64encode(mp3).decode()}
+    if (o / "schnitt.json").exists():
+        d["schnitt"] = lies(o / "schnitt.json")
+    if (o / "youtube.txt").exists():
+        kopf, text = yt_lesen(o / "youtube.txt")
+        d["youtube"] = {"title": kopf, "description": text, "tags": yt_tags(z)}
+    (o / "paket.json").write_text(json.dumps(d, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    print(f"Paket: northloom/longform/{a.folge}/paket.json ({(o / 'paket.json').stat().st_size / 1e6:.1f} MB)")
+
+
+def short_saetze(folge):
+    """Alle Sätze der fertigen Folge mit ihrer Zeit im Video."""
+    import short as sh
+    o, sz = LONG / folge, szenen(LONG / folge)
+    if all(datei(o, art, k).exists() for k, _ in sz for art in ("mp3", "subs")):
+        m = material(o, sz)
+        return sh.aus_material(lies(o / "schnitt.json") if (o / "schnitt.json").exists() else sn.standard(m), m), True
+    s, e = dict(sz), lies(o / "episode.json")
+    reihe = [(k, s[k].get("vo") or " ".join(p["vo"] for p in s[k]["parts"]) if k in s else None) for k in (Path(x["audio"]).stem for x in e["scenes"])]
+    zeit = [int(a) * 60 + int(b) for a, b in re.findall(r"^(\d+):(\d\d) ", yt_lesen(o / "youtube.txt")[1], re.M)]
+    if len(zeit) == len(reihe):                 # Kapitel beginnen bei 0:00: die erste Szene spricht aber erst nach der Titelkarte
+        zeit[0] = e.get("erste_szene", zeit[0])
+    else:
+        zeit = zeit[1:]                         # ältere Form mit «0:00 Titel»
+    mp4 = o / f"{folge}.mp4"
+    return sh.aus_video(mp4, reihe, folge, zeit, dauer(mp4)), False
+
+
+def untertitel_im_bild(folge):
+    """Ab Folge 5 sind Untertitel ins Video eingebrannt; nach eigenem Schnitt können sie fehlen."""
+    return any(x.get("subs") or x.get("cues") for x in lies(LONG / folge / "episode.json")["scenes"])
+
+
+def pruefe_short(s, i, j, name):
+    import short as sh
+    f = []
+    if type(i) is not int or type(j) is not int or not 0 <= i <= j < len(s):
+        return ["Ausschnitt gibt es nicht"]
+    if not sh.KURZ <= sh.laenge(s, i, j) <= sh.LANG:
+        f.append(f"{sh.laenge(s, i, j):.0f} Sekunden, erlaubt sind {sh.KURZ} bis {sh.LANG}")
+    if not isinstance(name, str) or not 3 <= len(name.strip()) <= 60 or re.search(r"[ß@<>\n]", name):
+        f.append("Titel: 3 bis 60 Zeichen, ohne ß, @ und spitze Klammern")
+    return f
+
+
+def short(a):
+    """Short einer fertigen Folge: Vorschlag oder gewählter Ausschnitt, gerendert als short.mp4. 0 Credits."""
+    import short as sh
+    o, z = LONG / a.folge, zeile(a.folge)
+    if not (o / f"{a.folge}.mp4").exists():
+        raise Fehler(f"{a.folge}: fertiges Video fehlt")
+    s, genau = short_saetze(a.folge)
+    alt = lies(o / "short.json") if (o / "short.json").exists() else {}
+    i, j = (a.von, a.bis) if a.von is not None and a.bis is not None else (alt["von"], alt["bis"]) if alt else sh.vorschlag(s) or (None, None)
+    if i is None:
+        raise Fehler(f"{a.folge}: kein passender Ausschnitt gefunden, --von und --bis angeben")
+    name = (a.titel or alt.get("titel") or sh.name(s, i, titel(z))).strip()
+    fehler = pruefe_short(s, i, j, name)
+    if fehler:
+        raise Fehler("Short: " + "; ".join(fehler))
+    lang = sh.rendere(o / f"{a.folge}.mp4", o / "short.mp4", s, i, j, name, f"{label(z)}, {titel(z)}", genau or untertitel_im_bild(a.folge))
+    schreib(o / "short.json", {"folge": a.folge, "von": i, "bis": j, "titel": name, "dauer": lang, "genau": genau, "saetze": [[x["szene"], x["a"], x["b"], x["text"]] for x in s]})
+    fehler = pruefe_mp4(o / "short.mp4", lang)
+    if fehler:
+        raise Fehler("Short: " + "; ".join(fehler))
+    short_paket(a.folge)
+    print(f"Short: Satz {i} bis {j}, {lang} s, {(o / 'short.mp4').stat().st_size / 1e6:.1f} MB: {' '.join(x['text'] for x in s[i:j + 1])}")
+    einst = f"{EINST.relative_to(ROOT)} " if EINST.exists() else ""
+    zeige(danach=[f'nl repo "{a.folge}: Short" {einst}northloom/longform/{a.folge}/short.mp4 northloom/longform/{a.folge}/short.json', *SHORT_SCHRITTE(a.folge)])
+
+
+def short_paket(folge):
+    """Video und Sätze in einer Datei fürs Büro."""
+    o = LONG / folge
+    d = lies(o / "short.json")
+    d["saetze"] = [dict(k=k, a=x, b=y, t=t) for k, x, y, t in d["saetze"]]
+    d["mp4"] = base64.b64encode((o / "short.mp4").read_bytes()).decode()
+    (o / "shortpaket.json").write_text(json.dumps(d, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+
+
+def pruefe_mp4(p, soll):
+    v = lauf(["ffprobe", "-v", "error", "-show_entries", "stream=codec_type,width,height", "-of", "csv=p=0", p]).stdout
+    laut = re.search(r"max_volume: (-?[\d.]+)", lauf(["ffmpeg", "-hide_banner", "-i", p, "-vn", "-af", "volumedetect", "-f", "null", "-"]).stderr)
+    return [t for ok, t in (("1080,1920" in v, "nicht 1080x1920"), ("audio" in v, "ohne Ton"), (abs(dauer(p) - soll) < 0.5, f"Länge {dauer(p):.1f} statt {soll}"), (laut and float(laut[1]) > -20, "zu leise")) if not ok]
+
+
+def SHORT_SCHRITTE(folge):
+    return [f"Werkzeug Artifact, genau ein Aufruf: action \"publish\", asset true, file_path = voller Pfad von northloom/longform/{folge}/shortpaket.json, url = Adresse des Büros (steht in der Aufgabe) → Asset-ID",
+            f'ArtifactData set collection "shorts" doc_id "{folge}": {{"asset":"<Asset-ID>","sha":"<sha aus nl repo>","zeit":"<UTC>"}}']
+
+
 def dauer(p):
     return float(lauf(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", p]).stdout)
 
@@ -420,7 +730,7 @@ def starts(o, sz):
     t, out = KARTE, []
     for k, _ in sz:
         out.append(t)
-        t += dauer(o / f"a/{k}.mp3") + SZENE_EXTRA
+        t += dauer(datei(o, "mp3", k)) + SZENE_EXTRA
     return out, t
 
 
@@ -430,13 +740,19 @@ def uhr(s):
 
 
 def yt_titel(z, meta):
-    was = f"{stelle(z)} erklärt" if stelle(z) else "einfach erklärt"
-    return meta.get("titel") or f"{titel(z)} – {was} | Die Geschichte von Jesus, {label(z)}"
+    was, ende = f"{stelle(z)} erklärt" if stelle(z) else "einfach erklärt", f" | Die Geschichte von Jesus, {label(z)}"
+    lang = [f"{titel(z)} – {was}{ende}", *([f"{titel(z)} – {stelle(z)}{ende}"] if stelle(z) else []), titel(z) + ende]      # YouTube erlaubt 100 Zeichen
+    return meta.get("titel") or next((t for t in lang if len(t) <= 100), lang[-1])
 
 
-def yt_text(z, meta, sz, st):
+def yt_tags(z):
+    buch = re.sub(r"\s*\d+(?:[,:].*)?$", "", stelle(z))
+    return ["Bibel", "Bibel erklärt", "Lutherbibel", "christlich", "Die Geschichte von Jesus", *filter(None, [buch, titel(z)])]
+
+
+def yt_text(z, meta, sz, st, kap=None):
     vor, nach = nachbarn(z)
-    kap = [f"{uhr(0)} Titel"] + [f"{uhr(t)} {meta['kapitel'][k]}" for (k, _), t in zip(sz, st) if k in meta["kapitel"]]
+    kap = [f"{uhr(t)} {n}" for t, n in kap or sn.marken((t, meta["kapitel"][k]) for (k, _), t in zip(sz, st) if k in meta["kapitel"])]
     t = [meta["kurztext"].strip(), "", "Wir gehen die ganze Bibel der Reihe nach durch – gemalt wie ein altes Bibelbuch.", "",
          "Kapitel:", *kap, "", "Bibeltext: Lutherbibel 1912."]
     if vor:
@@ -451,27 +767,45 @@ def yt_text(z, meta, sz, st):
 def bauen(a):
     o, z = LONG / a.folge, zeile(a.folge)
     sz, meta = szenen(o), lies(o / "meta.json")
-    fehlt = [str(p) for k, _ in sz for p in (f"a/{k}.mp3", f"a/{k}.subs.json", f"i/{k}.png") if not (o / p).exists()]
+    fehlt = [str(p) for k, _ in sz for p in (datei(o, "mp3", k), datei(o, "subs", k), datei(o, "bild", k)) if not p.exists()]
     fehlt += [f"meta.json:{k}" for k in ("kurztext", "kapitel", "thumb_szene") if k not in meta]
+    if (o / "gen.json").exists():
+        fehlt += [f"{k} (beauftragt, zuerst «nl laden»)" for k, v in lies(o / "gen.json")["jobs"].items() if not v.get("da")]
     if fehlt:
         raise Fehler("Es fehlt: " + ", ".join(fehlt))
-    _, nach = nachbarn(z)
-    mp4 = f"{a.folge}.mp4"
-    schreib(o / "episode.json", {
-        "out": mp4, "style": "oil",
-        "title": {"series": "Die Geschichte von Jesus", "episode": titel(z), "ref": "  ·  ".join(filter(None, [label(z), stelle(z)]))},
-        "end": {"l1": "Nächste Folge", "l2": titel(nach) if nach else "", "l3": "Gott segne dich", "l4": "Northloom  ·  northloom-ch.com"},
-        "scenes": [{"audio": f"a/{k}.mp3", "image": f"i/{k}.png", "subs": f"a/{k}.subs.json"} for k, _ in sz]})
+    schnitt_anpassen(o)
+    mp4, (kt, ke) = f"{a.folge}.mp4", karten(z)
+    rel = lambda art, k: str(datei(o, art, k).relative_to(o))
+    ep = {"out": mp4, "style": "oil", "title": {"series": kt["l1"], "episode": kt["l2"], "ref": kt["l3"]}, "end": ke,
+          "scenes": [{"audio": rel("mp3", k), "image": rel("bild", k), "subs": rel("subs", k)} for k, _ in sz]}
     st, ende = starts(o, sz)
-    (o / "youtube.txt").write_text(yt_text(z, meta, sz, st), encoding="utf-8")
+    kap = None
+    if (o / "schnitt.json").exists():           # vom Besitzer im Büro geschnitten
+        li, mat = lies(o / "schnitt.json"), material(o, sz)
+        fehler, _ = sn.pruefe(li, mat)
+        if fehler:
+            raise Fehler("Schnittliste passt nicht zum Material: " + "; ".join(fehler))
+        zt, ende, _ = sn.zeiten(li, mat)
+        st, kap = [x["start"] for x in zt], sn.kapitel(li, mat, meta["kapitel"])
+        t, e = {**kt, **(li.get("titel") or {})}, {**ke, **(li.get("ende") or {})}
+        ep.update(title={"series": t["l1"], "episode": t["l2"], "ref": t["l3"], "dauer": t.get("dauer", KARTE)}, end={"dauer": KARTE, **e},
+                  musik=li.get("musik", 1), stimme=li.get("stimme", 1),
+                  scenes=[{"audio": rel("mp3", c["szene"]), "image": rel("bild", c.get("bild") or c["szene"]), "von": c["von"], "bis": c["bis"], "uebergang": c["uebergang"],
+                           "cues": sn.cues(c, mat) if li.get("untertitel", True) else [], **{n: x[n] for n in ("vor", "nach", "wisch", "weiter", "z0", "z1")}} for c, x in zip(li["clips"], zt)])
+    schreib(o / "episode.json", ep)
+    (o / "youtube.txt").write_text(yt_text(z, meta, sz, st, kap), encoding="utf-8")
     ep = LONG / "episode2.py"
     lauf([sys.executable, ep, "episode.json", "4,6,8"], cwd=o)
     if not a.nur_vorschau:
         lauf([sys.executable, ep, "episode.json"], cwd=o)
+        material_speichern(a.folge)
+        (o / "szenen").mkdir(exist_ok=True)     # klein, fürs spätere Thumbnail aus dem Büro
+        for k, _ in sz:
+            lauf(["ffmpeg", "-y", "-v", "error", "-i", datei(o, "bild", k), "-vf", "scale=1280:720", "-q:v", "4", f"szenen/{k}.jpg"], cwd=o)
         if (o / mp4).stat().st_size > MAX_MB * 1e6:
             lauf(["ffmpeg", "-y", "-v", "error", "-i", mp4, "-crf", "25", "-c:a", "copy", "klein.mp4"], cwd=o)
             (o / "klein.mp4").replace(o / mp4)
-    lauf([sys.executable, LONG / "make_thumb.py", f"i/{meta['thumb_szene']}.png", "thumb.jpg", label(z), titel(z),
+    lauf([sys.executable, LONG / "make_thumb.py", rel("bild", meta["thumb_szene"]), "thumb.jpg", label(z), titel(z),
           " – ".join(filter(None, [stelle(z), "einfach erklärt"])), *(["mirror"] if meta.get("spiegeln") else [])], cwd=o)
     bogen(o, mp4, st, ende, a.nur_vorschau)
     print(f"gebaut: {o / 'kontrollbogen.jpg'} ansehen (Reihenfolge: Titel 4/6/8 s, Thumbnail, Szenen, Endkarte)")
@@ -518,10 +852,68 @@ def yt_lesen(p):
     return m[1].strip(), m[2].strip()
 
 
+# (Gruppe, Punkt, woran man seine Meldungen erkennt). Der erste Treffer zählt, der letzte Punkt fängt alles Übrige auf.
+PUNKTE = [("YouTube-Texte", "Titel höchstens 100 Zeichen", r"^YouTube-Titel"), ("YouTube-Texte", "Beschreibung mit Shop-Hinweis", r"^Beschreibung|Shop-Fussnote"),
+          ("YouTube-Texte", "Kein ß, kein @", r"^youtube\.txt"), ("YouTube-Texte", "Thumbnail unter 2 MB", r"^thumb"),
+          ("Bild und Ton", "Full HD", r"^Format"), ("Bild und Ton", "Länge", r"^Video "), ("Bild und Ton", "Dateigrösse", r"^mp4"),
+          ("Bild und Ton", "Lautstärke", r"^Ton-Maximum"), ("Bild und Ton", "Keine Stille über 3 Sekunden", r"Stille über"),
+          ("Bild und Ton", "Untertitel wie gesprochen", r"Untertitel"), ("Bild und Ton", "Kapitelzeiten", r"^Kapitelzeiten"),
+          ("Skript und Bibelverse", "Bibelverse wörtlich", r"wortgleich|Vers ohne|Hans liest|Bibelstelle"), ("Skript und Bibelverse", "Kein ß, kein @ im Skript", r"ß statt|@-Handle"),
+          ("Skript und Bibelverse", "Wir-Form", r"Wir-Form"), ("Skript und Bibelverse", "Gebet am Schluss", r"Gebet"), ("Skript und Bibelverse", "Aufbau der Szenen", r"")]
+SICHT = {"titel": "Titel und Endkarte lesbar", "gesichter": "Gesichter sauber", "schrift": "Keine Schrift im Bild", "kleidung": "Alle bekleidet", "jesus": "Jesus nie mit Gesicht",
+         "gewalt": "Keine Gewalt im Detail", "botschaft": "Botschaft im Zentrum", "konfession": "Keine Konfession", "hook": "Starker Anfang", "segen": "Gebet und Segen"}
+
+
+def punkte(fehler, warn, werte, offen=()):
+    """Checkliste fürs Büro: [Gruppe, Punkt, ok | warnung | fehler | offen, Messwert oder Meldung]."""
+    aus = {name: [] for _, name, _ in PUNKTE}
+    for art, liste in (("fehler", fehler), ("warnung", warn)):
+        for m in liste:
+            aus[next(n for _, n, muster in PUNKTE if re.search(muster, m))].append((art, m))
+    return [[g, n, "offen", ""] if n in offen and not aus[n] else [g, n, aus[n][0][0] if aus[n] else "ok",
+             aus[n][0][1][:140] + (f" (und {len(aus[n]) - 1} weitere)" if len(aus[n]) > 1 else "") if aus[n] else werte.get(n, "")] for g, n, _ in PUNKTE]
+
+
+def sicht(a):
+    """Urteil der Sichtprüfung festhalten: alle Punkte, je «punkt=ok», «punkt=warnung:Grund» oder «punkt=fehler:Grund»."""
+    d = {}
+    for x in a.urteile:
+        k, _, w = x.partition("=")
+        z, _, grund = w.partition(":")
+        if k not in SICHT or z not in ("ok", "warnung", "fehler") or z != "ok" and not grund.strip():
+            raise Fehler(f"Sichtprüfung «{x}» ungültig. Punkte: {' '.join(SICHT)}")
+        d[k] = [z, grund.strip()[:140]]
+    if set(d) != set(SICHT):
+        raise Fehler("Sichtprüfung unvollständig, es fehlen: " + " ".join(k for k in SICHT if k not in d))
+    o = LONG / a.folge
+    schreib(o / "sicht.json", {"mp4": abdruck(o / f"{a.folge}.mp4"), "punkte": d})
+    schlecht = [k for k, v in d.items() if v[0] == "fehler"]
+    print("Sichtprüfung gespeichert" + (f", nicht bestanden: {' '.join(schlecht)}. Nicht hochladen." if schlecht else ""))
+    return bool(schlecht)
+
+
+def bericht(a):
+    """Kosten und Prüfliste einer Folge als ein Aufruf fürs Büro. Kostet nichts, ändert nichts."""
+    o, z = LONG / a.folge, zeile(a.folge)
+    lade = lambda n: lies(o / n) if (o / n).exists() else {}
+    g, p, s = lade("gen.json"), lade("pruefung.json"), lade("sicht.json")
+    mp4 = abdruck(o / f"{a.folge}.mp4") if (o / f"{a.folge}.mp4").exists() else ""
+    d = {"folge": a.folge, "zeit": jetzt().isoformat(timespec="seconds"), "plan": g.get("plan") or int(z[CREDITS]), "gemessen": a.gemessen, "szenen": [], "fehlt": 0,
+         "punkte": p.get("punkte", []), "alt": bool(p) and p.get("mp4") != mp4, "nachtraeglich": bool(p.get("nachtraeglich")), "minuten": p.get("minuten"),
+         "sicht": [[SICHT[k], *v] for k, v in s.get("punkte", {}).items()], "sicht_alt": bool(s) and s.get("mp4") != mp4}
+    if g.get("jobs"):
+        summe = {}
+        for k, v in g["jobs"].items():
+            summe.setdefault(k[:2], [0, 0])[0 if k.endswith("_bild") else 1] += v.get("credits", 0) + v.get("vorher", 0)
+        d.update(gemessen=round(verbraucht(g)), szenen=[[k, *map(round, v)] for k, v in sorted(summe.items())], fehlt=sum("credits" not in v for v in g["jobs"].values()))
+    zeige(tool="ArtifactData", args={"action": "set", "url": "<Adresse des Büros aus der Aufgabe>", "collection": "berichte", "doc_id": a.folge, "data": d})
+
+
 def pruefen(a):
     o, z = LONG / a.folge, zeile(a.folge)
-    sz, mp4 = szenen(o), o / f"{a.folge}.mp4"
-    fehler, warn, *_ = pruefe_skript(z, sz)
+    sz, mp4, geschnitten = szenen(o), o / f"{a.folge}.mp4", (o / "schnitt.json").exists()
+    nach = getattr(a, "nachtraeglich", False)      # alte Folgen: anderes Skriptformat, Ton und Untertitel pro Szene gibt es nicht mehr
+    fehler, warn, *_ = ([], []) if nach else pruefe_skript(z, sz)
     fehler = [f for f in fehler if not f.startswith("geschätzt")]     # hier zählt die echte Länge
     warn = [w for w in warn if not w.startswith("geschätzt")]
     info = json.loads(lauf(["ffprobe", "-v", "error", "-show_streams", "-show_format", "-of", "json", mp4]).stdout)
@@ -532,23 +924,23 @@ def pruefen(a):
         fehler.append(f"Format {v.get('codec_name')} {v.get('width')}x{v.get('height')} {au.get('codec_name')} statt h264 1920x1080 aac")
     if d > MAX_SEK + 30:
         fehler.append(f"Video {d / 60:.1f} Min, erlaubt sind 12")
-    elif d < 300:
+    elif d < (60 if geschnitten else 300):
         fehler.append(f"Video nur {d / 60:.1f} Min: da fehlt etwas")
     elif not MIN_SEK - 30 <= d <= MAX_SEK:
         warn.append(f"Video {d / 60:.1f} Min (Ziel 8–12)")
-    st, ende = starts(o, sz)
-    if abs(ende + KARTE - d) > 3:
-        warn.append(f"Kapitelzeiten evtl. verschoben: gerechnet {ende + KARTE:.0f} s, Video {d:.0f} s")
+    soll_ende = d if nach else sn.zeiten(lies(o / "schnitt.json"), material(o, sz))[2] if geschnitten else starts(o, sz)[1] + KARTE
+    if abs(soll_ende - d) > 3:
+        warn.append(f"Kapitelzeiten evtl. verschoben: gerechnet {soll_ende:.0f} s, Video {d:.0f} s")
     if mp4.stat().st_size > MAX_MB * 1e6:
         fehler.append(f"mp4 über {MAX_MB} MB")
     m = re.search(r"max_volume:\s*(-?[\d.]+)", lauf(["ffmpeg", "-hide_banner", "-i", mp4, "-vn", "-af", "volumedetect", "-f", "null", "-"]).stderr)
     if not m or float(m[1]) > -3:
         fehler.append(f"Ton-Maximum {m[1] if m else '?'} dB (höchstens -3)")
-    for k, s in sz:
+    for k, s in [] if nach else sz:
         # Die Pad-Musik verdeckt Stille im fertigen Video, darum an der Sprachspur messen
-        if "silence_start" in lauf(["ffmpeg", "-hide_banner", "-i", o / f"a/{k}.mp3", "-af", "silencedetect=n=-45dB:d=3", "-f", "null", "-"]).stderr:
+        if "silence_start" in lauf(["ffmpeg", "-hide_banner", "-i", datei(o, "mp3", k), "-af", "silencedetect=n=-45dB:d=3", "-f", "null", "-"]).stderr:
             fehler.append(f"{k}: Stille über 3 s")
-        sub = " ".join(texte(lies(o / f"a/{k}.subs.json")))
+        sub = " ".join(texte(lies(datei(o, "subs", k))))
         if "[" in sub or "ß" in sub:
             fehler.append(f"{k}: Regie-Tag oder ß im Untertitel")
         soll = woerter(" ".join(ohne_tags(p["vo"]) for p in s["parts"]))
@@ -557,49 +949,103 @@ def pruefen(a):
     titel, text = yt_lesen(o / "youtube.txt")
     if len(titel) > 100:
         fehler.append(f"YouTube-Titel {len(titel)} Zeichen (höchstens 100): in meta.json «titel» setzen")
-    if len(text) > 5000:
-        fehler.append("Beschreibung über 5000 Zeichen")
-    if "@" in titel + text or "ß" in titel + text:
-        fehler.append("youtube.txt: @-Handle oder ß")
+    if len(text.encode()) > 5000:
+        fehler.append("Beschreibung über 5000 Bytes (Umlaute zählen doppelt)")
+    if re.search(r"[@ß<>]", titel + text):
+        fehler.append("youtube.txt: @-Handle, ß oder spitze Klammer")
     if "northloom-ch.com" not in text:
         fehler.append("youtube.txt: Shop-Fussnote fehlt")
     if (o / "thumb.jpg").stat().st_size > 2e6:
         fehler.append("thumb.jpg über 2 MB")
-    schreib(o / "pruefung.json", {"ok": not fehler, "mp4": abdruck(mp4), "text": abdruck(o / "youtube.txt")})
+    werte = {"Titel höchstens 100 Zeichen": f"{len(titel)} Zeichen", "Thumbnail unter 2 MB": f"{(o / 'thumb.jpg').stat().st_size / 1e6:.1f} MB", "Full HD": f"{v.get('width')}x{v.get('height')}",
+             "Länge": f"{d / 60:.1f} Minuten", "Dateigrösse": f"{mp4.stat().st_size / 1e6:.0f} MB", "Lautstärke": f"höchstens {m[1]} dB" if m else "", "Aufbau der Szenen": f"{len(sz)} Szenen"}
+    offen = ("Keine Stille über 3 Sekunden", "Untertitel wie gesprochen", "Kapitelzeiten", *(n for g, n, _ in PUNKTE if g.startswith("Skript"))) if nach else ()
+    schreib(o / "pruefung.json", {"ok": not fehler and not nach, "nachtraeglich": nach, "minuten": round(d / 60, 1), "punkte": punkte(fehler, warn, werte, offen), "mp4": abdruck(mp4), "text": abdruck(o / "youtube.txt")})
     zeige(ok=not fehler, fehler=fehler, warnungen=warn, minuten=round(d / 60, 1))
     return bool(fehler)
 
 
 # ---------------------------------------------------------------- Repo + Upload
 
+def nochmal(tu, mal=3):
+    """GitHub antwortet manchmal kurz mit einem Fehler."""
+    for i in range(1, mal + 1):
+        try:
+            return tu()
+        except (Fehler, json.JSONDecodeError):
+            if i == mal:
+                raise
+            time.sleep(float(os.environ.get("NL_PAUSE", 4)) * i)
+
+
+def mergen(nr):
+    try:
+        me = json.loads(lauf(["gh", "api", "-X", "PUT", f"repos/{REPO}/pulls/{nr}/merge", "-f", "merge_method=merge"]).stdout)
+    except Fehler:                              # vielleicht hat es geklappt und nur die Antwort fehlt
+        x = json.loads(lauf(["gh", "api", f"repos/{REPO}/pulls/{nr}"]).stdout)
+        if not x.get("merged"):
+            raise
+        me = {"merged": True, "sha": x["merge_commit_sha"]}
+    if not me.get("merged"):
+        raise Fehler(f"PR {nr} nicht gemergt: {me}")
+    return me
+
+
 def repo(a):
     git = lambda *c: lauf(["git", "-C", ROOT, *c]).stdout.strip()
     if git("diff", "--cached", "--name-only"):
         raise Fehler("Im Git-Index liegt schon etwas. Zuerst klären.")
     if a.folge:
-        namen = [f"{a.folge}.mp4", "thumb.jpg", "youtube.txt", "episode.json", "new_scenes.json", "meta.json", "gen.json"]
+        namen = [f"{a.folge}.mp4", "thumb.jpg", "youtube.txt", "episode.json", "new_scenes.json", "meta.json", "gen.json",
+                 *(f"{d}/{p.name}" for d in ("szenen", "material") for p in sorted((LONG / a.folge / d).glob("*.*")))]
+        namen += [n for n in ("stand.json", "schnitt.json", "pruefung.json", "sicht.json", "upload.json") if (LONG / a.folge / n).exists()]
+        if a.teil:
+            namen = [n for n in namen if (LONG / a.folge / n).exists() and not n.endswith(".mp4")]
         pfade = [f"northloom/longform/{a.folge}/{n}" for n in namen]
     else:
         pfade = a.pfade
+    pfade = [*dict.fromkeys([*pfade, *a.pfade])]
     if not pfade:
         raise Fehler("--folge oder Pfade angeben")
+    pr, sha = speichern(pfade, a.nachricht + ("\n\n" + "\n".join(a.zusatz) if a.zusatz else ""), a.fuss)
+    zeige(**({"pr": pr} if pr else {"hinweis": "war schon gespeichert"}), sha=sha)       # vor dem Pull: der SHA darf nie verloren gehen
+    lauf(["git", "-C", ROOT, "pull", "--ff-only", "origin", "main"])
+
+
+def speichern(pfade, nachricht, fuss=""):
+    """Dateien über Branch und PR nach main. Gibt (PR, SHA) zurück; ist dort schon alles gleich: (None, SHA von main)."""
+    git = lambda *c: lauf(["git", "-C", ROOT, *c]).stdout.strip()
     git("fetch", "origin", "main")
-    zweig = f"claude/nl-{int(time.time())}"     # geplante Läufe dürfen evtl. nur claude/… pushen
+    zweig = f"claude/nl-{time.time_ns() // 10**6}"     # geplante Läufe dürfen evtl. nur claude/… pushen
     git("checkout", "-b", zweig, "origin/main")
+    drin = fertig = False
     try:
         git("add", "--", *pfade)
         if not git("diff", "--cached", "--name-only"):
-            raise Fehler("Nichts zu speichern")
-        git("commit", "-m", a.nachricht + ("\n\n" + "\n".join(a.zusatz) if a.zusatz else ""))
-        git("push", "-u", "origin", zweig)
-        pr = json.loads(lauf(["gh", "api", f"repos/{REPO}/pulls", "-f", f"title={a.nachricht}", "-f", f"head={zweig}", "-f", "base=main", "-f", f"body={a.fuss}"]).stdout)
-        me = json.loads(lauf(["gh", "api", "-X", "PUT", f"repos/{REPO}/pulls/{pr['number']}/merge", "-f", "merge_method=merge"]).stdout)
-        if not me.get("merged"):
-            raise Fehler(f"PR {pr['number']} nicht gemergt: {me}")
+            fertig = True
+            return None, git("rev-parse", "origin/main")
+        git("commit", "-m", nachricht)
+        drin = True
+        nochmal(lambda: git("push", "-u", "origin", zweig))
+        pr = nochmal(lambda: json.loads(lauf(["gh", "api", f"repos/{REPO}/pulls", "-f", f"title={nachricht.splitlines()[0]}", "-f", f"head={zweig}", "-f", "base=main", "-f", f"body={fuss}"]).stdout))
+        me = nochmal(lambda: mergen(pr["number"]))
+        fertig = True
+    except (Fehler, json.JSONDecodeError, KeyError) as e:
+        raise Fehler(f"{e}\nNichts verloren: die Dateien liegen wieder im Ordner{f' und auf dem Zweig {zweig}' if drin else ''}. Denselben Befehl nochmals ausführen. Kommt derselbe Fehler nochmals: aufhören, nichts von Hand mit git lösen, Push an den Besitzer mit diesem Text.")
     finally:
+        if not fertig:
+            git("reset", "-q")
         git("checkout", "main")
-    zeige(pr=pr["number"], sha=me["sha"])       # vor dem Pull: der SHA darf nie verloren gehen
-    git("pull", "--ff-only", "origin", "main")
+        if drin and not fertig:                 # der Wechsel nach main nimmt die Dateien sonst mit weg
+            git("checkout", zweig, "--", *pfade)
+            git("reset", "-q")
+    return pr["number"], me["sha"]
+
+
+def tageswechsel(t=None):
+    """Nächste Mitternacht in Kalifornien: dann zählt das YouTube-Tageslimit neu (09:00, im März zwei Wochen lang 08:00)."""
+    la = ZoneInfo("America/Los_Angeles")
+    return dt.datetime.combine((t or jetzt()).astimezone(la).date() + dt.timedelta(days=1), dt.time(), la).astimezone(TZ)
 
 
 def upload(a):
@@ -610,22 +1056,50 @@ def upload(a):
         raise Fehler("«nl.py pruefen» fehlt, ist nicht bestanden oder veraltet.")
     if not a.sicht_ok:
         raise Fehler("Zuerst unabhängige Sichtprüfung, dann --sicht-ok.")
+    s = lies(o / "sicht.json") if (o / "sicht.json").exists() else {}
+    if s.get("mp4") == p["mp4"] and any(v[0] == "fehler" for v in s["punkte"].values()):
+        raise Fehler("Die Sichtprüfung dieses Videos hat Fehler gefunden.")
     if not re.fullmatch(r"[0-9a-f]{40}", a.sha):
         raise Fehler("--sha muss der volle Merge-SHA sein.")
-    um16 = jetzt().replace(hour=16, minute=0, second=0, microsecond=0)
-    if z[DATUM] != um16.date().isoformat():
+    wann, tag = termin(z)
+    if not tag <= jetzt().date() <= wann.date() and not stand(a.folge).get("frei"):
         raise Fehler(f"{a.folge} ist für {z[DATUM]} geplant, nicht für heute.")
-    if jetzt() > um16 - dt.timedelta(minutes=10):
-        raise Fehler("16:00 ist vorbei oder zu nah. Besitzer fragen.")
-    if (o / "upload.json").exists():
-        raise Fehler("Upload-Aufruf wurde schon ausgegeben. Auf YouTube nachsehen, NICHT wiederholen.")
+    warten = einstellungen()["freigabe"] == "warten"
+    if stand(a.folge).get("frei") and jetzt() > wann - dt.timedelta(minutes=10):
+        warten = True                           # Termin verstrich, während der Besitzer prüfte: Termin setzt er im Büro
+    if not warten and jetzt() > wann - dt.timedelta(minutes=10):
+        raise Fehler(f"{wann:%H:%M} ist vorbei oder zu nah. Besitzer fragen.")
+    if stand(a.folge).get("wartet"):
+        raise Fehler(f"{a.folge} wartet auf den Besitzer ({stand(a.folge)['wartet']}). Nicht hochladen.")
+    marke = ROOT / ".git" / f"nl-upload-{a.folge}"      # derselbe Container: gilt auch, wenn der Pull nach dem Vormerken ausfiel
+    lief = [lies(p) for p in (o / "upload.json", marke) if p.exists()]
+    if lief and not a.fehlt:
+        raise Fehler("Upload-Aufruf wurde schon ausgegeben. Auf YouTube nachsehen, NICHT wiederholen. Nur wenn get_data die Folge sicher nicht zeigt: --fehlt.")
+    if lief and (her := jetzt() - max(dt.datetime.fromisoformat(x.get("zeit", "2026-01-01T00:00+01:00")) for x in lief)) < dt.timedelta(hours=1):
+        raise Fehler(f"Der letzte Aufruf ist erst {her.total_seconds() // 60:.0f} Minuten her, YouTube zeigt ihn vielleicht noch nicht. Nach einer Stunde get_data nochmals lesen.")
+    neu = tageswechsel()
+    if neu - jetzt() < dt.timedelta(hours=2):   # der Upload von gestern zählt noch: kurz warten statt am Tageslimit scheitern
+        raise Fehler(f"Noch nicht hochladen, das Tageslimit springt um {neu:%H:%M} um. Im Hintergrund `sleep {int((neu - jetzt()).total_seconds()) + 90}`, dann denselben Befehl nochmals.")
     kopf, text = yt_lesen(o / "youtube.txt")
-    buch = re.sub(r"\s*\d+(?:[,:].*)?$", "", stelle(z))
-    tags = ["Bibel", "Bibel erklärt", "Lutherbibel", "christlich", "Die Geschichte von Jesus", *filter(None, [buch, titel(z)])]
-    schreib(o / "upload.json", {"sha": a.sha})
+    tags = yt_tags(z)
+    vorher = (o / "upload.json").read_text(encoding="utf-8") if (o / "upload.json").exists() else None
+    schreib(o / "upload.json", {"sha": a.sha, "warten": warten, "zeit": jetzt().isoformat(timespec="minutes")})
+    if (ROOT / ".git").exists():                # zuerst merken, dann aufrufen: stirbt der Lauf, lädt der nächste nichts doppelt hoch
+        try:
+            merke = (o / "upload.json").read_text(encoding="utf-8")
+            speichern([str((o / "upload.json").relative_to(ROOT))], f"{a.folge}: Upload beginnt")
+        except Fehler as e:
+            (o / "upload.json").unlink(missing_ok=True) if vorher is None else (o / "upload.json").write_text(vorher, encoding="utf-8")
+            raise Fehler(f"Noch nicht hochladen, der Upload liess sich nicht im Repo vormerken: {e}")
+        try:
+            nochmal(lambda: lauf(["git", "-C", ROOT, "pull", "--ff-only", "origin", "main"]))
+        except Fehler:                          # die Vormerkung ist auf main, nur der Ordner hinkt nach: der Aufruf gilt trotzdem
+            pass
+        marke.write_text(merke, encoding="utf-8")
     zeige(tool="youtube_upload_video", args=dict(
         account=KONTO, video_url=f"https://raw.githubusercontent.com/{REPO}/{a.sha}/northloom/longform/{a.folge}/{a.folge}.mp4",
-        title=kopf, description=text, tags=tags, category_id="27", made_for_kids=False, privacy_status="private", publish_at=um16.isoformat()))
+        title=kopf, description=text, tags=tags, category_id="27", made_for_kids=False, privacy_status="private", **({} if warten else {"publish_at": wann.isoformat()})),
+          **({"hinweis": "Wartet auf Freigabe im Büro: privat ohne Termin hochladen, Büro-Meldung «wartet»"} if warten else {}))
 
 
 def nachher(a):
@@ -633,24 +1107,25 @@ def nachher(a):
     o, z = LONG / a.folge, zeile(a.folge)
     if not re.fullmatch(r"[\w-]{11}", a.video_id):
         raise Fehler("Video-ID ungültig")
-    sha, link = lies(o / "upload.json")["sha"], f"https://www.youtube.com/watch?v={a.video_id}"
+    if (ROOT / ".git").exists():                # der Plan kann sich während der Produktion geändert haben (Auftrag aus dem Büro)
+        lauf(["git", "-C", ROOT, "pull", "--ff-only", "origin", "main"])
+        z = zeile(a.folge)
+    hoch = lies(o / "upload.json") if (o / "upload.json").exists() else {"warten": einstellungen()["freigabe"] == "warten", "sha": lauf(["git", "-C", ROOT, "rev-parse", "origin/main"]).stdout.strip()}
+    warten, sha, link = hoch.get("warten", False), hoch["sha"], f"https://www.youtube.com/watch?v={a.video_id}"
     zeige(tool="youtube_update_video_thumbnail", args=dict(account=KONTO, video_id=a.video_id,
           image_url=f"https://raw.githubusercontent.com/{REPO}/{sha}/northloom/longform/{a.folge}/thumb.jpg"))
     zeige(tool="youtube_add_video_to_playlist", args=dict(account=KONTO, playlist_id=PLAYLIST, video_id=a.video_id))
     vor, _ = nachbarn(z)
-    alt = LONG / kennung(vor) / "youtube.txt" if vor else None
-    if alt and alt.exists():
-        _, text = yt_lesen(alt)
-        neu = f"Nächste Folge: {link}"
-        text, n = re.subn(r"^Nächste Folge:.*$", neu, text, count=1, flags=re.M)
-        zeige(tool="youtube_update_video_details", args=dict(account=KONTO, video_id=re.search(r"[\w-]{11}$", url(vor)).group(),
-              description=text if n else f"{text}\n{neu}"))
-    else:
-        print("Vorherige Folge: youtube.txt fehlt, Link von Hand ergänzen")
+    spaeter = warten or termin(z)[0].date() > jetzt().date()     # Link erst, wenn das Video bald sichtbar ist
+    if spaeter:
+        print("Vorherige Folge: Link noch nicht setzen, das Video ist noch privat")
+    elif vor:
+        zeige(tool="get_data", args=dict(connector="youtube", accounts=[KONTO], fields=["video", "video_description"], date_preset="last_30dT"),
+              danach=f"Antwort als Datei speichern, dann: nl link {kennung(vor)} {link} --text <Datei>")
     daten = lies(PLAN)
     for x in daten:
         if isinstance(x, list) and x == z:
-            x[STATUS] = f"veröffentlicht {jetzt():%d.%m.%Y} {link}"
+            x[STATUS] = f"{'hochgeladen (wartet auf Freigabe)' if warten else 'veröffentlicht'} {jetzt():%d.%m.%Y} {link}"
             kosten = a.credits or round(verbraucht(lies(o / "gen.json"))) if (o / "gen.json").exists() else a.credits
             if kosten:
                 x[CREDITS] = kosten
@@ -658,7 +1133,196 @@ def nachher(a):
     print("Planzeile gesetzt. Jetzt: nl.py repo \"Plan: " + a.folge + "\" northloom/longform/plan_year1.json")
 
 
+def link(a):
+    """«Nächste Folge» in der Beschreibung setzen. Grundlage ist die Beschreibung auf YouTube: Änderungen des Besitzers bleiben."""
+    vid = re.search(r"[\w-]{11}$", url(zeile(a.folge)) or "")
+    if not vid or not re.fullmatch(r"https://www\.youtube\.com/watch\?v=[\w-]{11}", a.ziel):
+        raise Fehler("Folge ohne Video oder Link ungültig")
+    d = ab._json(a.text)
+    text = next((x["video_description"] for x in ab._suche(d, lambda x: "video_description" in x) or [] if str(x.get("video", ""))[-11:] == vid[0]), None)
+    if not text:
+        print("Beschreibung nicht gefunden: Link weglassen, in der Meldung erwähnen")
+        return 1
+    neu = f"Nächste Folge: {a.ziel}"
+    t, n = re.subn(r"^Nächste Folge:.*$", neu, text, count=1, flags=re.M)
+    t = t if n else f"{text}\n{neu}"
+    if len(t.encode()) > 5000 or t == text:
+        print("Nichts zu tun")
+        return 0
+    zeige(tool="youtube_update_video_details", args=dict(account=KONTO, video_id=vid[0], description=t))
+
+
+# ---------------------------------------------------------------- Aufträge aus dem 3D-Büro
+
+def wende_an(zeilen, e, aenderungen, heute):
+    """Plan ändern oder Fehler. Dieselben Regeln wie buero/plan.js; buero/plan_beispiele.json prüft beide."""
+    nach, ids = {kennung(z): z for z in zeilen}, []
+    for a in aenderungen:
+        neu = a.get("neu")
+        k = (neu or a).get("id", "")
+        ids.append(k)
+        if neu:
+            if k in nach or not re.fullmatch(r"J1S\d\d+", k) or not str(neu.get("titel", "")).strip():
+                raise Fehler(f"Neue Spezialfolge {k}: Kennung oder Titel ungültig")
+            a = {**neu, "titel": neu["titel"]}
+            nach[k] = [f"Spezial {int(k[3:])}", neu.get("datum"), "", "Spezial", "", "", "", 6100, "geplant"]
+            zeilen.append(nach[k])
+        z = nach.get(k)
+        if not z:
+            raise Fehler(f"{k} steht nicht in plan_year1.json")
+        # Verpasste Folgen (Produktionstag vorbei, nichts hochgeladen) darf der Besitzer verschieben, wartende streichen
+        if not neu and not gestrichen(z) and (z[STATUS] != "geplant" or termin(z, e)[1] == heute and not stand(k).get("wartet")):
+            raise Fehler(f"{k} ist schon in Produktion oder hochgeladen")
+        z[DATUM] = a.get("datum", z[DATUM])
+        if "gestrichen" in a:
+            z[STATUS] = f"gestrichen {heute:%d.%m.%Y}" if a["gestrichen"] else "geplant"
+        for n, sp, lang in (("titel", TITEL, 80), ("stelle", STELLE, 60), ("botschaft", BOTSCHAFT, 300)):
+            if n in a:
+                if not isinstance(a[n], str) or len(a[n]) > lang or n == "titel" and not a[n].strip() or re.search(r"[ß@<>\n]", a[n]):
+                    raise Fehler(f"{k}: {n} ungültig (ohne ß, @, spitze Klammern, höchstens {lang} Zeichen)")
+                z[sp] = ("Spezial: " if n == "titel" and spezial(z) else "") + a[n].strip()
+        if "stelle" in a and (stelle(z) or not spezial(z)):
+            try:
+                gibt = stelle(z) and quelle(stelle(z))
+            except Fehler:
+                gibt = None
+            if not gibt:
+                raise Fehler(f"{k}: Bibelstelle «{z[STELLE]}» nicht gefunden (Beispiel: 1. Mose 3,1–7)")
+        if "wunsch" in a and (not isinstance(a["wunsch"], dict) or set(a["wunsch"]) - {"ton", "laenge", "gedanke"} or any(not isinstance(v, str) or len(v) > 400 for v in a["wunsch"].values())):
+            raise Fehler(f"{k}: Wunsch ungültig")
+        x = {**e["folgen"].get(k, {}), **{n: a[n] for n in ("uhrzeit", "vorlauf", "wunsch") if n in a}}
+        if x:
+            e["folgen"][k] = x
+    for k in ids:
+        z, x = nach[k], e["folgen"].get(k, {})
+        if gestrichen(z):
+            continue
+        if not re.fullmatch(r"\d{4}-\d\d-\d\d", str(z[DATUM])) or not re.fullmatch(r"([01]\d|2[0-3]):[0-5]\d", str(x.get("uhrzeit", "16:00"))):
+            raise Fehler(f"{k}: Datum oder Uhrzeit ungültig")
+        if type(x.get("vorlauf", 0)) is not int or not 0 <= x.get("vorlauf", 0) <= 7:
+            raise Fehler(f"{k}: Vorproduktion 0 bis 7 Tage")
+        try:
+            t, tag = termin(z, e)
+        except ValueError:
+            raise Fehler(f"{k}: Dieses Datum gibt es nicht")
+        if t.astimezone(dt.timezone.utc).astimezone(TZ).replace(tzinfo=None) != t.replace(tzinfo=None):
+            raise Fehler(f"{k}: Diese Uhrzeit gibt es an dem Tag nicht (Sommerzeit)")
+        if tag <= heute:
+            raise Fehler(f"{k}: Die Produktion müsste vor morgen starten")
+        z[TAG] = "Mo Di Mi Do Fr Sa So".split()[t.weekday()]
+    aktiv = [(kennung(z), *termin(z, e)) for z in zeilen if not gestrichen(z) and z[DATUM] >= heute.isoformat()]
+    for was, i in (("Termin", 1), ("Produktion", 2)):
+        gesehen = {}
+        for x in aktiv:
+            d = x[i].date() if i == 1 else x[i]
+            if d in gesehen:
+                raise Fehler(f"{was} von {gesehen[d]} und {x[0]} am selben Tag ({d})")
+            gesehen[d] = x[0]
+    zeilen.sort(key=lambda z: z[DATUM])
+
+
+def plan_auftrag(a):
+    """Auftrag aus dem Büro prüfen und eintragen. Gibt die Pfade für «nl.py repo» aus."""
+    roh = Path(a.datei).read_text(encoding="utf-8").strip()
+    if hashlib.sha256(roh.encode()).hexdigest() != a.sha256:
+        raise Fehler("Prüfsumme stimmt nicht: Auftrag nicht genau übernommen. Nichts geändert.")
+    auf, e, daten = json.loads(roh), einstellungen(), lies(PLAN)
+    if not re.fullmatch(r"[\w-]{6,40}", str(auf.get("nr"))) or set(auf) - {"nr", "aenderungen", "freigabe", "thumb", "stopp", "schnitt", "ersatz", "hochgeladen", "budget", "short"}:
+        raise Fehler("Auftrag hat ein unbekanntes Format. Nichts geändert.")
+    if auf["nr"] in e["auftraege"]:
+        raise Fehler(f"Auftrag {auf['nr']} ist schon ausgeführt. Nichts geändert.")
+    if set(auf) & {"schnitt", "ersatz", "hochgeladen", "short"} and len(auf) != 2:
+        raise Fehler("Schnitt, Ersatz, Hochgeladen und Short immer einzeln. Nichts geändert.")
+    pfade, danach = [EINST], []
+    if "stopp" in auf:
+        if not isinstance(auf["stopp"], list) or set(auf["stopp"]) - set(SCHRITTE):
+            raise Fehler("Stopp: nur " + ", ".join(SCHRITTE))
+        e["stopp"] = sorted(set(auf["stopp"]))
+    if "budget" in auf:
+        b = auf["budget"]
+        if not isinstance(b, dict) or set(b) != set(BUDGET) or any(type(v) is not int or not (v == 0 or 1000 <= v <= 200000) for v in b.values()):
+            raise Fehler("Budget: folge und reserve, je 0 (aus) oder 1000 bis 200000")
+        e["budget"] = b
+    for was in ("schnitt", "ersatz", "hochgeladen"):
+        if was in auf:
+            f = str(auf[was].get("folge")) if isinstance(auf[was], dict) else ""
+            if was == "hochgeladen" and re.fullmatch(r"J1[FS]\d\d+", f) and url(zeile(f)) and url(zeile(f)).endswith("=" + str(auf[was].get("video_id"))):
+                del auf[was]                    # steht schon so im Plan: nur den Auftrag abhaken
+                break
+            if not re.fullmatch(r"J1[FS]\d\d+", f) or zeile(f)[STATUS] != "geplant" or not (stand(f).get("wartet") in ("bilder", "schnitt") or was == "hochgeladen" and (LONG / f / f"{f}.mp4").exists()):   # auch ein abgebrochener automatischer Lauf
+                raise Fehler(f"{f} wartet nicht im Büro. Nichts geändert.")
+    if "schnitt" in auf:
+        f, li = auf["schnitt"]["folge"], auf["schnitt"]["liste"]
+        fehler, _ = sn.pruefe(li, material(LONG / f, szenen(LONG / f)))
+        if fehler:
+            raise Fehler("Schnitt: " + "; ".join(fehler))
+        schreib(LONG / f / "schnitt.json", li)
+        danach = [f"nl bauen {f} (im Hintergrund, ca. 10 Min)", f"nl pruefen {f} (muss ok:true sein)", f"nl paket {f}", f'nl repo "{f}: Schnitt aus dem Büro" {EINST.relative_to(ROOT)} --folge {f}', *PAKET_SCHRITTE(f, "schnitt")]
+    if "ersatz" in auf:
+        f = auf["ersatz"]["folge"]
+        ersatz(auf["ersatz"])
+        schreib(LONG / f / "stand.json", {**stand(f), "wartet": "bilder"})      # das alte Video gilt nicht mehr, sonst liesse es sich hochladen
+        danach = ["den oben gezeigten Status-Aufruf ausführen und speichern", f"nl laden {f} northloom/longform/{f}/status1.json", f"nl material {f}", f"nl paket {f}",
+                  f'nl repo "{f}: Bild oder Stimme ersetzt" {EINST.relative_to(ROOT)} --folge {f} --teil', *PAKET_SCHRITTE(f, "bilder")]
+    if "hochgeladen" in auf:
+        f, v = auf["hochgeladen"]["folge"], str(auf["hochgeladen"].get("video_id"))
+        if not re.fullmatch(r"[\w-]{11}", v):
+            raise Fehler("Video-ID ungültig")
+        if x := next((x for x in daten if isinstance(x, list) and len(x) > STATUS and x != zeile(f) and (url(x) or "").endswith("=" + v)), None):
+            raise Fehler(f"Dieses Video gehört schon zu {label(x)}. Nichts geändert.")
+        for x in daten:
+            if isinstance(x, list) and len(x) > STATUS and x == zeile(f):
+                x[STATUS] = f"hochgeladen aus dem Büro {jetzt():%d.%m.%Y} https://www.youtube.com/watch?v={v}"
+                x[CREDITS] = (LONG / f / "gen.json").exists() and round(verbraucht(lies(LONG / f / "gen.json"))) or x[CREDITS]
+        schreib(LONG / f / "stand.json", {"frei": list(SCHRITTE)})
+        pfade += [PLAN, LONG / f / "stand.json"]
+    if "short" in auf:
+        x = auf["short"]
+        f = str(x.get("folge")) if isinstance(x, dict) else ""
+        if not re.fullmatch(r"J1[FS]\d\d+", f) or not (LONG / f / f"{f}.mp4").exists():
+            raise Fehler("Short: Folge nicht gefunden")
+        fehler = pruefe_short(short_saetze(f)[0], x.get("von"), x.get("bis"), x.get("titel"))
+        if fehler:
+            raise Fehler("Short: " + "; ".join(fehler))
+        schreib(LONG / f / "short.json", {"folge": f, "von": x["von"], "bis": x["bis"], "titel": x["titel"].strip()})
+        danach = [f"nl short {f}", "die dort unter danach gezeigten Schritte"]
+    if auf.get("aenderungen"):
+        zeilen = [z for z in daten if isinstance(z, list) and len(z) > STATUS and re.fullmatch(r"\d{4}-\d\d-\d\d", str(z[DATUM]))]
+        kopf = [z for z in daten if not any(z is x for x in zeilen)]
+        wende_an(zeilen, e, auf["aenderungen"], jetzt().date())
+        pfade.append(PLAN)
+        daten = kopf + zeilen
+    if "freigabe" in auf:
+        if auf["freigabe"] not in ("auto", "warten"):
+            raise Fehler("Freigabe: nur auto oder warten")
+        e["freigabe"] = auf["freigabe"]
+    if auf.get("thumb"):
+        t = auf["thumb"]
+        if not re.fullmatch(r"J1[FS]\d\d+", str(t.get("folge"))) or not re.fullmatch(r"\d\d", str(t.get("szene"))) or not 1 <= len(str(t.get("titel", ""))) <= 80 or re.search(r"[ß@<>\n]", str(t["titel"])):
+            raise Fehler("Thumbnail: Folge, Szene oder Text ungültig")
+        z, o = zeile(t["folge"]), LONG / t["folge"]
+        if not (o / f"szenen/{t['szene']}.jpg").exists():
+            raise Fehler(f"Szene {t['szene']} von {t['folge']} ist nicht gespeichert")
+        lauf([sys.executable, LONG / "make_thumb.py", f"szenen/{t['szene']}.jpg", "thumb.jpg", label(z), t["titel"],
+              " – ".join(filter(None, [stelle(z), "einfach erklärt"])), *(["mirror"] if t.get("spiegeln") else [])], cwd=o)
+        pfade.append(o / "thumb.jpg")
+    e["auftraege"] = [*e["auftraege"], auf["nr"]][-200:]
+    schreib(EINST, e)
+    if PLAN in pfade:
+        schreib(PLAN, daten)
+    zeige(ok=True, nr=auf["nr"], **({"danach": danach} if danach else {"pfade": [str(p.relative_to(ROOT)) for p in pfade]}))
+
+
 # ---------------------------------------------------------------- Befehle
+
+def abend(a):
+    """Abendmeldung: Text für die Push und der Merkzettel fürs Büro. push leer = keine Nachricht senden."""
+    p = [{"id": kennung(z), "label": label(z), "datum": z[DATUM], "video": (url(z) or "").split("v=")[-1],
+          "verpasst": z[STATUS] == "geplant" and termin(z)[1] <= jetzt().date() and not stand(kennung(z)).get("wartet")} for z in plan() if not gestrichen(z)]
+    d = ab.lies(a.ordner)
+    r = ab.meldung(plan=p, jetzt=jetzt(), **d)
+    zeige(push=r["text"], danach=None if d["db"].get("meldungen") is None else{"tool": "ArtifactData", "args": {"action": "set", "url": "<Adresse des Büros aus der Aufgabe>", "collection": "meldungen", "doc_id": "stand", "data": r["stand"]}})
+
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -670,7 +1334,18 @@ def main():
         if folge:
             x.add_argument("folge", type=lambda t: t if re.fullmatch(r"J1[FS]\d\d+", t) else p.error(f"Folge {t}? (z. B. J1F05)"))
         return x
-    b(heute, "Folge von heute", False)
+    x = b(heute, "Folge von heute", False)
+    x.add_argument("--neu", action="store_true", help="mit --weiter: Skript nochmals schreiben, danach wieder warten")
+    x.add_argument("--weiter", metavar="J1F05", type=lambda t: t if re.fullmatch(r"J1[FS]\d\d+", t) else p.error(f"Folge {t}?"))
+    b(halt, "nach einem Schritt: weiter oder auf den Besitzer warten").add_argument("schritt", choices=(*SCHRITTE, "budget"))
+    b(paket, "Datei fürs Büro: Bilder, Ton, Untertitel, Texte")
+    x = b(short, "Short aus der fertigen Folge, 0 Credits")
+    x.add_argument("--von", type=int)
+    x.add_argument("--bis", type=int)
+    x.add_argument("--titel")
+    x = s.add_parser("material", help="Bilder und Ton pro Szene behalten")
+    x.set_defaults(f=lambda a: material_speichern(a.folge))
+    x.add_argument("folge")
     x = b(credits, "Credits-Bericht", False)
     for n in ("limit", "verbraucht", "reset_unix"):
         x.add_argument(n, type=int)
@@ -680,27 +1355,43 @@ def main():
     x.add_argument("--flow", required=True)
     x.add_argument("--anzahl", type=int, default=100)
     x.add_argument("--bild-neu", metavar="NN")
+    x.add_argument("--fehlt", nargs="+", metavar="NN_i", help="im Flow nachweislich nie angekommen: diese Aufträge nochmals ausgeben, je einmal")
+    x.add_argument("--stimme-neu", metavar="NN_i", help="fehlgeschlagene Stimme einmal neu, z. B. 02_2")
     b(session, "Session-IDs merken: 01_1=abc 01_bild=def").add_argument("paare", nargs="+")
     b(status, "Status-Abfragen in 20er-Gruppen")
     b(laden, "Status-Dateien: Ton, Bilder, Untertitel fertig machen").add_argument("status", nargs="+")
     b(bauen, "episode.json, youtube.txt, Render, Thumbnail, Kontrollbogen").add_argument("--nur-vorschau", action="store_true")
-    b(pruefen, "alle messbaren Prüfungen")
+    b(pruefen, "alle messbaren Prüfungen").add_argument("--nachtraeglich", action="store_true", help="alte Folge ohne Szenendateien; gilt nie als bestanden")
+    b(sicht, "Urteil der Sichtprüfung: titel=ok gesichter=fehler:Bild 7 …").add_argument("urteile", nargs="+")
+    b(bericht, "Kosten und Prüfliste fürs Büro").add_argument("--gemessen", type=int, help="nur für alte Folgen ohne gen.json")
     x = b(repo, "Branch, PR, Merge; gibt den SHA aus", False)
     x.add_argument("nachricht")
     x.add_argument("pfade", nargs="*")
     x.add_argument("--folge")
+    x.add_argument("--teil", action="store_true", help="Zwischenstand ohne Video")
     x.add_argument("--zusatz", action="append", help="Attributionszeile")
     x.add_argument("--fuss", default="", help="PR-Beschreibung samt Attributionszeile")
     x = b(upload, "Argumente für den YouTube-Upload")
     x.add_argument("--sha", required=True)
     x.add_argument("--sicht-ok", action="store_true")
+    x.add_argument("--fehlt", action="store_true", help="get_data zeigt: der frühere Aufruf kam nie an")
     x = b(nachher, "Thumbnail, Playlist, vorherige Folge, Plan")
     x.add_argument("--video-id", required=True)
     x.add_argument("--credits", type=int, help="gemessener Verbrauch (sonst Summe laut ElevenLabs)")
+    x = b(link, "Link «Nächste Folge» in der vorherigen Folge")
+    x.add_argument("ziel")
+    x.add_argument("--text", required=True, help="gespeicherte Antwort mit video_description")
+    x = s.add_parser("plan", help="Auftrag aus dem 3D-Büro eintragen")
+    x.set_defaults(f=plan_auftrag)
+    x.add_argument("datei")
+    x.add_argument("--sha256", required=True)
+    x = s.add_parser("abend", help="Abendmeldung aus gelesenen Daten rechnen")
+    x.set_defaults(f=abend)
+    x.add_argument("ordner")
     a = p.parse_args()
     try:
         return int(a.f(a) or 0)
-    except (Fehler, OSError, KeyError, json.JSONDecodeError) as e:
+    except (Fehler, OSError, LookupError, ValueError, TypeError, AttributeError, ImportError, subprocess.SubprocessError) as e:
         print(f"FEHLER: {type(e).__name__ + ': ' if not isinstance(e, Fehler) else ''}{e}")
         return 1
 
