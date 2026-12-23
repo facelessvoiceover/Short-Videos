@@ -1,0 +1,87 @@
+{
+ "out": "J1F05.mp4",
+ "style": "oil",
+ "title": {
+  "series": "Die Geschichte von Jesus",
+  "episode": "Adam und Eva",
+  "ref": "Folge 5  ·  1. Mose 2,18–25"
+ },
+ "end": {
+  "l1": "Nächste Folge",
+  "l2": "Weihnachten",
+  "l3": "Gott segne dich",
+  "l4": "Northloom  ·  northloom-ch.com"
+ },
+ "scenes": [
+  {
+   "audio": "a/01.mp3",
+   "image": "i/01.png",
+   "subs": "a/01.subs.json"
+  },
+  {
+   "audio": "a/02.mp3",
+   "image": "i/02.png",
+   "subs": "a/02.subs.json"
+  },
+  {
+   "audio": "a/03.mp3",
+   "image": "i/03.png",
+   "subs": "a/03.subs.json"
+  },
+  {
+   "audio": "a/04.mp3",
+   "image": "i/04.png",
+   "subs": "a/04.subs.json"
+  },
+  {
+   "audio": "a/05.mp3",
+   "image": "i/05.png",
+   "subs": "a/05.subs.json"
+  },
+  {
+   "audio": "a/06.mp3",
+   "image": "i/06.png",
+   "subs": "a/06.subs.json"
+  },
+  {
+   "audio": "a/07.mp3",
+   "image": "i/07.png",
+   "subs": "a/07.subs.json"
+  },
+  {
+   "audio": "a/08.mp3",
+   "image": "i/08.png",
+   "subs": "a/08.subs.json"
+  },
+  {
+   "audio": "a/09.mp3",
+   "image": "i/09.png",
+   "subs": "a/09.subs.json"
+  },
+  {
+   "audio": "a/10.mp3",
+   "image": "i/10.png",
+   "subs": "a/10.subs.json"
+  },
+  {
+   "audio": "a/11.mp3",
+   "image": "i/11.png",
+   "subs": "a/11.subs.json"
+  },
+  {
+   "audio": "a/12.mp3",
+   "image": "i/12.png",
+   "subs": "a/12.subs.json"
+  },
+  {
+   "audio": "a/13.mp3",
+   "image": "i/13.png",
+   "subs": "a/13.subs.json"
+  },
+  {
+   "audio": "a/14.mp3",
+   "image": "i/14.png",
+   "subs": "a/14.subs.json"
+  }
+ ]
+}
