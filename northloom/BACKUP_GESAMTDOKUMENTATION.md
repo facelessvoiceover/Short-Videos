@@ -1,6 +1,6 @@
 # Northloom – BACKUP Gesamtdokumentation
 
-Stand: 23.12.2026 11:15 (Europe/Zurich). Automatisch erzeugt aus dem Repo `facelessvoiceover/Short-Videos` (`northloom/make_backup.py`).
+Stand: 23.12.2026 11:53 (Europe/Zurich). Automatisch erzeugt aus dem Repo `facelessvoiceover/Short-Videos` (`northloom/make_backup.py`).
 Dieses Dokument ist die Sicherung: geht etwas verloren (Chat, Aufgaben, Repo), lässt sich damit alles neu aufbauen.
 
 ## So baust du alles neu auf (Kurzanleitung)
@@ -99,7 +99,7 @@ Konnektoren: **ElevenLabs**, **Windsor.ai for Social Media** (YouTube), **Claude
 | YouTube | Kanal @northloom-ch – Windsor-Konto-ID **174106**, telefon-verifiziert (eigene Thumbnails). **Nur 1 Upload pro Tag** über Windsor (Zähler springt um 09:00 Zürich-Zeit zurück) |
 | Playlist | «Die Geschichte von Jesus», ID **`PLRX3wy7r1Acc`** (https://www.youtube.com/playlist?list=PLRX3wy7r1Acc) |
 | ElevenLabs | Plan «creator», 121'237 Credits/Monat, Erneuerung **Do 14.01.2027**. Erzähler **Toni V. Brant `tmYF5Z1Yc5mCe9XaxNwf`**, Bibelverse **Hans `Ww469mKooWKdMb51iYZD`**, Modell **`eleven_v4`**, Bilder `gpt-image-2.5-sunburst` (Standard medium = 63 Credits, high = 190 nur für detailreiche Szenen) |
-| Instagram / Facebook / TikTok | @northloom.ch (Windsor 17841453736579788) · Seite «Northloom Shop» (Windsor 1511398055392948) · @northloom.ch (Windsor `_000P5-sNEGKnCY59VqTSE0RkiQGco2PiT09`) – **zurzeit keine automatischen Posts** |
+| Instagram / Facebook / TikTok | @northloom.ch (Windsor 17841453736579788) · Seite «Northloom Shop» (Windsor 1511398055392948) · @northloom.ch (Windsor `_000P5-sNEGKnCY59VqTSE0RkiQGco2PiT09`) – **in Windsor getrennt, keine automatischen Posts** |
 | Meta | Business-Portfolio 1487562320175294, Katalog 2643000889549823, Pixel 1723122095895117 |
 | Firecrawl | Gratis-Plan, 1'000 Credits/Monat, Erneuerung 11.01.2027 |
 | PC-Ordner | `C:\Users\sandr\Desktop\Nortloom Videos` (lange Folgen, Backup, README, YouTube-Anleitung) |
@@ -256,6 +256,7 @@ Repo-Änderungen: **kurzer Branch → Pull Request per `gh api` (REST) → sofor
 ### 11. Stolperfallen (gelernt)
 
 - **Windsor YouTube: 1 Upload pro Tag** (Zähler 09:00 Zürich). Nie umgehen; zweite Folge am nächsten Tag hochladen.
+- **Windsor bleibt kostenlos** (Entscheid 23.12.2026, kein Abo): nach der Testphase (Ende um den 8.1.2027) nur 1 Datenquelle und 1 Konto = YouTube. Nie Instagram, Facebook oder TikTok wieder verbinden. Erster Prüfpunkt: Folge 12 am 9.1.2027. Details: `longform/YOUTUBE_AUTOMATION.md`, Upload-Abschnitt Punkt 6.
 - **ElevenLabs:** nie eine Generierung wiederholen; «concurrency limit, retrying» ist normal. `creative_get_flow_run_status` max. 20 Session-IDs pro Aufruf.
 - **Animationen immer am fertigen mp4 prüfen** (Bild-zu-Bild-Differenz), nicht nur an Standbildern (Ruckel-Fehler v3).
 - **Titelkarte**: Vorschau 4/6/8 s ist Pflicht (Folge 1 + 2 waren kaum lesbar).
@@ -782,7 +783,7 @@ Voraussetzung: Repo `/home/claude/short-videos` (sonst klonen, nur `main`, `git 
 3. **Playlist:** `youtube_add_video_to_playlist` (Konto 174106, Playlist-ID `PLRX3wy7r1Acc`, Video-ID).
 4. **Vorherige Folge ergänzen:** Beschreibung zuerst mit `get_data` von YouTube lesen, dann `nl link <vorherige> <url> --text <Datei>`: ersetzt nur die Zeile «Nächste Folge», Änderungen des Besitzers bleiben. Titel nie ändern.
 5. **Limit:** Scheitert der Upload am Tageslimit («1 upload a day»), **nicht umgehen**: Besitzer melden (Zähler springt um Mitternacht Pazifik-Zeit zurück: 09:00 Zürich, vom 14. bis 28.3.2027 schon um 08:00).
-6. **Windsor-Testphase:** endet voraussichtlich um den 8. Januar 2027, danach ist im Gratis-Plan nur **eine** Datenquelle aktiv. Das muss YouTube sein, sonst gibt es keine Uploads mehr.
+6. **Windsor bleibt kostenlos** (Entscheid des Besitzers, 23.12.2026: kein Abo). Die Testphase endet voraussichtlich um den 8. Januar 2027, danach gilt «Forever Free»: $0, **1 Datenquelle, 1 Konto**, Schreibaktionen laut Windsor inbegriffen. Verbunden ist nur YouTube (174106). **Nie ein weiteres Konto verbinden**, sonst sperrt Windsor das Lesen für alle Quellen. Offen: Ob das Limit von 1 Upload pro Tag im Gratis-Tarif gleich bleibt, steht nicht in den geprüften Seiten. Erster Prüfpunkt: Folge 12 am 9. Januar 2027. Scheitert der Upload: nicht wiederholen, Besitzer melden, er lädt die Folge in YouTube Studio hoch. Notlösung wäre Basic ($23 pro Monat, keine Rückerstattung, verlängert sich automatisch), nur nach neuem Entscheid. Quellen: windsor.ai/pricing, windsor.ai/answers, windsor.ai/documentation/reference/limits (Stand 23.12.2026).
 
 #### 4.9 Abschluss
 1. `plan_year1.json`: Status auf `veröffentlicht <Datum> <YouTube-URL>` setzen (kurzer Branch → PR → mergen).

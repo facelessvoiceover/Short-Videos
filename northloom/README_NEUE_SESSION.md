@@ -67,7 +67,7 @@ Konnektoren: **ElevenLabs**, **Windsor.ai for Social Media** (YouTube), **Claude
 | YouTube | Kanal @northloom-ch – Windsor-Konto-ID **174106**, telefon-verifiziert (eigene Thumbnails). **Nur 1 Upload pro Tag** über Windsor (Zähler springt um 09:00 Zürich-Zeit zurück) |
 | Playlist | «Die Geschichte von Jesus», ID **`PLRX3wy7r1Acc`** (https://www.youtube.com/playlist?list=PLRX3wy7r1Acc) |
 | ElevenLabs | Plan «creator», 121'237 Credits/Monat, Erneuerung **Do 14.01.2027**. Erzähler **Toni V. Brant `tmYF5Z1Yc5mCe9XaxNwf`**, Bibelverse **Hans `Ww469mKooWKdMb51iYZD`**, Modell **`eleven_v4`**, Bilder `gpt-image-2.5-sunburst` (Standard medium = 63 Credits, high = 190 nur für detailreiche Szenen) |
-| Instagram / Facebook / TikTok | @northloom.ch (Windsor 17841453736579788) · Seite «Northloom Shop» (Windsor 1511398055392948) · @northloom.ch (Windsor `_000P5-sNEGKnCY59VqTSE0RkiQGco2PiT09`) – **zurzeit keine automatischen Posts** |
+| Instagram / Facebook / TikTok | @northloom.ch (Windsor 17841453736579788) · Seite «Northloom Shop» (Windsor 1511398055392948) · @northloom.ch (Windsor `_000P5-sNEGKnCY59VqTSE0RkiQGco2PiT09`) – **in Windsor getrennt, keine automatischen Posts** |
 | Meta | Business-Portfolio 1487562320175294, Katalog 2643000889549823, Pixel 1723122095895117 |
 | Firecrawl | Gratis-Plan, 1'000 Credits/Monat, Erneuerung 11.01.2027 |
 | PC-Ordner | `C:\Users\sandr\Desktop\Nortloom Videos` (lange Folgen, Backup, README, YouTube-Anleitung) |
@@ -224,6 +224,7 @@ Repo-Änderungen: **kurzer Branch → Pull Request per `gh api` (REST) → sofor
 ## 11. Stolperfallen (gelernt)
 
 - **Windsor YouTube: 1 Upload pro Tag** (Zähler 09:00 Zürich). Nie umgehen; zweite Folge am nächsten Tag hochladen.
+- **Windsor bleibt kostenlos** (Entscheid 23.12.2026, kein Abo): nach der Testphase (Ende um den 8.1.2027) nur 1 Datenquelle und 1 Konto = YouTube. Nie Instagram, Facebook oder TikTok wieder verbinden. Erster Prüfpunkt: Folge 12 am 9.1.2027. Details: `longform/YOUTUBE_AUTOMATION.md`, Upload-Abschnitt Punkt 6.
 - **ElevenLabs:** nie eine Generierung wiederholen; «concurrency limit, retrying» ist normal. `creative_get_flow_run_status` max. 20 Session-IDs pro Aufruf.
 - **Animationen immer am fertigen mp4 prüfen** (Bild-zu-Bild-Differenz), nicht nur an Standbildern (Ruckel-Fehler v3).
 - **Titelkarte**: Vorschau 4/6/8 s ist Pflicht (Folge 1 + 2 waren kaum lesbar).
