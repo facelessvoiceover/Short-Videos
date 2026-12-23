@@ -51,8 +51,8 @@ imRaum('s3', 'salon', 2.05, -0.3, -P2, 'lesen', 1, [[1.3, 1.2], [1.3, -0.3]]); i
 const frei = (n, x, y, z, b, art, sitzt, an, draussen = 0, via = []) => { PAUSE[n] = { p: [x, y, z], b, art, sitzt, an, draussen, via }; };
 frei('a1', -4.6, 0, 7.05, P2, 'reden', 0, 'v1'); frei('a2', -3.65, 0, 7.05, -P2, 'reden', 0, 'v1');
 frei('g1', -1.5, OG, -5.68, 0, 'kaffee', 0, 'og1'); frei('g2', 1.5, OG, -5.68, 0, 'schauen', 0, 'og2'); frei('g3', 6.78, OG, -2.9, -P2, 'kaffee', 0, 'og3');
-frei('h1', -4.35, 0, -3.8, 0, 'reden', 1, 'hof1', 1); frei('h2', -3.45, 0, -3.8, 0, 'reden', 1, 'hof1', 1);
-frei('h3', 2.9, 0, -2.9, 0.5, 'giessen', 0, 'hof2', 1); frei('h4', 3.55, 0, 4.3, 0.5, 'giessen', 0, 'v2', 1);
+frei('h1', -4.35, 0, -3.8, 0, 'reden', 1, 'hof1'); frei('h2', -3.45, 0, -3.8, 0, 'reden', 1, 'hof1');
+frei('h3', 2.9, 0, -2.9, 0.5, 'giessen', 0, 'hof2'); frei('h4', 3.55, 0, 4.3, 0.5, 'giessen', 0, 'v2');
 frei('t1', -15.35, 0, 1.2, -P2, 'ausruhen', 1, 'gart2', 1); frei('t2', -15.35, 0, 3.6, -P2, 'lesen', 1, 'gart2', 1);
 export { PAUSE };
 

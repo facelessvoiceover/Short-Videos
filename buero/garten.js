@@ -59,17 +59,19 @@ export function baueGarten(szene, st) {
   k.an(g);
 
   // ---- Niederschlag und Blätter: nur über Garten und Hof, nie in den Zimmern
-  const HOCH = 16, ort = () => { for (;;) { const x = FELD.x + (z() - 0.5) * (FELD.b - 1), y = FELD.z + (z() - 0.5) * (FELD.t - 1); if (!(Math.abs(x) < 14.5 && y > -13.6 && y < 8.3) || (Math.abs(x) < 6 && y > -5 && y < 7.8)) return [x, y]; } };
-  const fall = (n, linie, material) => { const p = []; for (let i = 0; i < n; i++) { const [x, y] = ort(), h = z() * HOCH; for (const o of [0, HOCH]) { p.push(x, h + o, y); if (linie) p.push(x, h + o + linie, y); } } const geo = new T.BufferGeometry(); geo.setAttribute('position', new T.Float32BufferAttribute(p, 3)); const o = linie ? new T.LineSegments(geo, material) : new T.Points(geo, material); o.visible = false; o.frustumCulled = false; g.add(o); material.clippingPlanes = [new T.Plane(new T.Vector3(0, 1, 0), 0), new T.Plane(new T.Vector3(0, -1, 0), HOCH)]; return o; };
+  const HOCH = 16, ort = haus => { for (;;) { const x = FELD.x + (z() - 0.5) * (FELD.b - 1), y = FELD.z + (z() - 0.5) * (FELD.t - 1); if ((Math.abs(x) < 14.6 && y > -13.6 && y < 8.6) === haus) return [x, y]; } };
+  const fall = (n, linie, material, haus = false) => { const p = []; for (let i = 0; i < n; i++) { const [x, y] = ort(haus), h = z() * HOCH; for (const o of [0, HOCH]) { p.push(x, h + o, y); if (linie) p.push(x, h + o + linie, y); } } const geo = new T.BufferGeometry(); geo.setAttribute('position', new T.Float32BufferAttribute(p, 3)); const o = linie ? new T.LineSegments(geo, material) : new T.Points(geo, material); o.visible = false; o.frustumCulled = false; g.add(o); material.clippingPlanes = [new T.Plane(new T.Vector3(0, 1, 0), haus ? -7.4 : 0), new T.Plane(new T.Vector3(0, -1, 0), HOCH)]; return o; };
   const punkt = textur(32, 32, c => { c.fillStyle = '#fff'; c.beginPath(); c.arc(16, 16, 13, 0, 7); c.fill(); });
   const regen = fall(2000, 0.55, new T.LineBasicMaterial({ color: 0x9db8c8, transparent: true, opacity: 0.55 })), schnee = fall(2400, 0, new T.PointsMaterial({ color: 0xffffff, size: 0.13, map: punkt, transparent: true, depthWrite: false, opacity: 0.95 })), blatt = (herbst || bluete) ? fall(110, 0, new T.PointsMaterial({ color: herbst ? 0xc9742f : 0xf4c3d0, size: 0.17, map: punkt, transparent: true, depthWrite: false })) : null;
+  // Über dem Haus fällt es nur bis auf das Dach
+  const regenHaus = fall(420, 0.55, regen.material.clone(), true), schneeHaus = fall(420, 0, schnee.material.clone(), true); let zu = true;
   let wetter = 'klar', laeuten = 0, fahrt = 1, viel = true;
   return {
     kapelle,
-    g, stelle(w) { wetter = w; regen.visible = viel && (w === 'regen' || w === 'sturm'); schnee.visible = viel && w === 'schnee'; if (blatt) blatt.visible = viel && w !== 'regen'; }, sparen() { viel = false; this.stelle(wetter); },
+    g, stelle(w) { wetter = w; regen.visible = viel && (w === 'regen' || w === 'sturm'); schnee.visible = viel && w === 'schnee'; regenHaus.visible = zu && regen.visible; schneeHaus.visible = zu && schnee.visible; if (blatt) blatt.visible = viel && w !== 'regen'; }, dach(d) { zu = d; this.stelle(wetter); }, sparen() { viel = false; this.stelle(wetter); },
     laeute() { laeuten = 7; fahrt = 0; },
     bewege(t, dt) {
-      const sturm = wetter === 'sturm'; if (regen.visible) { regen.position.y = -(t * 15 % HOCH); regen.rotation.z = sturm ? 0.09 : 0.02; } if (schnee.visible) { schnee.position.y = -(t * 1.3 % HOCH); schnee.position.x = Math.sin(t * 0.5) * 0.5; } if (blatt?.visible) { blatt.position.y = -(t * 0.7 % HOCH); blatt.position.x = Math.sin(t * 0.8) * 0.6; }
+      const sturm = wetter === 'sturm'; if (regen.visible) { regen.position.y = -(t * 15 % HOCH); regen.rotation.z = sturm ? 0.09 : 0.02; } if (schnee.visible) { schnee.position.y = -(t * 1.3 % HOCH); schnee.position.x = Math.sin(t * 0.5) * 0.5; } regenHaus.position.y = regen.position.y; schneeHaus.position.y = schnee.position.y; if (blatt?.visible) { blatt.position.y = -(t * 0.7 % HOCH); blatt.position.x = Math.sin(t * 0.8) * 0.6; }
       baeume.forEach((b, i) => { b.rotation.z = Math.sin(t * (sturm ? 2.6 : 0.9) + i) * (sturm ? 0.055 : 0.01); }); becken.bewege(t);
       if (laeuten > 0) { laeuten -= dt; glocke.rotation.z = Math.sin(t * 5.2) * 0.55 * Math.min(1, laeuten / 2); } if (fahrt < 1) { fahrt = Math.min(1, fahrt + dt / 9); const u = fahrt, w = u < 0.4 ? u / 0.4 : u < 0.65 ? 1 : 1 - (u - 0.65) / 0.35; kurier.position.z = 21.8 - w * w * (3 - 2 * w) * 2.6; }
       return sturm ? Math.max(0, Math.sin(t * 0.37) - 0.985) * Math.max(0, Math.sin(t * 23)) * 40 : 0;   // seltenes Wetterleuchten
