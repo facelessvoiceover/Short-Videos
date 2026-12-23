@@ -1,5 +1,5 @@
 # Northloom – YouTube-Serie «Die Geschichte von Jesus»
-## Automatische Video-Erstellung und Upload (Stand 21.12.2026 abends, nach dem Interview und den Anpassungen des Besitzers)
+## Automatische Video-Erstellung und Upload (Stand 23.12.2026)
 
 Besitzer: Sandro Dias Bravo · Shop: https://northloom-ch.com · Repo: facelessvoiceover/Short-Videos
 Dieses Dokument ist die **Hauptanleitung** für jede Claude-Session und für die Serie-Aufgabe. Es enthält den ganzen Ablauf,
@@ -16,8 +16,8 @@ alle Vorgaben aus dem Interview, alle Änderungen sowie alle Fehler und Korrektu
 - Es wird **nichts mehr automatisch gepostet ausser der YouTube-Folge** (Besitzer, 21.12.2026). Keine Werbung, keine Teaser, kein Instagram/Facebook/TikTok.
 - Rhythmus: **Mittwoch, Samstag, Sonntag 16:00 Uhr (Schweizer Zeit)** plus Spezialfolgen an Feiertagen. Die Serie-Aufgabe läuft täglich 08:47, produziert am Folgentag die Folge und lädt sie privat mit Termin 16:00 hoch.
 - **Neue Optik ab Freigabe** (Interview): Ölgemälde-Bilder, die Strich für Strich skizziert und dann ausgemalt werden · zwei Stimmen (Erzähler + Bibelvers-Stimme «Hans») · Farbe erscheint als zufällige Farbflecken, die sich über das ganze Bild ausbreiten · ganze Untertitel · Wir-Form · Hook am Anfang · Gebet + Segen am Schluss · Endkarte mit Shop-Zeile · unabhängige Prüfung vor jedem Upload.
-- **Status heute:** Test der neuen Optik erstellt (315 Credits). Besitzer: Stimme «Hans» okay, Farbe soll **sanfter** und danach **flüssiger** erscheinen (zufällige Farbflecken, die sich ausbreiten) → eingebaut, Test v3 «Farbflecken» → danach: Farbe lief ruckelig («frame für frame») → Ruckeln behoben, Test «Test neue Optik v4 fluessig.mp4» (gratis gerendert). Playlist ist angelegt. **Freigabe durch den Besitzer am 21.12.2026 abends** («das ist nun gut so, Task fortführen wie geplant»): die Serie-Aufgabe ist **eingeschaltet** (Abschnitt 1). Nächste Folge: Folge 5, Mi 23.12.2026.
-- ElevenLabs-Credits: **85'632 übrig** (35'605 von 121'237 verbraucht, Stand 21.12.2026 nach den Tests, Erneuerung 14.01.2027).
+- **Status:** neue Optik am 21.12.2026 freigegeben, Folge 5 war die erste damit (öffentlich seit 23.12.2026). Aktueller Stand der Folgen: `python3 northloom/stand.py`.
+- ElevenLabs-Credits: immer live lesen (`account_get_usage`), nie aus einem Dokument.
 
 ---------------------------------------------------------------------------------------------------
 
@@ -30,7 +30,7 @@ Der Besitzer wollte: *«erst nach deiner Freigabe der Tests»*. **Freigabe erfol
 3. Die nächste Folge ist **Folge 5, Mittwoch 23.12.2026**. Ist die Freigabe nach 08:47 am 23.12. eingetroffen, löst Claude die Aufgabe einmal von Hand aus (`fire_trigger`) und meldet dem Besitzer, dass die Folge später erscheint.
 4. Wird der Test abgelehnt: Stil/Stimme anpassen, **neuen Test nur nach Rückfrage** (Credits).
 
-Weitere offene Termine:
+Erledigt:
 - **Folge 4** (alter Aquarell-Stil) ist am **22.12.2026 um 09:15 hochgeladen** (YouTube-ID `pw7JOc2c7uA`, https://www.youtube.com/watch?v=pw7JOc2c7uA, privat mit Termin 22.12. 16:00, Thumbnail gesetzt, in der Playlist `PLRX3wy7r1Acc`). Einmal-Auftrag `trig_01C6PMdNrcxgQbraCBqLohUV` erledigt. Windsor erlaubt 1 Upload pro Tag (Zähler springt um 09:00 Zürich-Zeit zurück): Folge 5 (Mi 23.12.) ist der nächste Upload. Details im Plan (`plan_year1.json`, Zeile «Folge 4») und im README (Abschnitt «NEU 21.12.2026»).
 - **Folge 3** ist hochgeladen (YouTube-ID `VfTYAjetaUo`, Termin 21.12. 16:00). Folge 1 `WX4WrHmEqMo` und Folge 2 `rcVxJDE2Jkk` sind öffentlich.
 
@@ -192,7 +192,7 @@ Voraussetzung: Repo `/home/claude/short-videos` (sonst klonen, nur `main`, `git 
 
 ### 4.9 Abschluss
 1. `plan_year1.json`: Status auf `veröffentlicht <Datum> <YouTube-URL>` setzen (kurzer Branch → PR → mergen).
-2. Nach jeder Änderung am Ablauf: Dokumente anpassen, `python3 northloom/make_backup.py`, Backup committen, «Northloom BACKUP Gesamtdokumentation.md» in den PC-Ordner `C:\Users\sandr\Desktop\Nortloom Videos` schreiben (aus der Cloud nicht erreichbar → dem Besitzer sagen). Aufgabe «Desktop-Ablage» ist pausiert (kein Computer erreichbar). Das Backup-Dokument enthält diese Anleitung vollständig (`make_backup.py`); dem Besitzer beide Dateien zusätzlich als Anhang schicken (`SendUserFile`), damit er sie von Hand in den PC-Ordner legen kann.
+2. Nach jeder Änderung am Ablauf: Dokumente anpassen, `python3 northloom/make_backup.py`, Backup committen, «Northloom BACKUP Gesamtdokumentation.md» in den PC-Ordner `C:\Users\sandr\Desktop\Nortloom Videos` schreiben (aus der Cloud nicht erreichbar → dem Besitzer sagen). Die Aufgabe «Desktop-Ablage» gibt es nicht mehr. Das Backup-Dokument enthält diese Anleitung vollständig (`make_backup.py`); dem Besitzer beide Dateien zusätzlich als Anhang schicken (`SendUserFile`), damit er sie von Hand in den PC-Ordner legen kann.
 3. Meldung an den Besitzer per `SendUserMessage`: Titel, YouTube-Link, Veröffentlichungszeit, Thumbnail gesetzt?, **verbrauchte und übrige Credits**, wie viele Folgen damit noch möglich sind, Probleme.
 
 ---------------------------------------------------------------------------------------------------
@@ -307,7 +307,7 @@ Quelle: `northloom/longform/plan_year1.json` (Zeilen: Folge, Datum, Wochentag, T
 
 - Konto: ElevenLabs «creator», 121'237 Credits pro Monat, **Erneuerung Do 14.01.2027**. Nichts bezahlen, keine Karten.
 - Gemessen: Folge 3 = 5'556 (Sprache 2'896 + 14 × 190), Folge 4 = 5'663 (Sprache 3'003 + 14 × 190). Sprache ≈ **7,5 Credits pro Sekunde** (≈ 450 pro Minute). Bild **190** (voller Preis). Test der neuen Optik: **315** (Bild 190, Stimmprobe 125).
-- Stand 21.12.2026 nach den Tests: **85'632 übrig**. Geplant bis 13.01.2027 (Folge 5–14 = 67'600 + Spezial Weihnachten 6'100): **73'700** → danach ca. **11'900** übrig (≈ 1–2 Folgen Reserve). Knapp, aber es reicht; wird eine Folge teurer als geplant, entfällt die Reserve.
+- Rechnung bis zur Erneuerung: `python3 northloom/stand.py <Credits übrig> 2027-01-14`. Stand 23.12.2026 abends: **81'318 übrig**, 10 Folgen für 68'000 geplant, danach rund 13'300. Folge 5 kostete gemessen 4'147.
 - Planwerte pro Planzeile: 5'700 / 7'000 / 8'500 je nach Bibelwörtern des Teils (Abschnitt 9). Mittel ca. **7'000 pro Folge**.
 - Nach der Erneuerung: 121'237 Credits ≈ **17 Folgen** zu 7'000. Pro Woche 3 Folgen (Mi/Sa/So) ≈ 13 Folgen pro Monat ≈ 91'000 Credits plus Spezialfolgen (6'100 pro Stück): das passt in ein Monatskontingent. Der Tagesbericht meldet die Zahlen.
 - **Tagesbericht** (Aufgabe «Daily credits and performance report», täglich 05:07): meldet **nur** Credits übrig, wie viele Folgen damit möglich sind (Credits ÷ 7'000, abgerundet), wie viele bis zur Erneuerung geplant sind (**Summe der Spalte «Credits»** der Planzeilen mit Status «geplant» und Datum bis zur Erneuerung) und wie viele Folgen danach übrig bleiben würden (negativ: fehlende Credits ÷ 7'000, aufgerundet). Eine Push-Nachricht. Geändert am 21.12.2026 abends, weil die Planzeilen nicht mehr alle gleich viel kosten.
@@ -317,19 +317,17 @@ Quelle: `northloom/longform/plan_year1.json` (Zeilen: Folge, Datum, Wochentag, T
 
 ## 11. Aufgaben (Scheduled Tasks) und Prompt nach der Freigabe
 
-Bestehende Aufgaben (21.12.2026):
+Alle fünf aktiven Aufgaben mit Text: `northloom/TASKS.md`. Für die Serie wichtig:
 | Aufgabe | ID | Stand |
 |---|---|---|
 | Northloom Serie – Folge Mi+Sa+So | `trig_018zRiixGXnribNPvy1BfE8y` | **eingeschaltet seit 21.12.2026 abends** (Freigabe), täglich 08:47, neuer Prompt unten, Modell Standardmodell |
 | Daily credits and performance report | `trig_01UJyTA4jvrLDbYXJJQ5GKWF` | täglich 05:07, nur Credits (Rechnung seit 21.12. abends: Summe der Plan-Credits, Mittel 7'000 pro Folge) |
-| Northloom Desktop-Ablage | `trig_01EGbANjEDZA3qFtcXaozHAm` | pausiert (Computer nicht erreichbar, `device_absent`). Prompt soll zusätzlich diese Anleitung als «Northloom YouTube Automatisierung.md» in den PC-Ordner kopieren: Änderung am 21.12. **abgelehnt** (`needs_device_approval`, nur im Claude-Desktop-App-Chat auf dem Computer freigebbar); bis dahin steckt die Anleitung im Backup-Dokument (Abschnitt 4.9) |
+| Northloom Desktop-Ablage | – | nicht mehr vorhanden (geprüft 23.12.2026). Ersatz ohne Claude: `northloom/desktop_ablage.ps1` |
 | Einmalig: Folge 4 hochladen | `trig_01C6PMdNrcxgQbraCBqLohUV` | **erledigt** Di 22.12.2026 09:15 (Zürich): Folge 4 = `pw7JOc2c7uA` |
 
 Gelöscht am 21.12.2026 (Besitzer: nur die YouTube-Serie bleibt): Producer (Werbevideos), Poster, Montags-Recherche, Erinnerung Meta-App Produkt-Markierung.
 
-**Prompt der Serie-Aufgabe (gilt seit der Freigabe am 21.12.2026)** (Verweis auf dieses Dokument, damit es die einzige Quelle bleibt):
-
-> Du produzierst die nächste Folge der YouTube-Serie «Die Geschichte von Jesus» für den Shop Northloom (Besitzer Sandro Dias Bravo; mit ihm Deutsch sprechen, Schweizer Schreibweise «ss», nie «ß»). Dieser Task läuft bereits nach Zeitplan (täglich 08:47, Folgen Mi/Sa/So und an Spezial-Tagen laut Plan); erstelle oder biete keine weiteren geplanten Tasks an. Der Besitzer hat die Produktion am 21.12.2026 freigegeben (neue Optik: Ölgemälde mit Farbflecken, zweite Stimme Hans, Untertitel, Teilung langer Kapitel, Staffeln im Wechsel): Credits dürfen dafür ausgegeben werden, aber nichts bezahlen. Es wird NICHTS ausser der YouTube-Folge gepostet. Lies im Repo facelessvoiceover/Short-Videos (normalerweise /home/claude/short-videos, nur main, `git pull --ff-only`) die Datei `northloom/longform/YOUTUBE_AUTOMATION.md` **komplett** und führe Abschnitt 4 (Ablauf) genau aus, inklusive unabhängiger Prüfung (Abschnitt 7), Playlist (Abschnitt 4.8, ID PLRX3wy7r1Acc) und Rendern mit `"style": "oil"`. Nie einen ElevenLabs-Generierungsaufruf wiederholen (kostet doppelt). Heute keine Planzeile mit Status «geplant»: still beenden. Bei einem Problem, das den Upload verhindert (Credits zu knapp, Prüfung nicht bestanden, Windsor-Tageslimit): nichts umgehen, den Besitzer per PushNotification informieren. Am Ende per SendUserMessage: Titel, YouTube-Link, Veröffentlichungszeit, Thumbnail gesetzt?, in Playlist?, verbrauchte und übrige Credits, wie viele Folgen noch möglich sind, Probleme.
+**Prompt der Serie-Aufgabe:** steht mit Volltext in `northloom/TASKS.md` Abschnitt 3 (einzige Quelle; der lange Prompt vom 21.12.2026 steht in der Git-Historie).
 
 ---------------------------------------------------------------------------------------------------
 

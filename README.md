@@ -4,22 +4,25 @@ Repo des christlichen Shops **Northloom** (https://northloom-ch.com, Shopify, Sc
 **Vollständige Übergabe:** `northloom/README_NEUE_SESSION.md` · **Hauptanleitung Serie:** `northloom/longform/YOUTUBE_AUTOMATION.md` ·
 **Backup in einer Datei:** `northloom/BACKUP_GESAMTDOKUMENTATION.md`.
 
-**Stand 21.12.2026 (Besitzer):** Werbung eingestellt, nichts wird automatisch gepostet ausser der YouTube-Folge.
-Neue Optik der Serie ab Folge 5 (Mi 23.12.2026) freigegeben: Ölgemälde mit sich ausbreitenden Farbflecken, zweite Stimme «Hans»
+**Neue Session:** `CLAUDE.md` zeigt zu jedem Wunsch den Weg, `python3 northloom/stand.py` den Stand der Folgen.
+
+**Entscheid 21.12.2026 (Besitzer):** Werbung eingestellt, nichts wird automatisch gepostet ausser der YouTube-Folge.
+Neue Optik der Serie ab Folge 5 (öffentlich seit 23.12.2026): Ölgemälde mit sich ausbreitenden Farbflecken, zweite Stimme «Hans»
 für Bibelverse, ganze Untertitel, Wir-Form, Hook, Gebet + Segen, 8–12 Min, lange Kapitel geteilt (max. 760 Bibelwörter pro Folge),
 Staffeln im Wechsel chronologisch ↔ Jesus (1 Urgeschichte, 2 Lukas, 3 1. Mose 12–50 …), Playlist `PLRX3wy7r1Acc`, unabhängige Prüfung vor dem Upload.
 
 ## Was automatisch passiert (Europe/Zurich)
 | Zeit | Aufgabe | Was |
 |---|---|---|
-| täglich 07:41 | Northloom Desktop-Ablage | kopiert neue lange Folgen und das Backup auf den PC (`C:\Users\sandr\Desktop\Nortloom Videos`) |
 | täglich 05:07 | Daily credits and performance report | nur ElevenLabs-Credits: übrig, Folgen möglich, geplante Folgen bis zur Erneuerung (Push) |
 | täglich 08:47 (Folge Mi/Sa/So + Feiertage) | Northloom Serie | produziert die Folge (`northloom/longform/episode2.py`, `"style": "oil"`), Upload privat für 16:00, Thumbnail, Playlist |
+| täglich 18:08 | Northloom Abendmeldung | höchstens eine Push-Nachricht, nur wenn etwas offen oder bestellt ist |
+| per Klick im 3D-Büro | Northloom Büro-Ausführer, Northloom Shop-Auftrag | trägt Aufträge in den Folgenplan ein; erledigt Shop-Aufträge |
 
-Gelöscht am 21.12.2026: Producer (Werbe-Videos), Poster, Montags-Recherche. Windsor erlaubt **1 YouTube-Upload pro Tag** (Reset 09:00 Zürich).
+Gelöscht: Producer (Werbe-Videos), Poster, Montags-Recherche (21.12.2026), Desktop-Ablage (nicht mehr vorhanden, geprüft 23.12.2026; Ersatz `northloom/desktop_ablage.ps1`). Windsor erlaubt **1 YouTube-Upload pro Tag** (Reset 09:00 Zürich) und bleibt kostenlos, nur YouTube ist verbunden.
 
 ## Wichtige Dateien
-- **`northloom/nl.py`** – Werkzeug für alles Mechanische der Serie (Plan, Prüfungen, Download, Render, PR, Upload-Daten) · `northloom/longform/ABLAUF_KURZ.md` – Tageslauf · `northloom/desktop_ablage.ps1` – PC-Ablage ohne Claude
+- **`northloom/nl.py`** – Werkzeug für alles Mechanische der Serie (Plan, Prüfungen, Download, Render, PR, Upload-Daten) · `northloom/longform/ABLAUF_KURZ.md` – Tageslauf · `northloom/stand.py` – Stand der Folgen auf einen Blick · `northloom/desktop_ablage.ps1` – PC-Ablage ohne Claude
 - `northloom/longform/YOUTUBE_AUTOMATION.md` – Ablauf einer Folge · `northloom/longform/plan_year1.json` – Folgenplan · `northloom/TASKS.md` – Aufgaben-Texte
 - `northloom/longform/episode2.py` – Renderer · `make_scene.py` – Stimmen + Untertitel · `make_thumb.py` – Thumbnail · `dl.py` – Downloads
 - `northloom/bible/bible.py` – Lutherbibel 1912 (wortgetreu zitieren) · `northloom/check.py` – Gratis-Selbsttest

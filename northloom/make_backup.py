@@ -1,7 +1,7 @@
 """Builds northloom/BACKUP_GESAMTDOKUMENTATION.md: one file with everything needed to rebuild the Northloom process
 (handover, all scheduled-task texts, ad runbook, series rules, plans' format). Run after every process change:
     python3 northloom/make_backup.py
-Then commit it and copy it to the owner's PC folder (README_NEUE_SESSION.md, section 17)."""
+Then commit it and copy it to the owner's PC folder (README_NEUE_SESSION.md, section 12)."""
 import datetime, os, zoneinfo
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -13,6 +13,7 @@ PARTS = [
     ('Hauptanleitung YouTube-Serie: Erstellung und Upload (YOUTUBE_AUTOMATION.md)', 'northloom/longform/YOUTUBE_AUTOMATION.md'),
     ('Tageslauf der Serie mit nl.py (ABLAUF_KURZ.md)', 'northloom/longform/ABLAUF_KURZ.md'),
     ('Regeln YouTube-Serie (SERIES.md)', 'northloom/longform/SERIES.md'),
+    ('3D-Büro (buero/README.md)', 'buero/README.md'),
     ('Anweisungen für Claude im Repo (CLAUDE.md)', 'CLAUDE.md'),
     ('Kurzüberblick (README.md)', 'README.md'),
 ]
@@ -31,9 +32,8 @@ Dieses Dokument ist die Sicherung: geht etwas verloren (Chat, Aufgaben, Repo), l
    `bible.py`) ist nur im Repo – dann neu schreiben lassen nach PRODUCER.md bzw. SERIES.md.
 2. **Geplante Aufgaben:** in der neuen Session `list_triggers`. Fehlt eine: mit `create_trigger` aus dem Abschnitt
    «Alle geplanten Aufgaben» unten neu anlegen (Name, Zeitplan, Text 1:1). Nie bestehende löschen und neu anlegen.
-3. **Konten verbinden** (macht der Besitzer selbst): Windsor.ai (Instagram, Facebook-Seite «Northloom Shop», TikTok,
-   YouTube), ElevenLabs, Shopify, Claude in Chrome (eingeloggt bei Meta, Instagram, TikTok, YouTube, Shopify).
-4. **Prüfen:** `python3 northloom/check.py` und die Schnell-Prüfliste (Übergabe, Abschnitt 16).
+3. **Konten verbinden** (macht der Besitzer selbst): Windsor.ai (nur YouTube, kostenlos), ElevenLabs, Shopify, Firecrawl.
+4. **Prüfen:** `python3 northloom/check.py` und die Schnell-Prüfliste (Übergabe, Abschnitt 1).
 
 ## Inhalt
 """ + '\n'.join(f'{i + 1}. {t}' for i, (t, _) in enumerate(PARTS)) + '\n'
