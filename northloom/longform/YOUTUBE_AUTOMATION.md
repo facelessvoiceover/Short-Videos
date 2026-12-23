@@ -394,6 +394,10 @@ Gelöscht am 21.12.2026 (Besitzer: nur die YouTube-Serie bleibt): Producer (Werb
 | 21.12. | Frischer Container: `cv2` fehlt trotz `rembg[cpu]`, Rendern wäre erst **nach** der Generierung gescheitert | `rembg` installiert OpenCV nicht mehr zuverlässig mit | `opencv-python-headless scikit-image` zusätzlich installieren; `nl.py skript` prüft es vorher |
 | 21.12. | Schriftpfad in `episode2.py` fest auf `/home/claude/short-videos` | Repo kann anderswo liegen | Pfad relativ zur Datei |
 | 21.12. | Quelle 1. Mose 2,19: «denn der wie Mensch» | Tippfehler der Datenbasis | `nl.py vers` korrigiert zu «denn wie der Mensch» |
+| 23.12. | **YouTube zeigte bei Folge 4 und 5 keine Kapitel** | erstes Kapitel «0:00 Titel» dauerte nur 9 s, YouTube verlangt mindestens 10 s | `nl.py`: erstes Kapitel beginnt bei 0:00 mit der ersten Szene; beide Beschreibungen auf YouTube korrigiert |
+| 23.12. | **Link «Nächste Folge» überschrieb die korrigierte Beschreibung von Folge 4** | der Text kam aus dem Repo statt von YouTube | `nl.py link` ändert nur diese Zeile in der Beschreibung, die auf YouTube steht |
+| 23.12. | **Winzige Pseudo-Signaturen in 6 von 14 Bildern** (Folge 5) | Bildmodell malt gern eine Signatur in die Ecke | bei der Sichtprüfung auf die Ecken achten, gratis wegretuschieren und neu rendern, nie neu erzeugen |
+| 23.12. | **Short zu Folge 5 zeigte Untertitel doppelt** | eingebrannte Untertitel wurden nur an `material/` erkannt | `nl.py short` liest es aus `episode.json` |
 
 ---------------------------------------------------------------------------------------------------
 
