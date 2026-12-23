@@ -1,4 +1,4 @@
-# Northloom – geplante Aufgaben (Stand 15.12.2026, 21:30; **21.12.2026: Producer und Poster gelöscht**, siehe unten)
+# Northloom – geplante Aufgaben (Stand 23.12.2026)
 
 > **21.12.2026 (Besitzer):** Werbung eingestellt, nichts wird mehr automatisch gepostet ausser den YouTube-Folgen. Die Aufgaben «Northloom producer» (Abschnitt 1), «Northloom poster» (Abschnitt 2) und «Northloom Montags-Recherche» (Abschnitt 6) sowie die Einmal-Erinnerung «Meta-App Produkt-Markierung» sind gelöscht; ihre Texte unten bleiben nur als Archiv und dürfen nicht neu angelegt werden, ausser der Besitzer verlangt es. Aus der Aufgabe «Northloom Serie» wurden am 21.12.2026 (Besitzer: ja) die Schritte Teaser / Instagram / TEASERS.md / TikTok entfernt; der «Daily credits and performance report» meldet nur noch Credits (wie viele Folgen noch möglich sind und wie viele nach den geplanten bleiben; seit 21.12.2026 abends Summe der Plan-Credits statt Anzahl × 5'700, Mittel 7'000 pro Folge). **Desktop-Ablage:** der Besitzer wünscht, dass auch `northloom/longform/YOUTUBE_AUTOMATION.md` im PC-Ordner liegt (als «Northloom YouTube Automatisierung.md», nur kopieren wenn anders, `force true`); die Prompt-Änderung der Aufgabe wurde am 21.12.2026 mit `needs_device_approval` abgelehnt (Freigabe nur in einem Desktop-App-Chat auf dem Computer, bei «Require this computer» nötig) – bis dahin enthält das Backup-Dokument die Anleitung.
 
@@ -7,32 +7,19 @@ anlegen: zuerst `list_triggers` aufrufen und vergleichen. Nur wenn eine fehlt, m
 unten neu anlegen (gleicher Name, gleicher Zeitplan, gleiche Konnektoren, Text 1:1). Ein geänderter Text wird mit
 `update_trigger` ersetzt, nie löschen und neu anlegen (sonst geht der Verlauf verloren).
 
-| Name | ID | Zeitplan (Europe/Zurich) | Modell | Konnektoren |
+**Aktiv (geprüft 23.12.2026, Texte unten gleich wie in den Aufgaben):**
+
+| Name | ID | Zeitplan (Europe/Zurich) | Verbindungen | Text |
 |---|---|---|---|---|
-| ~~Northloom producer~~ (gelöscht 21.12.2026) | trig_01CYVG9F3DMeZsERRn21o4kN | täglich 05:11 (`CRON_TZ=Europe/Zurich 11 5 * * *`) | claude-sonnet-5-5 | Graphify, Claude_Docs, Cloudflare, Windsor, ElevenLabs, Claude_Code_Remote |
-| ~~Northloom poster~~ (gelöscht 21.12.2026) | trig_01E9ZVbB2woigYNcw8m3CqNd | täglich 07:07 und 19:07 (`7 7,19 * * *`) | claude-sonnet-5-5 | wie Producer |
-| Northloom Serie – Folge Mi+Sa+So | trig_018zRiixGXnribNPvy1BfE8y | täglich 08:47 (`47 8 * * *`, seit 22.12.2026 17:14, vorher 10:47), Folge an Mi/Sa/So + Spezial-Tagen laut plan_year1.json, sonst still | Standardmodell | Shopify, Graphify, Claude_Docs, Cloudflare, Windsor, Firecrawl, ElevenLabs, Claude_Code_Remote, Context7, Apify |
-| Northloom Desktop-Ablage | trig_01EGbANjEDZA3qFtcXaozHAm | täglich 07:41 (`41 7 * * *`), braucht den PC (Ordner `C:\Users\sandr\Desktop\Nortloom Videos`) | claude-opus-5-5 | wie Serie |
-| Daily credits and performance report | trig_01UJyTA4jvrLDbYXJJQ5GKWF | täglich 05:07 (`7 5 * * *`, seit 22.12.2026, vorher 08:07) | claude-sonnet-5-5 | wie Producer |
-| ~~Northloom Montags-Recherche~~ (gelöscht 21.12.2026) | trig_017Vfwqw2mapFEuZavc7AXW7 | Montag 17:43 (`CRON_TZ=Europe/Zurich 43 17 * * 1`) | claude-opus-5-5 | wie Serie |
+| Northloom Serie – Folge Mi+Sa+So | trig_018zRiixGXnribNPvy1BfE8y | täglich 08:47 (`47 8 * * *`), Folge an Mi/Sa/So + Spezial-Tagen laut plan_year1.json, sonst still | ElevenLabs, Windsor | Abschnitt 3 |
+| Northloom Büro-Ausführer | trig_01YKcKsjKWCNetZgyAiTh8Vv | nur per Klick im Büro (Platzhalter 1.12., `27 3 1 12 *`) | ElevenLabs | 3b |
+| Northloom Shop-Auftrag | trig_01Epxbnm7AdqbnX6z2SLfbyi | nur per Klick im Büro (Platzhalter 1.12., `17 3 1 12 *`) | Shopify, Firecrawl | 3c |
+| Northloom Abendmeldung | trig_01PbevWU2dkkK9giqjGAJdtK | täglich 18:08 (`8 18 * * *`) | Shopify, Windsor, ElevenLabs | 3d |
+| Daily credits and performance report | trig_01UJyTA4jvrLDbYXJJQ5GKWF | täglich 05:07 (`7 5 * * *`) | ElevenLabs (nutzt nur diese) | 5 |
 
-Alle mit Push-Benachrichtigung (ausser Desktop-Ablage), Freigabe-Modus «auto».
-Einmal-Erinnerungen (feuern in die Chat-Session, die sie angelegt hat, und erledigen sich danach selbst):
-«Erinnerung Meta-App Produkt-Markierung» (trig_01UfjBvc9puteowawEKM7T1d) am Mo 21.12.2026 19:25.
+**Nicht mehr vorhanden, nicht neu anlegen, ausser der Besitzer verlangt es:** Producer, Poster, Montags-Recherche (gelöscht 21.12.2026), Desktop-Ablage (am 23.12.2026 nicht mehr gefunden; Ersatz ohne Claude: `northloom/desktop_ablage.ps1`). Ihre Texte (Abschnitte 1, 2, 4, 6) sind nur Archiv.
 
-Wer macht was:
-- **Producer** (05:11): macht jeden Tag die Werbe-Videos des Tages aus `plan.csv` (Zeilen mit Status «geplant»; an manchen Wochenendtagen 2), stellt sie in `QUEUE.md`.
-- **Poster** (07:07/19:07): postet `QUEUE.md` (Werbung → Instagram-Reel + Facebook-Reel) und `TEASERS.md` (Serien-Ausschnitt →
-  Instagram-Karussell + Facebook-Reel; TikTok versucht → «manual»), kommentiert am Folgetag abends die Quiz-Auflösung.
-- **Serie** (täglich 08:47, Folgen Mi + Sa + So + Spezial-Tage): produziert die YouTube-Folge, lädt sie für 16:00 hoch, setzt Thumbnail, stellt den Ausschnitt
-  für 19:07 in `TEASERS.md`.
-- **Desktop-Ablage** (07:41): kopiert neue lange Folgen auf den PC.
-- **Report** (05:07): Credits, Warteschlange, Zahlen der letzten 7 Tage (= Performance-Report).
-- **Montags-Recherche** (Mo 17:43): Zahlen + Internet-Recherche → `northloom/research/<datum>.md` mit höchstens 8 Vorschlägen (je «Willst du das? ja/nein») und Tipps für die TikTok-Sitzung um 19:30.
-- **Desktop-Ablage** kopiert zusätzlich `northloom/BACKUP_GESAMTDOKUMENTATION.md` auf den PC, wenn sie sich geändert hat.
-- **TikTok**: kein Automat (Windsor/TikTok lehnen unsere Video-Adressen ab). Jeden Montag 19:30 Kalendertermin: der
-  Besitzer schreibt im Chat «TikTok-Upload der Woche», Claude lädt alle TT-Zellen «wöchentlich»/«manual» über TikTok Studio hoch
-  (siehe README_NEUE_SESSION.md, Abschnitt TikTok).
+Die Adresse des Büros steht nur in den Aufgaben selbst, hier als Platzhalter.
 
 ---
 
@@ -138,9 +125,9 @@ Du schickst dem Besitzer von Northloom abends höchstens eine kurze Push-Nachric
 Sonst nichts: im Shop, auf YouTube und bei ElevenLabs nur lesen, nichts erzeugen, nichts ändern, keine Commits, die Büro-Seite nie ändern, keine Aufgaben anlegen oder starten. Die Adresse des Büros nie ins Repo schreiben. Schlussmeldung: ein Satz.
 ```
 
-## 4. Northloom Desktop-Ablage (braucht den PC, Ordner freigegeben: C:\Users\sandr\Desktop\Nortloom Videos)
+## 4. Northloom Desktop-Ablage (NICHT MEHR VORHANDEN, nur Archiv) (braucht den PC, Ordner freigegeben: C:\Users\sandr\Desktop\Nortloom Videos)
 
-> **Ersatz ohne Claude (0 Tokens): `northloom/desktop_ablage.ps1`**, Windows-Aufgabenplanung, kopiert auch README und YouTube-Anleitung. Einmal am PC mit `-Einrichten` starten. Läuft es, diese Claude-Aufgabe ausschalten (nicht löschen).
+> **Ersatz ohne Claude (0 Tokens): `northloom/desktop_ablage.ps1`**, Windows-Aufgabenplanung, kopiert auch README und YouTube-Anleitung. Einmal am PC mit `-Einrichten` starten.
 
 ```
 You are the Northloom desktop archiver. This recurring scheduled task already exists (daily 07:41 Europe/Zurich); do not create, change or offer any scheduled task. Nobody is watching: never ask a question. The owner (Sandro, shop Northloom) asked on 14 Dec 2026 that every finished long YouTube episode of the series «Die Geschichte von Jesus» is also saved on his computer in the folder C:\Users\sandr\Desktop\Nortloom Videos, and on 15 Dec 2026 that the backup document of the whole process is kept up to date there too. ONLY the long episodes and the backup document: never copy Shorts/Reels. Only copy files; never delete or move anything on the computer, never post anything, spend no credits. Report in German (Swiss spelling, "ss" not "ß") only in the final message; send no push.

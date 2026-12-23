@@ -1,6 +1,6 @@
 # Northloom – BACKUP Gesamtdokumentation
 
-Stand: 23.12.2026 11:53 (Europe/Zurich). Automatisch erzeugt aus dem Repo `facelessvoiceover/Short-Videos` (`northloom/make_backup.py`).
+Stand: 23.12.2026 22:45 (Europe/Zurich). Automatisch erzeugt aus dem Repo `facelessvoiceover/Short-Videos` (`northloom/make_backup.py`).
 Dieses Dokument ist die Sicherung: geht etwas verloren (Chat, Aufgaben, Repo), lässt sich damit alles neu aufbauen.
 
 ## So baust du alles neu auf (Kurzanleitung)
@@ -11,9 +11,8 @@ Dieses Dokument ist die Sicherung: geht etwas verloren (Chat, Aufgaben, Repo), l
    `bible.py`) ist nur im Repo – dann neu schreiben lassen nach PRODUCER.md bzw. SERIES.md.
 2. **Geplante Aufgaben:** in der neuen Session `list_triggers`. Fehlt eine: mit `create_trigger` aus dem Abschnitt
    «Alle geplanten Aufgaben» unten neu anlegen (Name, Zeitplan, Text 1:1). Nie bestehende löschen und neu anlegen.
-3. **Konten verbinden** (macht der Besitzer selbst): Windsor.ai (Instagram, Facebook-Seite «Northloom Shop», TikTok,
-   YouTube), ElevenLabs, Shopify, Claude in Chrome (eingeloggt bei Meta, Instagram, TikTok, YouTube, Shopify).
-4. **Prüfen:** `python3 northloom/check.py` und die Schnell-Prüfliste (Übergabe, Abschnitt 16).
+3. **Konten verbinden** (macht der Besitzer selbst): Windsor.ai (nur YouTube, kostenlos), ElevenLabs, Shopify, Firecrawl.
+4. **Prüfen:** `python3 northloom/check.py` und die Schnell-Prüfliste (Übergabe, Abschnitt 1).
 
 ## Inhalt
 1. Übergabe (README_NEUE_SESSION.md)
@@ -22,8 +21,9 @@ Dieses Dokument ist die Sicherung: geht etwas verloren (Chat, Aufgaben, Repo), l
 4. Hauptanleitung YouTube-Serie: Erstellung und Upload (YOUTUBE_AUTOMATION.md)
 5. Tageslauf der Serie mit nl.py (ABLAUF_KURZ.md)
 6. Regeln YouTube-Serie (SERIES.md)
-7. Anweisungen für Claude im Repo (CLAUDE.md)
-8. Kurzüberblick (README.md)
+7. 3D-Büro (buero/README.md)
+8. Anweisungen für Claude im Repo (CLAUDE.md)
+9. Kurzüberblick (README.md)
 
 
 ---
@@ -32,38 +32,39 @@ Dieses Dokument ist die Sicherung: geht etwas verloren (Chat, Aufgaben, Repo), l
 
 ## Northloom – Übergabe für eine neue Claude-Session
 
-Stand: **Montag, 21. Dezember 2026, 21:45 (Europe/Zurich)**. Neu geschrieben nach den Änderungen vom 21.12.2026 (Werbung eingestellt,
-neue Optik der YouTube-Serie freigegeben). Backup: `northloom/BACKUP_GESAMTDOKUMENTATION.md` (auch im PC-Ordner «Nortloom Videos»).
+Stand: **Mittwoch, 23. Dezember 2026, 21:00 (Europe/Zurich)**. Backup: `northloom/BACKUP_GESAMTDOKUMENTATION.md`.
 
-> **An die neue Session:** Lies dieses Dokument ganz, bevor du etwas tust. Es ersetzt alle älteren Notizen.
-> Für die YouTube-Serie ist **`northloom/longform/YOUTUBE_AUTOMATION.md` die Hauptanleitung** (geht `SERIES.md` vor).
-> Sprich mit dem Besitzer **Deutsch** (Schweizer Schreibweise «ss», nie «ß»), kurz und direkt («Bring me facts, what to do, how to do. Be direct»).
+> **An die neue Session:** Der Besitzer sagt nur, was er will. Dieses Dokument ersetzt alle älteren Notizen. Was sich täglich ändert, liest du live (Abschnitt 1).
+> Für die YouTube-Serie ist **`northloom/longform/YOUTUBE_AUTOMATION.md` die Hauptanleitung** (geht `SERIES.md` vor), nur mit grep nachschlagen.
+> Sprich **Deutsch** (Schweizer Schreibweise «ss», nie «ß»), kurz und direkt («Bring me facts, what to do, how to do. Be direct»).
 
 ---
 
-### 0. Worum es geht (Stand 21.12.2026)
+### 0. Worum es geht
 
 1. **Northloom** ist ein christlicher Dropshipping-Shop von **Sandro Dias Bravo** (Wetzikon ZH): https://northloom-ch.com (Shopify, CHF, Deutsch).
-2. **Automatisch läuft nur noch die YouTube-Serie «Die Geschichte von Jesus»**: jeden **Mittwoch, Samstag und Sonntag 16:00** (plus Spezialfolgen an Feiertagen) eine lange Folge, automatisch produziert und hochgeladen.
-3. **Werbung ist eingestellt** (Besitzer, 21.12.2026): keine Werbe-Videos, **nichts wird automatisch gepostet** ausser der YouTube-Folge (kein Instagram, Facebook, TikTok, keine Teaser, keine Quiz-Auflösungen).
-4. Alles Technische liegt im GitHub-Repo **`facelessvoiceover/Short-Videos`** (nur Branch `main`), Ordner **`northloom/`**.
-5. **Drei geplante Aufgaben** in Anthropics Cloud (Serie, Desktop-Ablage, Tagesbericht); Volltexte in `northloom/TASKS.md`.
-
-6. **Mechanisches macht Code:** `python3 northloom/nl.py --help`, Ablauf in `northloom/longform/ABLAUF_KURZ.md`. Nie von Hand nachbauen, was `nl.py` kann (spart Tokens).
+2. **YouTube-Serie «Die Geschichte von Jesus»:** jeden **Mittwoch, Samstag und Sonntag 16:00** (plus Spezialfolgen an Feiertagen) eine lange Folge, automatisch produziert und hochgeladen.
+3. **3D-Büro:** private Claude-Seite «Northloom Büro». Eine Villa, in der Agenten den Stand zeigen und der Besitzer Serie und Shop per Klick steuert. Alle Etappen sind fertig (`buero/README.md`).
+4. **Werbung ist eingestellt** (Besitzer, 21.12.2026): nichts wird automatisch gepostet ausser der YouTube-Folge.
+5. **Fünf geplante Aufgaben** in Anthropics Cloud (Abschnitt 5), Volltexte in `northloom/TASKS.md`.
+6. **Mechanisches macht Code:** `python3 northloom/nl.py --help`. Nie von Hand nachbauen, was `nl.py` kann.
 
 ---
 
 ### 1. Erste Schritte in jeder neuen Session
 
-1. **Repo holen:** liegt es nicht unter `/home/claude/short-videos`, mit `add_repo` (owner `facelessvoiceover`, repo `Short-Videos`, access `push`) anhängen und klonen. Immer `git checkout main && git pull --ff-only`.
-2. **Lesen:** dieses Dokument, `northloom/longform/YOUTUBE_AUTOMATION.md`, `northloom/TASKS.md`.
-3. **ElevenLabs-Credits** abfragen (`account_get_usage`: `character_limit − character_count`) und dem Besitzer nennen (immer, mit Werkzeug).
-4. **Geplante Aufgaben prüfen:** `list_triggers` – die 3 Aufgaben aus Abschnitt 5 müssen da und `enabled` sein. Fehlt eine: aus `TASKS.md` neu anlegen. Nie eine bestehende löschen und neu anlegen, sondern `update_trigger`.
-5. **Folgenplan ansehen:** `northloom/longform/plan_year1.json` – nächste Zeilen «geplant», letzte Zeilen «veröffentlicht …».
-6. **Gratis-Selbsttest:** in frischer Session zuerst `pip install --break-system-packages "rembg[cpu]" opencv-python-headless scikit-image`, dann `python3 northloom/check.py` (muss «ALLES OK» melden).
-7. **Nach jeder Änderung** am Ablauf: Abschnitt 12 «Dokumente pflegen» befolgen – online (Repo) **und** PC-Ordner.
+1. **Repo:** fehlt es, mit `add_repo` (owner `facelessvoiceover`, repo `Short-Videos`, access `push`) anhängen und klonen. `git checkout main && git pull --ff-only`.
+2. **Stand live lesen, soweit der Wunsch ihn braucht:**
+   - Credits: `account_get_usage` (`character_limit − character_count`), dem Besitzer immer nennen.
+   - Folgen: `python3 northloom/stand.py <Credits übrig> <Erneuerung JJJJ-MM-TT>`.
+   - Aufgaben: `list_triggers`, die fünf aus Abschnitt 5 müssen `enabled` sein, letzter Lauf SUCCEEDED. Nie löschen und neu anlegen, sondern `update_trigger`.
+   - Shop: Shopify `graphql_query`. YouTube: Windsor `get_data` (Felder `video`, `privacy_status`, `published_at`).
+3. **Weg zum Wunsch:** Tabelle in `CLAUDE.md`.
+4. **Vor und nach Code-Änderungen:** `python3 northloom/check.py` («ALLES OK») und `node --test buero/*.test.mjs`. Bei Änderungen an `nl.py` auch `python3 northloom/test/test_nl.py` (über 2 Minuten; die Tests einzeln parallel starten geht schneller). In frischer Session für das Rendern zuerst `pip install --break-system-packages opencv-python-headless scikit-image pillow numpy`.
+5. **`nl.py` auf main nur ändern, wenn die Serie nicht läuft** (Start 08:47 Zürich, fertig nach ca. 30 Minuten).
+6. **Am Schluss:** Abschnitt 12.
 
-Konnektoren: **ElevenLabs**, **Windsor.ai for Social Media** (YouTube), **Claude Code Remote** (Aufgaben, add_repo), **Shopify**, **Firecrawl** (Standard für Web-Recherche), **Claude in Chrome** (nur bei Bedarf), **memory**, Gerät (PC-Ordner).
+Konnektoren: **ElevenLabs**, **Windsor.ai for Social Media** (nur YouTube), **Shopify**, **Firecrawl** (Web-Recherche), **Claude Code Remote** (Aufgaben, add_repo), **claude-artifacts** (Büro-Seite).
 
 ---
 
@@ -74,11 +75,12 @@ Konnektoren: **ElevenLabs**, **Windsor.ai for Social Media** (YouTube), **Claude
 - **Bestellungen** (DSers/AliExpress) bestätigt und bezahlt der Besitzer selbst – nie automatisch bestellen.
 - Nie Karten-, Bank- oder Passwortdaten eingeben; CAPTCHAs und Anmeldungen macht der Besitzer.
 - Freigaben im Chat erfragen.
-- Browser: **Claude in Chrome**, immer `list_connected_browsers` prüfen (zuletzt `deviceId 976b0014-…`, eingeloggt bei Meta, Instagram, TikTok, YouTube, Shopify).
+- Browser: **Claude in Chrome**, nur wenn verbunden, immer `list_connected_browsers` prüfen.
 
 **Credits**
 - Freigegeben: die Serie (Folgen laut `plan_year1.json`, ca. 5'700–8'500 Credits pro Folge).
 - Alles andere, was Credits kostet (Tests, Extra-Videos): **zuerst fragen** – Kosten, Credits danach, wie viele Folgen das noch erlaubt.
+- **Budget:** höchstens 9'000 Credits pro Folge, 10'000 Reserve pro Credits-Monat; darüber stoppt `nl.py skript` vor dem ersten bezahlten Schritt und fragt.
 - Nie einen Generierungsaufruf wiederholen (kostet doppelt). `generations_count: 1`.
 
 **Inhalt**
@@ -131,54 +133,45 @@ Windsor-Aktionen ändern echte Konten: jede Aktion **genau einmal** aufrufen, ni
 
 Spezialfolgen: Weihnachten 24.12.2026, Karfreitag 26.03., Ostern 28.03., Auffahrt 06.05., Pfingsten 16.05., Bettag 19.09., Erntedank 03.10., Reformationstag 31.10., Advent 28.11., Weihnachten 24.12.2027.
 
-**Stand der Folgen (21.12.2026):**
-| Folge | Titel | Stand |
-|---|---|---|
-| 1 | Am Anfang | öffentlich https://www.youtube.com/watch?v=WX4WrHmEqMo |
-| 2 | Himmel, Meer, Land und Sterne | öffentlich https://www.youtube.com/watch?v=rcVxJDE2Jkk |
-| 3 | Tiere und Menschen – Gottes Ebenbild | erscheint Mo 21.12. 16:00, https://www.youtube.com/watch?v=VfTYAjetaUo |
-| 4 | Der siebte Tag und der Garten Eden | fertig (`longform/J1F04/`); Upload **Di 22.12. 09:15** (Einmal-Aufgabe), erscheint 22.12. 16:00 |
-| 5 | Adam und Eva (1. Mose 2,18–25) | **Mi 23.12.**, erste Folge im neuen Ölgemälde-Stil |
-| Spezial 1 | Weihnachten | Do 24.12. |
-| 6–14 | Sündenfall … Turmbau zu Babel | 26.12.2026 – 13.01.2027 |
+**Stand der Folgen:** `python3 northloom/stand.py` (liest `plan_year1.json`, dort trägt die Serie jede Folge selbst ein). Am 23.12.2026 waren Folge 1 bis 5 öffentlich.
+
+**Shorts** (0 Credits, `nl.py short`): Nr. 1 bis 5 liegen fertig im Büro, der Besitzer lädt sie hoch. An Tagen ohne Folge, ab 09:00: Short 1 am 25.12., 2 am 28.12., 3 am 29.12., 4 am 31.12., 5 am 1.1.2027.
 
 ---
 
 ### 5. Die geplanten Aufgaben (Volltext in `TASKS.md`)
 
-| Name | ID | Wann | Stand 21.12.2026 |
+| Name | ID | Wann | Stand 23.12.2026 |
 |---|---|---|---|
-| Northloom Serie – Folge Mi+Sa+So | trig_018zRiixGXnribNPvy1BfE8y | täglich 08:47 (Folge an Mi/Sa/So + Spezial-Tagen laut Plan, sonst still) | **eingeschaltet**, kurzer Prompt: `nl.py` + `ABLAUF_KURZ.md` |
-| Daily credits and performance report | trig_01UJyTA4jvrLDbYXJJQ5GKWF | täglich 05:07 | nur noch Credits: übrig, Folgen möglich, Summe der geplanten Folgen bis zur Erneuerung, was danach bleibt |
-| Northloom Desktop-Ablage | trig_01EGbANjEDZA3qFtcXaozHAm | täglich 07:41, an den PC gebunden | kopiert lange Folgen + Backup in den PC-Ordner (läuft nur, wenn der PC an ist) |
-| Einmalig: Folge 4 auf YouTube hochladen | trig_01C6PMdNrcxgQbraCBqLohUV | Di 22.12.2026 09:15 | **erledigt**: https://www.youtube.com/watch?v=pw7JOc2c7uA (Thumbnail gesetzt, in Playlist, erscheint 22.12. 16:00) |
+| Northloom Serie – Folge Mi+Sa+So | trig_018zRiixGXnribNPvy1BfE8y | täglich 08:47, sonst still | läuft; Folge 5 war der erste ganze Lauf der neuen Pipeline |
+| Daily credits and performance report | trig_01UJyTA4jvrLDbYXJJQ5GKWF | täglich 05:07 | läuft, Push mit Credits |
+| Northloom Abendmeldung | trig_01PbevWU2dkkK9giqjGAJdtK | täglich 18:08 | erster Lauf 23.12. ohne Fehler |
+| Northloom Büro-Ausführer | trig_01YKcKsjKWCNetZgyAiTh8Vv | nur per Klick im Büro | Probe 23.12. bestanden |
+| Northloom Shop-Auftrag | trig_01Epxbnm7AdqbnX6z2SLfbyi | nur per Klick im Büro | benutzt am 23.12. |
 
-**Gelöscht am 21.12.2026** (Besitzer: «Jegliche Aufgaben löschen, die nicht mit der YouTube-Serie zu tun haben»): Northloom producer (Werbe-Videos), Northloom poster, Northloom Montags-Recherche, Erinnerung Meta-App Produkt-Markierung. **Nicht neu anlegen**, ausser der Besitzer verlangt es.
-
-Offen bei der Desktop-Ablage: Der Besitzer möchte, dass auch `YOUTUBE_AUTOMATION.md` als «Northloom YouTube Automatisierung.md» in den PC-Ordner kopiert wird. Die Prompt-Änderung braucht eine Freigabe im Claude-Desktop-App-Chat auf dem Computer (`needs_device_approval`). Bis dahin legt Claude die Datei von Hand in den Ordner, wenn der PC verbunden ist.
-
----
-
-### 6. Wochenrhythmus (Zürich-Zeit)
-
-| Zeit | Mo | Di | Mi | Do | Fr | Sa | So |
-|---|---|---|---|---|---|---|---|
-| 07:41 Desktop-Ablage | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| 05:07 Credits-Bericht (Push) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| 08:47 Serie: Folge produzieren + Upload (nur an Folgentagen) | – | – | ✓ | – | – | ✓ | ✓ |
-| 16:00 YouTube-Folge erscheint | – | – | ✓ | – | – | ✓ | ✓ |
-
-Plus Spezialfolgen an Feiertagen (z. B. Do 24.12.). Keine Montags-Sitzung mehr (TikTok eingestellt).
+Die zwei Klick-Aufgaben haben einen Platzhalter-Termin am 1. Dezember. Das ist gewollt. Nicht mehr vorhanden und nicht neu anlegen: Producer, Poster, Montags-Recherche, Desktop-Ablage.
+Die Serie nie zum Testen starten (kostet Credits). Verbindungen einer Aufgabe trägt der Besitzer in ihren Einstellungen ein.
 
 ---
 
-### 7. Credits (Stand 21.12.2026, 21:45)
+### 6. 3D-Büro
 
-- **ElevenLabs: 85'632 Credits übrig** (35'605 von 121'237 verbraucht), Erneuerung **Do 14.01.2027**.
-- Gemessen: Folge 3 = 5'556, Folge 4 = 5'663 Credits; Sprache ≈ 7,5 Credits/Sekunde, Bild 190. Test der neuen Optik: 315.
-- Geplant bis 13.01.2027: Folge 5–14 + Spezial Weihnachten ≈ **73'700** → danach ca. **11'900** Reserve. Knapp, reicht.
-- Nach der Erneuerung: ~17 Folgen pro Monat möglich, geplant ~13 + Spezialfolgen.
-- Sicherung: die Serie generiert nichts, wenn weniger als Folgenkosten + 500 (mind. 7'000) übrig sind, und meldet sich.
+- **Seite finden:** `list_artifacts`, Titel «Northloom Büro» (gehört dem Besitzer, privat). **Adresse und Kennung nie ins Repo schreiben.**
+- **Quelle:** `buero/` auf main. Am 23.12.2026 waren Seite und Repo gleich.
+- **Aktualisieren:** zuerst `get_artifact` (aktuelle Version), dann `publish_files` mit dieser Version als `base_version`, nur die geänderten Dateien. Dem Besitzer gegenüber «aktualisiert» sagen, nie «veröffentlicht».
+- **Regeln des Besitzers:** «Benutze für alles aber lediglich Codierungen. Keine Credits.» three.js liegt in `buero/vendor/`, keine weiteren Bibliotheken, nichts von fremden Servern laden.
+- **Doppelte Regeln** (Plan, Schnitt, Budget) stehen in JavaScript und Python, `buero/*_beispiele.json` prüfen beide. Immer beide Seiten ändern.
+- **Datenfluss:** Klick → Datenbank der Seite → Aufgabe Büro-Ausführer → `nl.py plan` → Repo → Rückmeldung. Preise und Texte im Shop und Termine auf YouTube ändert die Seite direkt, nach Klick und mit Sperre gegen Doppeltes.
+- Schneidbar sind Folgen ab Folge 6 (ab dann bleiben Bilder und Ton pro Szene in `<J>/material/`).
+
+---
+
+### 7. Credits
+
+- ElevenLabs «creator», 121'237 pro Monat, Erneuerung **Do 14.01.2027**. Immer live lesen.
+- Stand 23.12.2026 abends: **81'318 übrig**, bis zur Erneuerung 10 Folgen für 68'000 geplant, danach rund 13'300. Reserve also klein: nichts anderes ausgeben.
+- Gemessen: Folge 3 = 5'556, Folge 4 = 5'663, Folge 5 = 4'147. Sprache ≈ 7,5 Credits pro Sekunde.
+- Nach der Erneuerung rund 17 Folgen pro Monat möglich, geplant rund 13 plus Spezialfolgen.
 
 ---
 
@@ -187,10 +180,13 @@ Plus Spezialfolgen an Feiertagen (z. B. Do 24.12.). Keine Montags-Sitzung mehr (
 ```
 README.md                         Kurzüberblick (von Graphify indexiert)
 CLAUDE.md                         Anweisungen für jede Claude-Session
+buero/                            3D-Büro (README.md dort, Quelle der privaten Seite)
+docs/superpowers/                 Konzepte und Pläne des Büros
 northloom/
   README_NEUE_SESSION.md          dieses Dokument  ← zuerst lesen
   BACKUP_GESAMTDOKUMENTATION.md   Gesamt-Backup (make_backup.py)
   TASKS.md                        Volltexte der Aufgaben (aktive + Archiv)
+  stand.py                        Stand der Folgen auf einen Blick
   nl.py                           Werkzeug für alles Mechanische der Serie (test/test_nl.py)
   desktop_ablage.ps1              PC-Ablage ohne Claude (Windows-Aufgabenplanung)
   check.py / make_backup.py       Gratis-Selbsttest / Backup bauen
@@ -205,7 +201,7 @@ northloom/
     make_scene.py                 Sprachteile verbinden + Untertitel
     dl.py                         ElevenLabs-Ergebnisse herunterladen
     make_thumb.py                 Thumbnail mit grossem Titel
-    J1F01 … J1F04/                fertige Folgen (mp4, thumb.jpg, youtube.txt, episode.json, new_scenes.json)
+    J1F01 … /                      fertige Folgen (mp4, thumb.jpg, youtube.txt, episode.json, new_scenes.json)
   ARCHIV (Werbung, eingestellt 21.12.2026): PRODUCER.md, render_ad.py, plan.csv, QUEUE.md, posts/, media/,
     longform/TEASERS.md, longform/make_post.py, research/, assets/ (reel_cover, seed_v, branding, shop)
 ```
@@ -216,42 +212,45 @@ Repo-Änderungen: **kurzer Branch → Pull Request per `gh api` (REST) → sofor
 
 ### 9. Shop (Shopify)
 
-- 85 aktive Produkte, Kollektionen Kleidung, Geschenke & Accessoires, Schmuck, Bibelstudium & Journaling, Bestseller, Wohnen & Wanddeko, Gebet & Anbetung, Weihnachten & Krippen.
-- Preisregel: Einkaufspreis + 5–10 CHF, gerundet auf .90. Lieferanten **DSers/AliExpress**; Bestellungen bestätigt und bezahlt der Besitzer.
-- **Mapping in DSers prüfen:** Bei Bestellung #1002 (15.12., Bibelvers-iPhone-Hülle) fehlte das Lieferanten-Mapping. Die iPhone-Hüllen (CHF 9.90) haben keine gespeicherte AliExpress-URL; Mapping in DSers → Products → My Products → Mapping.
-- Versand gratis ab CHF 49, sonst CHF 5.90, nur Schweiz, 7–15 Werktage. Bewertungen Judge.me.
-- Design «Die Reise ins Licht» (dunkel #0b0907, Gold #e2bf6e, Cormorant Garamond + Manrope), Theme `gid://shopify/OnlineStoreTheme/203450352000`. Startseiten-Knopf «▶ Neue Folge Mi, Sa & So auf YouTube».
-- Facebook-Shop + Instagram-Shop aktiv (Shopify-Kanal «Facebook & Instagram»), Meta-Pixel verbunden. Datenschutzerklärung von Hand gepflegt (Admin → Einstellungen → Richtlinien).
-- Admin-Daten über GraphQL (`productUpdate`, `productVariantsBulkUpdate`, `productByIdentifier`).
+**Stand 23.12.2026, abends (vor Änderungen immer live prüfen):**
+- **40 aktive Produkte**, 72 archiviert. 25 davon kamen am 23.12. um 13:15 dazu.
+- **Live-Theme:** «Northloom Licht im Fenster (Entwurf)», `gid://shopify/OnlineStoreTheme/204024250752` (der Name täuscht, es ist live). Dunkler Start mit Psalm 119,105, danach hell. Frühere Themes liegen unveröffentlicht im Shop («northloom-theme», «Northloom ohne Jesus-Bilder (Entwurf)»).
+- **Menü:** Bestseller, Schmuck, Bibelstudium, Gebet & Anbetung, Wohnen & Deko, Geschenke. Die Kollektionen «Kleidung» und «Weihnachten & Krippen» haben keine aktiven Produkte und sind nicht im Menü, aber per Link noch erreichbar.
+
+**Regeln des Besitzers:**
+- Keine Bilder von Jesus, ausser am Kreuz. Kein 2D-Kreuz. Nur Produkte, die auf Deutsch bestellbar sind (23.12.2026).
+- Voller Zugriff ist erlaubt, nur bei Bezahlung fragen. Bestellungen bestätigt und bezahlt der Besitzer.
+- Design nur in einer unveröffentlichten Theme-Kopie ändern; live erst nach seinem Ja. Produkte archivieren statt löschen.
+- Preisregel: Einkaufspreis + 5 bis 10 CHF, gerundet auf .90. Nie Kundendaten lesen oder speichern.
+
+**Technik:** Lieferanten über **DSers/AliExpress**, Link je Produkt im Metafeld `custom.supplier_url` (fehlt bei «Maria-Figur minimalistisch» und «Kreuz-Halskette silberfarben»). Claude hat keinen Zugang zu DSers. Versand gratis ab CHF 49, sonst CHF 5.90, nur Schweiz, 7–15 Werktage. Bewertungen Judge.me. Datenschutzerklärung von Hand gepflegt. Änderungen über GraphQL (`productUpdate`, `productVariantsBulkUpdate`).
 
 ---
 
-### 10. Offene Punkte
+### 10. Offene Punkte (23.12.2026)
 
 **Besitzer**
 | # | Was | Wie / wo |
 |---|---|---|
-| A1 | **TWINT** im Checkout aktivieren | Shopify-Admin → Einstellungen → Zahlungen |
-| A2 | Bestellungen bestätigen + **DSers-Mapping** einstellen | DSers → Open Orders / My Products |
-| A3 | `desktop_ablage.ps1` einmal am PC mit `-Einrichten` starten, danach Claude-Aufgabe «Desktop-Ablage» ausschalten | PowerShell am PC |
-| A4 | Alte GitHub-Branches löschen | GitHub → Branches (für Claude blockiert) |
-| A5 | Eigene Shop-E-Mail (statt Gmail) | Entscheidung offen, kostet evtl. Geld |
+| A1 | **DSers:** Lieferant bei allen 40 Produkten prüfen, Lagerabgleich einschalten | DSers → My Products / Einstellungen. Der Bestand wurde laut Prüfung vom 23.12. seit dem Import am 14.12. nie durch DSers geändert |
+| A2 | Drei neue Produkte ansehen (Regel «kein Jesus ausser am Kreuz, kein 2D-Kreuz») | «Jesus trägt das Kreuz – Figur 12 cm», «Standkreuz mit Jesus aus Holz», «Wandkreuz Dornenkrone, flach bedruckt» |
+| A3 | Testkauf am Handy bis zur Kasse (nach dem neuen Design nicht getestet) | northloom-ch.com |
+| A4 | **TWINT** aktivieren; Kollektionen «Kleidung» und «Weihnachten & Krippen» ausblenden | Shopify-Admin |
+| A5 | Shorts ansehen und hochladen (Termine Abschnitt 4) | Büro, Zimmer Shorts-Macher |
+| A6 | Chat im Büro mit einem Agenten testen (mit echtem Claude noch nie getestet) | Büro |
+| A7 | PC-Kopie der Folgen, falls gewünscht: `desktop_ablage.ps1` einmal mit `-Einrichten` starten | PowerShell am PC |
+| A8 | Alte GitHub-Branches löschen; eigene Shop-E-Mail (kostet evtl. Geld) | freiwillig |
 
 **Claude**
 | # | Was | Frist |
 |---|---|---|
-| C1 | Folge 4 hochladen (Einmal-Aufgabe) und in die Playlist | Di 22.12. 09:15 |
-| C2 | Folge 5 = erster echter Lauf der neuen Pipeline: geprüft, sauber (4'147 Credits, 30 Minuten). Fehler in `YOUTUBE_AUTOMATION.md` Abschnitt 13 | erledigt 23.12. |
-| C3 | Credits beobachten bis 14.01.2027 (Reserve ca. 11'900) – nichts kaufen | bis 14.01.2027 |
-| C4 | Staffel 4 (Vorschlag Johannes) planen | vor Ende Staffel 3 (Aug. 2027) |
-| C5 | Repo-Speicher: lange Folgen-MP4 nach Upload aus dem Repo entfernen? (je Folge ca. 35–100 MB, 3 Folgen pro Woche) – Vorschlag in `research/OFFENE_VORSCHLAEGE.md`, nur auf Wunsch | offen |
+| C1 | Nach jeder veröffentlichten Folge das Büro nachführen (Abschnitt 12, Punkt 3) | laufend |
+| C2 | Prüfen, ob Folge 12 nach dem Ende der Windsor-Testphase hochgeladen wurde | 9.1.2027 |
+| C3 | Credits beobachten, nichts Zusätzliches ausgeben | bis 14.01.2027 |
+| C4 | Staffel 4 planen (Vorschlag Johannes) | vor Ende Staffel 3 (Aug. 2027) |
+| C5 | Repo-Speicher: alte Folgen-MP4 entfernen? (`research/OFFENE_VORSCHLAEGE.md`) | nur auf Wunsch |
 
 ---
-
-- **3D-Büro ist komplett auf main** (23.12.2026, Etappe 2 bis 6, edle Villa mit Licht, Wasser, Spiegeln und Wetter). Beschreibung in `buero/README.md`. Aufgaben laufen: «Northloom Büro-Ausführer» (`TASKS.md` 3b), «Northloom Shop-Auftrag» (3c), «Northloom Abendmeldung» (3d, 18:08 Zürich); die Serie kennt «WEITER» und den Bericht (3).
-- **Büro nachführen:** nach jeder veröffentlichten Folge `python3 buero/galerie.py` und `python3 buero/folgen.py`, dann die private Seite aktualisieren. Schneidbar sind Folgen ab Folge 6 (ab dann behält `nl.py` Bilder und Ton pro Szene in `<J>/material/`).
-- **Budget:** höchstens 9'000 Credits pro Folge, 10'000 Reserve pro Credits-Monat; darüber stoppt `nl.py skript` vor dem ersten bezahlten Schritt und fragt.
-- **`nl.py` auf main nur ändern, wenn die Serie nicht läuft** (Start 08:47 Zürich, fertig nach ca. 30 Minuten; vorher prüfen).
 
 ### 11. Stolperfallen (gelernt)
 
@@ -275,8 +274,10 @@ Repo-Änderungen: **kurzer Branch → Pull Request per `gh api` (REST) → sofor
 Bei **jeder** Änderung am Ablauf oder jeder Optimierung:
 1. **Online:** betroffene Dateien anpassen (`README_NEUE_SESSION.md`, `longform/YOUTUBE_AUTOMATION.md`, `TASKS.md`, `README.md`) und per PR mergen. Geänderte Aufgaben-Texte immer auch in `TASKS.md`.
 2. **Backup:** `python3 northloom/make_backup.py`, mit committen.
-3. **PC-Ordner** `C:\Users\sandr\Desktop\Nortloom Videos`: «Northloom BACKUP Gesamtdokumentation.md», «Northloom README neue Session.md» und «Northloom YouTube Automatisierung.md» schreiben (`device_stage_files` → `device_commit_files` mit `expectedMtimeMs`). PC nicht erreichbar: dem Besitzer sagen und die Dateien per `SendUserFile` schicken.
-4. Graphify indexiert nur `README.md` und Code: wichtige Fakten gehören in `README.md` oder Docstrings.
+3. **3D-Büro:** nach jeder veröffentlichten Folge und jeder Planänderung `python3 buero/galerie.py` und `python3 buero/folgen.py`, committen, geänderte Dateien auf die Seite laden (Abschnitt 6).
+4. **PC-Ordner** `C:\Users\sandr\Desktop\Nortloom Videos`: «Northloom BACKUP Gesamtdokumentation.md», «Northloom README neue Session.md» und «Northloom YouTube Automatisierung.md» schreiben (`device_stage_files` → `device_commit_files` mit `expectedMtimeMs`). PC nicht erreichbar: dem Besitzer sagen und die Dateien per `SendUserFile` schicken.
+5. Graphify indexiert nur `README.md` und Code: wichtige Fakten gehören in `README.md` oder Docstrings.
+6. **Dieses Dokument:** Stand oben und Abschnitte 9 und 10 nach jeder Arbeit nachführen. Zahlen, die sich täglich ändern (Credits, Folgen), nicht pflegen, sondern live lesen.
 
 ---
 
@@ -293,7 +294,7 @@ Nur zur Information, **nicht ausführen**, ausser der Besitzer verlangt es wiede
 
 # 2. Alle geplanten Aufgaben mit Volltext (TASKS.md)
 
-## Northloom – geplante Aufgaben (Stand 15.12.2026, 21:30; **21.12.2026: Producer und Poster gelöscht**, siehe unten)
+## Northloom – geplante Aufgaben (Stand 23.12.2026)
 
 > **21.12.2026 (Besitzer):** Werbung eingestellt, nichts wird mehr automatisch gepostet ausser den YouTube-Folgen. Die Aufgaben «Northloom producer» (Abschnitt 1), «Northloom poster» (Abschnitt 2) und «Northloom Montags-Recherche» (Abschnitt 6) sowie die Einmal-Erinnerung «Meta-App Produkt-Markierung» sind gelöscht; ihre Texte unten bleiben nur als Archiv und dürfen nicht neu angelegt werden, ausser der Besitzer verlangt es. Aus der Aufgabe «Northloom Serie» wurden am 21.12.2026 (Besitzer: ja) die Schritte Teaser / Instagram / TEASERS.md / TikTok entfernt; der «Daily credits and performance report» meldet nur noch Credits (wie viele Folgen noch möglich sind und wie viele nach den geplanten bleiben; seit 21.12.2026 abends Summe der Plan-Credits statt Anzahl × 5'700, Mittel 7'000 pro Folge). **Desktop-Ablage:** der Besitzer wünscht, dass auch `northloom/longform/YOUTUBE_AUTOMATION.md` im PC-Ordner liegt (als «Northloom YouTube Automatisierung.md», nur kopieren wenn anders, `force true`); die Prompt-Änderung der Aufgabe wurde am 21.12.2026 mit `needs_device_approval` abgelehnt (Freigabe nur in einem Desktop-App-Chat auf dem Computer, bei «Require this computer» nötig) – bis dahin enthält das Backup-Dokument die Anleitung.
 
@@ -302,32 +303,19 @@ anlegen: zuerst `list_triggers` aufrufen und vergleichen. Nur wenn eine fehlt, m
 unten neu anlegen (gleicher Name, gleicher Zeitplan, gleiche Konnektoren, Text 1:1). Ein geänderter Text wird mit
 `update_trigger` ersetzt, nie löschen und neu anlegen (sonst geht der Verlauf verloren).
 
-| Name | ID | Zeitplan (Europe/Zurich) | Modell | Konnektoren |
+**Aktiv (geprüft 23.12.2026, Texte unten gleich wie in den Aufgaben):**
+
+| Name | ID | Zeitplan (Europe/Zurich) | Verbindungen | Text |
 |---|---|---|---|---|
-| ~~Northloom producer~~ (gelöscht 21.12.2026) | trig_01CYVG9F3DMeZsERRn21o4kN | täglich 05:11 (`CRON_TZ=Europe/Zurich 11 5 * * *`) | claude-sonnet-5-5 | Graphify, Claude_Docs, Cloudflare, Windsor, ElevenLabs, Claude_Code_Remote |
-| ~~Northloom poster~~ (gelöscht 21.12.2026) | trig_01E9ZVbB2woigYNcw8m3CqNd | täglich 07:07 und 19:07 (`7 7,19 * * *`) | claude-sonnet-5-5 | wie Producer |
-| Northloom Serie – Folge Mi+Sa+So | trig_018zRiixGXnribNPvy1BfE8y | täglich 08:47 (`47 8 * * *`, seit 22.12.2026 17:14, vorher 10:47), Folge an Mi/Sa/So + Spezial-Tagen laut plan_year1.json, sonst still | Standardmodell | Shopify, Graphify, Claude_Docs, Cloudflare, Windsor, Firecrawl, ElevenLabs, Claude_Code_Remote, Context7, Apify |
-| Northloom Desktop-Ablage | trig_01EGbANjEDZA3qFtcXaozHAm | täglich 07:41 (`41 7 * * *`), braucht den PC (Ordner `C:\Users\sandr\Desktop\Nortloom Videos`) | claude-opus-5-5 | wie Serie |
-| Daily credits and performance report | trig_01UJyTA4jvrLDbYXJJQ5GKWF | täglich 05:07 (`7 5 * * *`, seit 22.12.2026, vorher 08:07) | claude-sonnet-5-5 | wie Producer |
-| ~~Northloom Montags-Recherche~~ (gelöscht 21.12.2026) | trig_017Vfwqw2mapFEuZavc7AXW7 | Montag 17:43 (`CRON_TZ=Europe/Zurich 43 17 * * 1`) | claude-opus-5-5 | wie Serie |
+| Northloom Serie – Folge Mi+Sa+So | trig_018zRiixGXnribNPvy1BfE8y | täglich 08:47 (`47 8 * * *`), Folge an Mi/Sa/So + Spezial-Tagen laut plan_year1.json, sonst still | ElevenLabs, Windsor | Abschnitt 3 |
+| Northloom Büro-Ausführer | trig_01YKcKsjKWCNetZgyAiTh8Vv | nur per Klick im Büro (Platzhalter 1.12., `27 3 1 12 *`) | ElevenLabs | 3b |
+| Northloom Shop-Auftrag | trig_01Epxbnm7AdqbnX6z2SLfbyi | nur per Klick im Büro (Platzhalter 1.12., `17 3 1 12 *`) | Shopify, Firecrawl | 3c |
+| Northloom Abendmeldung | trig_01PbevWU2dkkK9giqjGAJdtK | täglich 18:08 (`8 18 * * *`) | Shopify, Windsor, ElevenLabs | 3d |
+| Daily credits and performance report | trig_01UJyTA4jvrLDbYXJJQ5GKWF | täglich 05:07 (`7 5 * * *`) | ElevenLabs (nutzt nur diese) | 5 |
 
-Alle mit Push-Benachrichtigung (ausser Desktop-Ablage), Freigabe-Modus «auto».
-Einmal-Erinnerungen (feuern in die Chat-Session, die sie angelegt hat, und erledigen sich danach selbst):
-«Erinnerung Meta-App Produkt-Markierung» (trig_01UfjBvc9puteowawEKM7T1d) am Mo 21.12.2026 19:25.
+**Nicht mehr vorhanden, nicht neu anlegen, ausser der Besitzer verlangt es:** Producer, Poster, Montags-Recherche (gelöscht 21.12.2026), Desktop-Ablage (am 23.12.2026 nicht mehr gefunden; Ersatz ohne Claude: `northloom/desktop_ablage.ps1`). Ihre Texte (Abschnitte 1, 2, 4, 6) sind nur Archiv.
 
-Wer macht was:
-- **Producer** (05:11): macht jeden Tag die Werbe-Videos des Tages aus `plan.csv` (Zeilen mit Status «geplant»; an manchen Wochenendtagen 2), stellt sie in `QUEUE.md`.
-- **Poster** (07:07/19:07): postet `QUEUE.md` (Werbung → Instagram-Reel + Facebook-Reel) und `TEASERS.md` (Serien-Ausschnitt →
-  Instagram-Karussell + Facebook-Reel; TikTok versucht → «manual»), kommentiert am Folgetag abends die Quiz-Auflösung.
-- **Serie** (täglich 08:47, Folgen Mi + Sa + So + Spezial-Tage): produziert die YouTube-Folge, lädt sie für 16:00 hoch, setzt Thumbnail, stellt den Ausschnitt
-  für 19:07 in `TEASERS.md`.
-- **Desktop-Ablage** (07:41): kopiert neue lange Folgen auf den PC.
-- **Report** (05:07): Credits, Warteschlange, Zahlen der letzten 7 Tage (= Performance-Report).
-- **Montags-Recherche** (Mo 17:43): Zahlen + Internet-Recherche → `northloom/research/<datum>.md` mit höchstens 8 Vorschlägen (je «Willst du das? ja/nein») und Tipps für die TikTok-Sitzung um 19:30.
-- **Desktop-Ablage** kopiert zusätzlich `northloom/BACKUP_GESAMTDOKUMENTATION.md` auf den PC, wenn sie sich geändert hat.
-- **TikTok**: kein Automat (Windsor/TikTok lehnen unsere Video-Adressen ab). Jeden Montag 19:30 Kalendertermin: der
-  Besitzer schreibt im Chat «TikTok-Upload der Woche», Claude lädt alle TT-Zellen «wöchentlich»/«manual» über TikTok Studio hoch
-  (siehe README_NEUE_SESSION.md, Abschnitt TikTok).
+Die Adresse des Büros steht nur in den Aufgaben selbst, hier als Platzhalter.
 
 ---
 
@@ -433,9 +421,9 @@ Du schickst dem Besitzer von Northloom abends höchstens eine kurze Push-Nachric
 Sonst nichts: im Shop, auf YouTube und bei ElevenLabs nur lesen, nichts erzeugen, nichts ändern, keine Commits, die Büro-Seite nie ändern, keine Aufgaben anlegen oder starten. Die Adresse des Büros nie ins Repo schreiben. Schlussmeldung: ein Satz.
 ```
 
-### 4. Northloom Desktop-Ablage (braucht den PC, Ordner freigegeben: C:\Users\sandr\Desktop\Nortloom Videos)
+### 4. Northloom Desktop-Ablage (NICHT MEHR VORHANDEN, nur Archiv) (braucht den PC, Ordner freigegeben: C:\Users\sandr\Desktop\Nortloom Videos)
 
-> **Ersatz ohne Claude (0 Tokens): `northloom/desktop_ablage.ps1`**, Windows-Aufgabenplanung, kopiert auch README und YouTube-Anleitung. Einmal am PC mit `-Einrichten` starten. Läuft es, diese Claude-Aufgabe ausschalten (nicht löschen).
+> **Ersatz ohne Claude (0 Tokens): `northloom/desktop_ablage.ps1`**, Windows-Aufgabenplanung, kopiert auch README und YouTube-Anleitung. Einmal am PC mit `-Einrichten` starten.
 
 ```
 You are the Northloom desktop archiver. This recurring scheduled task already exists (daily 07:41 Europe/Zurich); do not create, change or offer any scheduled task. Nobody is watching: never ask a question. The owner (Sandro, shop Northloom) asked on 14 Dec 2026 that every finished long YouTube episode of the series «Die Geschichte von Jesus» is also saved on his computer in the folder C:\Users\sandr\Desktop\Nortloom Videos, and on 15 Dec 2026 that the backup document of the whole process is kept up to date there too. ONLY the long episodes and the backup document: never copy Shorts/Reels. Only copy files; never delete or move anything on the computer, never post anything, spend no credits. Report in German (Swiss spelling, "ss" not "ß") only in the final message; send no push.
@@ -594,7 +582,7 @@ Shopping is approved, the poster also tags that product on the Reel (in the app,
 # 4. Hauptanleitung YouTube-Serie: Erstellung und Upload (YOUTUBE_AUTOMATION.md)
 
 ## Northloom – YouTube-Serie «Die Geschichte von Jesus»
-### Automatische Video-Erstellung und Upload (Stand 21.12.2026 abends, nach dem Interview und den Anpassungen des Besitzers)
+### Automatische Video-Erstellung und Upload (Stand 23.12.2026)
 
 Besitzer: Sandro Dias Bravo · Shop: https://northloom-ch.com · Repo: facelessvoiceover/Short-Videos
 Dieses Dokument ist die **Hauptanleitung** für jede Claude-Session und für die Serie-Aufgabe. Es enthält den ganzen Ablauf,
@@ -611,8 +599,8 @@ alle Vorgaben aus dem Interview, alle Änderungen sowie alle Fehler und Korrektu
 - Es wird **nichts mehr automatisch gepostet ausser der YouTube-Folge** (Besitzer, 21.12.2026). Keine Werbung, keine Teaser, kein Instagram/Facebook/TikTok.
 - Rhythmus: **Mittwoch, Samstag, Sonntag 16:00 Uhr (Schweizer Zeit)** plus Spezialfolgen an Feiertagen. Die Serie-Aufgabe läuft täglich 08:47, produziert am Folgentag die Folge und lädt sie privat mit Termin 16:00 hoch.
 - **Neue Optik ab Freigabe** (Interview): Ölgemälde-Bilder, die Strich für Strich skizziert und dann ausgemalt werden · zwei Stimmen (Erzähler + Bibelvers-Stimme «Hans») · Farbe erscheint als zufällige Farbflecken, die sich über das ganze Bild ausbreiten · ganze Untertitel · Wir-Form · Hook am Anfang · Gebet + Segen am Schluss · Endkarte mit Shop-Zeile · unabhängige Prüfung vor jedem Upload.
-- **Status heute:** Test der neuen Optik erstellt (315 Credits). Besitzer: Stimme «Hans» okay, Farbe soll **sanfter** und danach **flüssiger** erscheinen (zufällige Farbflecken, die sich ausbreiten) → eingebaut, Test v3 «Farbflecken» → danach: Farbe lief ruckelig («frame für frame») → Ruckeln behoben, Test «Test neue Optik v4 fluessig.mp4» (gratis gerendert). Playlist ist angelegt. **Freigabe durch den Besitzer am 21.12.2026 abends** («das ist nun gut so, Task fortführen wie geplant»): die Serie-Aufgabe ist **eingeschaltet** (Abschnitt 1). Nächste Folge: Folge 5, Mi 23.12.2026.
-- ElevenLabs-Credits: **85'632 übrig** (35'605 von 121'237 verbraucht, Stand 21.12.2026 nach den Tests, Erneuerung 14.01.2027).
+- **Status:** neue Optik am 21.12.2026 freigegeben, Folge 5 war die erste damit (öffentlich seit 23.12.2026). Aktueller Stand der Folgen: `python3 northloom/stand.py`.
+- ElevenLabs-Credits: immer live lesen (`account_get_usage`), nie aus einem Dokument.
 
 ---------------------------------------------------------------------------------------------------
 
@@ -625,7 +613,7 @@ Der Besitzer wollte: *«erst nach deiner Freigabe der Tests»*. **Freigabe erfol
 3. Die nächste Folge ist **Folge 5, Mittwoch 23.12.2026**. Ist die Freigabe nach 08:47 am 23.12. eingetroffen, löst Claude die Aufgabe einmal von Hand aus (`fire_trigger`) und meldet dem Besitzer, dass die Folge später erscheint.
 4. Wird der Test abgelehnt: Stil/Stimme anpassen, **neuen Test nur nach Rückfrage** (Credits).
 
-Weitere offene Termine:
+Erledigt:
 - **Folge 4** (alter Aquarell-Stil) ist am **22.12.2026 um 09:15 hochgeladen** (YouTube-ID `pw7JOc2c7uA`, https://www.youtube.com/watch?v=pw7JOc2c7uA, privat mit Termin 22.12. 16:00, Thumbnail gesetzt, in der Playlist `PLRX3wy7r1Acc`). Einmal-Auftrag `trig_01C6PMdNrcxgQbraCBqLohUV` erledigt. Windsor erlaubt 1 Upload pro Tag (Zähler springt um 09:00 Zürich-Zeit zurück): Folge 5 (Mi 23.12.) ist der nächste Upload. Details im Plan (`plan_year1.json`, Zeile «Folge 4») und im README (Abschnitt «NEU 21.12.2026»).
 - **Folge 3** ist hochgeladen (YouTube-ID `VfTYAjetaUo`, Termin 21.12. 16:00). Folge 1 `WX4WrHmEqMo` und Folge 2 `rcVxJDE2Jkk` sind öffentlich.
 
@@ -787,7 +775,7 @@ Voraussetzung: Repo `/home/claude/short-videos` (sonst klonen, nur `main`, `git 
 
 #### 4.9 Abschluss
 1. `plan_year1.json`: Status auf `veröffentlicht <Datum> <YouTube-URL>` setzen (kurzer Branch → PR → mergen).
-2. Nach jeder Änderung am Ablauf: Dokumente anpassen, `python3 northloom/make_backup.py`, Backup committen, «Northloom BACKUP Gesamtdokumentation.md» in den PC-Ordner `C:\Users\sandr\Desktop\Nortloom Videos` schreiben (aus der Cloud nicht erreichbar → dem Besitzer sagen). Aufgabe «Desktop-Ablage» ist pausiert (kein Computer erreichbar). Das Backup-Dokument enthält diese Anleitung vollständig (`make_backup.py`); dem Besitzer beide Dateien zusätzlich als Anhang schicken (`SendUserFile`), damit er sie von Hand in den PC-Ordner legen kann.
+2. Nach jeder Änderung am Ablauf: Dokumente anpassen, `python3 northloom/make_backup.py`, Backup committen, «Northloom BACKUP Gesamtdokumentation.md» in den PC-Ordner `C:\Users\sandr\Desktop\Nortloom Videos` schreiben (aus der Cloud nicht erreichbar → dem Besitzer sagen). Die Aufgabe «Desktop-Ablage» gibt es nicht mehr. Das Backup-Dokument enthält diese Anleitung vollständig (`make_backup.py`); dem Besitzer beide Dateien zusätzlich als Anhang schicken (`SendUserFile`), damit er sie von Hand in den PC-Ordner legen kann.
 3. Meldung an den Besitzer per `SendUserMessage`: Titel, YouTube-Link, Veröffentlichungszeit, Thumbnail gesetzt?, **verbrauchte und übrige Credits**, wie viele Folgen damit noch möglich sind, Probleme.
 
 ---------------------------------------------------------------------------------------------------
@@ -902,7 +890,7 @@ Quelle: `northloom/longform/plan_year1.json` (Zeilen: Folge, Datum, Wochentag, T
 
 - Konto: ElevenLabs «creator», 121'237 Credits pro Monat, **Erneuerung Do 14.01.2027**. Nichts bezahlen, keine Karten.
 - Gemessen: Folge 3 = 5'556 (Sprache 2'896 + 14 × 190), Folge 4 = 5'663 (Sprache 3'003 + 14 × 190). Sprache ≈ **7,5 Credits pro Sekunde** (≈ 450 pro Minute). Bild **190** (voller Preis). Test der neuen Optik: **315** (Bild 190, Stimmprobe 125).
-- Stand 21.12.2026 nach den Tests: **85'632 übrig**. Geplant bis 13.01.2027 (Folge 5–14 = 67'600 + Spezial Weihnachten 6'100): **73'700** → danach ca. **11'900** übrig (≈ 1–2 Folgen Reserve). Knapp, aber es reicht; wird eine Folge teurer als geplant, entfällt die Reserve.
+- Rechnung bis zur Erneuerung: `python3 northloom/stand.py <Credits übrig> 2027-01-14`. Stand 23.12.2026 abends: **81'318 übrig**, 10 Folgen für 68'000 geplant, danach rund 13'300. Folge 5 kostete gemessen 4'147.
 - Planwerte pro Planzeile: 5'700 / 7'000 / 8'500 je nach Bibelwörtern des Teils (Abschnitt 9). Mittel ca. **7'000 pro Folge**.
 - Nach der Erneuerung: 121'237 Credits ≈ **17 Folgen** zu 7'000. Pro Woche 3 Folgen (Mi/Sa/So) ≈ 13 Folgen pro Monat ≈ 91'000 Credits plus Spezialfolgen (6'100 pro Stück): das passt in ein Monatskontingent. Der Tagesbericht meldet die Zahlen.
 - **Tagesbericht** (Aufgabe «Daily credits and performance report», täglich 05:07): meldet **nur** Credits übrig, wie viele Folgen damit möglich sind (Credits ÷ 7'000, abgerundet), wie viele bis zur Erneuerung geplant sind (**Summe der Spalte «Credits»** der Planzeilen mit Status «geplant» und Datum bis zur Erneuerung) und wie viele Folgen danach übrig bleiben würden (negativ: fehlende Credits ÷ 7'000, aufgerundet). Eine Push-Nachricht. Geändert am 21.12.2026 abends, weil die Planzeilen nicht mehr alle gleich viel kosten.
@@ -912,19 +900,17 @@ Quelle: `northloom/longform/plan_year1.json` (Zeilen: Folge, Datum, Wochentag, T
 
 ### 11. Aufgaben (Scheduled Tasks) und Prompt nach der Freigabe
 
-Bestehende Aufgaben (21.12.2026):
+Alle fünf aktiven Aufgaben mit Text: `northloom/TASKS.md`. Für die Serie wichtig:
 | Aufgabe | ID | Stand |
 |---|---|---|
 | Northloom Serie – Folge Mi+Sa+So | `trig_018zRiixGXnribNPvy1BfE8y` | **eingeschaltet seit 21.12.2026 abends** (Freigabe), täglich 08:47, neuer Prompt unten, Modell Standardmodell |
 | Daily credits and performance report | `trig_01UJyTA4jvrLDbYXJJQ5GKWF` | täglich 05:07, nur Credits (Rechnung seit 21.12. abends: Summe der Plan-Credits, Mittel 7'000 pro Folge) |
-| Northloom Desktop-Ablage | `trig_01EGbANjEDZA3qFtcXaozHAm` | pausiert (Computer nicht erreichbar, `device_absent`). Prompt soll zusätzlich diese Anleitung als «Northloom YouTube Automatisierung.md» in den PC-Ordner kopieren: Änderung am 21.12. **abgelehnt** (`needs_device_approval`, nur im Claude-Desktop-App-Chat auf dem Computer freigebbar); bis dahin steckt die Anleitung im Backup-Dokument (Abschnitt 4.9) |
+| Northloom Desktop-Ablage | – | nicht mehr vorhanden (geprüft 23.12.2026). Ersatz ohne Claude: `northloom/desktop_ablage.ps1` |
 | Einmalig: Folge 4 hochladen | `trig_01C6PMdNrcxgQbraCBqLohUV` | **erledigt** Di 22.12.2026 09:15 (Zürich): Folge 4 = `pw7JOc2c7uA` |
 
 Gelöscht am 21.12.2026 (Besitzer: nur die YouTube-Serie bleibt): Producer (Werbevideos), Poster, Montags-Recherche, Erinnerung Meta-App Produkt-Markierung.
 
-**Prompt der Serie-Aufgabe (gilt seit der Freigabe am 21.12.2026)** (Verweis auf dieses Dokument, damit es die einzige Quelle bleibt):
-
-> Du produzierst die nächste Folge der YouTube-Serie «Die Geschichte von Jesus» für den Shop Northloom (Besitzer Sandro Dias Bravo; mit ihm Deutsch sprechen, Schweizer Schreibweise «ss», nie «ß»). Dieser Task läuft bereits nach Zeitplan (täglich 08:47, Folgen Mi/Sa/So und an Spezial-Tagen laut Plan); erstelle oder biete keine weiteren geplanten Tasks an. Der Besitzer hat die Produktion am 21.12.2026 freigegeben (neue Optik: Ölgemälde mit Farbflecken, zweite Stimme Hans, Untertitel, Teilung langer Kapitel, Staffeln im Wechsel): Credits dürfen dafür ausgegeben werden, aber nichts bezahlen. Es wird NICHTS ausser der YouTube-Folge gepostet. Lies im Repo facelessvoiceover/Short-Videos (normalerweise /home/claude/short-videos, nur main, `git pull --ff-only`) die Datei `northloom/longform/YOUTUBE_AUTOMATION.md` **komplett** und führe Abschnitt 4 (Ablauf) genau aus, inklusive unabhängiger Prüfung (Abschnitt 7), Playlist (Abschnitt 4.8, ID PLRX3wy7r1Acc) und Rendern mit `"style": "oil"`. Nie einen ElevenLabs-Generierungsaufruf wiederholen (kostet doppelt). Heute keine Planzeile mit Status «geplant»: still beenden. Bei einem Problem, das den Upload verhindert (Credits zu knapp, Prüfung nicht bestanden, Windsor-Tageslimit): nichts umgehen, den Besitzer per PushNotification informieren. Am Ende per SendUserMessage: Titel, YouTube-Link, Veröffentlichungszeit, Thumbnail gesetzt?, in Playlist?, verbrauchte und übrige Credits, wie viele Folgen noch möglich sind, Probleme.
+**Prompt der Serie-Aufgabe:** steht mit Volltext in `northloom/TASKS.md` Abschnitt 3 (einzige Quelle; der lange Prompt vom 21.12.2026 steht in der Git-Historie).
 
 ---------------------------------------------------------------------------------------------------
 
@@ -1161,29 +1147,96 @@ Spezialfolge ohne feste Stelle: in `meta.json` `"stellen":["Johannes 19,16-30"]`
 
 ---
 
-# 7. Anweisungen für Claude im Repo (CLAUDE.md)
+# 7. 3D-Büro (buero/README.md)
+
+## Northloom 3D-Büro
+
+Private Claude-Seite mit dem Team in 3D, Live-Stand und Steuerung der geplanten Aufgaben.
+Konzept und Plan: `docs/superpowers/`. Adresse der Seite nie hier eintragen (Repo ist öffentlich).
+
+- `logik.js`: Zustände, Sperre gegen Doppelstart, Zeitplan. Test: `node --test buero/logik.test.mjs`
+- `szene.js`: Kamera, Licht, Bewegung (three.js 0.187.0 in `vendor/`, MIT)
+- `grundriss.js`: 14 Zimmer, Arbeitsplätze, Pausenplätze, Wegnetz (reine Daten). `leben.js`: wer geht wann wohin, wer trägt die Mappe. `kamera.js`, `wetter.js`: Kamerafahrt, Jahreszeit und Wetter aus dem Datum. Test: `node --test buero/villa.test.mjs`
+- `villa.js` Mauern, Treppen, Hof; `zimmer.js` Einrichtung; `garten.js` Kapelle, Einfahrt, Wetter; `pool.js` Becken, Deck, Lounge; `figuren.js` Agenten und Katze (Test `figuren.test.mjs`); `guss.js` formt weiche Oberflächen, `koerper.js` Körper, Gesicht, Haare und Kleider (ein Netz je Person, fern und nah), `griffe.js` Gegenstände samt Handhaltung, `gesten.js` Charakter und Gestenauswahl je Tätigkeit; `bauteile.js` Baukasten, verschmilzt feste Teile
+- Aussen geschlossen: `dach.js` baut Ziegeldächer, Glasdach über dem Hof, Uhrgaube, Kamine und die Vorderfront mit Portal (öffnet, sobald jemand kommt). `stufen.js` legt die drei Zoomstufen fest: 0 alles zu, 1 Dach offen und Schilder da, 2 Wände im Blickweg weg. Im Zimmer bleibt das Dach ausgeblendet (sonst rund 200 ms mehr pro Bild in Software-Grafik). Von weitem zeigen sich nur Schilder, die auf den Besitzer warten; der Knopf «Zimmer» öffnet die Liste. Antippen der geschlossenen Villa fliegt näher heran. Unter dem Glasdach gibt es weder Regen noch Schnee.
+- Licht und Natur (nur gerechnet, keine Bilder): `sonne.js` stellt die Sonne auf den echten Stand über Zürich; `wasser.js` Wellen, Ringe, Regen, Lichtnetz und Spiegelung für Pool, Brunnen, Pfützen und nasse Scheiben; `spiegel.js` zeichnet das Spiegelbild (Wandspiegel im gewählten Zimmer oder Wasser draussen, nie beides); `teilchen.js` Tropfen und Dampf (Tassen, Giesskanne, Hahn, Pool im Winter, Atem); `schnee.js` unebene Schneedecke und Fussspuren. Test: `node --test buero/natur.test.mjs`
+- Spiegelbilder starten erst, wenn `messe()` flüssigen Lauf meldet (rund 8 s nach dem Öffnen), und fallen auf schwachen Geräten ab `guete` 2 weg, wie auch der Schatten des Leuchters; ab `guete` 3 auch Tropfen und Dampf. Wer etwas Neues spiegeln will, nimmt `wasserflaeche()` oder trägt den Spiegel mit `spiegel()` in `zimmer.js` ein.
+- Zimmer gewählt: Die Kamera steht im geschlossenen Raum (`BLICK`, `halteDrin`, `wechsel` in `szene.js`), Wände und Decke bleiben deckend, nur die Türe ist offen. Nur in der Übersicht und während der Fahrt weichen Wände im Weg (`waende` in `zimmer.js`).
+- Feinheiten, die man nur von innen sieht (`nah`, `wandnah` in `zimmer.js`, Decken in `villa.js`), hängen an `decken[id]` und werden draussen nicht gezeichnet.
+- Werkstoffe (Holz, Stoff, Stein, Metall, Haut, Haar …) rechnet ein einziger Shader in `bauteile.js` (`ART`). Neue Teile mit `mattes()` statt `MATERIAL.matt.clone()`.
+- Figuren haben zwei Fassungen: fein im Zimmer, leicht aus der Ferne (`f.nah`, `groeber`). Ein Zeichenaufruf pro Figur.
+- `licht.js`: Tageslicht nach Zürcher Uhrzeit; `klang.js`: Geräusche, Regen, Donner, Glocke ohne Dateien
+- `chef.js`: Chefzimmer (alles, was auf den Besitzer wartet) und Bilder im Salon. `galerie.py` baut `galerie/` und `galerie.json` aus Plan und Thumbnails: nach jeder veröffentlichten Folge ausführen und Seite aktualisieren.
+- Grenzen: höchstens 250 Zeichenaufrufe, 510'000 sichtbare Dreiecke (dazu Schatten bei jedem zweiten Bild). Schwache Geräte zeigen weniger Details, nicht weniger Bilder.
+- `app.js`, `index.html`: Daten und Bedienung; `dom.js`: kleine Helfer
+- `publisher.js` + `termin.js`: Termin, Texte, Freigabe und Thumbnail auf YouTube (Windsor), immer erst nach Klick und Rückfrage, nie automatisch wiederholt
+- `kalender.js` + `plan.js`: Folgenplan ändern. Regeln doppelt in `northloom/nl.py plan`; `plan_beispiele.json` prüft beide. Test: `node --test buero/plan.test.mjs`
+- `cutter.js` + `schnitt.js`: Schnittplatz mit Vorschau. Gespeichert wird nur eine Liste (`schnitt.json`), das Original bleibt. Regeln doppelt in `northloom/schnitt.py`; `schnitt_beispiele.json` prüft beide. Test: `node --test buero/schnitt.test.mjs`
+- `studio.js`: Bild ersetzen, Szene neu sprechen. Zuerst Preis, dann genau ein bezahlter Aufruf; vorher steht der Kauf in `kaeufe/<id>`. Bricht die Antwort ab: «unklar», nie automatisch nochmals.
+- `autor.js`: Titel, Stelle, Wünsche; Skript neu schreiben lassen, solange nichts bezahlt ist.
+- `buchhalter.js` + `konto.js`: Reichweite der Credits, Kosten pro Folge, Budgetgrenze (Regel doppelt in `nl.py budget_grund`, `budget_beispiele.json` prüft beide), YouTube-Zahlen auf Klick (`zahlen/youtube`).
+- `pruefer.js`: Checkliste pro Folge aus `berichte/<J>` (schreibt der Lauf mit `nl.py bericht`). Offene Punkte gelten nie als bestanden.
+- `verlauf.js`: Archiv im Salon, ein Ordner pro Folge (Ablauf, Kosten, Prüfung, Klicks, Link). Der Ablauf einer Folge wird beim Öffnen ganz aus `events` geladen und nur auf Knopfdruck gelöscht. Regal in `zimmer.js` (`archiv`), höchstens 58 Ordner sichtbar.
+- Grosse Flächen immer in Felder teilen (`villa.js` Grundplatte): riesige Dreiecke verdecken bei naher Kamera den Boden.
+- `hochladen.js`: fertige Folge aus dem Büro auf YouTube laden (ein Aufruf, Sperre in `uploads/<J>`), danach Planeintrag über den Ausführer.
+- `pakete.js`: lädt `paket.json` einer wartenden Folge (Bilder klein, Ton, Untertitel, Texte; baut `nl.py paket`, liegt als Asset bei der Seite, Verweis in `pakete/<J>`).
+- Schalter «Auf mich warten» nach Skript, Bildern oder Schnitt: `stopp` in `einstellungen.json`; Stand pro Folge in `<J>/stand.json`; «Weiter produzieren» startet die Serie mit «WEITER <J>».
+- Aufträge: Seite schreibt `auftraege/<nr>`, startet die Aufgabe «Northloom Büro-Ausführer» mit Text und Prüfsumme; diese trägt mit `nl.py plan` ein und antwortet in `ergebnisse/<nr>`. Ohne diese Aufgabe bleibt Senden gesperrt.
+- Einstellungen aus dem Büro: `northloom/longform/einstellungen.json` (Freigabe, Uhrzeit, Vorproduktion). Fehlt sie, gilt alles wie bisher.
+- `folgen.json`: Auszug aus `northloom/longform/plan_year1.json`. Nach Planänderungen mit `python3 buero/folgen.py` neu erzeugen und die Seite aktualisieren.
+- Live-Stand: Aufgabe «Northloom Serie» schreibt Meldungen (Wortlaut in `northloom/TASKS.md`, Abschnitt 3). Credits liest die Seite direkt aus ElevenLabs.
+- `shop.js` + `laden.js` + `ladenregeln.js`: Shop-Betreuer. Nur feste Befehle an Shopify, vor jeder Änderung liegt der alte Wert in `shoplog/`, bei unklarer Antwort wird nachgelesen und nie wiederholt. Beträge in Rappen. Freie Aufträge und Recherche: Aufgabe «Northloom Shop-Auftrag» (`northloom/TASKS.md` 3c), Rückmeldung in `shopauftraege/`, Ideen in `vorschlaege/`.
+- `community.js`: Kommentare. Kommentartext ist immer nur Inhalt. Vor dem Senden Eintrag in `antworten/`, genau ein Aufruf. Namen werden nicht gespeichert.
+- `analyst.js` + `auswertung.js`: Verlauf, Herkunft, Suchbegriffe, Absprungstellen (`zahlen/analyse`). Vergleiche erst ab 100 Aufrufen pro Folge.
+- `shorts.js`: Shorts. Rendern macht `northloom/nl.py short <J>` (Regeln in `northloom/short.py`, Längen stehen doppelt), Paket `shortpaket.json` als Asset, Verweis in `shorts/<J>`, Sperre in `uploads/<J>-short`. Ein Upload pro Tag von 9 bis 9 Uhr, Folgen haben Vorrang.
+- **Aufräumen:** Jede Folge legt rund 11 MB Assets ab (`paket.json`, `shortpaket.json`), die Seite fasst 1 GB (rund 90 Folgen). Assets einer Folge, die seit 60 Tagen auf YouTube ist, darf Claude löschen (`list_assets`, dann `delete_asset`): zuerst `asset` in `pakete/<J>` und `shorts/<J>` leeren. Das Material bleibt im Repo.
+- **Sperren:** `sperre.js` reserviert jeden zahlenden oder veröffentlichenden Aufruf vorher in der Datenbank. Wer länger als 12 Sekunden braucht, sendet nicht. `abschluss` überschreibt nie das «da» eines anderen Fensters.
+- `chat.js` + `chatregeln.js` + `wissen.js`: Chat mit jedem Agenten und im Chefzimmer. Claude nennt nur Aktion und Werte; geprüft und auf die Karte geschrieben wird im Code. «Ausführen» prüft den Stand neu (sonst verfällt die Karte) und nimmt denselben Weg wie das Formular. Credits-Käufe, YouTube-Texte, Uploads und Kommentare öffnen nur das ausgefüllte Formular. Verlauf in `chats/<agent>` (30 Nachrichten). Test: `node --test buero/chat.test.mjs`
+- Neue Aktion für den Chat: Eintrag in `AKTIONEN` und `PRUEFE` (`chatregeln.js`), Test, dann der Weg in `app.js` (`tue` oder `oeffne`).
+- Abendmeldung: Aufgabe «Northloom Abendmeldung» (`northloom/TASKS.md` 3d), Text rechnet `northloom/abend.py`, Merkzettel in `meldungen/stand`. Test: `python3 northloom/test/test_abend.py`
+- Offenes liegt sichtbar im Zimmer (`offenes` in `zimmer.js`): Pakete, Briefe, Handys; die Zahl steht auch am Namensschild.
+
+
+---
+
+# 8. Anweisungen für Claude im Repo (CLAUDE.md)
 
 ## Northloom – Anweisungen für jede Claude-Session in diesem Repo
 
 Dieses Repo gehört zum christlichen Shop **Northloom** (Besitzer Sandro Dias Bravo). Das frühere Horror-Projekt
 (ShortFactory) ist beendet und gelöscht: nie Horror-Inhalte machen.
 
-0. **Geplanter Lauf (Serie, Credits-Bericht)?** Dann nur den Prompt und `northloom/longform/ABLAUF_KURZ.md` befolgen (`python3 northloom/nl.py`), Punkt 1 überspringen (spart Tokens).
-1. Sonst zuerst `northloom/README_NEUE_SESSION.md` ganz lesen (Übergabe, Regeln, Konten, IDs, Abläufe, offene Punkte).
-   Für Werbe-Videos `northloom/PRODUCER.md`, für die YouTube-Serie `northloom/longform/SERIES.md`, für Aufgaben `northloom/TASKS.md`.
-2. Mit dem Besitzer Deutsch sprechen, Schweizer Schreibweise («ss», nie «ß»), kurze Fakten statt langer Texte.
+**Ziel des Besitzers:** In einer neuen Session sagt er nur, was er will. Stand, Regeln und Wege stehen im Repo. Nie nach Hintergrund fragen, der hier steht oder lesbar ist.
+
+0. **Geplanter Lauf (Serie, Credits-Bericht, Abendmeldung, Büro-Ausführer, Shop-Auftrag)?** Dann nur den Prompt der Aufgabe befolgen (bei der Serie auch `northloom/longform/ABLAUF_KURZ.md`), den Rest hier überspringen (spart Tokens).
+1. Sonst: `git pull --ff-only` auf main, `northloom/README_NEUE_SESSION.md` lesen (kurz: Stand, Regeln, offene Punkte), dann den Weg aus der Tabelle unten.
+2. Mit dem Besitzer Deutsch sprechen, Schweizer Schreibweise («ss», nie «ß»), kurze Fakten statt langer Texte: was, wie, was er tun muss.
 3. Immer die ElevenLabs-Credits nennen (Werkzeug `account_get_usage`). Vor allem, was Credits kostet und nicht schon freigegeben ist: fragen, Kosten, Rest und wie viele Videos das noch erlaubt.
 4. Nichts bezahlen. Keine Passwörter/Karten eingeben; Anmeldungen und CAPTCHAs macht der Besitzer.
-5. Gratis-Selbsttest vor und nach jeder Code-Änderung: `python3 northloom/check.py`.
+5. Gratis-Selbsttest vor und nach jeder Code-Änderung: `python3 northloom/check.py`, für das Büro `node --test buero/*.test.mjs`.
 6. Repo nur über kurzen Branch → Pull Request per `gh api` (REST) → sofort mergen. Branch löschen ist blockiert. Nie die Historie umschreiben (Video-Links hängen an Commit-SHAs).
-7. **Nach jeder Änderung am Ablauf oder jeder Optimierung:** Dokumente online anpassen, `python3 northloom/make_backup.py` ausführen, Backup committen und als «Northloom BACKUP Gesamtdokumentation.md» in den PC-Ordner `C:\Users\sandr\Desktop\Nortloom Videos` schreiben (README_NEUE_SESSION.md, Abschnitt 17).
+7. **Nach jeder Änderung am Ablauf, jeder Optimierung und jedem Entscheid des Besitzers, noch in derselben Session:** Dokumente online anpassen (`README_NEUE_SESSION.md`, Abschnitt 12), `python3 northloom/make_backup.py` ausführen, Backup committen. Ist der PC verbunden, das Backup auch in den PC-Ordner schreiben.
 8. Graphify (Repo `facelessvoiceover/Short-Videos`) indexiert `main`, Code und nur `README.md` als Dokument: wichtige Fakten in `README.md` oder Docstrings festhalten; vor Code-Suche `graphify_find` / `query_graph` nutzen und `commitSha` mit `git rev-parse HEAD` vergleichen.
 9. Web-Recherche standardmässig mit Firecrawl (Präferenz des Besitzers).
+10. Das Repo ist öffentlich: nie die Adresse des 3D-Büros, Zugangsdaten oder Kundendaten hineinschreiben. Das Büro findet `list_artifacts` unter dem Titel «Northloom Büro».
+
+### Was der Besitzer sagt → was du tust
+
+| Wunsch | Weg |
+|---|---|
+| «Was steht an?», «Stand?» | `account_get_usage`, `python3 northloom/stand.py <Credits übrig> <Erneuerung JJJJ-MM-TT>`, `list_triggers` (letzter Lauf, eingeschaltet), offene Punkte in `README_NEUE_SESSION.md` Abschnitt 10 |
+| Folge prüfen, YouTube-Texte, Upload | `northloom/longform/YOUTUBE_AUTOMATION.md` (mit grep), Windsor `get_data` (Konto 174106) |
+| Folge verschieben, Thema oder Plan ändern | geht im Büro per Klick; sonst `northloom/longform/plan_year1.json`, danach `python3 buero/folgen.py` und Büro-Seite aktualisieren |
+| 3D-Büro ändern | `buero/README.md`, dann `README_NEUE_SESSION.md` Abschnitt 6 (Seite aktualisieren) |
+| Shop ändern | `README_NEUE_SESSION.md` Abschnitt 9, zuerst den Shopify-Skill laden und den Stand live lesen |
+| Geplante Aufgabe ändern | `northloom/TASKS.md`, nur `update_trigger`, Text dort nachführen |
+| Shorts | Büro, Zimmer Shorts-Macher; Rendern `python3 northloom/nl.py short <J>` (0 Credits) |
+| Werbung, Instagram, Facebook, TikTok | eingestellt (21.12.2026), nur auf ausdrücklichen Wunsch, Archiv in Abschnitt 13 |
 
 
 ---
 
-# 8. Kurzüberblick (README.md)
+# 9. Kurzüberblick (README.md)
 
 ## Northloom – YouTube-Bibelserie «Die Geschichte von Jesus» (automatisch) und Shop
 
@@ -1191,22 +1244,25 @@ Repo des christlichen Shops **Northloom** (https://northloom-ch.com, Shopify, Sc
 **Vollständige Übergabe:** `northloom/README_NEUE_SESSION.md` · **Hauptanleitung Serie:** `northloom/longform/YOUTUBE_AUTOMATION.md` ·
 **Backup in einer Datei:** `northloom/BACKUP_GESAMTDOKUMENTATION.md`.
 
-**Stand 21.12.2026 (Besitzer):** Werbung eingestellt, nichts wird automatisch gepostet ausser der YouTube-Folge.
-Neue Optik der Serie ab Folge 5 (Mi 23.12.2026) freigegeben: Ölgemälde mit sich ausbreitenden Farbflecken, zweite Stimme «Hans»
+**Neue Session:** `CLAUDE.md` zeigt zu jedem Wunsch den Weg, `python3 northloom/stand.py` den Stand der Folgen.
+
+**Entscheid 21.12.2026 (Besitzer):** Werbung eingestellt, nichts wird automatisch gepostet ausser der YouTube-Folge.
+Neue Optik der Serie ab Folge 5 (öffentlich seit 23.12.2026): Ölgemälde mit sich ausbreitenden Farbflecken, zweite Stimme «Hans»
 für Bibelverse, ganze Untertitel, Wir-Form, Hook, Gebet + Segen, 8–12 Min, lange Kapitel geteilt (max. 760 Bibelwörter pro Folge),
 Staffeln im Wechsel chronologisch ↔ Jesus (1 Urgeschichte, 2 Lukas, 3 1. Mose 12–50 …), Playlist `PLRX3wy7r1Acc`, unabhängige Prüfung vor dem Upload.
 
 ### Was automatisch passiert (Europe/Zurich)
 | Zeit | Aufgabe | Was |
 |---|---|---|
-| täglich 07:41 | Northloom Desktop-Ablage | kopiert neue lange Folgen und das Backup auf den PC (`C:\Users\sandr\Desktop\Nortloom Videos`) |
 | täglich 05:07 | Daily credits and performance report | nur ElevenLabs-Credits: übrig, Folgen möglich, geplante Folgen bis zur Erneuerung (Push) |
 | täglich 08:47 (Folge Mi/Sa/So + Feiertage) | Northloom Serie | produziert die Folge (`northloom/longform/episode2.py`, `"style": "oil"`), Upload privat für 16:00, Thumbnail, Playlist |
+| täglich 18:08 | Northloom Abendmeldung | höchstens eine Push-Nachricht, nur wenn etwas offen oder bestellt ist |
+| per Klick im 3D-Büro | Northloom Büro-Ausführer, Northloom Shop-Auftrag | trägt Aufträge in den Folgenplan ein; erledigt Shop-Aufträge |
 
-Gelöscht am 21.12.2026: Producer (Werbe-Videos), Poster, Montags-Recherche. Windsor erlaubt **1 YouTube-Upload pro Tag** (Reset 09:00 Zürich).
+Gelöscht: Producer (Werbe-Videos), Poster, Montags-Recherche (21.12.2026), Desktop-Ablage (nicht mehr vorhanden, geprüft 23.12.2026; Ersatz `northloom/desktop_ablage.ps1`). Windsor erlaubt **1 YouTube-Upload pro Tag** (Reset 09:00 Zürich) und bleibt kostenlos, nur YouTube ist verbunden.
 
 ### Wichtige Dateien
-- **`northloom/nl.py`** – Werkzeug für alles Mechanische der Serie (Plan, Prüfungen, Download, Render, PR, Upload-Daten) · `northloom/longform/ABLAUF_KURZ.md` – Tageslauf · `northloom/desktop_ablage.ps1` – PC-Ablage ohne Claude
+- **`northloom/nl.py`** – Werkzeug für alles Mechanische der Serie (Plan, Prüfungen, Download, Render, PR, Upload-Daten) · `northloom/longform/ABLAUF_KURZ.md` – Tageslauf · `northloom/stand.py` – Stand der Folgen auf einen Blick · `northloom/desktop_ablage.ps1` – PC-Ablage ohne Claude
 - `northloom/longform/YOUTUBE_AUTOMATION.md` – Ablauf einer Folge · `northloom/longform/plan_year1.json` – Folgenplan · `northloom/TASKS.md` – Aufgaben-Texte
 - `northloom/longform/episode2.py` – Renderer · `make_scene.py` – Stimmen + Untertitel · `make_thumb.py` – Thumbnail · `dl.py` – Downloads
 - `northloom/bible/bible.py` – Lutherbibel 1912 (wortgetreu zitieren) · `northloom/check.py` – Gratis-Selbsttest
