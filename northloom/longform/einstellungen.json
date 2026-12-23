@@ -1,0 +1,12 @@
+{
+ "freigabe": "auto",
+ "stopp": [],
+ "folgen": {},
+ "auftraege": [
+  "202612231013-159def"
+ ],
+ "budget": {
+  "folge": 9000,
+  "reserve": 10000
+ }
+}
