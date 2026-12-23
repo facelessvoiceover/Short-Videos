@@ -2,6 +2,7 @@
 import * as T from './vendor/three.module.js';
 import { mergeGeometries } from './vendor/BufferGeometryUtils.js';
 import { FARBE as F, ART, textur, flicken } from './bauteile.js';
+import { mitWelt, wasserflaeche, ring } from './wasser.js';
 
 const P2 = Math.PI / 2;
 /** Lavendelbeet: l lang, quer = 1 liegt längs zur Tiefe. */
@@ -10,26 +11,21 @@ export function lavendel(k, x, y, l, quer, winter) {
   for (let i = 0; i < l * 3; i++) { const p = -l / 2 + 0.24 + i / (l * 3) * (l - 0.3), q = (i % 2 - 0.5) * 0.24, a = x + (quer ? q : p), b = y + (quer ? p : q); k.geo(new T.IcosahedronGeometry(0.17, 1), winter ? 0x7f8b7c : 0x7d8f74, [a, 0.24, b], { s: [1, 0.8, 1] }); for (let j = 0; j < 5; j++) { const w = j * 1.26 + i; k.rohr(0.012, 0.018, 0.17, winter ? 0x8f8a86 : [0x7a6a9c, 0x8f7fb0, 0x6a5a8c][j % 3], a + Math.cos(w) * 0.1, 0.42 + (j % 2) * 0.04, b + Math.sin(w) * 0.1, { r: [Math.sin(w) * 0.25, 0, -Math.cos(w) * 0.25], n: 3, offen: 1 }); } }
 }
 
-const WELLE = `uniform float zeit;varying vec3 wP;
-vec2 kipp(vec2 p){float t=zeit;vec2 s=vec2(0.);s+=vec2(.8,.6)*cos(dot(p,vec2(.8,.6))*2.3+t*1.1);s+=vec2(-.5,.86)*cos(dot(p,vec2(-.5,.86))*3.7-t*1.4)*.8;s+=vec2(.95,-.3)*cos(dot(p,vec2(.95,-.3))*6.1+t*1.9)*.6;s+=vec2(.2,.98)*cos(dot(p,vec2(.2,.98))*11.+t*2.6)*.4;return s;}
-float netz(vec2 p){p=mod(p,6.2832)-250.;vec2 i=p;float c=1.;for(int n=0;n<3;n++){float t=zeit*.55*(1.-(3./float(n+1)));i=p+vec2(cos(t-i.x)+sin(t+i.y),sin(t-i.y)+cos(t+i.x));c+=1./length(vec2(p.x/(sin(i.x+t)/.005),p.y/(cos(i.y+t)/.005)));}c/=3.;return pow(abs(1.17-pow(c,1.4)),8.);}`;
-const mitWelt = (m, zeit, farbe, normal = '') => { m.onBeforeCompile = s => { s.uniforms.zeit = zeit; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 wP;').replace('#include <begin_vertex>', '#include <begin_vertex>\nwP=(modelMatrix*vec4(position,1.)).xyz;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + WELLE).replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + normal).replace('#include <opaque_fragment>', farbe + '\n#include <opaque_fragment>'); }; m.customProgramCacheKey = () => 'nl-pool' + farbe.length + normal.length; return m; };
-
 export function baueBecken(g, k, { x: PX, z: PZ, b: PB, t: PT }, { winter, topf, krone }) {
-  const zeit = { value: 0 }, TIEFE = 1.35, L = PX - PB / 2, R = PX + PB / 2, H = PZ - PT / 2, V = PZ + PT / 2, y = -0.12;
+  const TIEFE = 1.35, L = PX - PB / 2, R = PX + PB / 2, H = PZ - PT / 2, V = PZ + PT / 2, y = -0.12;
   // ---- Becken: Mosaik in vier Blautönen, goldene Borte an der Wasserlinie
   const mosaik = textur(512, 512, (c, b) => { const n = 32, s = b / n; c.fillStyle = '#cfe0dd'; c.fillRect(0, 0, b, b); for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { const v = ((i * 73 + j * 151 + i * j * 7) % 97) / 97; c.fillStyle = v > 0.975 ? '#c9a45a' : `hsl(${182 + v * 16} ${46 + v * 14}% ${44 + ((v * 7) % 1) * 24}%)`; c.fillRect(i * s + 0.8, j * s + 0.8, s - 1.6, s - 1.6); } }); mosaik.wrapS = mosaik.wrapT = T.RepeatWrapping;
   const p = [], u = [], n = [], platte = (a, b, c, d, no, m) => { for (const q of [a, b, c, a, c, d]) { p.push(...q); n.push(...no); u.push(...m(q)); } }, M = 1.28, u0 = -TIEFE, quer = q => [q[0] / M, q[1] / M], laengs = q => [q[2] / M, q[1] / M], flach = q => [q[0] / M, q[2] / M];
   platte([L, u0, V], [R, u0, V], [R, u0, H], [L, u0, H], [0, 1, 0], flach); platte([L, u0, H], [R, u0, H], [R, 0, H], [L, 0, H], [0, 0, 1], quer); platte([R, u0, V], [L, u0, V], [L, 0, V], [R, 0, V], [0, 0, -1], quer); platte([L, u0, V], [L, u0, H], [L, 0, H], [L, 0, V], [1, 0, 0], laengs); platte([R, u0, H], [R, u0, V], [R, 0, V], [R, 0, H], [-1, 0, 0], laengs);
   for (let i = 0; i < 4; i++) { const o = -0.32 - i * 0.26, z0 = H + i * 0.42, z1 = z0 + 0.42; platte([L, o, z1], [R, o, z1], [R, o, z0], [L, o, z0], [0, 1, 0], flach); platte([L, o - 0.26, z1], [R, o - 0.26, z1], [R, o, z1], [L, o, z1], [0, 0, 1], quer); }
   const geo = new T.BufferGeometry(); geo.setAttribute('position', new T.Float32BufferAttribute(p, 3)); geo.setAttribute('normal', new T.Float32BufferAttribute(n, 3)); geo.setAttribute('uv', new T.Float32BufferAttribute(u, 2));
-  const becken = new T.Mesh(geo, mitWelt(new T.MeshStandardMaterial({ map: mosaik, roughness: 0.4 }), zeit, 'if(wP.y<-.12){float t=clamp(-wP.y/1.35,0.,1.);outgoingLight*=mix(vec3(.85,1.,1.),vec3(.34,.78,.86),t);outgoingLight+=vec3(.5,.62,.55)*min(netz(wP.xz*1.7+wP.y*.6),1.)*.5;}')); becken.receiveShadow = true; g.add(becken);
+  const becken = new T.Mesh(geo, mitWelt(new T.MeshStandardMaterial({ map: mosaik, roughness: 0.4 }), 'if(wP.y<-.12){float t=clamp(-wP.y/1.35,0.,1.);outgoingLight*=mix(vec3(.85,1.,1.),vec3(.34,.78,.86),t);outgoingLight+=vec3(.5,.62,.55)*min(netz(wP.xz*1.7+wP.y*.6),1.)*.5;}')); becken.receiveShadow = true; g.add(becken);
   for (const [a, b, l, q] of [[PX, H + 0.012, PB, 0], [PX, V - 0.012, PB, 0], [L + 0.012, PZ, PT, 1], [R - 0.012, PZ, PT, 1]]) k.box(q ? 0.02 : l, 0.05, q ? l : 0.02, F.messing, a, -0.07, b, { k: 0.004 });
   for (let i = 0; i < 4; i++) k.box(PB, 0.022, 0.035, 0x1f3f4a, PX, -0.312 - i * 0.26, H + 0.4 + i * 0.42, { k: 0.004 });
   // Unterwasserleuchten
   for (let i = 0; i < 4; i++) for (const s of [-1, 1]) k.rohr(0.11, 0.11, 0.03, 0, PX + s * (PB / 2 - 0.02), -0.72, H + 2.6 + i * 2.0, { r: [0, 0, P2], m: 'lampe' }).ring(0.12, 0.018, F.stahl, PX + s * (PB / 2 - 0.025), -0.72, H + 2.6 + i * 2.0, { r: [0, P2, 0], a: ART.metall });
-  // Wasser: kleine Wellen im Shader, spiegelt den Himmel, am Rand durchsichtig
-  const wasser = new T.Mesh(new T.PlaneGeometry(PB, PT).rotateX(-P2), mitWelt(new T.MeshStandardMaterial({ color: winter ? 0x3f9aa6 : 0x2f9fae, roughness: 0.06, metalness: 0, transparent: true, opacity: 1, envMapIntensity: 1.6, depthWrite: false }), zeit, 'float rnd=pow(1.-abs(dot(normal,normalize(vViewPosition))),3.);diffuseColor.a=mix(.34,.86,rnd);', 'normal=normalize((viewMatrix*vec4(normalize(vec3(-kipp(wP.xz)*.045,1.).xzy),0.)).xyz);')); wasser.position.set(PX, y, PZ); g.add(wasser);
+  // Wasser: Wellen, Ringe und Spiegelung aus wasser.js, am Rand durchsichtig
+  const wasser = new T.Mesh(new T.PlaneGeometry(PB, PT).rotateX(-P2), wasserflaeche({ farbe: winter ? 0x3f9aa6 : 0x2f9fae })); wasser.position.set(PX, y, PZ); g.add(wasser);
 
   // ---- Beckenrand aus einzelnen Marmorplatten
   const rand = (x0, z0, l, q) => { const m = Math.round(l / 0.6), s = l / m; for (let i = 0; i < m; i++) { const o = -l / 2 + (i + 0.5) * s; k.box(q ? 0.46 : s - 0.012, 0.09, q ? s - 0.012 : 0.46, i % 2 ? 0xe4dccd : 0xd8cebc, x0 + (q ? 0 : o), 0.03, z0 + (q ? o : 0), { k: 0.022, a: ART.stein }); } };
@@ -44,7 +40,7 @@ export function baueBecken(g, k, { x: PX, z: PZ, b: PB, t: PT }, { winter, topf,
   for (let i = 0; i < 24; i++) k.box(0.02, 0.2, 0.235, [0x3f8792, 0x2f6f7c, 0x5aa0a6, 0xb9964f][(i * 5) % 4], WX + 0.256, 0.42 + (i % 2) * 0.215, PZ - 2.75 + (i / 2 | 0) * 0.5, { k: 0.004, a: ART.lack }).box(0.02, 0.2, 0.235, [0x2f6f7c, 0x5aa0a6, 0x3f8792][(i * 7) % 3], WX + 0.256, 0.42 + (i % 2) * 0.215, PZ - 2.5 + (i / 2 | 0) * 0.5, { k: 0.004, a: ART.lack });
   const strahl = []; for (const o of [-1.9, 0, 1.9]) { k.rohr(0.24, 0.24, 0.07, F.messing, WX + 0.28, 1.28, PZ + o, { r: [0, 0, P2], n: 24 }).ring(0.24, 0.03, 0x9c7a3e, WX + 0.31, 1.28, PZ + o, { r: [0, P2, 0], a: ART.metall }).kugel(0.12, F.messing, WX + 0.32, 1.3, PZ + o, { s: [0.8, 1.1, 1] }).box(0.34, 0.05, 0.3, F.messing, WX + 0.46, 1.2, PZ + o, { k: 0.015 }); strahl.push(flicken(6, 12, (a, b) => [(a - 0.5) * (0.26 - b * 0.05), 1.22 - b * b * 1.36, 0]).toNonIndexed().applyMatrix4(new T.Matrix4().makeRotationY(P2)).translate(WX + 0.6, 0, PZ + o)); }
   for (const s of strahl) { const q = s.attributes.position; for (let i = 0; i < q.count; i++) { const f = (1.22 - q.getY(i)) / 1.36; q.setX(i, q.getX(i) + Math.sqrt(Math.max(0, f)) * 0.62); } }
-  const fallend = new T.MeshStandardMaterial({ color: 0xd6eef0, roughness: 0.1, transparent: true, opacity: 0.55, side: T.DoubleSide, depthWrite: false }); mitWelt(fallend, zeit, 'diffuseColor.a=.28+.4*smoothstep(.35,.9,.5+.5*sin(wP.z*70.+sin(wP.y*9.+zeit*11.)*1.6))*(.6+.4*sin(wP.y*24.+zeit*16.));'); g.add(new T.Mesh(mergeGeometries(strahl), fallend));
+  const fallend = new T.MeshStandardMaterial({ color: 0xd6eef0, roughness: 0.1, transparent: true, opacity: 0.55, side: T.DoubleSide, depthWrite: false }); mitWelt(fallend, 'diffuseColor.a=.28+.4*smoothstep(.35,.9,.5+.5*sin(wP.z*70.+sin(wP.y*9.+zeit*11.)*1.6))*(.6+.4*sin(wP.y*24.+zeit*16.));'); g.add(new T.Mesh(mergeGeometries(strahl), fallend));
 
   // ---- Deck aus Hartholz an der Hausseite und vor der Lounge
   for (let i = 0; i < 24; i++) k.box(0.135, 0.035, 13.9, i % 3 ? 0x6b4228 : 0x5d3822, -17.38 + i * 0.142, 0.002, 1.5, { k: 0.005, a: ART.holz });
@@ -70,8 +66,11 @@ export function baueBecken(g, k, { x: PX, z: PZ, b: PB, t: PT }, { winter, topf,
   for (const [x, z] of [[L - 0.75, H - 0.75], [L - 0.75, V + 0.75], [R + 0.75, H - 0.75], [R + 0.75, V + 0.75], [-14.75, 6.9]]) { for (const [s, h] of [[0, 0.52], [0.34, 0.34]]) { k.box(0.24, 0.03, 0.24, F.stahl, x + s, 0.05, z, { k: 0.004 }).box(0.24, 0.03, 0.24, F.stahl, x + s, h, z, { k: 0.004 }).rohr(0.05, 0.05, h * 0.5, 0, x + s, h * 0.35, z, { m: 'lampe' }).ring(0.05, 0.008, F.messing, x + s, h + 0.07, z); for (const a of [-0.105, 0.105]) for (const b of [-0.105, 0.105]) k.box(0.018, h, 0.018, F.stahl, x + s + a, h / 2 + 0.03, z + b, { k: 0.004 }); } }
   topf(-27.8, -4.6, 1.15); topf(-27.8, 5.2, 1.15); topf(-24.6, 8, 1); topf(-17.8, 8, 1); lavendel(k, -28.2, 0.2, 5.6, 1, winter); lavendel(k, PX, 8.15, 4.6, 0, winter);
 
-  // ---- Im Winter dampft das warme Wasser
-  let dampf = null; if (winter) { const t = textur(64, 64, c => { const v = c.createRadialGradient(32, 32, 2, 32, 32, 31); v.addColorStop(0, 'rgb(255 255 255 / .8)'); v.addColorStop(1, 'rgb(255 255 255 / 0)'); c.fillStyle = v; c.fillRect(0, 0, 64, 64); }), q = new Float32Array(150 * 3); dampf = new T.Points(new T.BufferGeometry().setAttribute('position', new T.BufferAttribute(q, 3)), new T.PointsMaterial({ map: t, color: 0xffffff, size: 1.5, transparent: true, opacity: 0.13, depthWrite: false })); dampf.frustumCulled = false; g.add(dampf); }
-  const bewege = t => { zeit.value = t; feuer.children.forEach((f, i) => { f.scale.set(1, 0.9 + 0.22 * Math.sin(t * (7 + i * 2) + i * 2) + 0.08 * Math.sin(t * 17 + i), 1); f.rotation.z = Math.sin(t * 5 + i * 2) * 0.05; }); if (dampf) { const q = dampf.geometry.attributes.position; for (let i = 0; i < q.count; i++) { const u = (t * 0.11 + i * 0.618) % 1; q.setXYZ(i, PX + (((i * 0.7548) % 1) - 0.5) * PB * 0.95 + Math.sin(t * 0.3 + i) * 0.25, y + 0.1 + u * 1.5, PZ + (((i * 0.5698) % 1) - 0.5) * PT * 0.95); } q.needsUpdate = true; } }; bewege(2);
-  return { bewege };
+  const bewege = t => { feuer.children.forEach((f, i) => { f.scale.set(1, 0.9 + 0.22 * Math.sin(t * (7 + i * 2) + i * 2) + 0.08 * Math.sin(t * 17 + i), 1); f.rotation.z = Math.sin(t * 5 + i * 2) * 0.05; }); }; bewege(2);
+  /** Tropfen am Fuss der Wasserwand, im Winter Dampf über dem geheizten Becken. nah = lohnt sich die Feinheit? */
+  const leben = (teile, dt, nah) => {
+    if (nah) for (const o of [-1.9, 0, 1.9]) { const x = WX + 1.22, z = PZ + o; for (let i = teile.strom(`wand${o}`, 34, dt); i > 0; i--) teile.tropfen(x + (Math.random() - 0.5) * 0.12, y + 0.01, z + (Math.random() - 0.5) * 0.26, 0.15 + Math.random() * 0.5, 0.7 + Math.random() * 1.1, (Math.random() - 0.5) * 0.9, y, { gr: 0.012 + Math.random() * 0.012 }); if (teile.strom(`ring${o}`, 0.9, dt)) ring(x, z + (Math.random() - 0.5) * 0.2, 0.55); }
+    if (winter) for (let i = teile.strom('pool', nah ? 60 : 40, dt); i > 0; i--) teile.dampf(PX + (Math.random() - 0.5) * PB * 0.95, y + 0.12, PZ + (Math.random() - 0.5) * PT * 0.95, { gr: 1.5 + Math.random() * 1.1, hoch: 0.34, dauer: 4 + Math.random() * 2, dicht: 0.36 });
+  };
+  return { bewege, leben, wasser };
 }

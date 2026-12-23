@@ -22,6 +22,7 @@ button:hover:not(:disabled){border-color:var(--ink)}button:disabled{opacity:.55;
 #schilder [data-z=fertig]{background:#d9e3cd}#schilder [data-z=raum]{background:#f0dfc4}#schilder [data-z=wartet]{background:#c79a4b;font-weight:600}#schilder [data-z=bald]{background:#fbf6ecb8;font-weight:400}#schilder [data-z=arbeitet]{background:#39443f;color:#fff}#schilder [data-z=problem],#schilder [data-z=stumm]{background:#a8371f;color:#fff}#schilder [aria-pressed=true]{outline:3px solid #2b241f;outline-offset:2px}
 :root[data-theme=dark] #schilder [aria-pressed=true]{outline-color:#fff}
 #wahl{position:absolute;right:12px;bottom:12px;display:flex;gap:8px;z-index:2}#wahl button{background:#fbf6ec;color:#2b241f;border-color:#fbf6ec;font-size:14px}
+#zimmerliste{position:absolute;right:12px;bottom:66px;z-index:4;display:grid;grid-template-columns:1fr 1fr;gap:6px;width:min(330px,calc(100% - 24px));max-height:calc(100% - 78px);overflow-y:auto;padding:10px;border-radius:16px;background:#fbf6ec;color:#2b241f;box-shadow:0 6px 24px #0005}#zimmerliste button{border-color:transparent;background:#f1e8d8;font-size:14px;text-align:left}#zimmerliste [data-ruft=true]{background:#c79a4b;font-weight:600}#zimmerliste [data-z=problem],#zimmerliste [data-z=stumm]{background:#a8371f;color:#fff}#zimmerliste [aria-current=true]{border-color:#2b241f}.liste #zimmer,.liste #zimmerliste{display:none}
 .liste #schilder{position:absolute;inset:120px 16px auto;display:flex;flex-wrap:wrap;gap:14px}.liste #schilder button{position:relative;transform:none!important;visibility:visible!important}.liste::after{display:none}.liste #bild,.liste #zurueck{visibility:hidden}#ohne{position:absolute;left:16px;right:130px;bottom:20px;margin:0;font-size:14px;font-weight:500}
 #lage2{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}#tafel{overflow-wrap:anywhere}
 #beispielband{position:absolute;left:12px;bottom:66px;z-index:3;display:flex;gap:10px;align-items:center;background:#2b241f;color:#fff;border-radius:12px;padding:6px 6px 6px 14px;font-size:14px}#beispielband button{border-color:#fff8}
@@ -69,9 +70,9 @@ a.knopf{justify-self:start;display:inline-flex;align-items:center;text-decoratio
 @media(min-width:900px) and (max-height:500px){#buehne::after{height:90px}#kopf{inset:12px 20px auto}h1{font-size:24px}#kopf p{margin-top:2px;font-size:13px}#lage2{-webkit-line-clamp:1}.liste #schilder{inset:84px 20px auto;gap:10px}#ohne{left:20px;bottom:14px}}
 </style></head><body>
 <main id="buehne" class="liste"><div id="kopf" role="status"><h1 id="lage">Northloom Büro</h1><p id="lage2">Wird geladen …</p></div>
-<canvas id="bild" aria-label="3D-Büro. Die Figuren sind auch über die Namensschilder wählbar."></canvas><div id="schilder"></div><p id="ohne" hidden></p>
+<canvas id="bild" aria-label="3D-Büro. Die Figuren sind auch über die Namensschilder wählbar, von weitem über den Knopf Zimmer."></canvas><div id="schilder"></div><p id="ohne" hidden></p>
 <div id="beispielband" hidden><span>Beispiel, keine echte Arbeit</span><button id="beispielstop">Beenden</button></div>
-<div id="wahl"><button id="ton" aria-label="Ton" aria-pressed="false">Ton an</button><button id="zurueck">Ganze Villa</button></div></main>
+<div id="zimmerliste" role="group" aria-label="Zimmer" hidden></div><div id="wahl"><button id="zimmer" aria-expanded="false" aria-controls="zimmerliste">Zimmer</button><button id="ton" aria-label="Ton" aria-pressed="false">Ton an</button><button id="zurueck">Ganze Villa</button></div></main>
 <aside id="tafel">
 <section id="karte" aria-live="polite" hidden><div><h2 id="kname"></h2><p id="kjob" class="leise"></p><p id="kzustand"></p><p id="ktext"></p></div><button id="kzu" aria-label="Karte schliessen">Schliessen</button><div class="reihe" id="kraum"><button id="kback">Voriger Raum</button><button id="kvor">Nächster Raum</button></div></section>
 <section id="chat" hidden></section>

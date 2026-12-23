@@ -2,6 +2,7 @@
 // Jede Ecke trägt Farbe, Werkstoff und örtliche Lage; daraus malt der Shader Maserung, Marmor, Gewebe und Messing ohne Bilddateien.
 import * as T from './vendor/three.module.js';
 import { mergeGeometries } from './vendor/BufferGeometryUtils.js';
+import { nassesGlas } from './wasser.js';
 import { RoundedBoxGeometry } from './vendor/RoundedBoxGeometry.js';
 
 export const FARBE = { eiche: 0x855530, eicheHell: 0x9c6a40, nuss: 0x4d2c1b, leinen: 0xe2d8c6, putz: 0xe3dacb, messing: 0xc29a55, stahl: 0x24211f, ofen: 0x7c3529, kalk: 0xeae1d1, ziegel: 0x5a4a43, laden: 0x2f463c, stein: 0xcfc4b1, salbei: 0x5d6f5d, creme: 0xf1e9da, tinte: 0x1f2d40, sand: 0xb3a084 };
@@ -29,7 +30,7 @@ const male = m => { m.onBeforeCompile = s => {
 export const mattes = () => male(new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.8 }));
 export const MATERIAL = {
   matt: mattes(),
-  glas: new T.MeshStandardMaterial({ color: 0xdfeeee, transparent: true, opacity: 0.16, roughness: 0.05, depthWrite: false }),
+  glas: nassesGlas(new T.MeshStandardMaterial({ color: 0xdfeeee, transparent: true, opacity: 0.16, roughness: 0.05, depthWrite: false })),
   lampe: new T.MeshStandardMaterial({ color: 0xfff0d0, emissive: 0xffc67a, emissiveIntensity: 0.5 }),
 };
 const rund = r => r < 0.025 ? 6 : r < 0.06 ? 10 : r < 0.25 ? 16 : 24;   // kleine Teile brauchen wenige Ecken
