@@ -1,0 +1,228 @@
+{
+ "jobs": {
+  "01_1": {
+   "session": "D3Z9nzFjaVRs6Pze0srm",
+   "da": true,
+   "credits": 144.5
+  },
+  "01_bild": {
+   "session": "LQGZRg5PvASjxEQbAEJj",
+   "da": true,
+   "credits": 62.9
+  },
+  "02_1": {
+   "session": "p6BBgMq0tIvKbB6T5ns1",
+   "da": true,
+   "credits": 154.0
+  },
+  "02_bild": {
+   "session": "GDbkTZiJxxzFwxaPwU1H",
+   "da": true,
+   "credits": 62.9
+  },
+  "03_1": {
+   "session": "InJs83bW6fuWVqfrzQND",
+   "da": true,
+   "credits": 66.0
+  },
+  "03_2": {
+   "session": "otJd4biIoYOQkO4w226t",
+   "da": true,
+   "credits": 148.5
+  },
+  "03_3": {
+   "session": "xRh7G48LyrmbTQeO8VoE",
+   "da": true,
+   "credits": 221.5
+  },
+  "03_bild": {
+   "session": "9v0LPWlwZLdRlCW9Nv5C",
+   "da": true,
+   "credits": 62.9
+  },
+  "04_1": {
+   "session": "Ddv8zNnDuyqnU9ijJ9WT",
+   "da": true,
+   "credits": 113.0
+  },
+  "04_2": {
+   "session": "Fj3SYlM3O4jdtpMxfVzq",
+   "da": true,
+   "credits": 222.0
+  },
+  "04_bild": {
+   "session": "ux84hRkG65sBUfhTU9wL",
+   "da": true,
+   "credits": 62.9
+  },
+  "05_1": {
+   "session": "8kLtgYj0DhRwGdBeBqXZ",
+   "da": true,
+   "credits": 62.5
+  },
+  "05_2": {
+   "session": "3qZTrH2Ml8VUfA9JbR9W",
+   "da": true,
+   "credits": 68.5
+  },
+  "05_3": {
+   "session": "6CaL0wREGVJnz3OOhxEk",
+   "da": true,
+   "credits": 181.0
+  },
+  "05_bild": {
+   "session": "1vD6692UEmV2xPZgGYdM",
+   "da": true,
+   "credits": 62.9
+  },
+  "06_1": {
+   "session": "7ACMwHrfXZNaiMv9ZtOs",
+   "da": true,
+   "credits": 73.5
+  },
+  "06_2": {
+   "session": "PMkiCm5EJu1DoA1wvQBi",
+   "da": true,
+   "credits": 57.0
+  },
+  "06_3": {
+   "session": "MyIlFoXmHPALLX1w5SvY",
+   "da": true,
+   "credits": 61.0
+  },
+  "06_4": {
+   "session": "GbNgpKEY7ayyvYeiuML6",
+   "da": true,
+   "credits": 250.5
+  },
+  "06_bild": {
+   "session": "QJWWNvRNlRIVto0C9Itp",
+   "da": true,
+   "credits": 62.9
+  },
+  "07_1": {
+   "session": "3UV1vk9A0Mf3tgmlOLzU",
+   "da": true,
+   "credits": 102.5
+  },
+  "07_2": {
+   "session": "ZGJH8ciFd63c3E5Z65SS",
+   "da": true,
+   "credits": 167.5
+  },
+  "07_bild": {
+   "session": "8Kik0LjsIWhhjMpMw2J2",
+   "da": true,
+   "credits": 190.4
+  },
+  "08_1": {
+   "session": "K0hHf0SpZeCZLcUtPmNE",
+   "da": true,
+   "credits": 56.5
+  },
+  "08_2": {
+   "session": "kycIQDktsWMXXa2kUq0w",
+   "da": true,
+   "credits": 44.5
+  },
+  "08_3": {
+   "session": "2vvwrT3hR3Iq4ovAQVyZ",
+   "da": true,
+   "credits": 137.5
+  },
+  "08_bild": {
+   "session": "zO7h5rIxfZnSgBBxLAMy",
+   "da": true,
+   "credits": 62.9
+  },
+  "09_1": {
+   "session": "vqi1dt4gONUKI0ps2AtH",
+   "da": true,
+   "credits": 250.0
+  },
+  "09_2": {
+   "session": "FNO13ygkcuKfGaSR4Mdn",
+   "da": true,
+   "credits": 73.5
+  },
+  "09_bild": {
+   "session": "riO5AhcnXqH1TpSX14BZ",
+   "da": true,
+   "credits": 62.9
+  },
+  "10_1": {
+   "session": "aUXcRKbUmfUgpkPHt9mD",
+   "da": true,
+   "credits": 255.0
+  },
+  "10_2": {
+   "session": "jdCMcUXgvA2DOSyf8Sc2",
+   "da": true,
+   "credits": 87.5
+  },
+  "10_bild": {
+   "session": "CHpGawZKdNwkdFvQABVC",
+   "da": true,
+   "credits": 62.9
+  },
+  "11_1": {
+   "session": "WkcYCsTXzpSwRvVcwvdC",
+   "da": true,
+   "credits": 189.5
+  },
+  "11_bild": {
+   "session": "yG5ncPSTMJDslVtbf33g",
+   "da": true,
+   "credits": 62.9
+  },
+  "12_1": {
+   "session": "PjtD02rGdUy1mWqG5snD",
+   "da": true,
+   "credits": 193.0
+  },
+  "12_2": {
+   "session": "K1coq5SaptgyHpVs9Tcy",
+   "da": true,
+   "credits": 76.5
+  },
+  "12_bild": {
+   "session": "FY4oFpPDlTs6hXteBBQR",
+   "da": true,
+   "credits": 62.9
+  },
+  "13_1": {
+   "session": "PecEEfgtos8JAu4MdrJA",
+   "da": true,
+   "credits": 76.5
+  },
+  "13_2": {
+   "session": "gdJiJWEyrmrDmwPdrN2o",
+   "da": true,
+   "credits": 197.0
+  },
+  "13_bild": {
+   "session": "RyAUwTgrlwQRHhfvIrnv",
+   "da": true,
+   "credits": 62.9
+  },
+  "14_1": {
+   "session": "L4jsE588cDKAk1Iyrldm",
+   "da": true,
+   "credits": 151.5
+  },
+  "14_2": {
+   "session": "HX4oQQTMcpiZstSsXKYw",
+   "da": true,
+   "credits": 178.5
+  },
+  "14_bild": {
+   "session": "8xuItzw7PGWbSkQWfwGO",
+   "da": true,
+   "credits": 62.9
+  }
+ },
+ "skript": "55f7cf3a61a8d09400fb98610df1aa946d7eb8e45208003055c83910509583c4",
+ "plan": 6100,
+ "geschaetzt": 5093,
+ "flow": "vxNdV1shAf2dERSFLtk6"
+}
