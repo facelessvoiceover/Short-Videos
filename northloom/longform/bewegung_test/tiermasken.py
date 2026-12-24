@@ -31,6 +31,9 @@ if __name__=='__main__':
             if n+k=='06s2': a=np.maximum(a,cv2.GaussianBlur(pg([(836,418),(843,416),(853,416),(853,426),(843,424)]).astype('f'),(0,0),.8))
             if him:
                 nn,l,s,_=cv2.connectedComponentsWithStats((a>.25).astype('u1')); a=a*cv2.dilate((l==1+s[1:,4].argmax()).astype('u1'),np.ones((3,3)))
+            if n+k=='05reh':                                         # Nasenspitze und Unterlippe von Hand: SAM hörte davor auf, die Spitze blieb im Hintergrund stehen
+                q=np.float32([(388,250),(396,245),(400,247.5),(405,252.3),(410,256.8),(417,263.6),(419.5,266.8),(421.8,268.3),(422,271),(421.6,273.5),(420.2,277),(420,280),(417.5,281.2),(414.5,283.2),(411,286.6),(408,287.6),(403,287.8),(398,286.6),(394,284.6),(390,282.6),(386,279)])
+                z=np.zeros((720,1280),'u1'); cv2.fillPoly(z,[np.int32(np.round(q*16))],255,cv2.LINE_AA,4); a=np.maximum(a,z/255.)
             M[k]=(a*255).astype('u1'); print(n,k,round(i,2),int(m.sum()))
             w=max(x1-x0,(y1-y0)*1.4)+16; w=int(w); h=int(w/1.4); c=im[max(0,y0-8):y0-8+h,max(0,x0-8):x0-8+w].astype('f'); aa=a[max(0,y0-8):y0-8+h,max(0,x0-8):x0-8+w,None]
             t=cv2.resize((c*aa+(1-aa)*np.float32([200,0,200])).astype('u1'),(420,300),interpolation=3); cv2.putText(t,n+k,(5,290),0,.7,(255,255,255),2); kach.append(t)
