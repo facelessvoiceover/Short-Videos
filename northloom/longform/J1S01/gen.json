@@ -1,0 +1,140 @@
+{
+ "jobs": {
+  "01_1": {
+   "session": null
+  },
+  "01_bild": {
+   "session": null
+  },
+  "02_1": {
+   "session": null
+  },
+  "02_bild": {
+   "session": null
+  },
+  "03_1": {
+   "session": null
+  },
+  "03_2": {
+   "session": null
+  },
+  "03_3": {
+   "session": null
+  },
+  "03_bild": {
+   "session": null
+  },
+  "04_1": {
+   "session": null
+  },
+  "04_2": {
+   "session": null
+  },
+  "04_bild": {
+   "session": null
+  },
+  "05_1": {
+   "session": null
+  },
+  "05_2": {
+   "session": null
+  },
+  "05_3": {
+   "session": null
+  },
+  "05_bild": {
+   "session": null
+  },
+  "06_1": {
+   "session": null
+  },
+  "06_2": {
+   "session": null
+  },
+  "06_3": {
+   "session": null
+  },
+  "06_4": {
+   "session": null
+  },
+  "06_bild": {
+   "session": null
+  },
+  "07_1": {
+   "session": null
+  },
+  "07_2": {
+   "session": null
+  },
+  "07_bild": {
+   "session": null
+  },
+  "08_1": {
+   "session": null
+  },
+  "08_2": {
+   "session": null
+  },
+  "08_3": {
+   "session": null
+  },
+  "08_bild": {
+   "session": null
+  },
+  "09_1": {
+   "session": null
+  },
+  "09_2": {
+   "session": null
+  },
+  "09_bild": {
+   "session": null
+  },
+  "10_1": {
+   "session": null
+  },
+  "10_2": {
+   "session": null
+  },
+  "10_bild": {
+   "session": null
+  },
+  "11_1": {
+   "session": null
+  },
+  "11_bild": {
+   "session": null
+  },
+  "12_1": {
+   "session": null
+  },
+  "12_2": {
+   "session": null
+  },
+  "12_bild": {
+   "session": null
+  },
+  "13_1": {
+   "session": null
+  },
+  "13_2": {
+   "session": null
+  },
+  "13_bild": {
+   "session": null
+  },
+  "14_1": {
+   "session": null
+  },
+  "14_2": {
+   "session": null
+  },
+  "14_bild": {
+   "session": null
+  }
+ },
+ "skript": "55f7cf3a61a8d09400fb98610df1aa946d7eb8e45208003055c83910509583c4",
+ "plan": 6100,
+ "geschaetzt": 5093,
+ "flow": "vxNdV1shAf2dERSFLtk6"
+}
