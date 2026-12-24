@@ -1,0 +1,105 @@
+{
+ "ok": true,
+ "nachtraeglich": false,
+ "minuten": 9.7,
+ "punkte": [
+  [
+   "YouTube-Texte",
+   "Titel höchstens 100 Zeichen",
+   "ok",
+   "72 Zeichen"
+  ],
+  [
+   "YouTube-Texte",
+   "Beschreibung mit Shop-Hinweis",
+   "ok",
+   ""
+  ],
+  [
+   "YouTube-Texte",
+   "Kein ß, kein @",
+   "ok",
+   ""
+  ],
+  [
+   "YouTube-Texte",
+   "Thumbnail unter 2 MB",
+   "ok",
+   "0.2 MB"
+  ],
+  [
+   "Bild und Ton",
+   "Full HD",
+   "ok",
+   "1920x1080"
+  ],
+  [
+   "Bild und Ton",
+   "Länge",
+   "ok",
+   "9.7 Minuten"
+  ],
+  [
+   "Bild und Ton",
+   "Dateigrösse",
+   "ok",
+   "90 MB"
+  ],
+  [
+   "Bild und Ton",
+   "Lautstärke",
+   "ok",
+   "höchstens -4.2 dB"
+  ],
+  [
+   "Bild und Ton",
+   "Keine Stille über 3 Sekunden",
+   "ok",
+   ""
+  ],
+  [
+   "Bild und Ton",
+   "Untertitel wie gesprochen",
+   "ok",
+   ""
+  ],
+  [
+   "Bild und Ton",
+   "Kapitelzeiten",
+   "ok",
+   ""
+  ],
+  [
+   "Skript und Bibelverse",
+   "Bibelverse wörtlich",
+   "warnung",
+   "09/2: nicht wortgleich in Lukas 2: «ze den wihen nahten…»"
+  ],
+  [
+   "Skript und Bibelverse",
+   "Kein ß, kein @ im Skript",
+   "ok",
+   ""
+  ],
+  [
+   "Skript und Bibelverse",
+   "Wir-Form",
+   "ok",
+   ""
+  ],
+  [
+   "Skript und Bibelverse",
+   "Gebet am Schluss",
+   "ok",
+   ""
+  ],
+  [
+   "Skript und Bibelverse",
+   "Aufbau der Szenen",
+   "ok",
+   "14 Szenen"
+  ]
+ ],
+ "mp4": "7bfb917848704568b9d388a0079cdb12ff2f770fd8a95c944ed75ebd244b6781",
+ "text": "a12cd2e177d5d180f0408ff244e45b09e1e774d58eb818a8ab212215b779e33d"
+}
