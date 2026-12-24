@@ -42,13 +42,22 @@ class Tier:
         self.q, self.S, self.seed = q, S, seed; H, W = im.shape[:2]
         a = cv2.resize(alpha, (W, H), interpolation=cv2.INTER_CUBIC).astype(np.float32) / 255
         ys, xs = np.where(a > 0.05); f = q.get('flug'); m = 45
-        ex = [0, 0] if not f else [abs(f.get('v', [0, 0])[k]) * 8 * S + 12 * S for k in (0, 1)]
+        ex = [0, 0] if not f else [abs(f.get('v', [0, 0])[k]) * 5.2 * S + 12 * S for k in (0, 1)]
         if q.get('flattern'): ex = [70 * S, 60 * S]
         self.x0, self.x1 = int(max(0, xs.min() - m - ex[0])), int(min(W, xs.max() + m + ex[0]))
         self.y0, self.y1 = int(max(0, ys.min() - m - ex[1])), int(min(H, ys.max() + m + ex[1]))
         r = np.s_[self.y0:self.y1, self.x0:self.x1]; self.r = r
         Y, X = np.mgrid[self.y0:self.y1, self.x0:self.x1].astype(np.float32); self.X, self.Y = (X + .5) / S - .5, (Y + .5) / S - .5
-        self.L = np.dstack([im[r] * a[r][..., None], a[r]]).astype(np.float32)
+        F_ = im[r]; A_ = a[r]
+        if q.get('saum'):                                            # Himmelsfarbe aus den Rändern rechnen, sonst liegt sie beim Abschlag als heller Strich auf dem Körper
+            um = cv2.dilate((A_ > .03).astype(np.uint8), np.ones((9, 9))); hin = cv2.inpaint(F_.clip(0, 255).astype(np.uint8), um, 5, cv2.INPAINT_TELEA).astype(np.float32)
+            F_ = np.clip((F_ - (1 - A_[..., None]) * hin) / np.maximum(A_[..., None], .12), 0, 255)
+            fest = (A_ > .97).astype(np.uint8); innen = cv2.erode(fest, np.ones((3, 3)))   # Randsaum: Farbe von innen
+            if innen.any():
+                rand = (fest | (A_ > .03)) & (1 - innen) & cv2.dilate(innen, np.ones((7, 7))); voll_ = cv2.inpaint(F_.astype(np.uint8), rand.astype(np.uint8) | (A_ <= .03), 3, cv2.INPAINT_TELEA)
+                F_ = np.where(rand[..., None] > 0, .3 * F_ + .7 * voll_, F_)
+            F_ = np.where((self.Y > q['saum'])[..., None], im[r], F_)            # Füsse bleiben im Original
+        self.L = np.dstack([F_ * A_[..., None], A_]).astype(np.float32)
         self.teile = []
         for f_ in q.get('fluegel', []):
             if f_.get('leih'):                                       # Vogel sitzt mit angelegten Flügeln: offener Flügel aus einem anderen eigenen Bild
@@ -64,30 +73,60 @@ class Tier:
                     g = b.mean(2); g = (g - np.median(g[al > .5])) / 190 + .9; b = np.clip(g, .72, 1.08)[..., None] * np.float32(f_['farbe'])
                 self.teile.append((f_, cv2.GaussianBlur(np.dstack([b * al[..., None], al]).astype(np.float32), (0, 0), .75), 1))
         self.K = self.L
-        for f_, T, leih in self.teile:
-            if not leih: self.K = np.clip(self.K - T, 0, None)
+        eigene = [T for _, T, leih in self.teile if not leih]
+        for T in eigene: self.K = np.clip(self.K - T, 0, None)
+        if q.get('ruecken'):                                         # Flügelwurzel bleibt auch auf dem Rücken stehen, sonst reisst dort eine Lücke auf
+            p = np.zeros((720, 1280), np.uint8); cv2.fillPoly(p, [np.int32(q['ruecken'])], 1); p = cv2.GaussianBlur(cv2.resize(p, (W, H)).astype(np.float32), (0, 0), 1.5)[r][..., None]
+            self.K = self.K + (self.L - self.K) * p
+        if eigene and q.get('schliessen', 11):                       # Unter den Flügelansätzen Körper und Kopf ergänzen, sonst klafft beim Abschlag eine Naht
+            n = int(q.get('schliessen', 11) * S) | 1; k = (self.K[..., 3] > .5).astype(np.uint8)
+            zu = cv2.morphologyEx(np.pad(k, n), cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (n, n)))[n:-n, n:-n]
+            loch = zu * (np.max([T[..., 3] for T in eigene], axis=0) > .1) * (1 - cv2.erode(k, np.ones((3, 3))))
+            farbe = cv2.inpaint((self.K[..., :3] / np.maximum(self.K[..., 3:], .02)).clip(0, 255).astype(np.uint8), 1 - cv2.erode(k, np.ones((3, 3))), 4, cv2.INPAINT_TELEA) if loch.any() else None
+            if farbe is not None:
+                w = cv2.GaussianBlur(loch.astype(np.float32), (0, 0), .8)[..., None] * (self.L[..., 3:] > .05)
+                self.K = self.K * (1 - w) + np.dstack([farbe.astype(np.float32), np.ones(k.shape, np.float32)]) * w
+        self.streifen = []
+        for f_, T, leih in self.teile:                               # Flügel in Streifen von der Schulter zur Spitze: die Spitze schwingt nach
+            U = np.float32(f_['spitze']) - f_['gelenk']; v = np.float32(f_['achse']); inv = np.linalg.inv(np.stack([v, U], 1)); h_, w_ = T.shape[:2]
+            yy, xx = np.mgrid[0:h_, 0:w_].astype(np.float32)
+            if not leih: xx, yy = (xx + self.x0 + .5) / S - .5, (yy + self.y0 + .5) / S - .5
+            sp = inv[1, 0] * (xx - f_['gelenk'][0]) + inv[1, 1] * (yy - f_['gelenk'][1]); N = 5; Q = []
+            ja = T[..., 3] > .01; pix = 1 / (np.hypot(*U) * (1 if leih else S))
+            for i in range(N):
+                u = np.ones_like(sp) if i == 0 else np.clip((sp - i / N) / pix + .5, 0, 1); o = np.zeros_like(sp) if i == N - 1 else np.clip((sp - (i + 1) / N) / pix + .5, 0, 1)
+                w = u - o; ys, xs = np.where((w > 0) & ja)
+                if not len(ys): Q.append((np.zeros((1, 1, 4), np.float32), np.zeros(2, np.float32))); continue
+                bx = np.s_[ys.min():ys.max() + 1, xs.min():xs.max() + 1]; Q.append(((T[bx] * w[bx][..., None]).astype(np.float32), np.float32([xs.min(), ys.min()])))
+            self.streifen.append((Q, inv))
 
-    def fluegelbild(self, t, f_, T, leih, e, verschub):
-        S = self.S; F = self.q.get('flug', {}); hz = F.get('hz', 4.4 if leih else 3.0)
-        g, sp = np.float32(f_['gelenk']), np.float32(f_['spitze']); U = sp - g; Hh = np.float32(f_['quer']); v = np.float32(f_['achse'])
-        out = 0
-        for dt in (-0.009, 0, 0.009):                                # leichte Bewegungsunschärfe
-            tt = t + dt; ph = TAU * hz * tt + self.seed
-            schlag = 0.5 - 0.5 * np.cos(ph + 0.35 * np.sin(ph))
-            if not leih: schlag *= 0.35 + 0.65 * st(1.3 + 1.5 * np.sin(0.9 * tt + self.seed))   # dazwischen kurz gleiten
-            phi = np.deg2rad(f_.get('von', -4) + (f_.get('bis', 118) - f_.get('von', -4)) * schlag)
-            U2 = (U * np.cos(phi) + Hh * np.sin(phi)) * max(e, 0.02)
-            M = np.stack([v, U2], 1) @ np.linalg.inv(np.stack([v, U], 1)); z = g
-            if leih:
-                w = np.deg2rad(f_.get('dreh', 0)); R = np.float32([[np.cos(w), -np.sin(w)], [np.sin(w), np.cos(w)]]) * f_['mass']
-                if f_.get('spiegel'): R = np.diag([-1, 1]) @ R
-                M = R @ M * (0.6 + 0.4 * e); z = np.float32(f_['an'])
-            z = z + verschub
-            if leih: A = np.c_[M * S, (z - M @ g) * S - [self.x0, self.y0]]
-            else:
-                o = np.float32([self.x0, self.y0]); A = np.c_[M, z * S - o - M @ (g * S - o)]
-            out = out + cv2.warpAffine(T, np.float32(A), (self.x1 - self.x0, self.y1 - self.y0), flags=cv2.INTER_LINEAR) / 3
-        return out
+    def fluegelbild(self, t, nr, f_, leih, e, verschub, t0):
+        S = self.S; F = self.q.get('flug', {}); hz = F.get('hz', 2.4) if not leih else self.q.get('hz', 3.0)
+        g = np.float32(f_['gelenk']); U = np.float32(f_['spitze']) - g; Hh = np.float32(f_['quer']); v = np.float32(f_['achse'])
+        Q, inv = self.streifen[nr]; N = len(Q); out = np.zeros_like(self.L); von, bis = f_.get('von', -4), f_.get('bis', 118); n = 7
+        def winkel(ph, tt):
+            sch = 0.5 - 0.5 * np.cos(ph + 0.3 * np.sin(ph))
+            if not leih: sch *= 0.45 + 0.55 * st(1.5 + 1.5 * np.sin(0.9 * tt + self.seed))   # dazwischen kurz gleiten
+            return np.deg2rad(von + (bis - von) * sch)
+        for dt in np.linspace(-.5, .5, n) / 34:                      # weiche Bewegungsunschärfe über ein Bild
+            tt = t + dt; ph = TAU * hz * (tt - t0) + (0 if leih else self.seed); P = np.zeros(2, np.float32); lage = out
+            for i in range(N):
+                phi = winkel(ph - .75 * i / N, tt); d = (U * np.cos(phi) + Hh * np.sin(phi)) * max(e, .05)
+                M = np.stack([v, d], 1) @ inv; z = g; pv = P - d * i / N   # Streifen i schliesst genau an Streifen i-1 an
+                if leih:
+                    w = np.deg2rad(f_.get('dreh', 0)); R = np.float32([[np.cos(w), -np.sin(w)], [np.sin(w), np.cos(w)]]) * f_['mass']
+                    if f_.get('spiegel'): R = np.diag([-1, 1]) @ R
+                    M = R @ M; pv = R @ pv; z = np.float32(f_['an'])
+                z = z + verschub + pv; o = np.float32([self.x0, self.y0])
+                A = np.c_[M * S, (z - M @ g) * S - o] if leih else np.c_[M, z * S - o - M @ (g * S - o)]
+                B, ecke = Q[i]; A[:, 2] += A[:, :2] @ ecke
+                qh, qw = B.shape[:2]; E = A[:, :2] @ np.float32([[0, qw, 0, qw], [0, 0, qh, qh]]) + A[:, 2:]   # nur den betroffenen Ausschnitt rechnen
+                a0, b0 = np.maximum(np.floor(E.min(1)).astype(int) - 2, 0); a1, b1 = np.minimum(np.ceil(E.max(1)).astype(int) + 3, [lage.shape[1], lage.shape[0]])
+                if a1 > a0 and b1 > b0:
+                    A[:, 2] -= [a0, b0]; lage[b0:b1, a0:a1] += cv2.warpAffine(B, np.float32(A), (int(a1 - a0), int(b1 - b0)), flags=cv2.INTER_LINEAR)
+                P = P + d / N
+        out /= np.maximum(out[..., 3:], n)
+        return out * (st(e / .3) if leih else 1)
 
     def ebene(self, t):
         q, S, s0 = self.q, self.S, self.seed; X, Y = self.X, self.Y
@@ -102,7 +141,7 @@ class Tier:
         for x, y, rx, ry, px in q.get('gier', []):
             d2 = np.clip(1 - ((X - x) / rx) ** 2 - ((Y - y) / ry) ** 2, 0, 1); dazu((-px * yaw * d2 * d2 * (3 - 2 * d2) * .9, -.35 * px * nick * d2 * d2))
         ga = q.get('grasen', 0)
-        if ga: nick = 0.5 * nick + 0.55 * np.sin(TAU * 1.15 * t + s0) * st(1.2 + 1.6 * np.sin(0.8 * t + s0))
+        if ga: nick = 0.5 * nick + 0.5 * np.sin(TAU * .8 * t + s0 + 1.2 * np.sin(1.7 * t)) * st(1.2 + 1.6 * np.sin(0.8 * t + s0))
         for h in q.get('kopf', []): dazu(feld(X, Y, h['gelenk'], h['voll'], h['grad'] * (nick if h.get('nick', 1) else yaw), h.get('grenze')))
         for x, y, rx, ry, px in q.get('atem', []):
             g = np.exp(-((X - x) / rx) ** 2 - ((Y - y) / ry) ** 2); b = np.sin(TAU * t / q.get('atemzug', 3.2) + s0); dazu((-px * b * g * (X - x) / rx, -px * b * g * (Y - y) / ry))
@@ -119,22 +158,25 @@ class Tier:
                 K[..., :3] *= (1 - .55 * z * naht)[..., None]
         if q.get('wende'):                                           # Vogelkopf: blitzschnell umdrehen, wie es Vögel tun
             cx, hy, weich = q['wende']; w = st((hy + weich - Y) / (2 * weich))[..., None]
-            r = np.random.default_rng(s0 + 50); zeit = np.cumsum(r.uniform(.8, 2.4, 30)); c = 1.0
-            for k, z in enumerate(zeit):
-                p = np.clip((t - z) / .1, 0, 1); c = np.cos(np.pi * p) * (1 if k % 2 == 0 else -1) if t >= z else c
-            c = np.sign(c + 1e-6) * max(abs(c), .62)
-            mx = ((cx + (X - cx) / c + .5) * S - .5 - self.x0).astype(np.float32); my = ((Y + .5) * S - .5 - self.y0).astype(np.float32)
-            K = K * (1 - w) + cv2.remap(K * w, mx, my, cv2.INTER_LINEAR)
-        F = q.get('flug'); e = 1.0; vs = np.zeros(2, np.float32)
+            r = np.random.default_rng(s0 + 50); zeit = np.cumsum(r.uniform(1.7, 3.2, 30)); seite, p = 1, 0
+            for z in zeit:
+                if t >= z + .2: seite = -seite
+                elif t >= z: p = (t - z) / .2
+            c = 1 - .4 * np.sin(np.pi * p); be = st((p - .3) / .4); my = ((Y + .5) * S - .5 - self.y0).astype(np.float32); Kw = K * w; K = K * (1 - w)
+            for vz, an in ((seite, 1 - be), (-seite, be)):
+                if an > 0: K = K + an * cv2.remap(Kw, ((cx + (X - cx) / (c * vz) + .5) * S - .5 - self.x0).astype(np.float32), my, cv2.INTER_LINEAR)
+        F = q.get('flug'); e = 1.0; t0 = 0; vs = np.zeros(2, np.float32)
         if F:
-            hz = F.get('hz', 3.0); v = F.get('v', [0, 0])
+            hz = F.get('hz', 2.4); v = F.get('v', [0, 0])
             vs = np.float32([v[0] * (t - 5) + 4 * np.sin(.8 * t + s0), v[1] * (t - 5) + 4 * np.sin(1.1 * t + 2 * s0) + F.get('hub', 1.6) * np.cos(TAU * hz * t + s0 - 2.2)])
         if q.get('flattern'):
-            e = max(float(st((t - a) / .16) * st((a + d - t) / .2)) for a, d in q['flattern']); vs = np.float32([0, -q.get('sprung', 2.5) * e * (1 + .35 * np.sin(TAU * 4.4 * t))])
+            for a, d in q['flattern']:                                  # Flügel hochheben, ganze Schläge, oben wieder anlegen
+                if a - .5 < t < a + d + .5: t0 = a + .2
+            e = max(float(st((t - a) / .24) * st((a + d - t) / .24)) for a, d in q['flattern']); vs = np.float32([0, -q.get('sprung', 2.5) * e * (1 + .35 * np.sin(TAU * q.get('hz', 3.0) * (t - t0)))])
         if np.abs(dx).max() > 1e-4 or np.abs(dy).max() > 1e-4 or np.abs(vs).max() > 1e-4:
             K = cv2.remap(K, ((X + dx - vs[0] + .5) * S - .5 - self.x0).astype(np.float32), ((Y + dy - vs[1] + .5) * S - .5 - self.y0).astype(np.float32), cv2.INTER_CUBIC, borderMode=cv2.BORDER_CONSTANT)
         R = np.zeros_like(K)
-        lagen = [(f_, self.fluegelbild(t, f_, T, l, e, vs)) for f_, T, l in self.teile if not l or e > .02]
+        lagen = [(f_, self.fluegelbild(t, i, f_, l, e, vs, t0)) for i, (f_, T, l) in enumerate(self.teile) if not l or e > .02]
         for E in [b for f_, b in lagen if f_.get('hinten')] + [K] + [b for f_, b in lagen if not f_.get('hinten')]:
             a = np.clip(E[..., 3:], 0, 1); R = R * (1 - a) + np.dstack([E[..., :3], a])
         return R
@@ -142,8 +184,8 @@ class Tier:
     def bewegt(self):
         """Wo sich dieses Tier je bewegt (0..1). Nur dort wird der Hintergrund nachgemalt, sonst bleibt das Original scharf."""
         m = np.zeros(self.L.shape[:2], np.float32); ruhe = self.L
-        for t in np.arange(0, 10, .3): m = np.maximum(m, np.abs(self.ebene(t) - ruhe)[..., :3].max(2))
-        return cv2.dilate(cv2.morphologyEx((m > 16).astype(np.uint8), cv2.MORPH_OPEN, np.ones((3, 3))), np.ones((9, 9)))
+        for t in np.arange(0, 10, .2): m = np.maximum(m, np.abs(self.ebene(t) - ruhe)[..., :3].max(2))
+        return cv2.dilate(cv2.morphologyEx((m > 11).astype(np.uint8), cv2.MORPH_OPEN, np.ones((2, 2))), np.ones((13, 13)))
 
     def male(self, out, t):
         R = self.ebene(float(t)); out[self.r] = out[self.r] * (1 - R[..., 3:]) + R[..., :3]
@@ -159,7 +201,23 @@ def leerer_hintergrund(im, masken, S, tiere):
     for dx, dy in [(0, -40), (45, 0), (-45, 0), (0, 45), (90, 0), (-90, 0), (0, 110), (140, 0), (-140, 0), (220, 0), (-220, 0)]:
         A = np.float32([[1, 0, dx], [0, 1, dy]]); f = (cv2.warpAffine(frei, A, (1280, 720)) > 0) & offen
         k[f] = cv2.warpAffine(korn, A, (1280, 720))[f]; offen &= ~f
-    neu = cv2.resize(glatt + .7 * k, (W, H), interpolation=cv2.INTER_CUBIC)
+    bild = glatt + .7 * k
+    for al, z in zip(masken, tiere):                                 # kleine Tiere: scharfe Struktur von der ähnlichsten Nachbarstelle
+        q = cv2.dilate((al > 12).astype(np.uint8), np.ones((15, 15)))
+        if not 0 < (al > 12).sum() < 6000 or z.q.get('hinter') == 'weich': continue
+        ring = cv2.dilate(q, np.ones((17, 17))) - q; ry, rx = np.where((ring > 0) & (m == 0)); qy, qx = np.where(q > 0); best = (1e9, 0, 0)
+        weich = cv2.GaussianBlur(voll, (0, 0), 1.5)
+        for dy in range(-150, 151, 6):
+            for dx in range(-200, 201, 6):
+                y, x = qy + dy, qx + dx
+                if y.min() < 0 or x.min() < 0 or y.max() > 719 or x.max() > 1279 or ry.min() + dy < 0 or rx.min() + dx < 0 or ry.max() + dy > 719 or rx.max() + dx > 1279 or m[y[::9], x[::9]].any(): continue
+                f = np.abs(weich[ry[::3] + dy, rx[::3] + dx] - weich[ry[::3], rx[::3]]).mean()
+                if f < best[0]: best = (f, dx, dy)
+        if best[0] > 60: continue
+        _, dx, dy = best; ver = cv2.warpAffine(klein.astype(np.float32), np.float32([[1, 0, -dx], [0, 1, -dy]]), (1280, 720), borderMode=cv2.BORDER_REFLECT)
+        tief = lambda z: cv2.GaussianBlur(z, (0, 0), 9)
+        w = cv2.GaussianBlur(q.astype(np.float32), (0, 0), 1.5)[..., None]; bild = bild * (1 - w) + (ver + .75 * (tief(voll) - tief(ver))) * w
+    neu = cv2.resize(bild, (W, H), interpolation=cv2.INTER_CUBIC)
     b = np.zeros((H, W), np.uint8)
     for z in tiere: b[z.r] = np.maximum(b[z.r], z.bewegt())
     a = cv2.GaussianBlur(cv2.resize(m.astype(np.float32), (W, H)) * b, (0, 0), 1.2)[..., None]

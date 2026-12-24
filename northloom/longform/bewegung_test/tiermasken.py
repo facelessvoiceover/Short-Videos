@@ -25,9 +25,10 @@ if __name__=='__main__':
             a=cv2.GaussianBlur(m.astype('f'),(0,0),.8)
             if him:
                 g=cv2.dilate(m.astype('u1'),np.ones((13,13)))&b.astype('u1'); bg=cv2.inpaint(im,g,5,cv2.INPAINT_TELEA)
-                d=np.linalg.norm(im.astype('f')-cv2.GaussianBlur(bg,(0,0),3),axis=2); a=np.maximum(np.clip((d-24)/40,0,1)*g, cv2.erode(m.astype('u1'),np.ones((5,5)))*1.)
+                d=np.linalg.norm(im.astype('f')-cv2.GaussianBlur(bg,(0,0),3),axis=2); a=np.maximum(np.clip((d-20)/80,0,1)*g, cv2.erode(m.astype('u1'),np.ones((5,5)))*1.)
             for l_ in {'02blau':[(380,113),(386,113)],'02grau':[(826,126),(820,126)],'05gelb':[(266,133),(273,135)],'05blau':[],'05rot2':[(74,157),(78,159)]}.get(n+k,[]) and [1]:
-                q2={'02blau':[(380,113),(386,113)],'02grau':[(826,126),(820,126)],'05gelb':[(266,133),(273,135)],'05rot2':[(74,157),(78,159)]}[n+k]; z=np.zeros((720,1280),'u1'); cv2.line(z,*q2,255,2,cv2.LINE_AA); a=np.maximum(a,z/255.)
+                q2={'02blau':[(380,113),(386,113)],'02grau':[(826,126),(820,126)],'05gelb':[(266,133),(273,135)],'05rot2':[(74,157),(78,159)]}[n+k]; z=np.zeros((720,1280),'u1'); cv2.line(z,*q2,255,1 if n+k=='05gelb' else 2,cv2.LINE_AA); a=np.maximum(a,z/255.)
+            if n+k=='06s2': a=np.maximum(a,cv2.GaussianBlur(pg([(836,418),(843,416),(853,416),(853,426),(843,424)]).astype('f'),(0,0),.8))
             if him:
                 nn,l,s,_=cv2.connectedComponentsWithStats((a>.25).astype('u1')); a=a*cv2.dilate((l==1+s[1:,4].argmax()).astype('u1'),np.ones((3,3)))
             M[k]=(a*255).astype('u1'); print(n,k,round(i,2),int(m.sum()))

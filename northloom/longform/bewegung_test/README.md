@@ -5,3 +5,4 @@
 3. `pruefen.py`: ausserhalb der Masken muss sich 0 Pixel bewegen (Kamera und Licht aus).
 Besitzer 24.12.2026: Bewegung gefällt, aber feste Gegenstände (Steine, Stämme, Landschaft) dürfen sich nie bewegen. Darum Masken mit weichem Rand nur nach innen, Flamme als eigene Schicht, Kamera fast ohne Tiefenverzerrung.
 4. Tiere (`../tiere.py`, Wunsch des Besitzers 24.12.2026): `tiermasken.py` schneidet jedes Tier aus (`NN_t.npz`), Gelenke stehen in `szenen.json` unter "tiere". Köpfe, Ohren, Lider, Atmung, Flügel und Flug bewegen sich, Körper und Beine stehen. Sitzende Vögel leihen sich fürs Flattern den offenen Flügel des blauen Vogels aus Bild 05.
+5. `tiere_pruefen.py`: jedes Tier vergrössert Bild für Bild plus Messung der Sprünge. Behobene Fehler (24.12.2026): Naht am Flügel, doppelte Umrisse, Löwenpfoten drehten mit, fehlendes Ohr, zu hektischer Flügelschlag, ruckartiges Kopfdrehen.
