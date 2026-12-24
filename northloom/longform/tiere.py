@@ -8,7 +8,7 @@ sich beim Hochziehen, Singvögel fliegen in Schüben (Schläge, dann Flügel zu 
 
 Eintrag in szenen.json unter "tiere": {"name": ..., "kopf": [{"gelenk": [x,y], "voll": [x,y], "grad": 5, "takt": 3}],
 "schaedel": [{"poly": Kopf samt Ohren, "gelenk": [x,y], "hals": px, "grad": 5}] (starrer Kopf, für grosse Tiere immer dies statt "kopf"/"gier"), "gier": [[x,y,rx,ry,px]], "ohren": [[ansatz_x,ansatz_y,spitze_x,spitze_y,grad]], "augen": [[x,y,rx,ry]], "atem": [[x,y,rx,ry,px]],
-"grasen": 5, "wende": [mitte_x, hals_y, weich], "eng": hals_y (sitzender Vogel, darunter bleibt der Hintergrund Original), "fluegel": [...], "flug": {...}, "flattern": [start_s, ...]}
+"grasen": px (Ruck nach oben pro Biss), "kiefer": [[x,y,rx,ry,px]] (kaut), "schweif": [[ansatz x,y, spitze x,y, grad, bereich x,y,r]], "schaedel"."seit": px, "wende": [mitte_x, hals_y, weich], "eng": hals_y (sitzender Vogel, darunter bleibt der Hintergrund bis auf "eng_px" ums Tier Original), "fluegel": [...], "flug": {...}, "flattern": [start_s, ...]}
 """
 import cv2, numpy as np
 TAU = 2 * np.pi
@@ -29,6 +29,22 @@ def blicke(t, seed, takt, dauer=0.55, zahl=2):
 def pulse(t, seed, takt, breite):
     r = np.random.default_rng(seed); z = r.uniform(0.3, 1) * takt + np.cumsum(np.r_[0, r.uniform(0.6, 1.5, 40) * takt])
     d = np.abs(t - z); return float(st(1 - d.min() / breite))
+
+
+def ohrstellung(t, seed, takt=2.2):
+    """Ohr dreht zügig in eine neue Stellung und bleibt dort (0..1), dazwischen selten ein kurzes Doppelzucken gegen Fliegen."""
+    a = .5 + .5 * blicke(t, seed, takt, .2, 1)[0]; return .75 * a + .8 * pulse(t, seed + 9, 5, .08) + .6 * pulse(t - .17, seed + 9, 5, .08)
+
+
+def rupfen(t, seed, hz=1.15):
+    """Grasen: Biss für Biss ein kurzer Ruck nach oben (0..1), in Serien mit kleinen Suchpausen."""
+    r = np.random.default_rng(seed); z = np.cumsum(r.uniform(.85, 1.2, 60) / hz); z = z[(np.arange(60) + seed) % 7 != 0]; u = t - z[z <= t].max() if (z <= t).any() else 9
+    return float(st(u / .13) * (1 - st((u - .13) / .42)))
+
+
+def atemzug(t, dauer, s0):
+    """-1..1: Einatmen 40 %, Ausatmen 45 %, dann kurze Ruhe."""
+    u = (t / dauer + s0 * .37) % 1; return 2 * float(st(u / .4) if u < .4 else 1 - st((u - .4) / .45)) - 1
 
 
 def feld(X, Y, g, v, grad_, grenze=None):
@@ -83,7 +99,7 @@ class Tier:
                 F_ = np.where(rand[..., None] > 0, .3 * F_ + .7 * voll_, F_)
             F_ = np.where((self.Y > q['saum'])[..., None], im[r], F_)            # Füsse bleiben im Original
         self.L = np.dstack([F_ * A_[..., None], A_]).astype(np.float32)
-        self.schaedel = []
+        self.schaedel = []; self.lider = {}
         for h in q.get('schaedel', []):                              # Kopf starr (Gewicht 1 samt Ohren und Kiefer), nur der Hals daneben biegt sich
             p = np.zeros((720, 1280), np.uint8); cv2.fillPoly(p, [np.int32(h['poly'])], 1)
             d = cv2.resize(cv2.distanceTransform(1 - p, cv2.DIST_L2, 5), (W, H))[r]; self.schaedel.append((h, st(1 - d / h['hals'])))
@@ -191,31 +207,40 @@ class Tier:
         def dazu(d): nonlocal dx, dy; dx = dx + d[0]; dy = dy + d[1]
         # Ohren und Augen zuerst (sie sitzen auf dem Kopf), danach Kopf und Hals
         for k, (ax, ay, sx, sy, gr) in enumerate(q.get('ohren', [])):
-            z = pulse(t, s0 * 7 + k, 2.6, 0.13) + 0.8 * pulse(t - 0.24, s0 * 7 + k, 2.6, 0.12)
+            z = ohrstellung(t, s0 * 7 + k)
             L = np.hypot(sx - ax, sy - ay)
-            if z > 0: dazu(feld(X, Y, (ax, ay), (ax + .5 * (sx - ax), ay + .5 * (sy - ay)), gr * z, ((ax + sx) / 2, (ay + sy) / 2, .62 * L)))
+            if z > 0:
+                nur = st((.7 - np.abs((X - ax) * (sy - ay) - (Y - ay) * (sx - ax)) / L ** 2) / .3)   # nur das Ohr selbst, nie Nase oder Nacken daneben
+                ex, ey = feld(X, Y, (ax, ay), (ax + .5 * (sx - ax), ay + .5 * (sy - ay)), gr * z, ((ax + sx) / 2, (ay + sy) / 2, .62 * L)); dazu((ex * nur, ey * nur))
         yaw, nick = blicke(t, s0, q.get('takt', 2.6), q.get('dauer', 0.6))
         for x, y, rx, ry, px in q.get('gier', []):
             d2 = np.clip(1 - ((X - x) / rx) ** 2 - ((Y - y) / ry) ** 2, 0, 1); dazu((-px * yaw * d2 * d2 * (3 - 2 * d2) * .9, -.35 * px * nick * d2 * d2))
         ga = q.get('grasen', 0)
-        if ga: nick = 0.5 * nick + 0.5 * np.sin(TAU * .8 * t + s0 + 1.2 * np.sin(1.7 * t)) * st(1.2 + 1.6 * np.sin(0.8 * t + s0))
+        zug = rupfen(t, s0) if ga else 0.
+        if ga: nick, yaw = .8 * zug + .15 * nick, .5 * yaw
         for h in q.get('kopf', []): dazu(feld(X, Y, h['gelenk'], h['voll'], h['grad'] * (nick if h.get('nick', 1) else yaw), h.get('grenze')))
         for h, w in self.schaedel:
             a_ = np.deg2rad(h['grad'] * nick) * w; co, si = np.cos(a_), np.sin(a_); gx, gy = X - h['gelenk'][0], Y - h['gelenk'][1]
-            dazu((co * gx + si * gy - gx, -si * gx + co * gy - gy))
+            dazu((co * gx + si * gy - gx - h.get('seit', 0) * yaw * w, -si * gx + co * gy - gy + ga * zug * w))   # seit: schaut zur Seite, ganzer Kopf ohne Verbiegen
+        for x, y, rx, ry, px in q.get('kiefer', []):                 # Wiederkäuen: gleichmässig seitlich mahlend, 1,4-mal pro Sekunde, mit Schluckpausen
+            d2 = np.clip(1 - ((X - x) / rx) ** 2 - ((Y - y) / ry) ** 2, 0, 1); an = st(1.5 + 2.5 * np.sin(.75 * t + s0)); u = TAU * 1.4 * t; dazu((-px * an * np.sin(u) * d2, -.7 * px * an * (.5 - .5 * np.cos(u)) * d2))
+        for ax, ay, sx, sy, gr, cx, cy, cr in q.get('schweif', []):  # Schwanz: zwei, drei schnelle Schläge, dann hängt er wieder still
+            z = np.cumsum(np.random.default_rng(s0 + 63).uniform(2.2, 4.5, 12)) - 1.2; u = t - z[z <= t].max() if (z <= t).any() else 9
+            dazu(feld(X, Y, (ax, ay), (ax + .7 * (sx - ax), ay + .7 * (sy - ay)), gr * np.exp(-u / .45) * np.sin(TAU * 2.4 * u), (cx, cy, cr)))
         for x, y, rx, ry, px in q.get('atem', []):
-            g = np.exp(-((X - x) / rx) ** 2 - ((Y - y) / ry) ** 2); b = np.sin(TAU * t / q.get('atemzug', 3.2) + s0); dazu((-px * b * g * (X - x) / rx, -px * b * g * (Y - y) / ry))
+            g = np.exp(-((X - x) / rx) ** 2 - ((Y - y) / ry) ** 2); b = atemzug(t, q.get('atemzug', 3.2), s0); dazu((-px * b * g * (X - x) / rx, -px * b * g * (Y - y) / ry))
         self.feld_ = (dx, dy)
         z = pulse(t, s0 * 11 + 3, 3.1, 0.13)
         if z > 0 and q.get('augen'):                                 # Lid: Fellton von oberhalb legt sich kurz über das Auge
             K = K.copy()
             for x, y, rx, ry in q['augen']:
-                j, i = [int((v + .5) * S - o) for v, o in ((y - 1.7 * ry, self.y0), (x, self.x0))]; n = max(1, int(.35 * ry * S)); k = max(1, int(.6 * rx * S))
-                j2 = int((y + 1.9 * ry + .5) * S - self.y0); ton = (K[j - n:j + n + 1, i - k:i + k + 1].mean((0, 1)) + K[j2 - n:j2 + n + 1, i - k:i + k + 1].mean((0, 1))) / 2
+                if (x, y) not in self.lider:                         # geschlossenes Lid: Fell rundum über das Auge weitergemalt, mit derselben Körnung
+                    au = (np.hypot((X - x) / rx, (Y - y) / ry) < 1.45).astype(np.uint8); roh = K[..., :3].clip(0, 255).astype(np.uint8); fell = cv2.GaussianBlur(cv2.inpaint(roh, au, 4, cv2.INPAINT_TELEA).astype(np.float32), (0, 0), 1.2)
+                    fein = np.roll(roh - cv2.GaussianBlur(roh.astype(np.float32), (0, 0), 1.5), -int(2.6 * ry * S), 0).clip(-9, 9); self.lider[(x, y)] = np.dstack([fell + fein, np.ones_like(X)])
                 unten = y - 1.15 * ry + 2.2 * ry * z - .35 * ry * ((X - x) / rx) ** 2
                 w = st((1.3 - np.hypot((X - x) / rx, (Y - y) / ry)) / .4) * st((unten - Y) / (.3 * ry) + .5)
                 naht = np.exp(-((Y - unten + .1 * ry) / (.22 * ry)) ** 2) * st((1.25 - np.hypot((X - x) / rx, (Y - y) / ry)) / .4)
-                f = ton[None, None] * np.float32([1, 1, 1, 1]); K = K * (1 - w[..., None]) + f * w[..., None]
+                K = K * (1 - w[..., None]) + self.lider[(x, y)] * w[..., None]
                 K[..., :3] *= (1 - .55 * z * naht)[..., None]
         if q.get('wende'):                                           # Vogelkopf: blitzschnell umdrehen, wie es Vögel tun
             cx, hy, weich = q['wende']; w = st((hy + weich - Y) / (2 * weich))[..., None]
@@ -274,7 +299,7 @@ def leerer_hintergrund(im, masken, S, tiere):
     m = np.zeros((720, 1280), np.uint8)
     for a, z in zip(masken, tiere):
         g = (a > 12).astype(np.uint8); d = cv2.dilate(g, np.ones((13, 13) if g.sum() < 6000 else (9, 9)))   # kleine Vögel grosszügiger (Schnabel)
-        if z.q.get('eng'): d[int(z.q['eng']):] = cv2.dilate(g, np.ones((5, 5)))[int(z.q['eng']):]   # sitzender Vogel: unter dem Hals bleiben Ast, Zaun und Füsse Original
+        if z.q.get('eng'): d[int(z.q['eng']):] = cv2.dilate(g, np.ones((2 * int(z.q.get('eng_px', 2)) + 1,) * 2))[int(z.q['eng']):]   # sitzender Vogel: unter dem Hals bleiben Ast, Zaun und Füsse Original
         m = np.maximum(m, d)
     voll = cv2.inpaint(klein, m, 5, cv2.INPAINT_TELEA).astype(np.float32)
     glatt = cv2.GaussianBlur(voll, (0, 0), 2.2); korn = klein - cv2.GaussianBlur(klein.astype(np.float32), (0, 0), 2.2); korn = np.clip(korn, -7, 7)
