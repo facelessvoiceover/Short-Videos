@@ -1,0 +1,193 @@
+{
+ "01": {
+  "img": "a small ancient hillside village at night under a clear starry sky, one stable doorway glowing with warm golden light, quiet snowless hills, no people",
+  "parts": [
+   {
+    "voice": "narr",
+    "vo": "[gently, personal] Kerzen, Geschenke, ein Baum im Wohnzimmer. All das gehört für viele von uns zu Weihnachten. Doch in der Bibel kommt nichts davon vor. [pause] Woher kommt dieses Fest wirklich? Was ist im Lauf der Zeit dazugekommen? Und was bleibt, wenn wir alles andere einmal weglassen?"
+   }
+  ]
+ },
+ "02": {
+  "img": "a peaceful green garden with fruit trees at dusk, a path leading out of the garden towards distant hills with one bright star above them, no people",
+  "parts": [
+   {
+    "voice": "narr",
+    "vo": "[gently, personal] In den letzten Folgen haben wir gelesen, wie Gott die Welt erschafft und dem Menschen ein Gegenüber schenkt. Heute, an Heiligabend, machen wir einen grossen Sprung nach vorn. Wir lesen im Lukasevangelium, im zweiten Kapitel. Dort erfahren wir, wie Gott selbst den Menschen ganz nahe kommt."
+   }
+  ]
+ },
+ "03": {
+  "img": "a bearded man in a simple long robe leading a donkey, a pregnant young woman in a long robe and headscarf riding on it, on a dusty road through dry hills, a small ancient town far ahead, evening light",
+  "parts": [
+   {
+    "voice": "vers",
+    "vo": "[slowly, reverent] «Es begab sich aber zu der Zeit, dass ein Gebot von dem Kaiser Augustus ausging, dass alle Welt geschätzt würde.»"
+   },
+   {
+    "voice": "vers",
+    "vo": "[slowly, reverent] «Da machte sich auch auf Joseph aus Galiläa, aus der Stadt Nazareth, in das jüdische Land zur Stadt Davids, die da heisst Bethlehem, darum dass er von dem Hause und Geschlechte Davids war, auf dass er sich schätzen liesse mit Maria, seinem vertrauten Weibe, die ward schwanger.»"
+   },
+   {
+    "voice": "narr",
+    "vo": "[gently, personal] «Geschätzt» heisst hier: gezählt und in Listen eingetragen, vor allem wegen der Steuern. «Sein vertrautes Weib» bedeutet: die Frau, mit der er verlobt war. [pause] Die Geschichte beginnt also nicht feierlich, sondern mit einer Verordnung von oben. Zwei einfache Leute müssen reisen, zu einem ungünstigen Zeitpunkt. Bethlehem heisst auf Hebräisch «Haus des Brotes». In diesem kleinen Ort war einst schon König David zu Hause."
+   }
+  ]
+ },
+ "04": {
+  "img": "close view of a rough stone feeding trough filled with straw, a tiny bundle wrapped completely in white linen cloth lying in it, seen from behind so no face is visible, warm oil lamp light, ancient stable",
+  "parts": [
+   {
+    "voice": "vers",
+    "vo": "[slowly, reverent] «Und als sie daselbst waren, kam die Zeit, da sie gebären sollte. Und sie gebar ihren ersten Sohn und wickelte ihn in Windeln und legte ihn in eine Krippe; denn sie hatten sonst keinen Raum in der Herberge.»"
+   },
+   {
+    "voice": "narr",
+    "vo": "[gently, personal] Eine Krippe ist ein Futtertrog für Tiere. Und das griechische Wort für «Herberge», «Katalyma», kann auch einfach ein Gästezimmer meinen. Vielleicht war das Haus voll, und nur dort, wo die Tiere standen, war noch Platz. [pause] Einen hartherzigen Wirt erwähnt Lukas nicht. Auch Ochs und Esel nicht. Die haben spätere Generationen dazugemalt. Lukas erzählt ganz schlicht: ein Kind, Windeln, eine Krippe. So klein fängt Gott an."
+   }
+  ]
+ },
+ "05": {
+  "img": "three shepherds in rough long cloaks sitting around a small campfire at night in a wide field, a flock of sheep resting inside a low stone wall, bright stars above",
+  "parts": [
+   {
+    "voice": "vers",
+    "vo": "[slowly, reverent] «Und es waren Hirten in derselben Gegend auf dem Felde bei den Hürden, die hüteten des Nachts ihre Herde.»"
+   },
+   {
+    "voice": "vers",
+    "vo": "[slowly, reverent] «Und siehe, des HERRN Engel trat zu ihnen, und die Klarheit des HERRN leuchtete um sie; und sie fürchteten sich sehr.»"
+   },
+   {
+    "voice": "narr",
+    "vo": "[gently, personal] «Hürden» sind eingezäunte Plätze, wo die Schafe nachts sicher sind. Und «Klarheit» meint hier den Glanz, die Herrlichkeit Gottes. [pause] Die Hirten sind gewöhnliche Leute bei der Nachtschicht. Sie haben sich nicht vorbereitet und nichts Besonderes geleistet. Gerade zu ihnen kommt die Nachricht zuerst. Nicht in den Palast, sondern aufs Feld."
+   }
+  ]
+ },
+ "06": {
+  "img": "a shepherd in a rough long cloak kneeling in a dark field, shielding his eyes with one hand, bathed in a strong warm golden light coming from the sky, sheep around him, awe",
+  "parts": [
+   {
+    "voice": "vers",
+    "vo": "[slowly, reverent] «Und der Engel sprach zu ihnen: Fürchtet euch nicht! siehe, ich verkündige euch grosse Freude, die allem Volk widerfahren wird;»"
+   },
+   {
+    "voice": "vers",
+    "vo": "[slowly, reverent] «denn euch ist heute der Heiland geboren, welcher ist Christus, der HERR, in der Stadt Davids.»"
+   },
+   {
+    "voice": "vers",
+    "vo": "[slowly, reverent] «Und das habt zum Zeichen: ihr werdet finden das Kind in Windeln gewickelt und in einer Krippe liegen.»"
+   },
+   {
+    "voice": "narr",
+    "vo": "[gently, personal] «Fürchtet euch nicht!» Das ist der erste Satz der Weihnachtsbotschaft. «Heiland» heisst Retter, einer, der heil macht. Im Griechischen steht hier «Soter». [pause] Das liess damals aufhorchen. Denn auch Kaiser Augustus wurde auf Inschriften als Retter gefeiert, der der Welt Frieden bringt. Lukas stellt still ein anderes Bild daneben: Der wahre Retter liegt nicht im Palast, sondern im Futtertrog. Und «Christus» ist kein Nachname. Es bedeutet: der Gesalbte, der versprochene König."
+   }
+  ]
+ },
+ "07": {
+  "img": "a vast night sky over a dark field filled with a great multitude of softly glowing angels in long white robes, golden light streaming down, tiny shepherds and sheep far below, seen from a distance",
+  "parts": [
+   {
+    "voice": "vers",
+    "vo": "[slowly, reverent] «Und alsbald war da bei dem Engel die Menge der himmlischen Heerscharen, die lobten Gott und sprachen: Ehre sei Gott in der Höhe und Frieden auf Erden und den Menschen ein Wohlgefallen.»"
+   },
+   {
+    "voice": "narr",
+    "vo": "[gently, personal] «Himmlische Heerscharen» klingt nach Krieg. Doch dieses Heer singt, und es singt vom Frieden. [pause] «Ein Wohlgefallen» bedeutet: Gott hat Freude an den Menschen, er wendet sich ihnen freundlich zu. Der Friede, von dem hier gesungen wird, beginnt nicht mit unserer Leistung. Er beginnt damit, dass Gott uns gut ist."
+   }
+  ],
+  "qualitaet": "high"
+ },
+ "08": {
+  "img": "shepherds in rough long cloaks standing quietly at the entrance of a simple stable, seen from behind, looking towards a young mother in a long robe and a bearded man beside a manger, warm lamp light, the baby hidden in white cloth",
+  "parts": [
+   {
+    "voice": "vers",
+    "vo": "[slowly, reverent] «Und sie kamen eilend und fanden beide, Maria und Joseph, dazu das Kind in der Krippe liegen.»"
+   },
+   {
+    "voice": "vers",
+    "vo": "[slowly, reverent] «Maria aber behielt alle diese Worte und bewegte sie in ihrem Herzen.»"
+   },
+   {
+    "voice": "narr",
+    "vo": "[gently, personal] «Eilend» heisst: Sie beeilten sich. Und Maria «bewegte» die Worte in ihrem Herzen. Sie dachte immer wieder darüber nach. [pause] Zwei Arten, auf Weihnachten zu antworten: Die einen laufen los und erzählen es weiter. Die andere wird still. Beides hat Platz."
+   }
+  ]
+ },
+ "09": {
+  "img": "an ancient Roman street in winter at dawn, a small group of people in long robes and cloaks gathering at a doorway with oil lamps in their hands, soft warm light, stone houses",
+  "parts": [
+   {
+    "voice": "narr",
+    "vo": "[gently, personal] Und wann war das? Die Bibel nennt kein Datum. Die ersten Christen feierten vor allem Ostern. Der früheste klare Hinweis auf den 25. Dezember stammt aus Rom, aus dem vierten Jahrhundert. [pause] Warum gerade dieser Tag? Darüber sind sich Fachleute nicht einig. Manche verweisen auf römische Feste rund um die Wintersonnenwende, wenn das Licht wieder zunimmt. Andere sagen: Man hat den Tag von Ostern her berechnet. Sicher ist: Mitten in der dunklen Zeit feierten Menschen das Licht."
+   },
+   {
+    "voice": "narr",
+    "vo": "[gently, personal] Auch unser Wort ist alt. «Weihnachten» kommt vom mittelhochdeutschen «ze den wihen nahten». Das heisst: in den heiligen Nächten."
+   }
+  ]
+ },
+ "10": {
+  "img": "a cosy old wooden living room in the evening, a small fir tree decorated with red apples, straw stars and lit candles, a carved wooden nativity stable on a table, no people",
+  "parts": [
+   {
+    "voice": "narr",
+    "vo": "[gently, personal] Dann kamen mit den Jahrhunderten die Bräuche. Im Jahr 1223 liess Franz von Assisi in einem italienischen Dorf die Krippe mit echten Tieren nachstellen, damit die Menschen das Geschehen vor Augen haben. [pause] Geschmückte Bäume sind seit dem sechzehnten Jahrhundert am Oberrhein bezeugt. Oft hingen Äpfel daran. Eine verbreitete Erklärung führt uns zurück zur letzten Folge: Der 24. Dezember war der Gedenktag von Adam und Eva, und in Paradiesspielen stand ein Baum mit Äpfeln auf der Bühne."
+   },
+   {
+    "voice": "narr",
+    "vo": "[gently, personal] Den Adventskranz erfand 1839 Johann Hinrich Wichern in Hamburg, für Kinder aus armen Familien. Sie wollten wissen, wie lange es noch dauert bis Weihnachten."
+   }
+  ]
+ },
+ "11": {
+  "img": "an evening street in a small old town in winter with soft snow, warm glowing windows, a few people in coats carrying plain wrapped parcels, no signs, no lettering",
+  "parts": [
+   {
+    "voice": "narr",
+    "vo": "[gently, personal] Im neunzehnten Jahrhundert wurde Weihnachten dann immer mehr zum Fest der Familie, mit Bescherung und Liedern in der Stube. Später kamen Schaufenster, Werbung und lange Einkaufslisten dazu. [pause] Bräuche sind nichts Schlechtes. Sie können Freude machen und uns erinnern. Aber manchmal wird die Verpackung so gross, dass wir das Geschenk darin fast übersehen."
+   }
+  ]
+ },
+ "12": {
+  "img": "an elderly man in a warm knitted sweater sitting at a kitchen table by a window at night, a single lit candle and a cup of tea before him, holding a plain telephone to his ear and smiling gently",
+  "parts": [
+   {
+    "voice": "narr",
+    "vo": "[gently, personal] Und heute? Vielleicht ist die Stube heute Abend voll, und trotzdem liegt Spannung in der Luft. Vielleicht muss jemand arbeiten, so wie die Hirten. Vielleicht bleibt ein Stuhl leer, zum ersten Mal. [pause] Die erste Weihnacht war nicht perfekt. Sie war müde, eng und improvisiert. Und genau dort kam Gott hinein. Er wartet also nicht, bis bei uns alles aufgeräumt ist."
+   },
+   {
+    "voice": "narr",
+    "vo": "[gently, personal] Vielleicht hilft uns heute etwas Kleines: eine Kerze anzünden, die Geschichte langsam vorlesen, oder jemanden anrufen, der allein ist."
+   }
+  ]
+ },
+ "13": {
+  "img": "shepherds in long cloaks walking home over a hill at first light with their sheep, seen from behind, one raising his arms in joy, a golden dawn on the horizon",
+  "parts": [
+   {
+    "voice": "vers",
+    "vo": "[slowly, reverent] «Und die Hirten kehrten wieder um, priesen und lobten Gott um alles, was sie gehört und gesehen hatten, wie denn zu ihnen gesagt war.»"
+   },
+   {
+    "voice": "narr",
+    "vo": "[gently, personal] Die Hirten kehren um, zurück zu denselben Schafen. Ihr Alltag ist gleich geblieben. Aber sie gehen anders hinein. [pause] Drei Dinge nehmen wir mit. Erstens: Gott kommt klein und nahe, nicht laut und fern. Zweitens: Die Botschaft gilt allen, auch denen, die sich übersehen fühlen. Drittens: Die Bräuche dürfen sich ändern. Der Kern bleibt: Euch ist heute der Heiland geboren."
+   }
+  ]
+ },
+ "14": {
+  "img": "a calm winter dawn over quiet hills, a single lit candle on a stone window sill in the foreground, one last star in the sky, hopeful peaceful mood, no people",
+  "parts": [
+   {
+    "voice": "narr",
+    "vo": "[gently, personal] Lass uns beten. [pause] Vater im Himmel, danke, dass du uns nahe kommst. Danke für das Kind in der Krippe. Sei heute bei allen, die feiern, und bei allen, die weinen. Sei bei denen, die arbeiten, und bei denen, die allein sind. Nimm uns die Angst und schenke uns deinen Frieden. Amen."
+   },
+   {
+    "voice": "narr",
+    "vo": "[gently, personal] Der Herr segne dich und behüte dich, und sein Licht leuchte in deinem Zuhause. Frohe Weihnachten! [pause] In der nächsten Folge kehren wir zurück in den Garten Eden. Wir lesen im dritten Kapitel der Bibel, wie das Vertrauen zerbricht, und warum Gott den Menschen trotzdem sucht. Wenn du dabei sein möchtest, abonniere den Kanal. Bis bald."
+   }
+  ]
+ }
+}
