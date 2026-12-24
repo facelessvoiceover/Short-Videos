@@ -4,7 +4,7 @@ Vögel schlagen mit den Flügeln und fliegen. Jedes Tier ist eine ausgeschnitten
 Nur die genannten Gelenke bewegen sich, Körper und Beine bleiben stehen. Koordinaten im 1280x720-Bild, Winkel in Grad (+ = im Uhrzeigersinn).
 
 Eintrag in szenen.json unter "tiere": {"name": ..., "kopf": [{"gelenk": [x,y], "voll": [x,y], "grad": 5, "takt": 3}],
-"gier": [[x,y,rx,ry,px]], "ohren": [[ansatz_x,ansatz_y,spitze_x,spitze_y,grad]], "augen": [[x,y,rx,ry]], "atem": [[x,y,rx,ry,px]],
+"schaedel": [{"poly": Kopf samt Ohren, "gelenk": [x,y], "hals": px, "grad": 5}] (starrer Kopf, für grosse Tiere immer dies statt "kopf"/"gier"), "gier": [[x,y,rx,ry,px]], "ohren": [[ansatz_x,ansatz_y,spitze_x,spitze_y,grad]], "augen": [[x,y,rx,ry]], "atem": [[x,y,rx,ry,px]],
 "grasen": 5, "wende": [mitte_x, hals_y, weich], "fluegel": [...], "flug": {...}, "flattern": [start_s, ...]}
 """
 import cv2, numpy as np
@@ -49,6 +49,9 @@ class Tier:
         r = np.s_[self.y0:self.y1, self.x0:self.x1]; self.r = r
         Y, X = np.mgrid[self.y0:self.y1, self.x0:self.x1].astype(np.float32); self.X, self.Y = (X + .5) / S - .5, (Y + .5) / S - .5
         F_ = im[r]; A_ = a[r]
+        for poly in q.get('weg', []): A_ = A_ * (1 - cv2.GaussianBlur(self.flaeche(poly, W, H), (0, 0), .8)[r])   # Himmel oder Laub, das nicht zum Tier gehört
+        for poly in q.get('dunkel', []):                             # Füsse: nur die dunklen Zehen gehören zum Tier, der helle Himmel dazwischen nicht
+            w = self.flaeche(poly, W, H)[r]; A_ = A_ * (1 - w * np.clip((F_.mean(2) - 95) / 45, 0, 1))
         if q.get('saum'):                                            # Himmelsfarbe aus den Rändern rechnen, sonst liegt sie beim Abschlag als heller Strich auf dem Körper
             um = cv2.dilate((A_ > .03).astype(np.uint8), np.ones((9, 9))); hin = cv2.inpaint(F_.clip(0, 255).astype(np.uint8), um, 5, cv2.INPAINT_TELEA).astype(np.float32)
             F_ = np.clip((F_ - (1 - A_[..., None]) * hin) / np.maximum(A_[..., None], .12), 0, 255)
@@ -58,23 +61,31 @@ class Tier:
                 F_ = np.where(rand[..., None] > 0, .3 * F_ + .7 * voll_, F_)
             F_ = np.where((self.Y > q['saum'])[..., None], im[r], F_)            # Füsse bleiben im Original
         self.L = np.dstack([F_ * A_[..., None], A_]).astype(np.float32)
-        self.teile = []
+        self.schaedel = []
+        for h in q.get('schaedel', []):                              # Kopf starr (Gewicht 1 samt Ohren und Kiefer), nur der Hals daneben biegt sich
+            p = np.zeros((720, 1280), np.uint8); cv2.fillPoly(p, [np.int32(h['poly'])], 1)
+            d = cv2.resize(cv2.distanceTransform(1 - p, cv2.DIST_L2, 5), (W, H))[r]; self.schaedel.append((h, st(1 - d / h['hals'])))
+        self.teile = []; abzug = []
         for f_ in q.get('fluegel', []):
             if f_.get('leih'):                                       # Vogel sitzt mit angelegten Flügeln: offener Flügel aus einem anderen eigenen Bild
                 bild, al = quelle(f_['leih']); a2 = al.astype(np.float32) / 255
             else: bild, a2 = None, None
-            p = np.zeros((720, 1280), np.uint8); cv2.fillPoly(p, [np.int32(f_['poly'])], 1)
             if bild is None:
-                p = cv2.GaussianBlur(cv2.resize(p, (W, H)).astype(np.float32), (0, 0), 1)[r][..., None]
-                T = self.L * p; self.teile.append((f_, T, None))
+                p = cv2.GaussianBlur(self.flaeche(f_['poly'], W, H), (0, 0), .8)[r][..., None]
+                T = self.L * p; abzug.append(T)                      # vom Körper wird die Originalfläche abgezogen, nicht die umgefärbte
+                if f_.get('kante'):                                  # heller Himmelssaum der Flügelkante bekommt die Farbe von weiter innen
+                    k = (T[..., 3] > .9).astype(np.uint8); i_ = cv2.erode(k, np.ones((3, 3)), iterations=int(f_['kante'])); roh = (T[..., :3] / np.maximum(T[..., 3:], .02)).clip(0, 255).astype(np.uint8)
+                    nah = cv2.dilate(k, np.ones((9, 9))); T = np.dstack([np.where((nah & (1 - i_))[..., None] > 0, cv2.inpaint(roh, nah & (1 - i_), 3, cv2.INPAINT_TELEA), roh) * T[..., 3:], T[..., 3]]).astype(np.float32)
+                self.teile.append((f_, T, None))
             else:
+                p = np.zeros((720, 1280), np.uint8); cv2.fillPoly(p, [np.int32(f_['poly'])], 1)
                 b = bild.astype(np.float32); al = a2 * p
                 if f_.get('farbe'):
                     g = b.mean(2); g = (g - np.median(g[al > .5])) / 190 + .9; b = np.clip(g, .72, 1.08)[..., None] * np.float32(f_['farbe'])
                 self.teile.append((f_, cv2.GaussianBlur(np.dstack([b * al[..., None], al]).astype(np.float32), (0, 0), .75), 1))
         self.K = self.L
         eigene = [T for _, T, leih in self.teile if not leih]
-        for T in eigene: self.K = np.clip(self.K - T, 0, None)
+        for T in abzug: self.K = np.clip(self.K - T, 0, None)
         if q.get('ruecken'):                                         # Flügelwurzel bleibt auch auf dem Rücken stehen, sonst reisst dort eine Lücke auf
             p = np.zeros((720, 1280), np.uint8); cv2.fillPoly(p, [np.int32(q['ruecken'])], 1); p = cv2.GaussianBlur(cv2.resize(p, (W, H)).astype(np.float32), (0, 0), 1.5)[r][..., None]
             self.K = self.K + (self.L - self.K) * p
@@ -99,6 +110,10 @@ class Tier:
                 if not len(ys): Q.append((np.zeros((1, 1, 4), np.float32), np.zeros(2, np.float32))); continue
                 bx = np.s_[ys.min():ys.max() + 1, xs.min():xs.max() + 1]; Q.append(((T[bx] * w[bx][..., None]).astype(np.float32), np.float32([xs.min(), ys.min()])))
             self.streifen.append((Q, inv))
+
+    @staticmethod
+    def flaeche(poly, W, H):                                         # Vieleck in Bruchteilen von Pixeln, direkt in Videogrösse
+        p = np.zeros((H, W), np.uint8); f = W / 1280; cv2.fillPoly(p, [np.int32(np.round((np.float32(poly) * f + (f - 1) / 2) * 16))], 255, cv2.LINE_AA, 4); return p.astype(np.float32) / 255
 
     def fluegelbild(self, t, nr, f_, leih, e, verschub, t0):
         S = self.S; F = self.q.get('flug', {}); hz = F.get('hz', 2.4) if not leih else self.q.get('hz', 3.0)
@@ -143,8 +158,12 @@ class Tier:
         ga = q.get('grasen', 0)
         if ga: nick = 0.5 * nick + 0.5 * np.sin(TAU * .8 * t + s0 + 1.2 * np.sin(1.7 * t)) * st(1.2 + 1.6 * np.sin(0.8 * t + s0))
         for h in q.get('kopf', []): dazu(feld(X, Y, h['gelenk'], h['voll'], h['grad'] * (nick if h.get('nick', 1) else yaw), h.get('grenze')))
+        for h, w in self.schaedel:
+            a_ = np.deg2rad(h['grad'] * nick) * w; co, si = np.cos(a_), np.sin(a_); gx, gy = X - h['gelenk'][0], Y - h['gelenk'][1]
+            dazu((co * gx + si * gy - gx, -si * gx + co * gy - gy))
         for x, y, rx, ry, px in q.get('atem', []):
             g = np.exp(-((X - x) / rx) ** 2 - ((Y - y) / ry) ** 2); b = np.sin(TAU * t / q.get('atemzug', 3.2) + s0); dazu((-px * b * g * (X - x) / rx, -px * b * g * (Y - y) / ry))
+        self.feld_ = (dx, dy)
         z = pulse(t, s0 * 11 + 3, 3.1, 0.13)
         if z > 0 and q.get('augen'):                                 # Lid: Fellton von oberhalb legt sich kurz über das Auge
             K = K.copy()
