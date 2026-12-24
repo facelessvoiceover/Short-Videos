@@ -38,6 +38,13 @@ class Bewegung:
         self.im = cv2.resize(im, (W, H), interpolation=cv2.INTER_LANCZOS4).astype(np.float32)
         self.D0 = cv2.resize(np.load(os.path.join(ordner, c['tiefe'])), (W, H), interpolation=cv2.INTER_CUBIC).clip(0, 1)
         self.D = cv2.resize(cv2.GaussianBlur(cv2.resize(self.D0, (W // 8, H // 8), interpolation=cv2.INTER_AREA), (0, 0), 11), (W, H))   # sehr weich: Kamera verzerrt keine Gegenstände
+        self.tiere = []
+        if c.get('tiere'):                                       # Tiere als eigene Ebenen, siehe tiere.py
+            import tiere
+            al = np.load(os.path.join(ordner, c['tiermasken']))
+            q = lambda n: (cv2.imread(os.path.join(ordner, n[0] + '.png')), np.load(os.path.join(ordner, n[0] + '_t.npz'))[n[1]])
+            self.tiere = [tiere.Tier(z, self.im, al[z['name']], S, 3 + 5 * k, q) for k, z in enumerate(c['tiere'])]
+            self.im = tiere.leerer_hintergrund(self.im, [al[z['name']] for z in c['tiere']], S, self.tiere)
         self.lum = self.im.mean(2)
         z = np.load(os.path.join(ordner, c['masken']))
         self.M = M = {k: cv2.resize(z[k].astype(np.float32), (W, H), interpolation=cv2.INTER_LINEAR) > 0.5 for k in z.files}
@@ -138,6 +145,7 @@ class Bewegung:
             flackern = 0.5 * np.sin(7.1 * t) * np.sin(3.3 * t + 1) + 0.3 * np.sin(12.7 * t + 2) + 0.2 * np.sin(19.1 * t)
             out = out * (1 + (self.fschein * (0.03 + 0.12 * flackern))[..., None] * np.float32([0.55, 0.85, 1.15]))
             out += cv2.remap(self.flamme, XX + fx, YY + fy, cv2.INTER_LINEAR) * (0.94 + 0.08 * flackern) * np.float32([0.8, 0.93, 1.0])
+        for z in self.tiere: z.male(out, t)
         return out.clip(0, 255)
 
     def frame(self, t):

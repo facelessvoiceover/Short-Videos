@@ -11,6 +11,8 @@ for k in ('wasser','fall','laub','blumen','himmel','person'):
 ok|=b.M['luft'] if 'luft' in b.M else ok
 if b.sterne is not None: ok|=b.sterne>0
 if b.feuer: ok|=cv2.dilate(b.M['flamme'].astype('u1'),np.ones((75,75)))>0
+for z in b.tiere:
+    a=np.zeros_like(mx,'u1'); Z=[z.ebene(t)[...,3]>.02 for t in np.arange(0,10,.1)]; a[z.r]=np.any(Z,0); ok|=cv2.dilate(a,np.ones((25,25)))>0
 aus=(mx>1)&~ok; print(n,'bewegt %.1f%%'%(100*(mx>4).mean()),'ausserhalb der Masken:',int(aus.sum()),'Pixel')
 # grösste Verzerrung durch die Kamera
 gy,gx=np.gradient(b.D); print('   Kamera-Verzerrung max %.1f%%'%(100*16*.5*np.hypot(gx,gy).max()))
