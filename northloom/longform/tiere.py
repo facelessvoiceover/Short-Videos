@@ -12,6 +12,7 @@ Eintrag in szenen.json unter "tiere": {"name": ..., "kopf": [{"gelenk": [x,y], "
 """
 import cv2, numpy as np
 TAU = 2 * np.pi
+DAUER = 10.                                                          # Länge der Szene in Sekunden (leben.py setzt sie), damit der Hintergrund für jede Stellung reicht
 
 
 def st(x): x = np.clip(x, 0, 1); return x * x * (3 - 2 * x)
@@ -38,7 +39,7 @@ def ohrstellung(t, seed, takt=2.2):
 
 def rupfen(t, seed, hz=1.15):
     """Grasen: Biss für Biss ein kurzer Ruck nach oben (0..1), in Serien mit kleinen Suchpausen."""
-    r = np.random.default_rng(seed); z = np.cumsum(r.uniform(.85, 1.2, 60) / hz); z = z[(np.arange(60) + seed) % 7 != 0]; u = t - z[z <= t].max() if (z <= t).any() else 9
+    r = np.random.default_rng(seed); z = np.cumsum(r.uniform(.85, 1.2, 200) / hz); z = z[(np.arange(200) + seed) % 7 != 0]; u = t - z[z <= t].max() if (z <= t).any() else 9
     return float(st(u / .13) * (1 - st((u - .13) / .42)))
 
 
@@ -225,7 +226,7 @@ class Tier:
         for x, y, rx, ry, px in q.get('kiefer', []):                 # Wiederkäuen: gleichmässig seitlich mahlend, 1,4-mal pro Sekunde, mit Schluckpausen
             d2 = np.clip(1 - ((X - x) / rx) ** 2 - ((Y - y) / ry) ** 2, 0, 1); an = st(1.5 + 2.5 * np.sin(.75 * t + s0)); u = TAU * 1.4 * t; dazu((-px * an * np.sin(u) * d2, -.7 * px * an * (.5 - .5 * np.cos(u)) * d2))
         for ax, ay, sx, sy, gr, cx, cy, cr in q.get('schweif', []):  # Schwanz: zwei, drei schnelle Schläge, dann hängt er wieder still
-            z = np.cumsum(np.random.default_rng(s0 + 63).uniform(2.2, 4.5, 12)) - 1.2; u = t - z[z <= t].max() if (z <= t).any() else 9
+            z = np.cumsum(np.random.default_rng(s0 + 63).uniform(2.2, 4.5, 60)) - 1.2; u = t - z[z <= t].max() if (z <= t).any() else 9
             dazu(feld(X, Y, (ax, ay), (ax + .7 * (sx - ax), ay + .7 * (sy - ay)), gr * np.exp(-u / .45) * np.sin(TAU * 2.4 * u), (cx, cy, cr)))
         for x, y, rx, ry, px in q.get('atem', []):
             g = np.exp(-((X - x) / rx) ** 2 - ((Y - y) / ry) ** 2); b = atemzug(t, q.get('atemzug', 3.2), s0); dazu((-px * b * g * (X - x) / rx, -px * b * g * (Y - y) / ry))
@@ -286,7 +287,7 @@ class Tier:
     def bewegt(self):
         """Wo sich dieses Tier je bewegt (0..1). Nur dort wird der Hintergrund nachgemalt, sonst bleibt das Original scharf."""
         m = np.zeros(self.L.shape[:2], np.float32); ruhe = self.L
-        for t in np.arange(0, 10, .1 if self.q.get('fluegel') else .2): m = np.maximum(m, np.abs(self.ebene(t) - ruhe)[..., :3].max(2))
+        for t in np.arange(0, DAUER, .1 if self.q.get('fluegel') else .2): m = np.maximum(m, np.abs(self.ebene(t) - ruhe)[..., :3].max(2))
         return cv2.dilate(cv2.morphologyEx((m > 11).astype(np.uint8), cv2.MORPH_OPEN, np.ones((2, 2))), np.ones((13, 13)))
 
     def male(self, out, t):

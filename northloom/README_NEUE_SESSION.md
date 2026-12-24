@@ -1,6 +1,6 @@
 # Northloom – Übergabe für eine neue Claude-Session
 
-Stand: **Mittwoch, 23. Dezember 2026, 21:00 (Europe/Zurich)**. Backup: `northloom/BACKUP_GESAMTDOKUMENTATION.md`.
+Stand: **Donnerstag, 24. Dezember 2026, 17:15 (Europe/Zurich)**. Backup: `northloom/BACKUP_GESAMTDOKUMENTATION.md`.
 
 > **An die neue Session:** Der Besitzer sagt nur, was er will. Dieses Dokument ersetzt alle älteren Notizen. Was sich täglich ändert, liest du live (Abschnitt 1).
 > Für die YouTube-Serie ist **`northloom/longform/YOUTUBE_AUTOMATION.md` die Hauptanleitung** (geht `SERIES.md` vor), nur mit grep nachschlagen.
@@ -28,8 +28,8 @@ Stand: **Mittwoch, 23. Dezember 2026, 21:00 (Europe/Zurich)**. Backup: `northloo
    - Aufgaben: `list_triggers`, die fünf aus Abschnitt 5 müssen `enabled` sein, letzter Lauf SUCCEEDED. Nie löschen und neu anlegen, sondern `update_trigger`.
    - Shop: Shopify `graphql_query`. YouTube: Windsor `get_data` (Felder `video`, `privacy_status`, `published_at`).
 3. **Weg zum Wunsch:** Tabelle in `CLAUDE.md`.
-4. **Vor und nach Code-Änderungen:** `python3 northloom/check.py` («ALLES OK») und `node --test buero/*.test.mjs`. Bei Änderungen an `nl.py` auch `python3 northloom/test/test_nl.py` (über 2 Minuten; die Tests einzeln parallel starten geht schneller). In frischer Session für das Rendern zuerst `pip install --break-system-packages opencv-python-headless scikit-image pillow numpy`.
-5. **`nl.py` auf main nur ändern, wenn die Serie nicht läuft** (Start 08:47 Zürich, fertig nach ca. 30 Minuten).
+4. **Vor und nach Code-Änderungen:** `python3 northloom/check.py` («ALLES OK») und `node --test buero/*.test.mjs`. Bei Änderungen an `episode2.py`, `leben.py`, `tiere.py` auch `python3 northloom/test/test_leben.py` (1 Minute), an `nl.py` auch `python3 northloom/test/test_nl.py` (über 2 Minuten; die Tests einzeln parallel starten geht schneller). In frischer Session für das Rendern zuerst `pip install --break-system-packages opencv-python-headless scikit-image pillow numpy`.
+5. **`nl.py` auf main nur ändern, wenn die Serie nicht läuft** (Start 08:47 Zürich, fertig nach ca. 45 Minuten).
 6. **Am Schluss:** Abschnitt 12.
 
 Konnektoren: **ElevenLabs**, **Windsor.ai for Social Media** (nur YouTube), **Shopify**, **Firecrawl** (Web-Recherche), **Claude Code Remote** (Aufgaben, add_repo), **claude-artifacts** (Büro-Seite).
@@ -82,6 +82,7 @@ Windsor-Aktionen ändern echte Konten: jede Aktion **genau einmal** aufrufen, ni
 
 **Neue Optik ab Folge 5** (Interview + Freigabe 21.12.2026, Besitzer nach Test v4: «das ist nun gut so, Task fortführen wie geplant»):
 - **Ölgemälde-Bilder** (`"style": "oil"` in `episode2.py`): Skizze Strich für Strich, dann **Farbflecken**, die an zufälligen Stellen auftauchen und sich flüssig über das ganze Bild ausbreiten (mind. ca. 10 s, `patch_arrival()`, jedes Videobild berechnet).
+- **Bewegung in den Bildern (ab Folge 6, Freigabe Besitzer 24.12.2026, 0 Credits):** sobald das Bild gemalt ist, bewegen sich Wasser, Flammen, Wolken, Sterne, Laub, Lichtstrahlen und Tiere (`longform/leben.py`). Feste Dinge nie, Köpfe nie verbogen, Gesichter von Menschen nie. Fehlt oder misslingt etwas, bleibt das Bild still wie bisher.
 - **Zwei Stimmen:** Toni (Erzähler), Hans (nur wörtliche Bibelverse in « »).
 - **Ganze Untertitel** (Wortzeiten gratis von ElevenLabs, `make_scene.py`).
 - **Aufbau:** Titelkarte 9 s → Hook → Rückblick → Abschnitte (Verse wörtlich, dann Erklärung: alte Wörter, Hebräisch/Griechisch, Hintergrund, Alltagsbeispiel) → drei Dinge zum Mitnehmen → Gebet + Segen → Endkarte 9 s mit «Northloom · northloom-ch.com».
@@ -166,6 +167,8 @@ northloom/
     plan_year1.json               Folgenplan (Folge, Datum, Tag, Typ, Titel, Stelle, Botschaft, Credits, Status)
     ABLAUF_KURZ.md                Tageslauf der Serie (Kurzfassung für nl.py)
     episode2.py                   Renderer (Aquarell oder "style": "oil", Untertitel, Titel-/Endkarte)
+    leben.py                      Bewegung im Ölbild: Punkte -> Masken -> Prüfung -> Clips (0 Credits)
+    bewegung.py / tiere.py        Bausteine dazu (Wasser, Licht / Tiere), Herleitung in bewegung_test/
     make_scene.py                 Sprachteile verbinden + Untertitel
     dl.py                         ElevenLabs-Ergebnisse herunterladen
     make_thumb.py                 Thumbnail mit grossem Titel
@@ -213,6 +216,7 @@ Repo-Änderungen: **kurzer Branch → Pull Request per `gh api` (REST) → sofor
 | # | Was | Frist |
 |---|---|---|
 | C1 | Nach jeder veröffentlichten Folge das Büro nachführen (Abschnitt 12, Punkt 3) | laufend |
+| C6 | Folge 6 nach dem Lauf ansehen: erste Folge mit Bewegung (Abschnitt 4), Dauer des Laufs und Grösse des mp4 (max. 100 MB) prüfen | 26.12.2026 |
 | C2 | Prüfen, ob Folge 12 nach dem Ende der Windsor-Testphase hochgeladen wurde | 9.1.2027 |
 | C3 | Credits beobachten, nichts Zusätzliches ausgeben | bis 14.01.2027 |
 | C4 | Staffel 4 planen (Vorschlag Johannes) | vor Ende Staffel 3 (Aug. 2027) |
@@ -226,6 +230,7 @@ Repo-Änderungen: **kurzer Branch → Pull Request per `gh api` (REST) → sofor
 - **Windsor bleibt kostenlos** (Entscheid 23.12.2026, kein Abo): nach der Testphase (Ende um den 8.1.2027) nur 1 Datenquelle und 1 Konto = YouTube. Nie Instagram, Facebook oder TikTok wieder verbinden. Erster Prüfpunkt: Folge 12 am 9.1.2027. Details: `longform/YOUTUBE_AUTOMATION.md`, Upload-Abschnitt Punkt 6.
 - **ElevenLabs:** nie eine Generierung wiederholen; «concurrency limit, retrying» ist normal. `creative_get_flow_run_status` max. 20 Session-IDs pro Aufruf.
 - **Animationen immer am fertigen mp4 prüfen** (Bild-zu-Bild-Differenz), nicht nur an Standbildern (Ruckel-Fehler v3).
+- **`leben.py` startet parallele Teile immer mit `spawn`**: mit `fork` blieben sie hängen, sobald die KI-Modelle geladen waren (24.12.2026).
 - **Titelkarte**: Vorschau 4/6/8 s ist Pflicht (Folge 1 + 2 waren kaum lesbar).
 - **Bild-Prompt** immer mit «modestly dressed … No nudity»; Jesus nie mit Gesicht.
 - **bible.py-Zählung** bei Psalmen/Jesaja prüfen; Tippfehler der Quelle «uns blies» → «und blies», «um um» → «um»; ß → ss.

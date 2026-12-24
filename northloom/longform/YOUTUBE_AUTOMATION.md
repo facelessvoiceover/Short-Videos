@@ -360,7 +360,9 @@ Gelöscht am 21.12.2026 (Besitzer: nur die YouTube-Serie bleibt): Producer (Werb
 
 **21.12.2026 (spät, Besitzer: Aufgaben in Code umwandeln, Tokens sparen)** – `northloom/nl.py` (Plan, Verse, Skriptprüfung vor dem Bezahlen, Sperre gegen doppelte Generierung, Download, Schnitt, Render, Prüfungen, PR, Upload-Daten, Planstatus), `ABLAUF_KURZ.md`, `desktop_ablage.ps1`; Prompts von Serie und Tagesbericht gekürzt. Test: `python3 northloom/test/test_nl.py` (0 Credits). **Bildqualität (Besitzer nach Vergleichsbild, gleicher Abend):** Standard «medium» (63 Credits), «high» (190) nur für wichtige, detailreiche Szenen wie den Turm von Babel (`"qualitaet":"high"` pro Szene, üblich höchstens 4 pro Folge); Ersatzbilder immer «high». Planwerte der Credits bleiben vorerst, bis Folge 5 gemessen ist.
 
----------------------------------------------------------------------------------------------------
+**24.12.2026 (Besitzer: «integrier das in zukünftigen folgen»)** – Gratis-Bewegung in den Ölbildern ab Folge 6 (0 Credits). `leben.py`: der Agent nennt pro Bild Punkte (`bewegung.json`), der Code schneidet aus (Segment Anything, Depth Anything), prüft, dass sich ausserhalb der erlaubten Flächen nichts bewegt, und rendert Clips, die `episode2.py` in das fertig gemalte Bild einsetzt. Masken liegen in `material/bew*.{json,npz}`, darum bleibt die Bewegung auch nach einem Schnitt im Büro. Wird ein Bild getauscht, gelten seine Masken nicht mehr (Bild bleibt still, bis `leben masken J NN` lief). Schritt 6b in `ABLAUF_KURZ.md`. Test: `python3 northloom/test/test_leben.py`.
+
+---
 
 ## 13. Fehler und Korrekturen
 

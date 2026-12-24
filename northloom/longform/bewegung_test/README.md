@@ -1,4 +1,4 @@
-# Test «Gratis-Bewegung» (24.12.2026, noch nicht in der Serie)
+# Test «Gratis-Bewegung» (24.12.2026; seit Folge 6 in der Serie über `../leben.py`, Beispiel `beispiel_J1S01.json`)
 7 Bilder aus Folge 5 (02, 05, 06, 07, 11, 13, 14), 0 Credits. Renderer: `../bewegung.py`. Protokoll der Skripte, Pfade zeigen auf den Test-Ordner der Session.
 1. Tiefenkarte: Depth Anything V2 small (ONNX, GitHub fabio-sim/Depth-Anything-ONNX v2.0.0).
 2. `sam.py`, `masken.py`, `masken2.py`: Segment Anything (ONNX aus den GitHub-Releases von danielgatis/rembg, `vit_b-*-quant`) + Farbe + Tiefe -> `NN_m.npz`.

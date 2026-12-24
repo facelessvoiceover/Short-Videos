@@ -4,7 +4,7 @@ paper stays visible; soft paper wipe between scenes. Images: ink line + light wa
 Interview 21 Dec 2026: optional  "style": "oil"  in episode.json = oil-painting scenes (ink sketch drawn stroke by stroke on paper,
 then the finished painting blooms in); optional "subs": "<scene>.subs.json" per scene = burned-in subtitles (see make_scene.py).
 Usage: python3 episode2.py [episode.json] [preview_seconds,...] [noaudio]"""
-import json, os, subprocess, sys, numpy as np, cv2
+import json, os, shutil, signal, subprocess, sys, tempfile, numpy as np, cv2
 from PIL import Image, ImageDraw, ImageFont
 from skimage.morphology import skeletonize
 
@@ -143,7 +143,7 @@ class Scene:
             ratio = np.clip(col.astype(np.float32) / np.maximum(tone, 1), 0, 1.05)
             wash = self.paper.astype(np.float32) * (1 - WASH + WASH * ratio)
             self.col = np.clip(wash - (wash - INK) * Lp * 0.88, 0, 255).astype(np.uint8)
-        self.oil = oil
+        self.oil, self.leben = oil, None
         self.noise = smooth_noise(seed)
         self.dur, self.wipe, self.T0, self.T1, self.T2 = dur, wipe, 0.4, T1, T2
         self.rev = np.zeros((H // 2, W // 2), np.uint8); self.dink = 0; self.lastkey = None; self.last = None
@@ -156,6 +156,9 @@ class Scene:
         # cache key: during the colour entry EVERY video frame is computed (owner 21 Dec 2026: the colour spread must run smoothly, not
         # in steps; the old key round(c*FPS*2) changed only ~6 times per second, so 4 of 5 frames were identical copies)
         anim = (self.T1 - 0.3) <= t <= self.T2 + 1.0 / FPS
+        if self.leben and c > 0:
+            neu = self.leben.zu(int(round(t * FPS)))
+            if neu is not None: self.col, anim = neu, True
         key = (k, round(t * FPS) if anim else None, wipe_t > 0 and round(wipe_t * FPS))
         if key == self.lastkey: return self.last
         for p in self.path[self.dink:k:2]: cv2.circle(self.rev, (int(p[1]), int(p[0])), 3, 255, -1)
@@ -190,6 +193,7 @@ class Scene:
 def dur(f): return float(subprocess.check_output(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f]))
 
 
+LEBEN = {}         # segment index -> Leser: finished picture with free motion (leben.py, owner 24 Dec 2026)
 EXTRA = {}         # segment index -> scene entry with values from the cutting list (nl.py bauen, northloom/schnitt.py)
 SUBS = {}          # segment index -> list of subtitle cues [start, end, text] (seconds from scene audio start)
 SUB_CACHE = {}
@@ -286,6 +290,7 @@ def build(s, i):
     x = EXTRA.get(i, {})
     sc = Scene(col, s[2], s[3], s[4], x.get('wisch', WIPE), seed=i, oil=(STYLE == 'oil' and kind == 'img'), fade=x.get('uebergang') == 'blende')
     if x.get('weiter'): sc.T0 = -10.0
+    sc.leben = LEBEN.get(i)
     return sc
 
 
@@ -307,6 +312,37 @@ if preview:
                 cv2.imwrite(f'prev_{pt:.0f}.jpg', f, [cv2.IMWRITE_JPEG_QUALITY, 85])
     sys.exit()
 
+def leben_bereit():
+    """Render the motion clips (material/bew.json, made by leben.py) in a separate program. Any error or missing clip: the picture simply stays still."""
+    if STYLE != 'oil' or not os.path.exists('material/bew.json'): return None
+    d = None; hier = os.path.dirname(os.path.abspath(__file__))
+    try:
+        d = tempfile.mkdtemp(prefix='leben_')
+        bew = json.load(open('material/bew.json')); a = []; ab = 0.0; frame0 = 0
+        for i, s in enumerate(segs):
+            n = int(round((s[0] + s[2]) * FPS)) - frame0; frame0 += n
+            if s[1][0] != 'img': continue
+            weiter = EXTRA[i].get('weiter'); ab = ab if weiter else 0.0                # cut inside one picture: the motion runs on
+            k = os.path.splitext(os.path.basename(s[1][1]))[0]
+            if k in bew: a.append([i, k, ab, max(0, int((s[3] - 0.3) * FPS)), n, ab + n / FPS])
+            ab += n / FPS
+        for x, y in zip(a[-2::-1], a[:0:-1]):                                        # one common length for all parts of a picture
+            if y[2] > 0 and x[1] == y[1]: x[5] = max(x[5], y[5])
+        json.dump(a, open(f'{d}/a.json', 'w'))
+        q = subprocess.Popen([sys.executable, f'{hier}/leben.py', 'clips', os.getcwd(), f'{d}/a.json'], start_new_session=True)
+        try: q.wait(50 * 60)
+        finally:                                                                     # never leave helpers behind: they would block nl.py
+            try: os.killpg(q.pid, signal.SIGKILL)
+            except ProcessLookupError: pass
+        import leben
+        for i, k, _, von, *_ in a:
+            if os.path.exists(f'{d}/{i:02d}.mp4'): LEBEN[i] = leben.Leser(f'{d}/{i:02d}.mp4', von)
+        json.dump({'bewegt': sorted({x[1] for x in a if x[0] in LEBEN}), 'still': sorted({x[1] for x in a if x[0] not in LEBEN})}, open('bewegung_stand.json', 'w'))
+    except Exception as e: print('Bewegung fehlt, Bilder bleiben still:', type(e).__name__, e, flush=True)
+    return d
+
+
+LEBEN_DIR = leben_bereit()
 voice = np.zeros(int(TOTAL * SR), np.float32)
 for i, s in enumerate(segs):
     if s[5]:
@@ -334,3 +370,4 @@ for i, s in enumerate(segs):
     frame_no += nfr
     print('scene done', round(s[0] + s[2], 1), flush=True)
 p.stdin.close(); p.wait(); print('done', cfg['out'])
+if LEBEN_DIR: shutil.rmtree(LEBEN_DIR, ignore_errors=True)
