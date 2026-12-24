@@ -20,10 +20,11 @@ Nur bei einem Problem in `YOUTUBE_AUTOMATION.md` nachschlagen (mit grep, nicht g
 6. `nl status J` → `creative_get_flow_run_status` pro Zeile, bis `all_completed`; jede Antwort als Datei `status1.json`, `status2.json` … im Folgenordner
    (wird die Antwort automatisch in eine Datei gespeichert, diesen Pfad nehmen, nicht abtippen). Dann `nl laden J <dateien>`: lädt, schneidet, baut Untertitel.
    Dann `nl halt J bilder` (wie oben).
-7. `nl bauen J` **im Hintergrund** starten (rendert ca. 10 Min) → `nl pruefen J` bis `ok:true`.
+   **6b. Bewegung** (0 Credits, Besitzer 24.12.2026, höchstens ca. 10 Min dafür). Hakt hier etwas: weglassen und weiter mit 7, die Bilder bleiben dann still. Abschnitt «Bewegung» unten.
+7. `nl bauen J` **im Hintergrund** starten (rendert ca. 20 Min, `timeout` 3600000) → `nl pruefen J` bis `ok:true`.
 8. Zweiter Agent (frischer Kontext) bekommt nur `kontrollbogen.jpg` und `new_scenes.json`. Er prüft, was Code nicht kann:
-   Titel/Endkarte lesbar · Gesichter sauber · keine Schrift im Bild (auch keine winzige Signatur in den Ecken: gratis im Bild wegretuschieren und neu rendern, nie neu erzeugen) · bekleidet · Jesus nie mit Gesicht · keine Gewalt im Detail ·
-   Botschaft im Zentrum, keine Konfession, Hook, Gebet + Segen. Schlechtes Bild (wird in high ersetzt): einmal `nl auftrag J --flow <id> --bild-neu NN` (190 Credits), danach Schritt 6 (`nl laden`), 7 und 8 nochmals.
+   Titel/Endkarte lesbar · nichts verzogen oder doppelt (Tiere, Flammen; sonst die Szene aus `bewegung.json` streichen, `leben masken J NN`, neu bauen) · Gesichter sauber · keine Schrift im Bild (auch keine winzige Signatur in den Ecken: gratis im Bild wegretuschieren und neu rendern, nie neu erzeugen) · bekleidet · Jesus nie mit Gesicht · keine Gewalt im Detail ·
+   Botschaft im Zentrum, keine Konfession, Hook, Gebet + Segen. Schlechtes Bild (wird in high ersetzt): einmal `nl auftrag J --flow <id> --bild-neu NN` (190 Credits), danach Schritt 6 (`nl laden`), 6b nur für NN (`leben masken J NN`), 7 und 8 nochmals.
    Urteil festhalten: `nl sicht J titel=ok gesichter=ok schrift=ok kleidung=ok jesus=ok gewalt=ok botschaft=ok konfession=ok hook=ok segen=ok` (sonst `gesichter=warnung:Bild 7` oder `=fehler:<Grund>`).
    Bleibt ein Fehler: nicht hochladen, `nl bericht J` → den gezeigten ArtifactData-Aufruf einmal ausführen, Push an den Besitzer.
    Dann `nl halt J schnitt` (wie oben). Bei `halt` lädt der Besitzer das Video selbst aus dem Büro hoch.
@@ -36,6 +37,16 @@ Nur bei einem Problem in `YOUTUBE_AUTOMATION.md` nachschlagen (mit grep, nicht g
    Zuletzt `nl bericht J` → den gezeigten ArtifactData-Aufruf einmal ausführen (Adresse aus der Aufgabe einsetzen, `data` genau so). Fehler dabei ignorieren.
    Danach der Short (0 Credits): `nl short J` → Schritte unter `danach`. Der Besitzer lädt ihn selbst hoch. Ein Fehler hier wird nur gemeldet, die Folge ist fertig.
 12. Meldung: Titel, Link, Termin aus Schritt 10 (Standard 16:00), Thumbnail, Playlist, Credits verbraucht/übrig, Folgen möglich, Probleme.
+
+## Bewegung (Schritt 6b)
+`leben` = `python3 northloom/longform/leben.py`. Vorher `pip install --break-system-packages onnxruntime`.
+1. `leben raster J` → `bewegung_raster_*.jpg` ansehen (je 4 Bilder mit Koordinaten, 1280x720). Tierköpfe genau ablesen: `leben lupe J NN x0,y0,x1,y1 NN …` (alle auf einmal) → `bewegung_lupe.jpg`.
+2. `bewegung.json` schreiben. Alle Felder stehen oben in `leben.py`, ein ganzes Beispiel in `bewegung_test/beispiel_J1S01.json`. Pro Szene nur, was klar zu sehen ist; ruhige Szenen ganz weglassen.
+3. `leben masken J` (im Hintergrund, ca. 2 Min) → `hinweise` lesen, `bewegung_kontrolle_*.jpg` ansehen, korrigieren mit `leben masken J NN`. Höchstens zwei Runden, dann Unklares streichen.
+Regeln des Besitzers, im Zweifel bleibt es still:
+- **Feste Dinge bewegen sich nie** (Steine, Berge, Häuser, Stämme, Boden). Violett darf nur Himmel sein, Blau nur Wasser. Laub-Vielecke nur ins Blattwerk, nie über Stamm oder Mauer.
+- **Köpfe:** weisses Vieleck knapp um den ganzen Kopf samt Ohren und Hörnern; Grün muss ihn ganz füllen, sonst bliebe ein Teil stehen. `gelenk` sitzt im Hals am Rand des Kopfes. Ist etwas verdeckt oder abgeschnitten: `kopf` weglassen, das Tier atmet nur.
+- **Menschen** höchstens atmen (`personen`), Gesichter nie, Jesus nie. Fliegende Vögel nur klein und weit weg (`gleitet`).
 
 ## Halt (Schalter «Auf mich warten» im Büro)
 `nl halt` zeigt unter `danach` die Schritte: genau in dieser Reihenfolge ausführen, dann Lauf beenden. `<Asset-ID>` ist die Kennung aus der Antwort des Asset-Uploads.

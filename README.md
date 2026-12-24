@@ -24,7 +24,7 @@ Gelöscht: Producer (Werbe-Videos), Poster, Montags-Recherche (21.12.2026), Desk
 ## Wichtige Dateien
 - **`northloom/nl.py`** – Werkzeug für alles Mechanische der Serie (Plan, Prüfungen, Download, Render, PR, Upload-Daten) · `northloom/longform/ABLAUF_KURZ.md` – Tageslauf · `northloom/stand.py` – Stand der Folgen auf einen Blick · `northloom/desktop_ablage.ps1` – PC-Ablage ohne Claude
 - `northloom/longform/YOUTUBE_AUTOMATION.md` – Ablauf einer Folge · `northloom/longform/plan_year1.json` – Folgenplan · `northloom/TASKS.md` – Aufgaben-Texte
-- `northloom/longform/episode2.py` – Renderer · `make_scene.py` – Stimmen + Untertitel · `make_thumb.py` – Thumbnail · `dl.py` – Downloads
+- `northloom/longform/episode2.py` – Renderer · `leben.py` (mit `bewegung.py`, `tiere.py`) – Gratis-Bewegung in den Ölbildern ab Folge 6 (Besitzer 24.12.2026: Wasser, Feuer, Himmel, Laub, Tiere; feste Dinge nie; bei Fehlern bleibt das Bild still) · `make_scene.py` – Stimmen + Untertitel · `make_thumb.py` – Thumbnail · `dl.py` – Downloads
 - `northloom/bible/bible.py` – Lutherbibel 1912 (wortgetreu zitieren) · `northloom/check.py` – Gratis-Selbsttest
 - Archiv (Werbung): `northloom/PRODUCER.md`, `render_ad.py`, `plan.csv`, `QUEUE.md`, `longform/TEASERS.md`
 

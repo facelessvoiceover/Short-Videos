@@ -797,7 +797,10 @@ def bauen(a):
     ep = LONG / "episode2.py"
     lauf([sys.executable, ep, "episode.json", "4,6,8"], cwd=o)
     if not a.nur_vorschau:
+        (o / "bewegung_stand.json").unlink(missing_ok=True)
         lauf([sys.executable, ep, "episode.json"], cwd=o)
+        if (o / "bewegung_stand.json").exists():
+            print("Bewegung:", (o / "bewegung_stand.json").read_text())
         material_speichern(a.folge)
         (o / "szenen").mkdir(exist_ok=True)     # klein, fürs spätere Thumbnail aus dem Büro
         for k, _ in sz:
@@ -996,8 +999,9 @@ def repo(a):
     if git("diff", "--cached", "--name-only"):
         raise Fehler("Im Git-Index liegt schon etwas. Zuerst klären.")
     if a.folge:
-        namen = [f"{a.folge}.mp4", "thumb.jpg", "youtube.txt", "episode.json", "new_scenes.json", "meta.json", "gen.json",
+        namen = [f"{a.folge}.mp4", "thumb.jpg", "youtube.txt", "episode.json", "new_scenes.json", "meta.json", "gen.json", "bewegung.json",
                  *(f"{d}/{p.name}" for d in ("szenen", "material") for p in sorted((LONG / a.folge / d).glob("*.*")))]
+        namen = [n for n in namen if n != "bewegung.json" or (LONG / a.folge / n).exists()]
         namen += [n for n in ("stand.json", "schnitt.json", "pruefung.json", "sicht.json", "upload.json") if (LONG / a.folge / n).exists()]
         if a.teil:
             namen = [n for n in namen if (LONG / a.folge / n).exists() and not n.endswith(".mp4")]
