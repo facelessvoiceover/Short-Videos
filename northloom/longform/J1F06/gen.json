@@ -1,154 +1,254 @@
 {
  "jobs": {
   "01_1": {
-   "session": "yI2CxkFJnI5QEHNO0t6T"
+   "session": "yI2CxkFJnI5QEHNO0t6T",
+   "da": true,
+   "credits": 151.5
   },
   "01_bild": {
-   "session": "had7ASIR5frVcZ26goAT"
+   "session": "had7ASIR5frVcZ26goAT",
+   "da": true,
+   "credits": 62.9
   },
   "02_1": {
-   "session": "iVkdN9pjFzy4IS7DsACL"
+   "session": "iVkdN9pjFzy4IS7DsACL",
+   "da": true,
+   "credits": 130.0
   },
   "02_bild": {
-   "session": "KbVbwHzNCipPuyS5TQFB"
+   "session": "KbVbwHzNCipPuyS5TQFB",
+   "da": true,
+   "credits": 62.9
   },
   "03_1": {
-   "session": "MDQWq25EoNy36ZafauG4"
+   "session": "MDQWq25EoNy36ZafauG4",
+   "da": true,
+   "credits": 114.5
   },
   "03_2": {
-   "session": "UB6I5cZ8j52pDLmWVsEz"
+   "session": "UB6I5cZ8j52pDLmWVsEz",
+   "da": true,
+   "credits": 117.5
   },
   "03_bild": {
-   "session": "7qRYgT3DoQy9UBCSo27b"
+   "session": "7qRYgT3DoQy9UBCSo27b",
+   "da": true,
+   "credits": 62.9
   },
   "04_1": {
-   "session": "vKJFv7WtwYPeDFtwmDUI"
+   "session": "vKJFv7WtwYPeDFtwmDUI",
+   "da": true,
+   "credits": 179.5
   },
   "04_bild": {
-   "session": "waClxVjCkOQ8s67hHUG4"
+   "session": "waClxVjCkOQ8s67hHUG4",
+   "da": true,
+   "credits": 62.9
   },
   "05_1": {
-   "session": "Ps5nQSyjLccF9Dnv8g8K"
+   "session": "Ps5nQSyjLccF9Dnv8g8K",
+   "da": true,
+   "credits": 120.5
   },
   "05_2": {
-   "session": "gZH4bMGkLdFT0gkwbRFW"
+   "session": "gZH4bMGkLdFT0gkwbRFW",
+   "da": true,
+   "credits": 120.0
   },
   "05_3": {
-   "session": "RfOQS5NiG2sanTasaFiV"
+   "session": "RfOQS5NiG2sanTasaFiV",
+   "da": true,
+   "credits": 198.5
   },
   "05_bild": {
-   "session": "sISTEBkb0CTNRN59TVA7"
+   "session": "sISTEBkb0CTNRN59TVA7",
+   "da": true,
+   "credits": 62.9
   },
   "06_1": {
-   "session": "ag3NDjcn6SgGgXh5IVyh"
+   "session": "ag3NDjcn6SgGgXh5IVyh",
+   "da": true,
+   "credits": 83.0
   },
   "06_2": {
-   "session": "ZFRE5iKjA9Syq9Ys5mgS"
+   "session": "ZFRE5iKjA9Syq9Ys5mgS",
+   "da": true,
+   "credits": 155.5
   },
   "06_bild": {
-   "session": "fgoagl8OfqfsTonyhAdD"
+   "session": "fgoagl8OfqfsTonyhAdD",
+   "da": true,
+   "credits": 62.9
   },
   "07_1": {
-   "session": "4OWtJOAOS6tP9Y45SSDy"
+   "session": "4OWtJOAOS6tP9Y45SSDy",
+   "da": true,
+   "credits": 109.0
   },
   "07_2": {
-   "session": "70d75ItyR6dxfUX5J5Li"
+   "session": "70d75ItyR6dxfUX5J5Li",
+   "da": true,
+   "credits": 39.5
   },
   "07_3": {
-   "session": "15CtIxPHSxjN1QwINOWh"
+   "session": "15CtIxPHSxjN1QwINOWh",
+   "da": true,
+   "credits": 157.5
   },
   "07_bild": {
-   "session": "I3F00q5TyQ2OOssDVwNh"
+   "session": "I3F00q5TyQ2OOssDVwNh",
+   "da": true,
+   "credits": 62.9
   },
   "08_1": {
-   "session": "MzD7prczpSLGuFpDz8sL"
+   "session": "MzD7prczpSLGuFpDz8sL",
+   "da": true,
+   "credits": 67.5
   },
   "08_2": {
-   "session": "QhkxVPJKE57FpRbOiQCA"
+   "session": "QhkxVPJKE57FpRbOiQCA",
+   "da": true,
+   "credits": 83.0
   },
   "08_3": {
-   "session": "wNPgyc3LQa0K7chZqik1"
+   "session": "wNPgyc3LQa0K7chZqik1",
+   "da": true,
+   "credits": 55.0
   },
   "08_4": {
-   "session": "cro2jM6K4gR589crKnqB"
+   "session": "cro2jM6K4gR589crKnqB",
+   "da": true,
+   "credits": 71.0
   },
   "08_5": {
-   "session": "V7xcdgfIDxnEU0AgLktt"
+   "session": "V7xcdgfIDxnEU0AgLktt",
+   "da": true,
+   "credits": 171.5
   },
   "08_bild": {
-   "session": "nxen5tSivQCU2ajxnXeY"
+   "session": "nxen5tSivQCU2ajxnXeY",
+   "da": true,
+   "credits": 62.9
   },
   "09_1": {
-   "session": "0gB84EPwodAiRR8UHtrD"
+   "session": "0gB84EPwodAiRR8UHtrD",
+   "da": true,
+   "credits": 112.5
   },
   "09_2": {
-   "session": "NsptJEZ9fG03ji03bitB"
+   "session": "NsptJEZ9fG03ji03bitB",
+   "da": true,
+   "credits": 99.5
   },
   "09_3": {
-   "session": "Og9KwkxgdmgVztX5OPwp"
+   "session": "Og9KwkxgdmgVztX5OPwp",
+   "da": true,
+   "credits": 134.5
   },
   "09_bild": {
-   "session": "5yxL1Lyn3d2CbnaNv9QP"
+   "session": "5yxL1Lyn3d2CbnaNv9QP",
+   "da": true,
+   "credits": 62.9
   },
   "10_1": {
-   "session": "MYCwSx2bP8RgeSrjTL74"
+   "session": "MYCwSx2bP8RgeSrjTL74",
+   "da": true,
+   "credits": 112.0
   },
   "10_2": {
-   "session": "1XAlOgCvEAXOjLuaqE4X"
+   "session": "1XAlOgCvEAXOjLuaqE4X",
+   "da": true,
+   "credits": 182.5
   },
   "10_3": {
-   "session": "EvUXOdywFGoFhMJJMR1T"
+   "session": "EvUXOdywFGoFhMJJMR1T",
+   "da": true,
+   "credits": 91.5
   },
   "10_4": {
-   "session": "T6r9dHW4WiCT6CioDJTk"
+   "session": "T6r9dHW4WiCT6CioDJTk",
+   "da": true,
+   "credits": 182.0
   },
   "10_bild": {
-   "session": "KT01fWFB4cXbilcjkaak"
+   "session": "KT01fWFB4cXbilcjkaak",
+   "da": true,
+   "credits": 62.9
   },
   "11_1": {
-   "session": "OWxKNt8bitg8mN4U6Pd3"
+   "session": "OWxKNt8bitg8mN4U6Pd3",
+   "da": true,
+   "credits": 49.5
   },
   "11_2": {
-   "session": "Tt5yztkOv6GpCmMKt9pP"
+   "session": "Tt5yztkOv6GpCmMKt9pP",
+   "da": true,
+   "credits": 51.0
   },
   "11_3": {
-   "session": "tb5PYjZ8QglUxVnyWAFB"
+   "session": "tb5PYjZ8QglUxVnyWAFB",
+   "da": true,
+   "credits": 180.0
   },
   "11_bild": {
-   "session": "fzrXFfTBzk65aW6Nk52t"
+   "session": "fzrXFfTBzk65aW6Nk52t",
+   "da": true,
+   "credits": 62.9
   },
   "12_1": {
-   "session": "DnnAiVQTzAkjhQJuGCSj"
+   "session": "DnnAiVQTzAkjhQJuGCSj",
+   "da": true,
+   "credits": 116.5
   },
   "12_2": {
-   "session": "b2y8qiLzcFuDiKthdl8u"
+   "session": "b2y8qiLzcFuDiKthdl8u",
+   "da": true,
+   "credits": 128.5
   },
   "12_3": {
-   "session": "ZOf6llpKumMU2q4DaOc6"
+   "session": "ZOf6llpKumMU2q4DaOc6",
+   "da": true,
+   "credits": 215.5
   },
   "12_bild": {
-   "session": "2fVCoKCaCnSvzisFo2QD"
+   "session": "2fVCoKCaCnSvzisFo2QD",
+   "da": true,
+   "credits": 190.4
   },
   "13_1": {
-   "session": "ar771HUQbOL4zAi3vNnC"
+   "session": "ar771HUQbOL4zAi3vNnC",
+   "da": true,
+   "credits": 224.5
   },
   "13_bild": {
-   "session": "wTTwaHvjFAkInc3lI8xB"
+   "session": "wTTwaHvjFAkInc3lI8xB",
+   "da": true,
+   "credits": 62.9
   },
   "14_1": {
-   "session": "aAAVyjG8LPKHvpRY4Q7T"
+   "session": "aAAVyjG8LPKHvpRY4Q7T",
+   "da": true,
+   "credits": 155.0
   },
   "14_bild": {
-   "session": "U2T3i1HbD8VBn6jVb1hE"
+   "session": "U2T3i1HbD8VBn6jVb1hE",
+   "da": true,
+   "credits": 62.9
   },
   "15_1": {
-   "session": "WlWo2VRG0eIiCLQ1MPxX"
+   "session": "WlWo2VRG0eIiCLQ1MPxX",
+   "da": true,
+   "credits": 123.0
   },
   "15_2": {
-   "session": "L4WKfH26ftnQIz6ddT7B"
+   "session": "L4WKfH26ftnQIz6ddT7B",
+   "da": true,
+   "credits": 142.0
   },
   "15_bild": {
-   "session": "HVYoJ3b540WORhpvCTNi"
+   "session": "HVYoJ3b540WORhpvCTNi",
+   "da": true,
+   "credits": 62.9
   }
  },
  "skript": "e986f630cdfe21d6779e7266f351deaff191153c37fed3b046a64b20b0f7cb8e",
