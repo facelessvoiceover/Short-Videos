@@ -4,18 +4,21 @@ import * as T from './vendor/three.module.js';
 import { mergeGeometries } from './vendor/BufferGeometryUtils.js';
 import { Kit, FARBE as F, ART, mattes, textur, flicken } from './bauteile.js';
 import { baueDach } from './dach.js';
-import { MAUERN, RAUM, OG, TIEF, hoehe, raumBei } from './grundriss.js';
+import { MAUERN, RAUM, FREI, OG, TIEF, hoehe, raumBei } from './grundriss.js';
 
 const P2 = Math.PI / 2, DICK = 0.22;
 export const WAND = 3.1;
+/** So weit nach vorn reichen die Galerien im Obergeschoss. */
+const VORN = 7.5;
 /** Raumhöhe: unter dem Obergeschoss höher. */
-export const lichte = id => !RAUM[id].e && (RAUM[id].z === -10 || id === 'shop') ? OG - 0.32 : WAND;
+export const lichte = id => !RAUM[id].e ? OG - 0.32 : WAND;
 /** Kleid der Zimmer: Wand, Täfelung, Rahmen der Felder, Vorhang. */
 const KLEID = {
   skript: [0x3f574b, F.nuss, 0x6b4128, 0x7a5a34], studio: [0xddd3c2, 0xeee6d8, 0xcdbfa8, 0x7d8a78], schnitt: [0x4a3039, F.nuss, 0x6b4128, 0x5f2529], pruefung: [0xaeb7a8, 0xe9e2d3, 0xc4b69c, 0xd9ccb4],
   credits: [0x32444f, F.nuss, 0x6b4128, 0x8a6a3c], salon: [0xd8ccb8, 0xefe7d9, F.messing, 0x8a6f52], shop: [0xd3c6b0, 0x5d6f5d, 0x7c8d7a, 0xb9a583], shorts: [0xcfb0a4, 0xefe6da, 0xd3bfae, 0xb98d80],
   kueche: [0xdfd7c8, 0x39514a, 0x587068, null], plan: [0x3a4d62, F.nuss, 0x6b4128, 0x8f7a56], chef: [0x5a302c, F.nuss, 0x6b4128, 0x39463c], analyse: [0x2b3750, 0x222c41, F.messing, 0x3d4a69],
   upload: [0x8a5d45, F.nuss, 0x6b4128, 0xcab48c], community: [0xb9c1b3, 0x5d6f5d, 0x7c8d7a, 0xe0d3ba],
+  uhren: [0x2f4a45, F.nuss, 0x6b4128, 0x9a7a44], ...Object.fromEntries(FREI.map(id => [id, [0xddd6c8, 0xece5d8, 0xd6ccb9, 0xd9cfbd]])),
 };
 const zufall = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
 // Fischgrät aus Nussbaum: jedes Stäbchen eigen getönt, mit Maserung und feiner Fuge
@@ -62,17 +65,19 @@ export function baueVilla(szene, st) {
   const feld = id => { const r = RAUM[id], q = Math.abs(Math.sin(r.d)) > 0.5, b = (q ? TIEF : r.w) / 2, t = (q ? r.w : TIEF) / 2; return [r.x - b, r.z - t, r.x + b, r.z + t, hoehe(r.e) + 0.012]; };
   const ids = Object.keys(RAUM), stein = ['kueche', 'shop'];
   boeden(eg, ids.filter(i => !RAUM[i].e && !stein.includes(i)).map(feld), holz, 3.4); boeden(eg, ids.filter(i => stein.includes(i)).map(feld), schach, 4.8, 0.25); boeden(eg, [[-8, -7, 8, 8, 0.011]], marmor, 6.4, 0.3);
-  boeden(og, ids.filter(i => RAUM[i].e).map(feld), holz, 3.4); boeden(og, [[-8, -7, 8, -5.4, OG + 0.011], [6.4, -5.4, 8, -2, OG + 0.011]], marmor, 6.4, 0.3);
+  boeden(og, ids.filter(i => RAUM[i].e).map(feld), holz, 3.4); boeden(og, [[-8, -7, 8, -5.4, OG + 0.011], [6.4, -5.4, 8, VORN, OG + 0.011], [-8, -5.4, -6.4, VORN, OG + 0.011]], marmor, 6.4, 0.3);
   const k = new Kit(), o = new Kit();
   k.geo(new T.BoxGeometry(28.5, 0.3, 21.5, 14, 1, 11), F.stein, [0, -0.15, -2.5]);   // in Felder geteilt: riesige Dreiecke verdecken sonst bei naher Kamera den Boden
-  o.box(28.2, 0.3, 6.1, F.kalk, 0, OG - 0.16, -10, { k: 0.02 }).box(16, 0.3, 1.66, F.kalk, 0, OG - 0.16, -6.2, { k: 0.02 }).box(6.2, 0.3, 5, F.kalk, 11, OG - 0.16, -4.5, { k: 0.02 }).box(1.66, 0.3, 3.4, F.kalk, 7.2, OG - 0.16, -3.7, { k: 0.02 });
+  o.box(28.2, 0.3, 6.1, F.kalk, 0, OG - 0.16, -10, { k: 0.02 }).box(16, 0.3, 1.66, F.kalk, 0, OG - 0.16, -6.2, { k: 0.02 });
+  for (const s of [-1, 1]) o.box(6.2, 0.3, 15, F.kalk, s * 11, OG - 0.16, 0.5, { k: 0.02 }).box(1.66, 0.3, VORN + 5.4, F.kalk, s * 7.2, OG - 0.16, (VORN - 5.4) / 2, { k: 0.02 }).box(0.1, 0.09, VORN + 5.4, F.stein, s * 6.36, OG - 0.06, (VORN - 5.4) / 2, { k: 0.02 });
+  for (const s of [-1, 1]) for (let i = 0; i < 23; i++) o.box(1.5, 0.15, 0.13, F.nuss, s * 7.2, OG - 0.38, -4.9 + i * 0.55, { k: 0.005 });
   for (let i = 0; i < 29; i++) o.box(0.13, 0.15, 1.5, F.nuss, -7.7 + i * 0.55, OG - 0.38, -6.2, { k: 0.005 });                      // Holzbalken unter der Galerie
   o.box(16.1, 0.09, 0.1, F.stein, 0, OG - 0.06, -5.36, { k: 0.02 });
 
   // ---- Mauern: jede für sich. Von aussen verschwindet die vorderste, im Zimmer stehen alle. Der Sockel bleibt immer.
   const mauern = [];
   for (const [e, x1, z1, x2, z2, offen] of MAUERN) {
-    const w = new Kit(), dr = quer(x1, z1, x2), lang = dr ? z2 - z1 : x2 - x1, ab = dr ? z1 : x1, y = hoehe(e), h = !e && (z2 <= -7 || (x1 >= 8 && z1 >= -7 && z2 <= -2)) ? OG - 0.3 : WAND, deckel = h === WAND, mx = (x1 + x2) / 2, mz = (z1 + z2) / 2;
+    const w = new Kit(), dr = quer(x1, z1, x2), lang = dr ? z2 - z1 : x2 - x1, ab = dr ? z1 : x1, y = hoehe(e), h = e ? WAND : OG - 0.3, deckel = h === WAND, mx = (x1 + x2) / 2, mz = (z1 + z2) / 2;
     w.lage = new T.Matrix4().makeRotationY(dr).setPosition(x1, y, z1);
     const loch = offen.map(([m, b, art]) => [m - ab, b, art === 't' ? 0 : 0.88, art === 't' ? 2.5 : 2.45]);
     const zimmer = { 1: null, [-1]: null }; for (const s of [-1, 1]) zimmer[s] = raumBei(mx + (dr ? -s * 0.7 : 0), mz + (dr ? 0 : s * 0.7), e);
@@ -80,10 +85,10 @@ export function baueVilla(szene, st) {
     w.geo(platte(lang + DICK * 0.98, h, loch.map(([m, ...r]) => [m + DICK * 0.49, ...r])), v => farbe(v.z > 0 ? 1 : -1), [-DICK * 0.49, 0, 0], { a: ART.putz });
     if (deckel) w.box(lang + 0.3, 0.07, 0.3, F.stein, lang / 2, h + 0.01, 0, { k: 0.02 });
     // Fassade: Sockel, Gesims und Eckquader aus Stein
-    const fass = [-1, 1].find(s => !zimmer[s]); if (fass && (dr ? Math.abs(x1) === 14 : z1 === -13 || z1 === 8 || (e && z1 === -2))) {
+    const fass = [-1, 1].find(s => !zimmer[s]); if (fass && (dr ? Math.abs(x1) === 14 : z1 === -13 || z1 === 8)) {
       const d = t => fass * (DICK / 2 + t); w.box(lang + 0.2, 0.2, 0.16, F.stein, lang / 2, h - 0.2, d(0.06), { k: 0.03 }).box(lang + 0.12, 0.07, 0.1, F.stein, lang / 2, h - 0.36, d(0.03), { k: 0.02 });
       if (e) w.box(lang + 0.16, 0.36, 0.12, F.stein, lang / 2, -0.14, d(0.04), { k: 0.03 }).box(lang + 0.18, 0.08, 0.18, F.stein, lang / 2, 0.06, d(0.06), { k: 0.02 }); else w.box(lang + 0.14, 0.46, 0.09, F.stein, lang / 2, 0.23, d(0.03), { k: 0.02 }).box(lang + 0.16, 0.07, 0.13, F.stein, lang / 2, 0.48, d(0.045), { k: 0.02 });
-      for (const [q, r] of [[0, 1], [lang, -1]]) { const ax = dr ? x1 : x1 + q, az = dr ? z1 + q : z1; if (Math.abs(ax) !== 14 || ![-13, 8, e ? -2 : 99].includes(az)) { if (r > 0 && Math.abs(ax) !== 8) w.box(0.44, h - 0.3, 0.07, F.kalk, q, h / 2 - 0.05, d(0.02), { k: 0.015, a: ART.putz }); continue; } for (let i = 0, y0 = e ? 0.28 : 0.68; y0 + i * 0.3 < h - 0.5; i++) { const b = i % 2 ? 0.3 : 0.5; w.box(b, 0.28, 0.05, F.stein, q + r * (b / 2 - 0.14), y0 + i * 0.3, d(0.015), { k: 0.015 }); } }
+      for (const [q, r] of [[0, 1], [lang, -1]]) { const ax = dr ? x1 : x1 + q, az = dr ? z1 + q : z1; if (Math.abs(ax) !== 14 || ![-13, 8].includes(az)) { if (r > 0 && Math.abs(ax) !== 8) w.box(0.44, h - 0.3, 0.07, F.kalk, q, h / 2 - 0.05, d(0.02), { k: 0.015, a: ART.putz }); continue; } for (let i = 0, y0 = e ? 0.28 : 0.68; y0 + i * 0.3 < h - 0.5; i++) { const b = i % 2 ? 0.3 : 0.5; w.box(b, 0.28, 0.05, F.stein, q + r * (b / 2 - 0.14), y0 + i * 0.3, d(0.015), { k: 0.015 }); } }
     }
     for (const s of [-1, 1]) {
       const id = zimmer[s], zz = s * DICK / 2, d = t => zz + s * t; if (!id) { for (const [a, b] of ohneTuer(lang, loch, 0.1)) w.box(b - a, 0.05, 0.03, F.stein, (a + b) / 2, 0.98, d(0.012), { k: 0.005 }); continue; }
@@ -102,7 +107,7 @@ export function baueVilla(szene, st) {
       if (u) {
         w.box(b + 0.34, 0.06, 0.4, F.stein, m, u - 0.02, 0, { k: 0.015 }).box(0.04, sch - u, 0.05, 0xefe7d9, m, (u + sch) / 2, 0).box(b, 0.04, 0.05, 0xefe7d9, m, by, 0).box(b, 0.03, 0.04, 0xefe7d9, m, u + (by - u) / 2, 0); for (const q of [-1, 1]) w.box(0.04, by - u, 0.05, 0xefe7d9, m + q * (r - 0.03), (by + u) / 2, 0);
         const g = (e ? o : k), alt = g.lage; g.lage = w.lage; g.box(b, sch - u, 0.012, 0, m, (u + sch) / 2, 0, { m: 'glas' }); g.lage = alt;
-        if (!zimmer[gangS] && (z1 === -13 || Math.abs(x1) === 14 || (z1 === 8 && !dr) || (e && z1 === -2 && !dr))) for (const q of [-1, 1]) { const zz = gangS * 0.15; w.box(b * 0.5, by - u, 0.045, F.laden, m + q * (b * 0.78 + 0.08), (by + u) / 2, zz, { k: 0.01 }); for (let i = 0; i < 8; i++) w.box(b * 0.4, 0.025, 0.02, 0x466256, m + q * (b * 0.78 + 0.08), u + 0.12 + i * (by - u - 0.2) / 7, zz + gangS * 0.025, { k: 0.004 }); }
+        if (!zimmer[gangS] && (z1 === -13 || Math.abs(x1) === 14 || (z1 === 8 && !dr))) for (const q of [-1, 1]) { const zz = gangS * 0.15; w.box(b * 0.5, by - u, 0.045, F.laden, m + q * (b * 0.78 + 0.08), (by + u) / 2, zz, { k: 0.01 }); for (let i = 0; i < 8; i++) w.box(b * 0.4, 0.025, 0.02, 0x466256, m + q * (b * 0.78 + 0.08), u + 0.12 + i * (by - u - 0.2) / 7, zz + gangS * 0.025, { k: 0.004 }); }
       } else {
         // Türflügel aus Nussbaum, ganz aufgeschlagen an der Gangwand
         w.box(b, 0.025, 0.26, F.messing, m, 0.012, 0, { k: 0.004 });
@@ -135,7 +140,7 @@ export function baueVilla(szene, st) {
     for (let i = 0; i <= n; i++) w.rohr(0.115, 0.14, 1.62, F.stein, i * f, 1.05, 0, { n: 16 }).ring(0.135, 0.022, F.stein, i * f, 0.27, 0, { r: [P2, 0, 0] }).ring(0.122, 0.018, F.stein, i * f, 1.8, 0, { r: [P2, 0, 0] }).box(0.4, 0.12, 0.4, F.stein, i * f, 1.92, 0, { k: 0.03 }).box(0.42, 0.22, 0.42, F.stein, i * f, 0.12, 0, { k: 0.03 });
     if (hoch < 3.3) w.box(lang + 0.3, 0.07, 0.46, F.stein, lang / 2, hoch + 0.02, 0, { k: 0.02 });
     const [m] = w.an(eg, true, true), mat = m.material = mattes(); mauern.push({ o: m, mat, e, arkade: 1, mitte: new T.Vector3((x1 + x2) / 2, 1.5, (z1 + z2) / 2), dr, lang, sicht: 1, ziel: 1 }); };
-  arkade(-6.4, -5.4, 6.4, -5.4, 5, OG - 0.3); arkade(-6.4, -5.4, -6.4, 6.6, 5, 2.95); arkade(6.4, -5.4, 6.4, 6.6, 5, 2.95);
+  arkade(-6.4, -5.4, 6.4, -5.4, 5, OG - 0.3); arkade(-6.4, -5.4, -6.4, 6.6, 5, OG - 0.3); arkade(6.4, -5.4, 6.4, 6.6, 5, OG - 0.3);
   // Vorne niedrig mit Portal, damit man in den Hof sieht
   for (const s of [-1, 1]) { k.box(6.1, 0.85, 0.26, F.kalk, s * 4.85, 0.42, 8, { k: 0.02 }).box(6.2, 0.1, 0.4, F.stein, s * 4.85, 0.88, 8, { k: 0.03 }).box(0.5, 1.45, 0.5, F.kalk, s * 1.65, 0.72, 8, { k: 0.02 }).box(0.62, 0.12, 0.62, F.stein, s * 1.65, 1.48, 8).box(0.6, 0.16, 0.6, F.stein, s * 1.65, 0.08, 8).kugel(0.2, F.stein, s * 1.65, 1.74, 8).ring(0.13, 0.025, F.messing, s * 1.65, 1.56, 8, { r: [P2, 0, 0] }); for (const x of [2.9, 4.85, 6.8]) { k.rohr(0.19, 0.13, 0.3, F.ziegel, s * x, 1.08, 8).ring(0.19, 0.016, F.messing, s * x, 1.2, 8, { r: [P2, 0, 0] }).kugel(0.23, 0x56734a, s * x, 1.36, 8); } }
 
@@ -146,14 +151,14 @@ export function baueVilla(szene, st) {
     q.rohr(0.06, 0.08, 1.15, F.nuss, gx, 0.58, TV + TL + 0.05).kugel(0.09, F.messing, gx, 1.22, TV + TL + 0.05); }
   q.an(treppe);
   const gelaender = (x1, z1, x2, z2) => { const l = Math.hypot(x2 - x1, z2 - z1), dr = quer(x1, z1, x2), m = [(x1 + x2) / 2, (z1 + z2) / 2]; o.rohr(0.032, 0.032, l, F.nuss, m[0], OG + 1.02, m[1], { r: dr ? [P2, 0, 0] : [0, 0, P2] }); for (const y of [0.12, 0.9]) o.rohr(0.012, 0.012, l, y < 0.5 ? F.stahl : F.messing, m[0], OG + y, m[1], { r: dr ? [P2, 0, 0] : [0, 0, P2] }); const n = Math.round(l / 0.17); for (let i = 0; i <= n; i++) { const t = i / n, x = x1 + (x2 - x1) * t, z = z1 + (z2 - z1) * t; if (i % 12 === 0 || i === n) o.box(0.07, 1.05, 0.07, F.nuss, x, OG + 0.52, z, { k: 0.01 }).kugel(0.05, F.messing, x, OG + 1.1, z); else o.rohr(0.009, 0.009, 0.92, F.stahl, x, OG + 0.54, z, { n: 6 }); if (i % 4 === 2 && i < n) o.ring(0.07, 0.008, F.messing, x, OG + 0.52, z, { r: [0, dr ? P2 : 0, 0] }); } };
-  gelaender(-5.12, -5.44, 5.12, -5.44); gelaender(-7.96, -5.44, -6.28, -5.44); gelaender(-7.96, -6.86, -7.96, -5.44); gelaender(6.44, -5.4, 6.44, -2.04); gelaender(6.44, -2.04, 7.9, -2.04);
+  gelaender(-5.12, -5.44, 5.12, -5.44); for (const s of [-1, 1]) { gelaender(s * 6.44, -5.4, s * 6.44, VORN - 0.05); gelaender(Math.min(s * 6.44, s * 7.9), VORN - 0.05, Math.max(s * 6.44, s * 7.9), VORN - 0.05); }
 
   // ---- Gänge: Läufer, Konsolen mit Vasen, Bilder
   const laeufer = (kit, x1, z1, x2, z2, y, f) => { const b = x2 - x1, t = z2 - z1, m = [(x1 + x2) / 2, (z1 + z2) / 2]; kit.box(b, 0.014, t, F.messing, m[0], y + 0.018, m[1], { k: 0.004, a: ART.stoff }).box(b - 0.1, 0.016, t - 0.1, f, m[0], y + 0.019, m[1], { k: 0.004, a: ART.stoff }).box(b - 0.22, 0.017, t - 0.22, F.messing, m[0], y + 0.0195, m[1], { k: 0.004, a: ART.stoff }).box(b - 0.25, 0.018, t - 0.25, f, m[0], y + 0.02, m[1], { k: 0.004, a: ART.stoff }); };
-  laeufer(k, -6.1, -6.62, 6.1, -5.78, 0, 0x39463f); laeufer(k, -7.62, -4.6, -6.8, 6.6, 0, 0x39463f); laeufer(k, 6.8, -4.6, 7.62, 6.6, 0, 0x39463f); laeufer(o, -7.6, -6.62, 7.6, -5.82, OG, 0x5f2529);
+  laeufer(k, -6.1, -6.62, 6.1, -5.78, 0, 0x39463f); laeufer(k, -7.62, -4.6, -6.8, 6.6, 0, 0x39463f); laeufer(k, 6.8, -4.6, 7.62, 6.6, 0, 0x39463f); laeufer(o, -7.6, -6.62, 7.6, -5.82, OG, 0x5f2529); for (const s of [-1, 1]) laeufer(o, s * 7.21 - 0.41, -5.7, s * 7.21 + 0.41, 7.1, OG + 0.004, 0x5f2529);
   const konsole = (kit, x, y, z, r, i) => { const alt = kit.lage; kit.lage = new T.Matrix4().makeRotationY(r).setPosition(x, y, z); kit.box(0.95, 0.04, 0.26, F.stein, 0, 0.84, 0.14, { k: 0.01 }).box(0.88, 0.08, 0.22, F.nuss, 0, 0.78, 0.14, { k: 0.01 }); for (const s of [-1, 1]) kit.rohr(0.018, 0.012, 0.76, F.messing, s * 0.4, 0.38, 0.2); kit.geo(new T.LatheGeometry([[0, 0], [0.05, 0], [0.09, 0.1], [0.07, 0.2], [0.03, 0.25], [0.045, 0.29]].map(p => new T.Vector2(...p)), 14), [0x3e5a68, 0xefe7d9, 0x5d6f5d][i % 3], [0, 0.86, 0.14], { a: ART.lack }); for (let j = 0; j < 9; j++) { const a = j * 2.4; kit.rohr(0.004, 0.004, 0.24, 0x5c6f55, Math.cos(a) * 0.05, 1.24, 0.14 + Math.sin(a) * 0.04, { r: [Math.sin(a) * 0.3, 0, -Math.cos(a) * 0.3], n: 4 }).kugel(0.035, [0xefe3da, 0xd9a99c, 0xb9584a][(i + j) % 3], Math.cos(a) * 0.1, 1.36 + (j % 3) * 0.03, 0.14 + Math.sin(a) * 0.07); }
     kit.box(0.62, 0.78, 0.03, F.messing, 0, 1.95, 0.02, { k: 0.01 }).box(0.54, 0.7, 0.034, 0xd9dcd6, 0, 1.95, 0.022, { a: ART.lack }); kit.lage = alt; };
-  konsole(k, -5.3, 0, -6.88, 0, 0); konsole(k, 5.3, 0, -6.88, 0, 1); konsole(k, 0, 0, -6.88, 0, 2); konsole(k, -7.88, 0, -1.4, P2, 1); konsole(k, 7.88, 0, 3, -P2, 0); konsole(o, 0, OG, -6.88, 0, 0); konsole(o, 5.3, OG, -6.88, 0, 2); konsole(o, -5.3, OG, -6.88, 0, 1);
+  konsole(k, -5.3, 0, -6.88, 0, 0); konsole(k, 5.3, 0, -6.88, 0, 1); konsole(k, 0, 0, -6.88, 0, 2); konsole(k, -7.88, 0, -1.4, P2, 1); konsole(k, 7.88, 0, 3, -P2, 0); konsole(o, 0, OG, -6.88, 0, 0); konsole(o, 5.3, OG, -6.88, 0, 2); konsole(o, -5.3, OG, -6.88, 0, 1); konsole(o, -7.88, OG, 3.3, P2, 0); konsole(o, 7.88, OG, 3, -P2, 1);
 
   // ---- Hof: Brunnen, Olivenbäume, Buchs und Rosen
   const BZ = 1.2, rund = (r1, r2, h, f, y) => k.geo(new T.LatheGeometry([[r1, 0], [r2, 0], [r2, h * 0.3], [r2 - 0.05, h * 0.4], [r2 - 0.05, h * 0.8], [r2 + 0.05, h * 0.86], [r2 + 0.05, h], [r2 - 0.16, h], [r2 - 0.16, 0.05], [r1, 0.05]].map(p => new T.Vector2(...p)), 48), f, [0, y, BZ]);
@@ -180,7 +185,7 @@ export function baueVilla(szene, st) {
   }
   // Laternen im Hof und unter den Arkaden
   const lk = new Kit(), laterne = (x, y, z) => lk.rohr(0.006, 0.006, 0.35, F.messing, x, y + 0.38, z).box(0.18, 0.27, 0.18, F.stahl, x, y, z, { k: 0.02 }).box(0.13, 0.19, 0.19, 0, x, y, z, { m: 'lampe' }).box(0.19, 0.19, 0.13, 0, x, y, z, { m: 'lampe' }).geo(new T.ConeGeometry(0.15, 0.1, 4), F.messing, [x, y + 0.18, z], { r: [0, Math.PI / 4, 0] });
-  for (const x of [-7.2, 7.2]) for (const z of [0.8, 5.4]) laterne(x, 2.5, z); for (const x of [-5.12, -2.56, 0, 2.56, 5.12]) laterne(x, 2.85, -6.2);
+  for (const x of [-7.2, 7.2]) for (const z of [0.8, 5.4]) laterne(x, 2.85, z); for (const x of [-5.12, -2.56, 0, 2.56, 5.12]) laterne(x, 2.85, -6.2);
   lk.an(treppe);
   const dach = baueDach(szene, { schnee, tafel }); mauern.push(dach.front);
   return { eg, og, treppe, k, o, mauern, decken, brunnen, uhr, schnee, tafel, giebel, dach };

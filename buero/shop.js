@@ -1,5 +1,5 @@
 // Arbeitsplatz Shop-Betreuer: Übersicht, Produkte, Preise, Rückgängig, Rabattcodes, freie Aufträge. Schreibt nur nach Klick.
-import { neu, knopf, feld, eingabe, reihe } from './dom.js';
+import { neu, knopf, feld, eingabe, reihe, extern } from './dom.js';
 import { Nein, SHOPIFY, erstelleLaden } from './laden.js';
 import { plane, kurz, spanne, marge, geld, leseGeld, ohneGewinn, bedenken, wieGezeigt, waechter, zusammen, WAS, pruefeRabatt, rabattVerlust } from './ladenregeln.js';
 import { tag, uhr } from './logik.js';
@@ -8,7 +8,7 @@ import { zuerich } from './termin.js';
 
 const ADMIN = 'https://admin.shopify.com/store/', STATUS = { ACTIVE: 'Online', UNLISTED: 'Nur mit Link', DRAFT: 'Entwurf', ARCHIVED: 'Archiviert' }, NEU = 14 * 864e5, SEITE = 30;
 const zahl = n => `${n} ${n === 1 ? 'Produkt' : 'Produkte'}`, wann = t => `${tag(new Date(t)).split('-').reverse().slice(0, 2).join('.')}. ${uhr(new Date(t))}`;
-const nummer = id => id.split('/').pop(), extern = (t, u) => { const a = neu('a', t); a.href = u; a.target = '_blank'; a.rel = 'noopener'; a.className = 'knopf'; return a; };
+const nummer = id => id.split('/').pop();
 
 /** Shop-Text als einfacher Text: Absätze, «- » Listen, *kursiv*, **fett**. */
 export function zuText(html) {

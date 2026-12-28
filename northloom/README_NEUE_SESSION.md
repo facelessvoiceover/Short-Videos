@@ -127,11 +127,12 @@ Die Serie nie zum Testen starten (kostet Credits). Verbindungen einer Aufgabe tr
 ## 6. 3D-Büro
 
 - **Seite finden:** `list_artifacts`, Titel «Northloom Büro» (gehört dem Besitzer, privat). **Adresse und Kennung nie ins Repo schreiben.**
-- **Quelle:** `buero/` auf main. Am 23.12.2026 waren Seite und Repo gleich.
+- **Quelle:** `buero/` auf main. Am 28.12.2026 waren Seite und Repo gleich.
 - **Aktualisieren:** zuerst `get_artifact` (aktuelle Version), dann `publish_files` mit dieser Version als `base_version`, nur die geänderten Dateien. Dem Besitzer gegenüber «aktualisiert» sagen, nie «veröffentlicht».
 - **Regeln des Besitzers:** «Benutze für alles aber lediglich Codierungen. Keine Credits.» three.js liegt in `buero/vendor/`, keine weiteren Bibliotheken, nichts von fremden Servern laden.
 - **Doppelte Regeln** (Plan, Schnitt, Budget) stehen in JavaScript und Python, `buero/*_beispiele.json` prüfen beide. Immer beide Seiten ändern.
 - **Datenfluss:** Klick → Datenbank der Seite → Aufgabe Büro-Ausführer → `nl.py plan` → Repo → Rückmeldung. Preise und Texte im Shop und Termine auf YouTube ändert die Seite direkt, nach Klick und mit Sperre gegen Doppeltes.
+- **Entscheide des Besitzers vom 28.12.2026:** Geplante Aufgaben nur im Uhrenzimmer. Vier Zimmer bleiben leer für spätere Agenten, noch keine einplanen. Beim Agenten sieht man laufende Aufträge mit Schritten. Rundgang zu Fuss (W A S D, Maus, Daumen). Im Salon höchstens drei Gemälde, täglich andere. Kapelle frei gestaltet: Glasfenster, Kerzen, Glocke, Wort des Tages. Technik: `buero/README.md`, letzte Punkte.
 - Schneidbar sind Folgen ab Folge 6 (ab dann bleiben Bilder und Ton pro Szene in `<J>/material/`).
 
 ---

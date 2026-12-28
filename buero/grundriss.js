@@ -18,12 +18,22 @@ export const RAUM = {
   chef: { name: 'Chefzimmer', e: 1, x: -3.2, z: -10, w: 6.4, d: 0, tx: 0 },
   salon: { name: 'Salon', e: 0, x: -11, z: 3.3, w: 9.4, d: P2, tx: 0 },
   kueche: { name: 'Küche', e: 0, x: 11, z: 5.5, w: 5, d: -P2, tx: 0 },
+  uhren: { name: 'Uhrenzimmer', e: 1, x: -11, z: -4.2, w: 5.6, d: P2, tx: 0 },
+  frei1: { name: 'Freies Zimmer 1', e: 1, x: -11, z: 0.95, w: 4.7, d: P2, tx: 0, frei: 1 },
+  frei2: { name: 'Freies Zimmer 2', e: 1, x: -11, z: 5.65, w: 4.7, d: P2, tx: 0, frei: 1 },
+  frei3: { name: 'Freies Zimmer 3', e: 1, x: 11, z: 0.5, w: 5, d: -P2, tx: 0, frei: 1 },
+  frei4: { name: 'Freies Zimmer 4', e: 1, x: 11, z: 5.5, w: 5, d: -P2, tx: 0, frei: 1 },
 };
+/** Die Kapelle im Garten: kein Zimmer der Villa, aber begehbar. w und tief innen gemessen, y Boden, hoch bis zur Traufe. */
+export const KAPELLE = { name: 'Kapelle', e: 0, x: 22.5, z: 0.5, w: 4.4, tief: 7.4, d: 0, tx: 0, y: 0.2, hoch: 3.2 };
+export const mass = id => (id === 'kapelle' ? KAPELLE : RAUM[id]);
+/** Leere Zimmer für spätere Agenten: zieht jemand ein, frei streichen, Arbeitsplatz a eintragen und in zimmer.js einrichten. */
+export const FREI = Object.keys(RAUM).filter(id => RAUM[id].frei);
 export const AGENTEN = ['plan', 'credits', 'skript', 'studio', 'schnitt', 'pruefung', 'upload', 'shorts', 'analyse', 'community', 'shop'];
-export const RUNDGANG = ['skript', 'studio', 'schnitt', 'pruefung', 'shop', 'shorts', 'kueche', 'salon', 'credits', 'plan', 'chef', 'analyse', 'upload', 'community'];
+export const RUNDGANG = ['skript', 'studio', 'schnitt', 'pruefung', 'shop', 'shorts', 'kueche', 'salon', 'credits', 'uhren', 'plan', 'chef', 'analyse', 'upload', 'community', 'kapelle', 'frei1', 'frei2', 'frei3', 'frei4'];
 export const hoehe = e => e ? OG : 0;
 /** Örtlich im Zimmer → Villa. */
-export function welt(id, x, z, y = 0) { const r = RAUM[id], c = Math.cos(r.d), s = Math.sin(r.d); return [r.x + x * c + z * s, hoehe(r.e) + y, r.z - x * s + z * c]; }
+export function welt(id, x, z, y = 0) { const r = mass(id), c = Math.cos(r.d), s = Math.sin(r.d); return [r.x + x * c + z * s, hoehe(r.e) + (r.y || 0) + y, r.z - x * s + z * c]; }
 export function raumBei(x, z, e) { return Object.keys(RAUM).find(id => { const r = RAUM[id], q = Math.abs(Math.sin(r.d)) > 0.5, b = q ? TIEF : r.w, t = q ? r.w : TIEF; return r.e === e && Math.abs(x - r.x) < b / 2 && Math.abs(z - r.z) < t / 2; }) || null; }
 
 // ---- Mauern: [Ebene, x1, z1, x2, z2, Öffnungen]. Öffnung: [Stelle, Breite, 't' Tür | 'f' Fenster]
@@ -39,7 +49,12 @@ export const MAUERN = [
   [0, 14, -7, 14, -2, []], [0, 14, -2, 14, 3, [f(0.75, 1.1)]], [0, 14, 3, 14, 8, [f(4.75, 1.1)]],
   [0, 8, -7, 8, -2, [t(-4.5)]], [0, 8, -2, 8, 3, [t(0.5)]], [0, 8, 3, 8, 8, [t(5.5)]],
   [0, 8, -2, 14, -2, []], [0, 8, 3, 14, 3, []], [0, 8, 8, 14, 8, [f(10), f(12)]],
-  [1, 14, -7, 14, -2, []], [1, 8, -7, 8, -2, [t(-4.5)]], [1, 8, -2, 14, -2, [f(11)]],
+  [1, 14, -7, 14, -2, []], [1, 8, -7, 8, -2, [t(-4.5)]], [1, 8, -2, 14, -2, []],
+  // Obergeschoss der Seitenflügel
+  [1, -14, -7, -14, -1.4, []], [1, -14, -1.4, -14, 3.3, [f(0.95, 1.1)]], [1, -14, 3.3, -14, 8, [f(5.65, 1.1)]], [1, -14, 8, -8, 8, [f(-12), f(-10)]],
+  [1, -8, -7, -8, -1.4, [t(-4.2)]], [1, -8, -1.4, -8, 3.3, [t(0.95)]], [1, -8, 3.3, -8, 8, [t(5.65)]], [1, -14, -1.4, -8, -1.4, []], [1, -14, 3.3, -8, 3.3, []],
+  [1, 14, -2, 14, 3, [f(0.5, 1.1)]], [1, 14, 3, 14, 8, [f(5.5, 1.1)]], [1, 8, 8, 14, 8, [f(10), f(12)]],
+  [1, 8, -2, 8, 3, [t(0.5)]], [1, 8, 3, 8, 8, [t(5.5)]], [1, 8, 3, 14, 3, []],
 ];
 
 // ---- Pausenplätze: art, Blick in der Villa, sitzt, draussen (bei Wetter geschlossen)
@@ -72,7 +87,7 @@ const tuer = l => l.map(id => `d:${id}`);
 gang(['hl', 'hr', 'hof1n', 'hof2n', ...tuer(['studio', 'schnitt'])], 0); gang(['vl', 'v1', 'v0', 'v2', 'vr'], 0);
 gang(['hl', 'l1', 'vl', ...tuer(['credits'])], 2); gang(['hr', 'r1', 'vr', ...tuer(['shop', 'shorts', 'kueche'])], 2);
 kante('d:skript', 'hl'); kante('d:pruefung', 'hr'); kante('d:plan', 'ohl'); kante('d:upload', 'ohr'); kante('d:salon', 'l1');
-gang(['ohl', 'ohr', 'og1', 'og2', 'otl', 'otr', ...tuer(['chef', 'analyse'])], 0); gang(['ohr', 'og3', ...tuer(['community'])], 2);
+gang(['ohl', 'ohr', 'og1', 'og2', 'otl', 'otr', ...tuer(['chef', 'analyse'])], 0); gang(['ohr', 'og3', ...tuer(['community', 'frei3', 'frei4'])], 2); gang(['ohl', ...tuer(['uhren', 'frei1', 'frei2'])], 2);
 for (const [s, x, g] of [['l', -5.7, 'l1'], ['r', 5.7, 'r1']]) { ort(`t${s}o`, [x, OG, -5.15]); ort(`t${s}u`, [x, 0, 1.55]); ort(`t${s}f`, [x, 0, 2.5]); kette([`ot${s}`, `t${s}o`, `t${s}u`, `t${s}f`, g]); }
 ort('hof1', [-2.56, 0, -3.0]); kante('hof1n', 'hof1'); ort('hof2', [2.56, 0, -3.5]); kante('hof2n', 'hof2');
 ort('tor', [0, 0, 10.2]); kante('v0', 'tor'); ort('gart1', [-15.2, 0, 10.2]); ort('gart0', [-8.6, 0, 10.2]); kette(['tor', 'gart0', 'gart1']); ort('gart2', [-14.7, 0, 6.2]); kante('gart1', 'gart2');

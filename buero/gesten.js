@@ -15,6 +15,7 @@ export const CHARAKTER = {
   shorts: { tempo: 1.35, gross: 1.3, pause: [1.5, 5], neig: -0.01, lach: 0.5, lieb: { tanzen: 4, jubeln: 3, selfie: 3, haar: 2, wippen: 3 }, gang: [1, 1.3, 1.3, 1.1] },
   analyse: { tempo: 0.85, gross: 0.9, pause: [5, 12], neig: 0.01, lach: 0.2, lieb: { staunen: 4, traeumen: 3, notieren: 2 }, gang: [0.96, 0.8, 1.05, 0.93] },
   community: { tempo: 1.05, gross: 1.2, pause: [3, 7], neig: 0.01, lach: 0.55, lieb: { lachen: 5, herz: 4, freuen: 3, winken: 2 }, gang: [1, 1.15, 1, 1.02] },
+  ich: { tempo: 1, gross: 0.9, pause: [6, 12], neig: 0, lach: 0.2, lieb: { nachdenken: 2, uhr: 2, haende_huefte: 1 }, gang: [1, 0.95, 0.95, 1.02] },
   shop: { tempo: 1.15, gross: 1, pause: [3, 7], neig: 0, lach: 0.35, lieb: { schuerze: 4, haende_huefte: 3, zaehlen: 2 }, gang: [0.98, 1.1, 1.1, 1.07] },
 };
 

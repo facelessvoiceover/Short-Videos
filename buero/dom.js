@@ -4,3 +4,4 @@ export const knopf = (text, tat, { warum = '', haupt = false } = {}) => { const 
 export const feld = (name, eingabe, hilfe) => { const l = neu('label', null, 'feld'); l.append(neu('span', name), eingabe); if (hilfe) l.append(hilfe); return l; };
 export const eingabe = (typ, wert, x = {}) => Object.assign(neu(typ === 'textarea' ? 'textarea' : 'input'), typ === 'textarea' ? {} : { type: typ }, { value: wert ?? '' }, x);
 export const reihe = (...k) => { const r = neu('div', null, 'reihe'); r.append(...k); return r; };
+export const extern = (t, u) => { const a = neu('a', t, 'knopf'); a.href = u; a.target = '_blank'; a.rel = 'noopener'; return a; };

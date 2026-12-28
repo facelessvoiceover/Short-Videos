@@ -17,7 +17,7 @@ export function erstelleLeben({ zufall = Math.random } = {}) {
     const nah = frei.filter(n => PAUSE[n].art === 'reden' && [...zu].some(z => z !== n && z[0] === n[0] && PAUSE[z].art === 'reden')), l = [...frei, ...nah, ...nah];
     const n = l[Math.floor(zufall() * l.length)] ?? wer[id].pause; Object.assign(wer[id], { pause: n, bis: jetzt + (winter && PAUSE[n]?.draussen ? 1.2 + zufall() * 0.8 : 2 + zufall() * 3) * MIN });
   }
-  /** Ziele aller Figuren. an: Rollenzustände, wahl: angetippter Agent. */
+  /** Ziele aller Figuren. taetig = erledigt einen Auftrag, gehört aber nicht zur Kette der Serie. an: Rollenzustände, wahl: angetippter Agent. */
   function schritt(jetzt, rollen, { wahl = null, schlechtesWetter = false, winter: kalt = false, ruhig = false } = {}) {
     wetter = schlechtesWetter; winter = kalt;
     const aktiv = KETTE.findLast(id => AKTIV.includes(rollen[id]?.zustand)) || null;
@@ -30,7 +30,7 @@ export function erstelleLeben({ zufall = Math.random } = {}) {
     for (const id of AGENTEN) {
       const z = rollen[id]?.zustand || 'pause', w = wer[id];
       if (mappe.traeger === id) { ziele[id] = { ort: `u:${mappe.ziel}`, art: 'bringt' }; w.pause = null; continue; }
-      if (AKTIV.includes(z) || wahl === id) { ziele[id] = { ort: `a:${id}`, art: z === 'arbeitet' ? 'arbeit' : z === 'stumm' ? 'traurig' : z === 'problem' || z === 'wartet' ? 'ruft' : 'da' }; w.pause = null; continue; }
+      if (AKTIV.includes(z) || z === 'taetig' || wahl === id) { ziele[id] = { ort: `a:${id}`, art: z === 'arbeitet' || z === 'taetig' ? 'arbeit' : z === 'stumm' ? 'traurig' : z === 'problem' || z === 'wartet' ? 'ruft' : 'da' }; w.pause = null; continue; }
       if (!w.pause || jetzt >= w.bis || !geht(PAUSE[w.pause])) neuerPlatz(id, jetzt);
       ziele[id] = { ort: `p:${w.pause}`, art: (winter && PAUSE[w.pause].winter) || PAUSE[w.pause].art, platz: PAUSE[w.pause] };
     }

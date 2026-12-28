@@ -21,7 +21,7 @@ test('Wege: kein Stück geht durch eine Mauer, nur durch Türen', () => {
 test('Jeder Platz ist von jedem Zimmer aus erreichbar', () => { for (const id of Object.keys(RAUM)) for (const n of Object.keys(ORT)) assert.ok(route(`i:${id}`, n).laenge < 110, `${id} → ${n}`); });
 test('Jeder Agent arbeitet in seinem eigenen Zimmer, der Rundgang zeigt alle', () => {
   for (const id of AGENTEN) { const p = ORT[`a:${id}`]; assert.equal(raumBei(p[0], p[2], RAUM[id].e), id); }
-  assert.deepEqual([...RUNDGANG].sort(), Object.keys(RAUM).sort());
+  assert.deepEqual([...RUNDGANG].sort(), [...Object.keys(RAUM), 'kapelle'].sort());
   const blick = new Set(AGENTEN.map(id => Math.round((RAUM[id].d + RAUM[id].a[2]) * 10))); assert.ok(blick.size >= 4, 'Agenten schauen in verschiedene Richtungen');
 });
 test('Pausenplätze: keiner doppelt, drinnen Platz für alle elf', () => {
