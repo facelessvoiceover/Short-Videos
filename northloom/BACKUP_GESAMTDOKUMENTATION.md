@@ -1,6 +1,6 @@
 # Northloom – BACKUP Gesamtdokumentation
 
-Stand: 28.12.2026 13:54 (Europe/Zurich). Automatisch erzeugt aus dem Repo `facelessvoiceover/Short-Videos` (`northloom/make_backup.py`).
+Stand: 28.12.2026 14:39 (Europe/Zurich). Automatisch erzeugt aus dem Repo `facelessvoiceover/Short-Videos` (`northloom/make_backup.py`).
 Dieses Dokument ist die Sicherung: geht etwas verloren (Chat, Aufgaben, Repo), lässt sich damit alles neu aufbauen.
 
 ## So baust du alles neu auf (Kurzanleitung)
@@ -116,6 +116,7 @@ Windsor-Aktionen ändern echte Konten: jede Aktion **genau einmal** aufrufen, ni
 - **Ölgemälde-Bilder** (`"style": "oil"` in `episode2.py`): Skizze Strich für Strich, dann **Farbflecken**, die an zufälligen Stellen auftauchen und sich flüssig über das ganze Bild ausbreiten (mind. ca. 10 s, `patch_arrival()`, jedes Videobild berechnet).
 - **Bewegung in den Bildern (ab Folge 6, Freigabe Besitzer 24.12.2026, 0 Credits):** sobald das Bild gemalt ist, bewegen sich Wasser, Flammen, Wolken, Sterne, Laub, Lichtstrahlen und Tiere (`longform/leben.py`). Feste Dinge nie, Köpfe nie verbogen, Gesichter von Menschen nie. Fehlt oder misslingt etwas, bleibt das Bild still wie bisher.
 - **Zwei Stimmen:** Toni (Erzähler), Hans (nur wörtliche Bibelverse in « »).
+  **Entscheid Besitzer 28.12.2026: Die Serie bleibt bei Toni und Hans (ElevenLabs).** Gratis-Stimmen (VoxCPM2, VoiceStudio) getestet und abgelehnt: roboterhaft, verzerrt. Nicht erneut vorschlagen. Toni und Hans nie nachbauen (Stimmen echter Sprecher). `eleven_v4`, `eleven_multilingual_v2` und `eleven_flash_v2_5` kosten gleich viel.
 - **Ganze Untertitel** (Wortzeiten gratis von ElevenLabs, `make_scene.py`).
 - **Aufbau:** Titelkarte 9 s → Hook → Rückblick → Abschnitte (Verse wörtlich, dann Erklärung: alte Wörter, Hebräisch/Griechisch, Hintergrund, Alltagsbeispiel) → drei Dinge zum Mitnehmen → Gebet + Segen → Endkarte 9 s mit «Northloom · northloom-ch.com».
 - **Länge 8–12 Min**, ein Kapitel pro Folge. Zu lange Kapitel (> 760 Bibelwörter) werden auf 2 oder mehr Folgen geteilt, Folgen so lang wie möglich («… (Teil 1/2)»).
