@@ -1,6 +1,6 @@
 # Northloom – BACKUP Gesamtdokumentation
 
-Stand: 24.12.2026 17:26 (Europe/Zurich). Automatisch erzeugt aus dem Repo `facelessvoiceover/Short-Videos` (`northloom/make_backup.py`).
+Stand: 28.12.2026 13:50 (Europe/Zurich). Automatisch erzeugt aus dem Repo `facelessvoiceover/Short-Videos` (`northloom/make_backup.py`).
 Dieses Dokument ist die Sicherung: geht etwas verloren (Chat, Aufgaben, Repo), lässt sich damit alles neu aufbauen.
 
 ## So baust du alles neu auf (Kurzanleitung)
@@ -32,7 +32,7 @@ Dieses Dokument ist die Sicherung: geht etwas verloren (Chat, Aufgaben, Repo), l
 
 ## Northloom – Übergabe für eine neue Claude-Session
 
-Stand: **Donnerstag, 24. Dezember 2026, 17:15 (Europe/Zurich)**. Backup: `northloom/BACKUP_GESAMTDOKUMENTATION.md`.
+Stand: **Donnerstag, 24. Dezember 2026, 17:15 (Europe/Zurich)**, Punkt C6 nachgeführt am 28. Dezember 2026. Backup: `northloom/BACKUP_GESAMTDOKUMENTATION.md`.
 
 > **An die neue Session:** Der Besitzer sagt nur, was er will. Dieses Dokument ersetzt alle älteren Notizen. Was sich täglich ändert, liest du live (Abschnitt 1).
 > Für die YouTube-Serie ist **`northloom/longform/YOUTUBE_AUTOMATION.md` die Hauptanleitung** (geht `SERIES.md` vor), nur mit grep nachschlagen.
@@ -248,7 +248,7 @@ Repo-Änderungen: **kurzer Branch → Pull Request per `gh api` (REST) → sofor
 | # | Was | Frist |
 |---|---|---|
 | C1 | Nach jeder veröffentlichten Folge das Büro nachführen (Abschnitt 12, Punkt 3) | laufend |
-| C6 | Folge 6 nach dem Lauf ansehen: erste Folge mit Bewegung (Abschnitt 4), Dauer des Laufs und Grösse des mp4 (max. 100 MB) prüfen | 26.12.2026 |
+| C6 | **Erledigt 28.12.2026:** Folge 6 kontrolliert (erste Folge mit Bewegung). Alle 15 Bilder ohne Verzerrung, Riss oder Sprung, mp4 89 MB, Video 10:38, Lauf rund 31 Minuten. Befund: `longform/YOUTUBE_AUTOMATION.md`, Abschnitt 12, Eintrag 28.12.2026 | erledigt |
 | C2 | Prüfen, ob Folge 12 nach dem Ende der Windsor-Testphase hochgeladen wurde | 9.1.2027 |
 | C3 | Credits beobachten, nichts Zusätzliches ausgeben | bis 14.01.2027 |
 | C4 | Staffel 4 planen (Vorschlag Johannes) | vor Ende Staffel 3 (Aug. 2027) |
@@ -949,6 +949,12 @@ Gelöscht am 21.12.2026 (Besitzer: nur die YouTube-Serie bleibt): Producer (Werb
 **21.12.2026 (spät, Besitzer: Aufgaben in Code umwandeln, Tokens sparen)** – `northloom/nl.py` (Plan, Verse, Skriptprüfung vor dem Bezahlen, Sperre gegen doppelte Generierung, Download, Schnitt, Render, Prüfungen, PR, Upload-Daten, Planstatus), `ABLAUF_KURZ.md`, `desktop_ablage.ps1`; Prompts von Serie und Tagesbericht gekürzt. Test: `python3 northloom/test/test_nl.py` (0 Credits). **Bildqualität (Besitzer nach Vergleichsbild, gleicher Abend):** Standard «medium» (63 Credits), «high» (190) nur für wichtige, detailreiche Szenen wie den Turm von Babel (`"qualitaet":"high"` pro Szene, üblich höchstens 4 pro Folge); Ersatzbilder immer «high». Planwerte der Credits bleiben vorerst, bis Folge 5 gemessen ist.
 
 **24.12.2026 (Besitzer: «integrier das in zukünftigen folgen»)** – Gratis-Bewegung in den Ölbildern ab Folge 6 (0 Credits). `leben.py`: der Agent nennt pro Bild Punkte (`bewegung.json`), der Code schneidet aus (Segment Anything, Depth Anything), prüft, dass sich ausserhalb der erlaubten Flächen nichts bewegt, und rendert Clips, die `episode2.py` in das fertig gemalte Bild einsetzt. Masken liegen in `material/bew*.{json,npz}`, darum bleibt die Bewegung auch nach einem Schnitt im Büro. Wird ein Bild getauscht, gelten seine Masken nicht mehr (Bild bleibt still, bis `leben masken J NN` lief). Schritt 6b in `ABLAUF_KURZ.md`. Test: `python3 northloom/test/test_leben.py`.
+
+**28.12.2026 (Kontrolle Folge 6, Punkt C6, 0 Credits, Video nicht geändert)** – geprüft am mp4 im Repo, nicht an der YouTube-Fassung.
+- **Bild:** alle 15 Bilder bewegen sich. Standbilder aus jedem Bild (halb gemalt und fertig), 16 vergrösserte Ausschnitte (Laub, Wasser, Tiere, Flammen) und die Bild-zu-Bild-Differenz ab Beginn der Farbe: keine Verzerrung, kein Riss am Rand, kein Sprung der Bewegung. Gesichter und feste Dinge stehen still.
+- **Schwächen, kein Fehler:** Beim Laub bewegt sich nur das eingezeichnete Vieleck, der Rest des Baums steht (deutlich in Bild 2). Das Flammenschwert in Bild 12 leuchtet nur, die Flammen stehen. Ganz fertig gemalt ist jedes Bild nur 1,7 bis 3,3 s zu sehen, vorher läuft die Bewegung schon in den gemalten Teilen.
+- **Technik:** alle 8,3 s (Schlüsselbild des Encoders) frischt die Bildstruktur ganz leicht auf (im Mittel rund 2 von 255 Stufen). Folge 5 zeigt das auch, es kommt also nicht von der Bewegung.
+- **Zahlen:** Video 10:38 (638,2 s), 88,9 MB (Grenze 100 MB). Lauf laut Büro-Meldungen 08:48 bis 09:19, rund 31 Minuten, davon Bewegung, Rendern und Schnitt rund 21 Minuten. Die reine Renderzeit der Bewegung ist nicht festgehalten.
 
 ---
 
