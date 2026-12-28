@@ -1,6 +1,6 @@
 # Northloom – Übergabe für eine neue Claude-Session
 
-Stand: **Donnerstag, 24. Dezember 2026, 17:15 (Europe/Zurich)**. Backup: `northloom/BACKUP_GESAMTDOKUMENTATION.md`.
+Stand: **Donnerstag, 24. Dezember 2026, 17:15 (Europe/Zurich)**, Punkt C6 nachgeführt am 28. Dezember 2026. Backup: `northloom/BACKUP_GESAMTDOKUMENTATION.md`.
 
 > **An die neue Session:** Der Besitzer sagt nur, was er will. Dieses Dokument ersetzt alle älteren Notizen. Was sich täglich ändert, liest du live (Abschnitt 1).
 > Für die YouTube-Serie ist **`northloom/longform/YOUTUBE_AUTOMATION.md` die Hauptanleitung** (geht `SERIES.md` vor), nur mit grep nachschlagen.
@@ -216,7 +216,7 @@ Repo-Änderungen: **kurzer Branch → Pull Request per `gh api` (REST) → sofor
 | # | Was | Frist |
 |---|---|---|
 | C1 | Nach jeder veröffentlichten Folge das Büro nachführen (Abschnitt 12, Punkt 3) | laufend |
-| C6 | Folge 6 nach dem Lauf ansehen: erste Folge mit Bewegung (Abschnitt 4), Dauer des Laufs und Grösse des mp4 (max. 100 MB) prüfen | 26.12.2026 |
+| C6 | **Erledigt 28.12.2026:** Folge 6 kontrolliert (erste Folge mit Bewegung). Alle 15 Bilder ohne Verzerrung, Riss oder Sprung, mp4 89 MB, Video 10:38, Lauf rund 31 Minuten. Befund: `longform/YOUTUBE_AUTOMATION.md`, Abschnitt 12, Eintrag 28.12.2026 | erledigt |
 | C2 | Prüfen, ob Folge 12 nach dem Ende der Windsor-Testphase hochgeladen wurde | 9.1.2027 |
 | C3 | Credits beobachten, nichts Zusätzliches ausgeben | bis 14.01.2027 |
 | C4 | Staffel 4 planen (Vorschlag Johannes) | vor Ende Staffel 3 (Aug. 2027) |
