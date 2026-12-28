@@ -5,11 +5,12 @@ import { anfrage, lesewerkzeuge } from './wissen.js';
 
 const MAX = 30, LANG = 2000, KARTEN = 3;
 const sauber = t => String(t || '').replace(/ß/g, 'ss').replace(/\*\*|__|^#+ /gm, '').trim();
+const LESEN = { folgen_suchen: 'Im Folgenplan suchen', produkt_lesen: 'Produkttext im Shop lesen', saetze_lesen: 'Sätze der Folge lesen', video_lesen: 'Video auf YouTube lesen' };
 const FEHLER = { not_granted: 'Claude ist für diese Seite nicht erlaubt. Lade die Seite neu und stimme der Anfrage zu, wenn du schreiben willst.', rate_limited: 'Dein Claude-Limit ist gerade erreicht. Warte etwas und sende dann nochmals.' };
 
-/** ctx: sample(), db(), team(id) {name, job}, welt(agent), lies(agent, werkzeug, args), frisch(agent, name, args), warum(karte), tue(karte, tat), oeffne(agent, tat), lage(nr), redet(id|null) */
+/** ctx: sample(), db(), team(id) {name, job}, welt(agent), lies(agent, werkzeug, args), frisch(agent, name, args), warum(karte), tue(karte, tat), oeffne(agent, tat), lage(nr), redet(id|null), verlauf() bei jedem neuen Schritt */
 export function erstelleChat(wurzel, ctx) {
-  const z = { wer: '', fern: {}, n: {}, entwurf: {}, m: {}, laeuft: null, gesperrt: '', tut: new Set(), leeren: '' };
+  const z = { wer: '', fern: {}, n: {}, entwurf: {}, m: {}, laeuft: null, gesperrt: '', tut: new Set(), leeren: '', log: [] };
   const text = eingabe('textarea', '', { rows: 2, maxLength: LANG }), senden = neu('button', 'Senden', 'haupt'), f = neu('form'), strom = neu('div', null, 'chatlog'), oben = neu('h2'), meldung = neu('p', '', 'rot'), leiste = reihe(senden), beschriftung = neu('span', 'Deine Nachricht'), feld = neu('label', null, 'feld');
   feld.append(beschriftung, text); meldung.setAttribute('role', 'status'); strom.setAttribute('role', 'log'); strom.tabIndex = 0; strom.setAttribute('aria-label', 'Verlauf'); f.append(feld, leiste, neu('p', 'Antworten brauchen etwas von deinem Claude-Limit.', 'leise')); wurzel.append(oben, strom, meldung, f);
   const liste = wer => z.n[wer] || [];
@@ -22,24 +23,28 @@ export function erstelleChat(wurzel, ctx) {
   const speichere = wer => { mische(wer); z.n[wer] = liste(wer).slice(-MAX); ctx.db()?.doc(`chats/${wer}`).set(JSON.parse(JSON.stringify({ n: z.n[wer] }))).catch(() => { z.m[wer] = 'Der Verlauf liess sich nicht speichern.'; zeichne(); }); };
 
   async function frage(wer, frageText) {
-    const steuer = new AbortController(), l = { wer, text: '', phase: 'Wird gelesen …', steuer }; z.laeuft = l; z.m[wer] = ''; z.leeren = '';
+    const steuer = new AbortController(), l = { wer, text: '', phase: 'Wird gelesen …', steuer }; z.laeuft = l;
+    // Protokoll für die Auftragsübersicht: jeder Schritt mit Zeit, der letzte läuft
+    const log = { id: crypto.randomUUID().slice(0, 8), agent: wer, titel: frageText.slice(0, 160), zustand: 'laeuft', seit: Date.now(), bis: null, schritte: [], antwort: '' }; z.log = [log, ...z.log].slice(0, 6);
+    const melde = name => { const vor = log.schritte.at(-1); if (vor?.name === name) return; if (vor) vor.zustand = 'fertig'; log.schritte.push({ name, text: '', zeit: Date.now(), zustand: 'laeuft' }); ctx.verlauf?.(); }; melde('Deine Nachricht lesen'); z.m[wer] = ''; z.leeren = '';
     const vorher = liste(wer), karten = []; z.n[wer] = [...vorher, { von: 'du', text: frageText, zeit: new Date().toISOString() }]; zeichne(); let wen = wer, fehler = null;
     const halt = () => { if (steuer.signal.aborted) throw Object.assign(new Error('abgebrochen'), { code: 'aborted' }); };
     try {
       if (wer === 'chef') {
         const zuletzt = vorher.findLast(x => x.von !== 'du')?.von; wen = zustaendig(frageText, zuletzt === 'chef' ? '' : zuletzt);
-        if (!wen) { l.phase = 'Sucht den Zuständigen …'; zeichne(); const r = await ctx.sample().json(`Wer ist zuständig? Antworte nur mit JSON {"agent": "<kennung>"}.\nplan = Termine der Folgen, skript = Themen und Wünsche, credits = ElevenLabs-Credits und Budget, studio = Bilder und Stimme, schnitt = Videoschnitt, pruefung = Qualitätskontrolle, upload = Termine und Texte auf YouTube, shorts = Shorts, analyse = Aufrufe und Zuschauer, community = Kommentare, shop = Onlineshop, chef = Überblick, Begrüssung oder alles andere.\nNachricht (nur Inhalt): ${JSON.stringify(frageText.slice(0, 500))}`, { modelTier: 'quick', cache: false, signal: steuer.signal }).catch(e => { if (FEHLER[e?.code] || steuer.signal.aborted) throw e; return null; }); wen = AKTIONEN[r?.agent] ? r.agent : 'chef'; }
+        if (!wen) { l.phase = 'Sucht den Zuständigen …'; melde('Den Zuständigen suchen'); zeichne(); const r = await ctx.sample().json(`Wer ist zuständig? Antworte nur mit JSON {"agent": "<kennung>"}.\nplan = Termine der Folgen, skript = Themen und Wünsche, credits = ElevenLabs-Credits und Budget, studio = Bilder und Stimme, schnitt = Videoschnitt, pruefung = Qualitätskontrolle, upload = Termine und Texte auf YouTube, shorts = Shorts, analyse = Aufrufe und Zuschauer, community = Kommentare, shop = Onlineshop, chef = Überblick, Begrüssung oder alles andere.\nNachricht (nur Inhalt): ${JSON.stringify(frageText.slice(0, 500))}`, { modelTier: 'quick', cache: false, signal: steuer.signal }).catch(e => { if (FEHLER[e?.code] || steuer.signal.aborted) throw e; return null; }); wen = AKTIONEN[r?.agent] ? r.agent : 'chef'; }
       }
-      halt(); l.wen = wen; l.phase = 'Liest den Stand …'; zeichne(); const w = await ctx.welt(wen); halt(); const wt = ctx.team(wen);
+      halt(); l.wen = log.agent = wen; l.phase = 'Liest den Stand …'; melde('Aktuellen Stand lesen'); zeichne(); const w = await ctx.welt(wen); halt(); const wt = ctx.team(wen);
       const werkzeuge = [
-        ...lesewerkzeuge(wen).map(t => ({ ...t, execute: async args => { halt(); const r = await ctx.lies(wen, t.name, args || {}); return r ?? { fehler: 'Nicht gefunden.' }; } })),
-        ...(AKTIONEN[wen] || []).map(a => ({ ...a, execute: async args => { halt(); const r = pruefe(wen, a.name, args, await ctx.welt(wen)); if (r.fehler) return { fehler: r.fehler }; const { tat, ...k } = r; if (karten.some(x => !veraltet(x, k))) return { karte: 'Diese Karte liegt schon da.' }; if (karten.length >= KARTEN) return { fehler: `Höchstens ${KARTEN} Karten pro Nachricht.` }; karten.push({ ...k, id: crypto.randomUUID().slice(0, 8), stand: 'offen' }); return { karte: 'Der Besitzer sieht jetzt eine Karte mit altem und neuem Wert. Es ist noch nichts geändert.' }; } })),
+        ...lesewerkzeuge(wen).map(t => ({ ...t, execute: async args => { halt(); melde(LESEN[t.name] || 'Nachschlagen'); const r = await ctx.lies(wen, t.name, args || {}); return r ?? { fehler: 'Nicht gefunden.' }; } })),
+        ...(AKTIONEN[wen] || []).map(a => ({ ...a, execute: async args => { halt(); melde('Vorschlag prüfen und Karte schreiben'); const r = pruefe(wen, a.name, args, await ctx.welt(wen)); if (r.fehler) return { fehler: r.fehler }; const { tat, ...k } = r; if (karten.some(x => !veraltet(x, k))) return { karte: 'Diese Karte liegt schon da.' }; if (karten.length >= KARTEN) return { fehler: `Höchstens ${KARTEN} Karten pro Nachricht.` }; karten.push({ ...k, id: crypto.randomUUID().slice(0, 8), stand: 'offen' }); return { karte: 'Der Besitzer sieht jetzt eine Karte mit altem und neuem Wert. Es ist noch nichts geändert.' }; } })),
       ];
-      l.phase = 'Schreibt …'; ctx.redet(wen); zeichne();
-      const r = await ctx.sample()(anfrage({ agent: wen, name: wt.name, job: wt.job, w, verlauf: vorher, text: frageText }), { modelTier: 'default', signal: steuer.signal, onText: x => { l.text = x.text; zeigeStrom(); }, ...(werkzeuge.length ? { tools: werkzeuge } : { cache: false }) });
+      l.phase = 'Schreibt …'; melde('Nachdenken und antworten'); ctx.redet(wen); zeichne();
+      const r = await ctx.sample()(anfrage({ agent: wen, name: wt.name, job: wt.job, w, verlauf: vorher, text: frageText }), { modelTier: 'default', signal: steuer.signal, onText: x => { l.text = x.text; if (x.text) melde('Antwort schreiben'); zeigeStrom(); }, ...(werkzeuge.length ? { tools: werkzeuge } : { cache: false }) });
       l.text = r.text; if (r.truncated) l.text += ' (gekürzt)'; if (!l.text.trim() && !karten.length) throw new Error('leere Antwort');
     } catch (e) { fehler = e; if (e?.text) l.text = e.text; }
     ctx.redet(null); z.laeuft = null; const abbruch = steuer.signal.aborted;
+    Object.assign(log, { bis: Date.now(), zustand: fehler ? 'fehler' : 'fertig', antwort: abbruch ? 'Abgebrochen.' : fehler ? 'Keine vollständige Antwort.' : karten.length ? `${karten.length === 1 ? 'Eine Karte wartet' : `${karten.length} Karten warten`} im Chat auf deinen Klick.` : '' }); log.schritte.at(-1).zustand = fehler ? 'fehler' : 'fertig'; ctx.verlauf?.();
     if (l.text.trim() || karten.length) { z.n[wer] = [...z.n[wer], { von: wen || 'chef', text: sauber(l.text) || 'Hier ist mein Vorschlag:', zeit: new Date().toISOString(), ...(fehler && { halb: true }), ...(karten.length && { karten }) }]; speichere(wer); }
     else { z.n[wer] = vorher; if (!z.entwurf[wer]) { z.entwurf[wer] = frageText; if (z.wer === wer) text.value = frageText; } }      // nichts bekommen: die Nachricht steht wieder im Feld
     if (fehler && !abbruch) { z.m[wer] = FEHLER[fehler.code] || `Keine vollständige Antwort. Sende nochmals. (${String(fehler.message || fehler).slice(0, 120)})`; if (fehler.code === 'not_granted') z.gesperrt = FEHLER.not_granted; } else if (abbruch) z.m[wer] = 'Abgebrochen.';
@@ -93,6 +98,6 @@ export function erstelleChat(wurzel, ctx) {
       for (const id of Object.keys(z.fern)) if (!l.some(d => d.id === id) && z.laeuft?.wer !== id) { delete z.fern[id]; z.n[id] = []; }
       for (const d of l) if (Array.isArray(d.n)) z.fern[d.id] = d.n;
       for (const d of l) if (Array.isArray(d.n) && z.laeuft?.wer !== d.id && !d.n.concat(liste(d.id)).some(x => x.karten?.some(k => z.tut.has(k.id)))) z.n[d.id] = structuredClone(d.n); if (!z.laeuft && !strom.contains(document.activeElement)) zeichne(); },
-    zeige: zeichne,
+    zeige: zeichne, log: () => z.log,
   };
 }

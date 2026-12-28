@@ -16,6 +16,7 @@ export const LOOK = {
   shorts: { form: 'w', haut: 0xf1cdb3, haar: 0xe0b364, auge: 0x4f6f8a, frisur: 'bob', jacke: 'hemd', oben: 0x7d2f42, hose: 0x3c4a60, werk: 'handy', gesicht: [0.96, 0.88, 0.85, 1.05] },
   analyse: { form: 'w', haut: 0xd9a57d, haar: 0x2a1c14, auge: 0x3a2417, frisur: 'lang', jacke: 'weste', oben: 0x7d8a6a, innen: 0xf6f0e4, hose: 0x6d5a45, werk: 'fernrohr', gesicht: [1, 0.95, 1, 1.1] },
   community: { haut: 0xa56c45, haar: 0x3a1f16, auge: 0x3a2417, frisur: 'locken', jacke: 'rolli', oben: 0xb08a4e, hose: 0x3d4a3c, werk: 'briefe', gesicht: [1.04, 0.98, 1, 1.15] },
+  ich: { haut: 0xd9a57d, haar: 0x33231a, auge: 0x5b7a52, frisur: 'kurz', jacke: 'hemd', oben: 0x2f463c, hose: 0x3b3a3d, werk: 'briefe', gesicht: [0.99, 0.96, 1, 1] },
   shop: { form: 'w', haut: 0xeac0a0, haar: 0x4a2f20, auge: 0x5b7a52, frisur: 'dutt', jacke: 'schuerze', oben: 0xdcd3c2, innen: 0x6d472e, hose: 0x2b3440, werk: 'pakete', gesicht: [1, 0.92, 0.95, 1] },
 };
 

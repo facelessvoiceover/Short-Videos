@@ -20,18 +20,22 @@ import { suchePlan } from './wissen.js';
 import { START, budgetGrund, kosten } from './konto.js';
 import { bereit } from './hochladen.js';
 import { licht } from './licht.js';
-import { RAUM, RUNDGANG } from './grundriss.js';
+import { RAUM, RUNDGANG, FREI } from './grundriss.js';
 import { stimmung } from './wetter.js';
 import { allein, liesFrisch } from './sperre.js';
 import { erstelleChef, erstelleGalerie, haengt, uploadOffen, jung, verpasst, wartetAufMich, naechsterTermin } from './chef.js';
 import { erstelleKlang } from './klang.js';
+import { sammle, taetig, wasIst, gerade } from './auftraege.js';
+import { erstelleLaufend } from './laufend.js';
+import { tagNummer, tagesvers } from './heute.js';
 
-const RAEUME = [{ id: 'chef', name: 'Chefzimmer', job: 'Dein Zimmer: alles, was auf dich wartet' }, { id: 'salon', name: 'Salon', job: 'Kamin, Bilder und Archiv aller Folgen. Hier ruht sich das Team aus.' }, { id: 'kueche', name: 'Küche', job: 'Hier trinkt das Team Kaffee.' }];
+const RAEUME = [{ id: 'chef', name: 'Chefzimmer', job: 'Dein Zimmer: alles, was auf dich wartet' }, { id: 'salon', name: 'Salon', job: 'Kamin, Bilder und Archiv aller Folgen. Hier ruht sich das Team aus.' }, { id: 'kueche', name: 'Küche', job: 'Hier trinkt das Team Kaffee.' }, { id: 'uhren', name: 'Uhrenzimmer', job: 'Alle geplanten Aufgaben: starten, pausieren, Zeiten ändern' }, { id: 'kapelle', name: 'Kapelle', job: 'Kerzen, Glocke und jeden Tag ein anderes Bibelwort' },
+  ...FREI.map(id => ({ id, name: RAUM[id].name, job: 'Leer. Platz für einen späteren Agenten, noch ist nichts geplant.' }))];
 const TEAM = [...ROLLEN, ...NEUE, ...RAEUME];
 const S = 'Claude Code Remote', $ = id => document.getElementById(id), setz = (id, t) => { $(id).textContent = t; };
 const neu = (n, t, k) => { const e = document.createElement(n); if (t != null) e.textContent = t; if (k) e.className = k; return e; };
-const WORT = { pause: 'Hat Pause', arbeitet: 'Arbeitet', fertig: 'Fertig', problem: 'Meldet ein Problem', stumm: 'Keine Meldung mehr', bald: 'Kommt bald', wartet: 'Wartet auf dein OK' };
-const z = { da: new Set(), termine: {}, enthalten: [], events: null, aufgaben: null, folgen: [], wahl: null, beispiel: null, mcp: null, werkzeuge: null, beschaeftigt: false, fehler: '', db: null, auftraege: [], ergebnisse: {}, rest: null, pakete: [], kaeufe: [], uploads: {}, weiter: {}, berichte: {}, zahlen: null, analyse: null, konto: null, sample: null, shoplog: [], shopauftraege: [], vorschlaege: [], laden: null, antworten: {}, shorts: [] };
+const WORT = { pause: 'Hat Pause', arbeitet: 'Arbeitet', fertig: 'Fertig', problem: 'Meldet ein Problem', stumm: 'Keine Meldung mehr', bald: 'Kommt bald', wartet: 'Wartet auf dein OK', taetig: 'Arbeitet für dich' };
+const z = { da: new Set(), termine: {}, enthalten: [], events: null, aufgaben: null, folgen: [], wahl: null, beispiel: null, mcp: null, werkzeuge: null, beschaeftigt: false, fehler: '', db: null, auftraege: [], ergebnisse: {}, rest: null, pakete: [], kaeufe: [], uploads: {}, weiter: {}, berichte: {}, zahlen: null, analyse: null, konto: null, sample: null, shoplog: [], shopauftraege: [], vorschlaege: [], laden: null, antworten: {}, shorts: [], fortschritt: [] };
 const tausend = n => String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g, "'");
 const wann = t => { const d = new Date(t); if (isNaN(d)) return ''; const heute = tag(new Date()), morgen = tag(Date.now() + 864e5), x = tag(d);
   return `${x === heute ? 'heute' : x === morgen ? 'morgen' : new Intl.DateTimeFormat('de-CH', { timeZone: 'Europe/Zurich', weekday: 'short', day: 'numeric', month: 'numeric' }).format(d)} ${uhr(d)}`; };
@@ -46,8 +50,8 @@ const ruhig = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const liste = (an, grund = '') => { $('buehne').classList.toggle('liste', an); $('ohne').hidden = !grund; setz('ohne', grund); };
 async function starteSzene() {
   try {
-    szene = (await import('./szene.js')).erstelleSzene($('bild'), { beiWahl: (id, folge) => { if (folge?.startsWith('#')) salon.archiv(folge.slice(1)); else if (folge) salon.bild(folge); if (id === z.wahl && folge) salon.zeige(); else waehle(id); }, beiWisch: s => nebenan(s)(), ruhig, beiVerlust: weg => liste(weg, weg ? '3D wurde vom Gerät angehalten. Kommt es nicht zurück, die Seite neu laden.' : '') });
-    szene.schilder(ordneSchilder); tageslicht(); if (bilder.length) szene.bilder(bilder); regal(); setzeUhr();
+    szene = (await import('./szene.js')).erstelleSzene($('bild'), { beiWahl: (id, folge) => { if (folge?.startsWith('#')) salon.archiv(folge.slice(1)); else if (folge) salon.bild(folge); if (id === z.wahl && folge) salon.zeige(); else waehle(id); }, beiWisch: s => nebenan(s)(), ruhig, beiZuFuss: fuss, beiTat: tat, beiVerlust: weg => liste(weg, weg ? '3D wurde vom Gerät angehalten. Kommt es nicht zurück, die Seite neu laden.' : '') });
+    szene.schilder(ordneSchilder); tageslicht(); if (bilder.length) szene.bilder(bilder); regal(); setzeUhr(); if (kerzen()) szene.kerzen(kerzen());
     liste(false); szene.waehle(z.wahl); zeichne();
   } catch (e) {
     console.warn(e); $('bild').hidden = $('zurueck').hidden = true; szene = null; liste(true, '3D ist hier nicht verfügbar. Alle Zimmer öffnest du über die Namen.');
@@ -58,7 +62,7 @@ const lage = Object.fromEntries(TEAM.map(r => [r.id, { x: 0, y: 0, da: false, dy
 /** Von weitem nur, was auf den Besitzer wartet. Alles andere steht in der Zimmerliste. */
 const ruft = id => { const b = schilder[id]; return ['problem', 'stumm', 'wartet'].includes(b.dataset.z) || +b.dataset.offen > 0; };
 function ordneSchilder(id, x, y, da, dt, fern) {
-  if (id) { Object.assign(lage[id], { x, y, da: da && (!fern || ruft(id)) }); return; }
+  if (id) { Object.assign(lage[id], { x, y, da: da && (!fern || ruft(id)) && (!RAUM[id]?.frei || id === z.wahl) }); return; }
   const W = $('bild').clientWidth, H = $('bild').clientHeight, m = W + Object.values(schilder).map(b => b.textContent).join(); if (m !== masse) { masse = m; for (const i in lage) { lage[i].b = schilder[i].offsetWidth; lage[i].h = schilder[i].offsetHeight; } }
   const fest = [];
   for (const [i, l] of Object.entries(lage).sort((a, b) => (b[0] === z.wahl) - (a[0] === z.wahl) || a[1].y - b[1].y)) {
@@ -73,7 +77,7 @@ function zeigeZimmer(an) { $('zimmerliste').hidden = !an; $('zimmer').setAttribu
 $('zimmer').onclick = () => zeigeZimmer($('zimmerliste').hidden);
 $('zimmerliste').addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); zeigeZimmer(false); $('zimmer').focus(); } });
 addEventListener('pointerdown', e => { if (!e.target.closest?.('#zimmerliste,#zimmer')) zeigeZimmer(false); });
-$('zurueck').onclick = () => { if (z.wahl) waehle(null); else szene?.zurueck(); };
+$('zurueck').onclick = () => { if (szene?.zuFussAn()) szene.zuFuss(false); if (z.wahl) waehle(null); else szene?.zurueck(); };
 function tageslicht() { const l = licht(new Date()); szene?.tageslicht(l); klang.wetter(stimmung(new Date()).wetter); $('buehne').style.setProperty('--raum', l.grund); $('buehne').style.setProperty('--aufraum', l.text); }
 const klang = erstelleKlang(); let ton = false, letzte = '';
 tageslicht(); setInterval(tageslicht, 60e3);
@@ -81,14 +85,41 @@ $('ton').onclick = () => { ton = !ton; ton ? klang.an() : klang.aus(); $('ton').
 
 // ---- Anzeige
 function waehle(id) { const war = z.wahl, zurueck = !id && war && document.activeElement?.closest('#karte,#arbeit,#chat'); z.wahl = id; szene?.waehle(id); zeichne(); if (zurueck) for (const e of [schilder[war], $('zurueck'), $('ton')]) { e.focus({ preventScroll: true }); if (document.activeElement === e && e.checkVisibility({ visibilityProperty: true })) break; } }
+
+// ---- Rundgang: zu Fuss durch die Villa. Die Bewegung steht in rundgang.js, hier nur Knöpfe und Hinweise
+const grob = matchMedia('(pointer: coarse)').matches; let hilfeUhr = null;
+const hinweis = (t, ms = 5000) => { clearTimeout(hilfeUhr); setz('gangtext', t); $('gangtext').hidden = !t; if (t) hilfeUhr = setTimeout(() => { $('gangtext').hidden = true; }, ms); };
+const fuss = {
+  name: id => TEAM.find(r => r.id === id)?.name, schritt: (art, k) => klang.schritt(art, k),
+  hinweis: h => { $('nutze').hidden = !h; if (h) setz('nutze', grob ? h.text : `${h.text} (E)`); },
+  stab: (x, y, dx, dy) => { $('stab').hidden = x == null; if (x == null) return; $('stab').style.transform = `translate(${x}px,${y}px) translate(-50%,-50%)`; $('stab').firstElementChild.style.transform = `translate(${dx}px,${dy}px)`; },
+  ohneSperre: () => hinweis('Zum Umsehen die Maustaste gedrückt halten und ziehen. Klick oder E: benutzen.', 7000),
+  reden: () => { const f = $('chat').querySelector('input,textarea'); if (!grob && f && !$('chat').hidden) { $('chat').scrollIntoView({ block: 'nearest' }); f.focus({ preventScroll: true }); } },
+  draussen: () => { if (z.wahl) { z.wahl = null; szene.waehle(null); zeichne(); } },
+  an: an => {
+    $('buehne').classList.toggle('zufuss', an); setz('gehen', an ? 'Rundgang beenden' : 'Rundgang'); $('gehen').setAttribute('aria-pressed', an); $('sicht').hidden = $('fadenkreuz').hidden = !an; if (!an) { $('nutze').hidden = true; clearTimeout(hilfeUhr); $('gangtext').hidden = true; z.wahl = szene.zuFussWahl(); zeichne(); return; }
+    zeigeZimmer(false); $('bild').focus({ preventScroll: true }); hinweis(grob ? 'Linker Daumen: gehen. Rechter Daumen: umsehen. Antippen: benutzen.' : 'W A S D: gehen. Klick ins Bild: mit der Maus umsehen. E: benutzen. Umschalt: rennen. Leertaste: springen. V: Figur von hinten. Esc: Maus frei, nochmals Esc: beenden.', 11000);
+  },
+};
+$('gehen').onclick = () => { szene?.zuFuss(!szene.zuFussAn()); if (szene?.zuFussAn()) $('buehne').scrollIntoView({ block: 'start' }); }; $('nutze').onclick = () => szene?.benutze(); $('sicht').onclick = () => { szene?.ansicht(); $('bild').focus({ preventScroll: true }); };
+const KERZEN = 'northloom-kerzen', kerzen = () => { try { const k = JSON.parse(localStorage.getItem(KERZEN)); return k?.tag === tag(new Date()) ? Math.min(12, k.n | 0) : 0; } catch { return 0; } };
+/** Etwas in der Villa benutzt: Ton, Hinweis und was davon bleibt. */
+function tat(was, wert) {
+  if (was === 'kerze') { try { localStorage.setItem(KERZEN, JSON.stringify({ tag: tag(new Date()), n: wert })); } catch { /* ohne Speicher brennen sie bis zum Neuladen */ } klang.streich(); if (z.wahl === 'kapelle') andacht.zeige(); if (szene.zuFussAn()) hinweis(wert ? `${wert} von 12 Kerzen brennen` : 'Die Kerzen sind gelöscht', 2500); }
+  else if (was === 'glocke') klang.laeute(); else if (was === 'klavier') klang.klavier(); else if (was === 'katze') { klang.schnurr(); hinweis('Die Katze schnurrt', 2500); } else if (was === 'muenze') klang.platsch(); else if (was === 'kaffee') { klang.zisch(); hinweis('Frischer Kaffee', 2500); }
+  else if (was === 'bibel') { hinweis(`${wert.stelle}: ${wert.text}`, 14000); if (!szene.zuFussAn()) andacht.zeige(); }
+}
+const andacht = { zeige() { const { stelle, text } = tagesvers(tagNummer()), n = kerzen(); $('andacht').replaceChildren(neu('h2', 'Wort des Tages'), neu('p', text, 'vers'), neu('p', `${stelle}, Lutherbibel 1912`, 'leise'), reihe(taste(n >= 12 ? 'Kerzen löschen' : 'Kerze anzünden', () => szene?.kapelle('kerzen')), taste('Glocke läuten', () => (szene ? szene.kapelle('glocke') : klang.laeute()))), neu('p', n ? `${n} von 12 Kerzen brennen heute` : 'Heute brennt noch keine Kerze', 'leise')); } };
+addEventListener('keydown', e => { if (e.key === 'Escape' && szene?.zuFussAn() && !document.querySelector('dialog[open]') && !e.target.closest?.('input,textarea,select')) { e.stopImmediatePropagation(); szene.zuFuss(false); } });
 addEventListener('keydown', e => { if (e.key === 'Escape' && z.wahl && !document.querySelector('dialog[open]') && !e.target.closest?.('input,textarea,select')) waehle(null); });
 /** Was in den neuen Zimmern offen ist: Bestellungen, Kommentare, fertige Shorts. */
 const offen5 = () => ({ shop: z.laden?.offen || 0, community: z.kommentare?.offen || 0, shorts: z.shorts.filter(s => s.asset && !(z.uploads[`${s.id}-short`]?.zustand && z.uploads[`${s.id}-short`].zustand !== 'frei')).length });
 function zeichne() {
   const stand = ableiten(z.beispiel || z.events || [], new Date());
+  laufende = sammle({ ...z, chats: chat.log(), aufgaben: z.aufgaben || [], events: z.beispiel || z.events || [] }); const tut = z.beispiel ? {} : taetig(laufende); for (const [id, a] of Object.entries(tut)) if (!['arbeitet', 'problem', 'stumm', 'wartet'].includes(stand.rollen[id]?.zustand)) stand.rollen[id] = { zustand: 'taetig', text: gerade(a), zeit: a.schritte.findLast(x => x.zeit)?.zeit };
   szene?.setze(stand); klang.arbeit(stand.laeuft);
   const jetztig = stand.problem ? 'problem' : stand.ende ? 'ende' : 'offen'; if (letzte === 'offen' && jetztig !== 'offen' && (z.events || z.beispiel)) { klang.zeichen(jetztig); if (jetztig === 'ende' && stand.rollen.upload.zustand === 'fertig') klang.glocke(); } if (z.events || z.beispiel) letzte = jetztig;
-  for (const r of NEUE) { const b = schilder[r.id], da = !!PLATZ[r.id], n = offen5()[r.id] || 0; b.dataset.z = da ? 'raum' : 'bald'; b.dataset.offen = n; b.textContent = n ? `${r.name} ${n}` : r.name; b.setAttribute('aria-pressed', z.wahl === r.id); b.setAttribute('aria-label', da ? `${r.name}${n ? `: ${n} offen` : ''}` : `${r.name}: kommt bald`); }
+  for (const r of NEUE) { const b = schilder[r.id], da = !!PLATZ[r.id], n = offen5()[r.id] || 0; b.dataset.z = tut[r.id] ? 'taetig' : da ? 'raum' : 'bald'; b.dataset.offen = n; b.textContent = n ? `${r.name} ${n}` : r.name; b.setAttribute('aria-pressed', z.wahl === r.id); b.setAttribute('aria-label', da ? `${r.name}${n ? `: ${n} offen` : ''}` : `${r.name}: kommt bald`); }
   szene?.offenes?.(offen5());
   for (const r of ROLLEN) { const b = schilder[r.id], x = stand.rollen[r.id].zustand; b.dataset.z = x; b.textContent = ['problem', 'stumm', 'wartet'].includes(x) ? `${r.name} !` : r.name; b.setAttribute('aria-pressed', z.wahl === r.id); b.setAttribute('aria-label', `${r.name}: ${WORT[x]}`); }
   const offenes = wartet(); for (const r of RAEUME) { const b = schilder[r.id]; b.dataset.z = r.id === 'chef' && offenes.length ? 'wartet' : 'raum'; b.setAttribute('aria-pressed', z.wahl === r.id); if (r.id === 'chef') { b.textContent = offenes.length ? `${r.name} ${offenes.length}` : r.name; b.setAttribute('aria-label', `${r.name}: ${offenes.length ? `${offenes.length} offen` : 'nichts offen'}`); } }
@@ -99,14 +130,16 @@ function zeichne() {
   else if (wer) { setz('lage', stand.problem ? `${wer.name} meldet ein Problem` : `Keine Meldung seit ${uhr(stand.zeit)}`); setz('lage2', [titel, stand.rollen[wer.id].text].filter(Boolean).join(': ')); }
   else if (ROLLEN.some(r => stand.rollen[r.id].zustand === 'wartet')) { setz('lage', `${ROLLEN.find(r => stand.rollen[r.id].zustand === 'wartet').name} wartet auf dein OK`); setz('lage2', titel); }
   else if (stand.ende && stand.rollen.upload.zustand === 'fertig') { setz('lage', 'Folge ist fertig'); setz('lage2', titel); }
+  else if (Object.keys(tut).length) { const [id, a] = Object.entries(tut)[0]; setz('lage', `${TEAM.find(x => x.id === id).name} arbeitet für dich`); setz('lage2', `${a.titel}: ${gerade(a)}`); }
   else if (serie && laeuftAufgabe(serie)) { setz('lage', 'Die Serie läuft'); setz('lage2', 'Noch keine Meldung vom Team'); }
   else if (!z.events && z.fehler) { setz('lage', 'Stand unbekannt'); setz('lage2', z.fehler); }
   else if (!z.events && !z.beispiel) { setz('lage', 'Northloom Büro'); setz('lage2', 'Stand wird geladen …'); }
   else { setz('lage', 'Alle haben Pause'); setz('lage2', serie?.enabled && serie.next_run_at ? `Nächster Start der Serie ${wann(serie.next_run_at)}` : serie ? 'Die Serie ist pausiert' : ''); }
   const r = TEAM.find(x => x.id === z.wahl); $('karte').hidden = !r;
-  if (r) { const zimmer = RAEUME.includes(r), los = stand.rollen[r.id], selbst = zimmer || !!PLATZ[r.id] && !['problem', 'stumm', 'wartet', 'arbeitet'].includes(los?.zustand), x = selbst ? { zustand: 'pause', text: '' } : los || { zustand: 'bald', text: 'Arbeitet noch nicht mit. Kommt in einer späteren Etappe.' }; setz('kname', r.name); setz('kjob', zimmer ? r.job : `${RAUM[r.id].name}. ${r.job}`); setz('kzustand', selbst ? '' : WORT[x.zustand] + (x.zeit ? `, letzte Meldung ${uhr(x.zeit)}` : '')); $('kzustand').className = ['problem', 'stumm'].includes(x.zustand) ? 'rot' : ''; setz('ktext', x.text); }
-  zeichneAufgaben(); zeichneFolgen(); zeigeArbeit(); chat.waehle(z.wahl);
+  if (r) { const zimmer = RAEUME.includes(r), los = stand.rollen[r.id], selbst = zimmer || !!PLATZ[r.id] && !['problem', 'stumm', 'wartet', 'arbeitet', 'taetig'].includes(los?.zustand), x = selbst ? { zustand: 'pause', text: '' } : los || { zustand: 'bald', text: 'Arbeitet noch nicht mit. Kommt in einer späteren Etappe.' }; setz('kname', r.name); setz('kjob', zimmer ? r.job : `${RAUM[r.id].name}. ${r.job}`); setz('kzustand', selbst ? '' : WORT[x.zustand] + (x.zeit ? `, letzte Meldung ${uhr(x.zeit)}` : '')); $('kzustand').className = ['problem', 'stumm'].includes(x.zustand) ? 'rot' : ''; setz('ktext', x.text); }
+  zeichneAufgaben(); zeichneFolgen(); zeigeArbeit(); chat.waehle(z.wahl); laufend.zeige(z.wahl);
 }
+let laufende = [];
 $('kzu').onclick = () => waehle(null);
 const nebenan = s => () => waehle(RUNDGANG[(RUNDGANG.indexOf(z.wahl) + s + RUNDGANG.length) % RUNDGANG.length]);
 const wartet = () => wartetAufMich({ plan: plan(), events: z.events || [], pakete: pakete.liste(), auftraege: z.auftraege, ergebnisse: z.ergebnisse, berichte: z.berichte, laden: z.laden, termine: z.termine, weiter: z.weiter, uploads: z.uploads, videos: publisher.videos(), laeuft: !z.events || !!(serie() && laeuftAufgabe(serie())), sicher: urteil() });
@@ -114,9 +147,14 @@ let bilder = []; const setzeUhr = () => szene?.naechsteFolge(naechsterTermin(pla
 $('kvor').onclick = nebenan(1); $('kback').onclick = nebenan(-1);
 const kann = w => !!z.mcp && (!z.werkzeuge || z.werkzeuge.has(w));
 function knopf(text, warum, tat, haupt) { const b = neu('button', text, haupt && 'haupt'); b.disabled = !!warum || z.beschaeftigt; if (warum) b.title = warum; b.onclick = tat; return b; }
-let bildAufgaben = '';
+let bildAufgaben = '', bildFahrplan = '';
+/** Die Abfahrtstafel im Uhrenzimmer zeigt dasselbe wie die Liste, dazu die beiden Aufgaben, die nur auf Klick laufen. */
+function fahrplan() {
+  const l = z.aufgaben.map(a => { const klick = istAusfuehrer(a) || istShop(a), st = a.last_run?.status || '', laeuft = laeuftAufgabe(a); return { name: a.name.replace(/^Northloom /, ''), rang: klick ? 1 : 0, wann: klick ? 'auf Klick' : !a.enabled ? 'pausiert' : a.next_run_at ? wann(a.next_run_at) : '–', stand: laeuft ? 'läuft gerade' : /FAILED|ERROR/.test(st) ? 'letzter Lauf: Fehler' : klick ? 'bereit' : a.enabled ? 'eingeschaltet' : 'aus', farbe: laeuft ? 'laeuft' : /FAILED|ERROR/.test(st) ? 'fehler' : klick ? 'klick' : a.enabled ? 'an' : 'aus' }; }).sort((a, b) => a.rang - b.rang);
+  const bild = JSON.stringify(l) + !!szene; if (bild !== bildFahrplan) { bildFahrplan = bild; szene?.fahrplan(l); }
+}
 function zeichneAufgaben() {
-  if (!z.aufgaben) return;
+  if (!z.aufgaben) return; fahrplan();
   const jetzt = new Date(), daten = z.aufgaben.filter(a => !istAusfuehrer(a) && !istShop(a)).map(a => ({ a, s: sperre(a, z.events, jetzt) }));
   // nur bei echter Änderung neu bauen, sonst verlieren Knöpfe den Fokus
   const bild = JSON.stringify([daten.map(({ a, s }) => [a.id, a.name, a.enabled, a.cron_expression, a.next_run_at, a.last_run?.status, a.last_run?.finished_at, s]), z.beschaeftigt, tag(jetzt), z.werkzeuge?.size]);
@@ -217,7 +255,7 @@ async function sendeGenau(inhalt, titel, text, bestaetigt = false) {
 }
 function auftragsstand() {
   const l = z.auftraege.slice(-3).reverse(); if (!l.length) return []; const ul = neu('ul', null, 'entwurf');
-  for (const a of l) { const r = z.ergebnisse[a.id], was = a.inhalt?.thumb ? 'Thumbnail' : a.inhalt?.freigabe || a.inhalt?.stopp ? 'OK-Schalter' : a.inhalt?.schnitt ? 'Video erstellen' : a.inhalt?.ersatz ? 'Bild oder Stimme' : a.inhalt?.hochgeladen ? 'Planeintrag' : a.inhalt?.budget ? 'Budgetgrenze' : 'Plan'; ul.append(neu('li', `${was}, ${wann(a.zeit)}: ${r ? (r.ok ? 'übernommen' : `abgelehnt. ${r.grund || ''}`) : offen()?.id === a.id ? 'gesendet, wird eingetragen' : 'keine Rückmeldung. Du kannst ihn gefahrlos neu senden.'}`, r && !r.ok ? 'rot' : '')); }
+  for (const a of l) { const r = z.ergebnisse[a.id], was = wasIst(a.inhalt).was; ul.append(neu('li', `${was}, ${wann(a.zeit)}: ${r ? (r.ok ? 'übernommen' : `abgelehnt. ${r.grund || ''}`) : offen()?.id === a.id ? 'gesendet, wird eingetragen' : 'keine Rückmeldung. Du kannst ihn gefahrlos neu senden.'}`, r && !r.ok ? 'rot' : '')); }
   return [neu('h3', 'Letzte Aufträge'), ul];
 }
 function schalter() {
@@ -286,7 +324,7 @@ const shop = erstelleShop($('shop'), { ...gemeinsam, log: () => z.shoplog, shopa
 const analyst = erstelleAnalyst($('analyst'), { ...gemeinsam, berichte: () => z.berichte, analyse: () => z.analyse, setzeAnalyse: w => { z.analyse = w; } });
 const community = erstelleCommunity($('community'), { ...gemeinsam, antworten: () => z.antworten, sample: () => z.sample, setzeOffen: n => { if (n === z.kommentare?.offen) return; z.kommentare = { offen: n }; z.db?.doc('laden/kommentare').set({ offen: n, zeit: new Date().toISOString() }).catch(() => {}); zeichne(); } });
 const shorts = erstelleShorts($('shorts'), { ...gemeinsam, shorts: () => z.shorts, uploads: () => z.uploads, videos: () => publisher.videos() });
-const PLATZ = { shorts: ['shorts', shorts], shop: ['shop', shop], analyse: ['analyst', analyst], community: ['community', community], chef: ['chef', chef], salon: ['galerie', salon], upload: ['publisher', publisher], plan: ['kalender', kalender], schnitt: ['cutter', cutter], studio: ['studio', studio], skript: ['autor', autor], credits: ['buchhalter', buchhalter], pruefung: ['pruefer', pruefer] };
+const PLATZ = { shorts: ['shorts', shorts], shop: ['shop', shop], analyse: ['analyst', analyst], community: ['community', community], chef: ['chef', chef], salon: ['galerie', salon], upload: ['publisher', publisher], plan: ['kalender', kalender], schnitt: ['cutter', cutter], studio: ['studio', studio], skript: ['autor', autor], credits: ['buchhalter', buchhalter], pruefung: ['pruefer', pruefer], uhren: ['uhrwerk', { zeige() { } }], kapelle: ['andacht', andacht] };
 
 // ---- Chat: Stand der Zimmer einsammeln, Karten ausführen
 const gelesen = new Set(), WARTET = { studio: ['bilder', 'schnitt'], schnitt: ['schnitt', 'bilder'] };
@@ -304,12 +342,13 @@ async function lies1(agent, name, a) {
   if (name === 'video_lesen') { const v = publisher.daten()?.find(x => x.id === a.video); if (v) gelesen.add(v.id); return v && { titel: v.titel, beschreibung: v.beschreibung }; }
 }
 const RAUMTAT = { upload: publisher, community, shorts, studio, schnitt: cutter };
-const chat = erstelleChat($('chat'), { sample: () => z.sample, db: () => z.db, team: id => TEAM.find(r => r.id === id), welt, lies: lies1, redet: id => szene?.redet(id),
+const chat = erstelleChat($('chat'), { sample: () => z.sample, db: () => z.db, team: id => TEAM.find(r => r.id === id), welt, lies: lies1, redet: id => szene?.redet(id), verlauf: () => zeichne(),
   frisch: async (agent, name, a) => { if (agent === 'shop') { await shop.chat.hole(); await shop.chat.frisch(name, String(a.produkt || '')); } if (name === 'ausschnitt_aendern') await shorts.saetze(a.folge); },
   warum: k => (k.agent === 'shop' ? shop.chat.warum(k.name) : k.direkt ? warum() : !z.db || !z.mcp ? 'Hier nicht verfügbar' : RAUMTAT[k.agent].frei?.() || ''),
   tue: async (k, tat) => { if (k.agent === 'shop') return shop.chat.tue(tat); return sendeGenau(tat, '', '', true); },
   oeffne: async (agent, tat) => { waehle(agent); await RAUMTAT[agent].vorbereiten(tat); $('arbeit').scrollIntoView({ block: 'start', behavior: ruhig ? 'auto' : 'smooth' }); },
   lage: nr => ({ art: ergebnis(nr), grund: z.ergebnisse[nr]?.grund }) });
+const laufend = erstelleLaufend($('laufend'), { liste: () => laufende, name: id => TEAM.find(r => r.id === id)?.name || id, gehe: id => waehle(id) });
 let arbeitWahl = '';
 function zeigeArbeit() {
   const w = PLATZ[z.wahl] ? z.wahl : ''; if (w === arbeitWahl) return; if (arbeitWahl === 'schnitt') cutter.halte(); arbeitWahl = w;
@@ -337,10 +376,10 @@ nimm('db').then(db => {
   if (!db) { z.fehler = 'Die Meldungen des Teams sind hier nicht verfügbar'; return zeichne(); }
   z.db = db;
   const hoer = (n, tu) => db.collection(n).onSnapshot(s => { if (!s.metadata?.fromCache) z.da.add(n); tu(s.docs.map(d => ({ id: d.id, ...d.data() }))); arbeitNeu(); }, () => { z.da.delete(n); arbeitNeu(); });
-  hoer('videos', l => { z.termine = Object.fromEntries(l.map(d => [d.id, d])); publisher.termine(z.termine); }); hoer('auftraege', l => { z.auftraege = l.sort((a, b) => (a.zeit < b.zeit ? -1 : 1)); }); hoer('pakete', l => { z.pakete = l; }); hoer('kaeufe', l => { z.kaeufe = l.sort((a, b) => (a.zeit < b.zeit ? -1 : 1)); }); hoer('uploads', l => { z.uploads = Object.fromEntries(l.map(d => [d.id, d])); }); hoer('weiter', l => { z.weiter = Object.fromEntries(l.map(d => [d.id, d])); });
-  hoer('ergebnisse', l => { z.ergebnisse = Object.fromEntries(l.map(d => [d.id, d])); chat.setze(); }); hoer('chats', l => chat.setze(l));
+  hoer('videos', l => { z.termine = Object.fromEntries(l.map(d => [d.id, d])); publisher.termine(z.termine); }); hoer('auftraege', l => { z.auftraege = l.sort((a, b) => (a.zeit < b.zeit ? -1 : 1)); zeichne(); }); hoer('pakete', l => { z.pakete = l; }); hoer('kaeufe', l => { z.kaeufe = l.sort((a, b) => (a.zeit < b.zeit ? -1 : 1)); }); hoer('uploads', l => { z.uploads = Object.fromEntries(l.map(d => [d.id, d])); }); hoer('weiter', l => { z.weiter = Object.fromEntries(l.map(d => [d.id, d])); });
+  hoer('ergebnisse', l => { z.ergebnisse = Object.fromEntries(l.map(d => [d.id, d])); chat.setze(); zeichne(); }); hoer('chats', l => chat.setze(l));
   hoer('berichte', l => { z.berichte = Object.fromEntries(l.map(d => [d.id, d])); }); hoer('zahlen', l => { z.zahlen = l.find(d => d.id === 'youtube') || z.zahlen; z.analyse = l.find(d => d.id === 'analyse') || z.analyse; });
-  hoer('shopauftraege', l => { z.shopauftraege = l.sort((a, b) => (a.zeit < b.zeit ? -1 : 1)); }); hoer('shorts', l => { z.shorts = l; zeichne(); }); hoer('vorschlaege', l => { z.vorschlaege = l; }); hoer('antworten', l => { z.antworten = Object.fromEntries(l.map(d => [d.id, d])); }); hoer('laden', l => { z.laden = l.find(d => d.punkte) || z.laden; z.kommentare = l.find(d => d.id === 'kommentare') || z.kommentare; zeichne(); });
+  hoer('fortschritt', l => { z.fortschritt = l; zeichne(); }); hoer('shopauftraege', l => { z.shopauftraege = l.sort((a, b) => (a.zeit < b.zeit ? -1 : 1)); zeichne(); }); hoer('shorts', l => { z.shorts = l; zeichne(); }); hoer('vorschlaege', l => { z.vorschlaege = l; }); hoer('antworten', l => { z.antworten = Object.fromEntries(l.map(d => [d.id, d])); }); hoer('laden', l => { z.laden = l.find(d => d.punkte) || z.laden; z.kommentare = l.find(d => d.id === 'kommentare') || z.kommentare; zeichne(); });
   db.collection('shoplog').orderBy('zeit', 'desc').limit(300).onSnapshot(s => { z.shoplog = s.docs.map(d => ({ ...d.data(), id: d.id })); if (arbeitWahl === 'shop') arbeitNeu(); }, () => {});
   const warte = setTimeout(() => { z.fehler = 'Die Meldungen des Teams laden noch'; zeichne(); }, 10e3);
   db.collection('events').orderBy('zeit', 'desc').limit(300).onSnapshot(s => { if (s.metadata?.fromCache && !z.events) return; clearTimeout(warte); z.fehler = ''; z.events = s.docs.map(d => d.data()); zeichne(); regal(); },
@@ -359,7 +398,7 @@ nimm('mcp').then(async mcp => {
   }, { refetchInterval: 600e3 });
   mcp.watchTool(S, 'list_triggers', { limit: 100 }, ev => {
     if (z.beschaeftigt) return;
-    if (ev.type === 'error') { if (!ev.error?.retryable) { z.aufgaben = null; $('aufgaben').replaceChildren(); bildAufgaben = ''; } melde(fehlertext(ev.error)); return zeichne(); }
+    if (ev.type === 'error') { if (!ev.error?.retryable) { z.aufgaben = null; $('aufgaben').replaceChildren(neu('li', 'Gerade nicht lesbar.', 'leise')); bildAufgaben = ''; } melde(fehlertext(ev.error)); return zeichne(); }
     try { const vorher = !!ausfuehrer(); if (ev.result.payload?.next_cursor) { lies().then(zeichne).catch(e => melde(fehlertext(e))); return; } uebernimm(ev.result.payload); if (vorher !== !!ausfuehrer()) arbeitNeu(); if (/Wird geladen|Fehler|Unerwartet/.test($('ameldung').textContent)) melde(z.aufgaben.length ? '' : 'Keine geplanten Aufgaben'); mcp.listTools(S).then(r => { const t = r.servers.flatMap(s => s.tools.map(x => x.name)); if (t.length) { z.werkzeuge = new Set(t); zeichne(); } }).catch(() => {}); } catch (e) { melde(fehlertext(e)); }
     zeichne();
   }, { refetchInterval: 60e3 });

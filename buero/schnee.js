@@ -3,7 +3,7 @@ import * as T from './vendor/three.module.js';
 
 export const FELD = { x: 0, z: 3, b: 62, t: 46 };
 /** Geräumt oder überdacht: Haus, Wege, Vorplatz, Poolterrasse, Lounge, Kapelle. */
-const FREI = [[-14.7, -13.8, 14.7, 8.8], [-2.7, 7.9, 2.7, 25.4], [-16.4, 9.3, 0, 11.1], [0, 11.8, 23.4, 13.4], [21.5, 4.6, 23.5, 13.2], [-16.4, 7.8, -14.4, 11], [-28.8, -5.8, -14.1, 8.8], [-25.6, -9.5, -16.8, -5.6], [20.5, -0.7, 24.5, 4.7]];
+const FREI = [[-14.7, -13.8, 14.7, 8.8], [-2.7, 7.9, 2.7, 25.4], [-16.4, 9.3, 0, 11.1], [0, 11.8, 23.4, 13.4], [21.5, 4.6, 23.5, 13.2], [-16.4, 7.8, -14.4, 11], [-28.8, -5.8, -14.1, 8.8], [-25.6, -9.5, -16.8, -5.6], [19.8, -3.8, 25.2, 4.7]];
 const h2 = (x, y) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); }, w = t => t * t * (3 - 2 * t);
 const rausch = (x, y) => { const i = Math.floor(x), j = Math.floor(y), a = w(x - i), b = w(y - j); return (h2(i, j) * (1 - a) + h2(i + 1, j) * a) * (1 - b) + (h2(i, j + 1) * (1 - a) + h2(i + 1, j + 1) * a) * b; };
 /** Abstand zur nächsten geräumten Stelle, darin negativ. */

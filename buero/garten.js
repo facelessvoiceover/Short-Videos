@@ -1,5 +1,6 @@
 // Draussen: Gelände, Bäume, Pool, Kapelle, Einfahrt mit Kurier. Dazu Regen, Schnee, Blüten und Laub.
 import * as T from './vendor/three.module.js';
+import { baueKapelle } from './kapelle.js';
 import { mergeGeometries } from './vendor/BufferGeometryUtils.js';
 import { Kit, FARBE as F, ART, textur, bild, flicken } from './bauteile.js';
 import { lavendel, baueBecken } from './pool.js';
@@ -25,7 +26,8 @@ export function baueGarten(szene, st) {
   });
   let boden; { const s = new T.Shape([[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([x, y]) => new T.Vector2(x * FELD.b / 2, y * FELD.t / 2))), px = POOL.x - FELD.x, pz = FELD.z - POOL.z; s.holes.push(new T.Path([[-1, -1], [-1, 1], [1, 1], [1, -1]].map(([x, y]) => new T.Vector2(px + x * POOL.b / 2, pz + y * POOL.t / 2)))); const geo = new T.ShapeGeometry(s), p = geo.attributes.position, u = geo.attributes.uv; for (let i = 0; i < p.count; i++) u.setXY(i, p.getX(i) / FELD.b + 0.5, p.getY(i) / FELD.t + 0.5); geo.rotateX(-P2);
     boden = new T.Mesh(geo, new T.MeshStandardMaterial({ map: karte, roughness: 0.95 })); boden.position.set(FELD.x, -0.02, FELD.z); boden.receiveShadow = true; g.add(boden); }
-  { const f = winter ? 0x8d8577 : 0x6d5640, x0 = -FELD.b / 2, x1 = FELD.b / 2, z0 = FELD.z - FELD.t / 2, z1 = FELD.z + FELD.t / 2, pl = POOL.x - POOL.b / 2, pr = POOL.x + POOL.b / 2, po = POOL.z - POOL.t / 2, pu = POOL.z + POOL.t / 2, klotz = (a, b, c, d) => k.box(c - a, 1.6, d - b, f, (a + c) / 2, -0.84, (b + d) / 2, { k: 0.005 }); klotz(x0 - 0.1, z0 - 0.1, pl, z1 + 0.1); klotz(pr, z0 - 0.1, x1 + 0.1, z1 + 0.1); klotz(pl, z0 - 0.1, pr, po); klotz(pl, pu, pr, z1 + 0.1); }
+  // Die Erde hält Abstand zur Beckenwand: lägen beide in derselben Ebene, flackerte das Becken bei jeder Kamerabewegung
+  { const f = winter ? 0x8d8577 : 0x6d5640, x0 = -FELD.b / 2, x1 = FELD.b / 2, z0 = FELD.z - FELD.t / 2, z1 = FELD.z + FELD.t / 2, LUFT = 0.08, pl = POOL.x - POOL.b / 2 - LUFT, pr = POOL.x + POOL.b / 2 + LUFT, po = POOL.z - POOL.t / 2 - LUFT, pu = POOL.z + POOL.t / 2 + LUFT, klotz = (a, b, c, d) => k.box(c - a, 1.6, d - b, f, (a + c) / 2, -0.84, (b + d) / 2, { k: 0.005 }); klotz(x0 - 0.1, z0 - 0.1, pl, z1 + 0.1); klotz(pr, z0 - 0.1, x1 + 0.1, z1 + 0.1); klotz(pl, z0 - 0.1, pr, po); klotz(pl, pu, pr, z1 + 0.1); }
 
   // ---- Pflanzen: Kronen mit unruhiger Oberfläche, im Winter liegt oben Schnee
   const laub = winter ? [0x5f6f55, 0x56684f] : herbst ? [0xb0622a, 0xc08a36, 0x94452a] : [0x5b7a40, 0x6d8c4c, 0x4c6a38], baeume = [], SCHNEE = new T.Color(0xeef2f5), hell = new T.Color(), v3 = new T.Vector3();
@@ -55,11 +57,7 @@ export function baueGarten(szene, st) {
   pfuetzen.material.defines = { ...pfuetzen.material.defines, USE_UV: '' }; pfuetzen.position.y = 0.004; pfuetzen.visible = false; pfuetzen.receiveShadow = true; g.add(pfuetzen);
 
   // ---- Kapelle
-  const kapelle = new T.Group(), kq = new Kit(); g.add(kapelle); const kx = 22.5, kz = 2.0, dach = winter ? 0xf1f5f7 : F.ziegel; kq.box(3.6, 3.0, 5.0, F.kalk, kx, 1.5, kz, { k: 0.02 }).box(3.8, 0.2, 5.2, F.stein, kx, 0.1, kz); kq.geo(new T.ExtrudeGeometry(new T.Shape([[-1.8, 0], [1.8, 0], [0, 1.3]].map(p => new T.Vector2(...p))), { depth: 5.0, bevelEnabled: false }), F.kalk, [kx, 3.0, kz - 2.5]); for (const s of [-1, 1]) for (let i = 0; i < 9; i++) kq.box(2.45, 0.09, 0.56, i % 2 && !winter ? 0x6d5a50 : dach, kx + s * 0.95, 3.66, kz - 2.45 + i * 0.61, { r: [0, 0, s * -0.625], k: 0.03 });
-  kq.geo(new T.CylinderGeometry(0.62, 0.62, 0.12, 24, 1, false, 0, Math.PI), F.nuss, [kx, 1.75, kz + 2.5], { r: [P2, P2, 0] }).box(1.24, 1.75, 0.12, F.nuss, kx, 0.88, kz + 2.5).ring(0.68, 0.06, F.stein, kx, 1.75, kz + 2.53, { bogen: Math.PI }).kugel(0.04, F.messing, kx + 0.12, 0.95, kz + 2.6).rohr(0.36, 0.36, 0.08, F.messing, kx, 3.35, kz + 2.49, { r: [P2, 0, 0] }).rohr(0.3, 0.3, 0.1, 0x6fa3b8, kx, 3.35, kz + 2.49, { r: [P2, 0, 0] }); for (const y of [-1.3, 0.3]) for (const s of [-1, 1]) kq.box(0.1, 1.2, 0.5, 0x7fa9b8, kx + s * 1.78, 1.6, kz + y);
-  for (const s of [-0.5, 0.5]) kq.box(0.28, 1.5, 0.5, F.kalk, kx + s, 4.75, kz + 1.9); kq.box(1.5, 0.25, 0.66, F.kalk, kx, 5.55, kz + 1.9).geo(new T.ConeGeometry(0.95, 0.6, 4), dach, [kx, 5.95, kz + 1.9], { r: [0, Math.PI / 4, 0], s: [1, 1, 0.6] }).box(0.05, 0.6, 0.05, F.messing, kx, 6.5, kz + 1.9).box(0.32, 0.05, 0.05, F.messing, kx, 6.6, kz + 1.9).box(1.4, 0.7, 0.62, F.kalk, kx, 4.2, kz + 1.9);
-  const glocke = new T.Group(); glocke.position.set(kx, 5.38, kz + 1.9); kapelle.add(glocke); new Kit().geo(new T.LatheGeometry([[0.03, 0], [0.13, -0.05], [0.17, -0.3], [0.27, -0.46], [0.24, -0.46]].map(p => new T.Vector2(...p)), 20), F.messing, [0, 0, 0]).kugel(0.05, F.stahl, 0, -0.47, 0).an(glocke);
-  kq.an(kapelle);
+  const kap = baueKapelle(st), kapelle = kap.g; g.add(kapelle);
 
   // ---- Tor, Mauer und Kurier
   for (const s of [-1, 1]) { k.box(0.7, 2.3, 0.7, F.kalk, s * 2.75, 1.15, 24.8).box(0.86, 0.14, 0.86, F.stein, s * 2.75, 2.35, 24.8).box(0.3, 0.42, 0.3, F.stahl, s * 2.75, 2.65, 24.8, { k: 0.03 }).box(0.22, 0.3, 0.31, 0, s * 2.75, 2.65, 24.8, { m: 'lampe' }).box(0.31, 0.3, 0.22, 0, s * 2.75, 2.65, 24.8, { m: 'lampe' }); for (let i = 0; i < 9; i++) k.rohr(0.018, 0.018, 1.45 + Math.sin(i / 8 * P2) * 0.4, F.stahl, s * 2.38, (1.45 + Math.sin(i / 8 * P2) * 0.4) / 2 + 0.1, 24.5 - i * 0.25); k.rohr(0.02, 0.02, 2.0, F.stahl, s * 2.38, 0.35, 23.5, { r: [P2, 0, 0] }).rohr(0.02, 0.02, 2.0, F.stahl, s * 2.38, 1.25, 23.5, { r: [P2, 0, 0] }); for (const y of [12.2, 20.6]) k.rohr(0.03, 0.05, 1.7, F.stahl, s * (y < 15 ? 5.4 : 3.2), 0.85, y).box(0.24, 0.34, 0.24, F.stahl, s * (y < 15 ? 5.4 : 3.2), 1.85, y, { k: 0.03 }).box(0.17, 0.24, 0.25, 0, s * (y < 15 ? 5.4 : 3.2), 1.85, y, { m: 'lampe' }).box(0.25, 0.24, 0.17, 0, s * (y < 15 ? 5.4 : 3.2), 1.85, y, { m: 'lampe' }); }
@@ -73,17 +71,17 @@ export function baueGarten(szene, st) {
   const regen = fall(2000, 0.55, new T.LineBasicMaterial({ color: 0x9db8c8, transparent: true, opacity: 0.55 })), schnee = fall(2400, 0, new T.PointsMaterial({ color: 0xffffff, size: 0.13, map: punkt, transparent: true, depthWrite: false, opacity: 0.95 })), blatt = (herbst || bluete) ? fall(110, 0, new T.PointsMaterial({ color: herbst ? 0xc9742f : 0xf4c3d0, size: 0.17, map: punkt, transparent: true, depthWrite: false })) : null;
   // Über dem Haus fällt es nur bis auf das Dach
   const regenHaus = fall(420, 0.55, regen.material.clone(), true), schneeHaus = fall(420, 0, schnee.material.clone(), true); let zu = true;
-  let wetter = 'klar', laeuten = 0, fahrt = 1, viel = true;
+  let wetter = 'klar', fahrt = 1, viel = true;
   return {
-    kapelle, becken, schnee: decke, pfuetzen, POOL,
+    kapelle, kap, becken, schnee: decke, pfuetzen, POOL,
     /** Nasser Boden ist dunkler und glänzt. */
     nass(n) { if (pfuetzen.visible === n) return; pfuetzen.visible = n; boden.material.roughness = n ? 0.42 : 0.95; boden.material.color.setScalar(n ? 0.74 : 1); },
     g, stelle(w) { wetter = w; WASSER.regen.value = w === 'regen' ? 1 : w === 'sturm' ? 1.4 : 0; regen.visible = viel && (w === 'regen' || w === 'sturm'); schnee.visible = viel && w === 'schnee'; regenHaus.visible = zu && regen.visible; schneeHaus.visible = zu && schnee.visible; if (blatt) blatt.visible = viel && w !== 'regen'; }, dach(d) { zu = d; this.stelle(wetter); }, sparen() { viel = false; this.stelle(wetter); },
-    laeute() { laeuten = 7; fahrt = 0; },
+    laeute() { kap.laeute(); fahrt = 0; },
     bewege(t, dt) {
       const sturm = wetter === 'sturm'; if (regen.visible) { regen.position.y = -(t * 15 % HOCH); regen.rotation.z = sturm ? 0.09 : 0.02; } if (schnee.visible) { schnee.position.y = -(t * 1.3 % HOCH); schnee.position.x = Math.sin(t * 0.5) * 0.5; } regenHaus.position.y = regen.position.y; schneeHaus.position.y = schnee.position.y; if (blatt?.visible) { blatt.position.y = -(t * 0.7 % HOCH); blatt.position.x = Math.sin(t * 0.8) * 0.6; }
       baeume.forEach((b, i) => { b.rotation.z = Math.sin(t * (sturm ? 2.6 : 0.9) + i) * (sturm ? 0.055 : 0.01); }); becken.bewege(t);
-      if (laeuten > 0) { laeuten -= dt; glocke.rotation.z = Math.sin(t * 5.2) * 0.55 * Math.min(1, laeuten / 2); } if (fahrt < 1) { fahrt = Math.min(1, fahrt + dt / 9); const u = fahrt, w = u < 0.4 ? u / 0.4 : u < 0.65 ? 1 : 1 - (u - 0.65) / 0.35; kurier.position.z = 21.8 - w * w * (3 - 2 * w) * 2.6; }
+      kap.bewege(t, dt); if (fahrt < 1) { fahrt = Math.min(1, fahrt + dt / 9); const u = fahrt, w = u < 0.4 ? u / 0.4 : u < 0.65 ? 1 : 1 - (u - 0.65) / 0.35; kurier.position.z = 21.8 - w * w * (3 - 2 * w) * 2.6; }
       return sturm ? Math.max(0, Math.sin(t * 0.37) - 0.985) * Math.max(0, Math.sin(t * 23)) * 40 : 0;   // seltenes Wetterleuchten
     },
   };
