@@ -18,7 +18,7 @@ def main():
         if not bild.exists():
             continue
         Image.open(bild).convert('RGB').resize((480, 270), Image.LANCZOS).save(HIER / 'galerie' / f'{j}.jpg', quality=80, optimize=True)
-        liste.append({'folge': j, 'label': z[0], 'titel': z[4], 'url': link[0], 'bild': f'galerie/{j}.jpg'})
+        liste.append({'folge': j, 'label': z[0].replace('Spezial ', 'Spezialfolge '), 'titel': z[4].removeprefix('Spezial: '), 'url': link[0], 'bild': f'galerie/{j}.jpg'})
     liste.reverse()
     (HIER / 'galerie.json').write_text(json.dumps(liste, ensure_ascii=False, indent=1) + '\n')
     print(len(liste), 'Bilder')

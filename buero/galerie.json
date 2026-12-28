@@ -1,5 +1,26 @@
 [
  {
+  "folge": "J1F07",
+  "label": "Folge 7",
+  "titel": "Kain und Abel",
+  "url": "https://www.youtube.com/watch?v=ik7jV3on5LM",
+  "bild": "galerie/J1F07.jpg"
+ },
+ {
+  "folge": "J1F06",
+  "label": "Folge 6",
+  "titel": "Der Sündenfall",
+  "url": "https://www.youtube.com/watch?v=04VgUsArKKI",
+  "bild": "galerie/J1F06.jpg"
+ },
+ {
+  "folge": "J1S01",
+  "label": "Spezialfolge 1",
+  "titel": "Weihnachten",
+  "url": "https://www.youtube.com/watch?v=fIN7YtkmUmk",
+  "bild": "galerie/J1S01.jpg"
+ },
+ {
   "folge": "J1F05",
   "label": "Folge 5",
   "titel": "Adam und Eva",
