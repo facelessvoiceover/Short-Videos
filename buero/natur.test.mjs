@@ -16,8 +16,8 @@ test('Licht: morgens von Osten, mittags von vorn, abends von Westen, nie von unt
   assert.ok(sonnenlicht(new Date('2026-12-23T07:30:00Z'), false).warm > sonnenlicht(new Date('2026-12-23T11:30:00Z'), false).warm);
 });
 test('Schnee: uneben im Garten, geräumt auf Wegen, am Haus und auf der Poolterrasse', () => {
-  for (const [x, z] of [[0, 10], [0, 24], [-10, 10.2], [15, 12.6], [0, 0], [-15.3, 2], [-21, 1], [22.5, 2], [3.5, 14]]) assert.equal(schneehoehe(x, z), 0, `${x},${z}`);
-  const h = []; for (let i = 0; i < 200; i++) h.push(schneehoehe(-28 + (i % 20) * 0.6, 14 + (i / 20 | 0) * 1.1)); assert.ok(Math.min(...h) > 0.03 && Math.max(...h) < 0.3 && Math.max(...h) - Math.min(...h) > 0.04); assert.ok(FELD.b === 62);
+  for (const [x, z] of [[0, 10], [0, 24], [-10, 10.2], [15, 15], [0, 0], [-15.3, 2], [-21, 1], [27.2, 2], [3.5, 14], [20, 24], [-24, 22]]) assert.equal(schneehoehe(x, z), 0, `${x},${z}`);
+  const h = []; for (let i = 0; i < 200; i++) h.push(schneehoehe(-28 + (i % 20) * 0.6, 25 + (i / 20 | 0) * 0.7)); assert.ok(Math.min(...h) > 0.03 && Math.max(...h) < 0.3 && Math.max(...h) - Math.min(...h) > 0.04); assert.ok(FELD.b === 72);
 });
 test('Winterplätze liegen im Schnee, der Weg dorthin beginnt auf dem geräumten Weg', () => {
   const l = Object.entries(PAUSE).filter(([, p]) => p.winter); assert.ok(l.length >= 2); for (const [n, p] of l) { assert.ok(schneehoehe(p.p[0], p.p[2]) > 0.03, n); assert.ok(p.draussen); }

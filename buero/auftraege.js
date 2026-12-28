@@ -18,19 +18,21 @@ export function wasIst(i = {}) {
 
 /** Geplante Schritte mit den Zwischenmeldungen verbinden. Ohne Meldung bleibt offen, wo genau der Lauf steht. */
 function kette(namen, meldungen, fertig, gut) {
-  const da = Object.fromEntries(meldungen.map(m => [m.n, m])), hoch = Math.max(0, ...meldungen.map(m => m.n));
-  return namen.map((name, k) => { const n = k + 1, m = da[n]; return { name, text: m?.text || '', zeit: t(m?.zeit) || null, zustand: fertig && gut ? 'fertig' : n < hoch ? 'fertig' : n === hoch ? (fertig ? 'fehler' : 'laeuft') : 'offen' }; });
+  const hoch = Math.max(0, ...meldungen.map(m => m.n));
+  return namen.map((name, k) => { const n = k + 1, m = meldungen.filter(x => x.n === n), z = m.at(-1); return { name, text: z?.text || '', zeit: t(m[0]?.zeit) || null, ...denkt(m), zustand: fertig && gut ? 'fertig' : n < hoch ? 'fertig' : n === hoch ? (fertig ? 'fehler' : 'laeuft') : 'offen' }; });
 }
+/** Notizen eines Schritts: warum er so vorgeht, was danach kommt, und die früheren Sätze desselben Schritts. */
+function denkt(m) { const z = m.at(-1), o = {}; if (z?.warum) o.warum = String(z.warum); if (z?.naechstes) o.naechstes = String(z.naechstes); if (m.length > 1) o.notizen = m.slice(0, -1).map(x => ({ text: String(x.text || ''), warum: String(x.warum || ''), zeit: t(x.zeit) || null })); return o; }
 const start = (a, zeit) => { const r = a?.last_run, f = t(r?.fired_at || a?.last_fired_at); return f && f > zeit - 2 * MIN && f < zeit + 10 * MIN ? f : null; };
 
 /** Alle Aufträge der letzten 24 Stunden, laufende zuerst. zustand: laeuft | wartet | fertig | fehler | still (keine Rückmeldung). */
 export function sammle({ events = [], auftraege = [], ergebnisse = {}, shopauftraege = [], weiter = {}, fortschritt = [], chats = [], aufgaben = [] }, jetzt = new Date()) {
-  const l = [], jung = z => +jetzt - z < TAG && z <= +jetzt + 5 * MIN, zu = nr => fortschritt.filter(f => f.nr === nr && f.n > 0).sort((a, b) => a.n - b.n);
+  const l = [], jung = z => +jetzt - z < TAG && z <= +jetzt + 5 * MIN, zu = nr => fortschritt.filter(f => f.nr === nr && f.n > 0).sort((a, b) => a.n - b.n || t(a.zeit) - t(b.zeit));
   const s = ableiten(events || [], jetzt), serie = (aufgaben || []).find(istSerie), an = !!serie && laeuftAufgabe(serie);
   if (s.lauf && s.zeit && jung(s.zeit)) {
     const wer = ROLLEN.find(r => ['arbeitet', 'problem', 'stumm', 'wartet'].includes(s.rollen[r.id].zustand)), zustand = s.laeuft ? 'laeuft' : !wer ? 'fertig' : { problem: 'fehler', stumm: 'still', wartet: 'wartet', arbeitet: 'laeuft' }[s.rollen[wer.id].zustand], erst = Math.min(...(events || []).filter(e => e.lauf === s.lauf).map(e => t(e.zeit)).filter(Boolean));
     l.push({ id: `serie-${s.lauf}`, art: 'serie', agent: wer?.id || 'upload', team: ROLLEN.map(r => r.id), titel: `Folge produzieren: ${s.titel || s.folge}`, wie: 'Die Serie läuft in der Cloud. Jeder Schritt meldet sich hier, sobald er beginnt.', zustand, seit: erst || s.zeit, bis: zustand === 'fertig' ? s.zeit : null,
-      schritte: ROLLEN.map(r => { const x = s.rollen[r.id]; return { name: r.name, agent: r.id, text: x.text, zeit: x.zeit, zustand: { fertig: 'fertig', arbeitet: 'laeuft', problem: 'fehler', stumm: 'still', wartet: 'wartet' }[x.zustand] || 'offen' }; }), antwort: zustand === 'still' ? 'Seit über 45 Minuten keine Meldung.' : '' });
+      schritte: ROLLEN.map(r => { const x = s.rollen[r.id], m = (events || []).filter(e => e.lauf === s.lauf && e.schritt === r.id).sort((a, b) => t(a.zeit) - t(b.zeit)); return { name: r.name, agent: r.id, text: x.text, zeit: x.zeit, ...denkt(m), zustand: { fertig: 'fertig', arbeitet: 'laeuft', problem: 'fehler', stumm: 'still', wartet: 'wartet' }[x.zustand] || 'offen' }; }), antwort: zustand === 'still' ? 'Seit über 45 Minuten keine Meldung.' : '' });
   }
   for (const [folge, w] of Object.entries(weiter)) {
     const zeit = t(w?.zeit); if (!zeit || !w.asset || !jung(zeit) || (events || []).some(e => e.folge === folge && t(e.zeit) > zeit)) continue; const tot = !an && +jetzt - zeit > 20 * MIN;
@@ -58,6 +60,12 @@ export function sammle({ events = [], auftraege = [], ergebnisse = {}, shopauftr
 export const fuer = (l, id) => (id === 'chef' ? l : l.filter(a => a.agent === id || a.team?.includes(id)));
 /** Wer gerade für den Besitzer arbeitet: { agent: Auftrag }. Die Serie zählt nicht, sie hat ihre eigenen Meldungen. */
 export const taetig = l => Object.fromEntries(l.filter(a => a.zustand === 'laeuft' && a.art !== 'serie').reverse().map(a => [a.agent, a]));
+/** Woran gerade gearbeitet wird, warum, und was danach kommt. Ohne Notiz ist das Nächste der nächste offene Schritt. */
+export function gedanke(a) {
+  const i = a.schritte.findIndex(x => x.zustand === 'laeuft'), s = a.schritte[i], offen = a.schritte.find((x, k) => k > i && x.zustand === 'offen'); if (a.zustand !== 'laeuft') return null;
+  if (!s) return { jetzt: offen ? 'Wartet auf den Start in der Cloud' : '', warum: '', dann: offen?.name || '' };
+  return { jetzt: s.text || s.name, warum: s.warum || '', dann: s.naechstes || (offen ? offen.name : '') };
+}
 /** Der Satz, der sagt, wo es gerade steht. */
 export const gerade = a => { const s = a.schritte.findLast(x => x.zustand === 'laeuft') || a.schritte.findLast(x => x.zustand === 'fertig'); return s ? s.text || s.name : ''; };
 export const dauer = ms => { const s = Math.max(0, Math.round(ms / 1000)), m = Math.floor(s / 60); return s < 60 ? `${s} Sek.` : m < 60 ? `${m} Min.` : `${Math.floor(m / 60)} Std. ${m % 60} Min.`; };

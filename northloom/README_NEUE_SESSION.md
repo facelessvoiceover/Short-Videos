@@ -133,6 +133,7 @@ Die Serie nie zum Testen starten (kostet Credits). Verbindungen einer Aufgabe tr
 - **Doppelte Regeln** (Plan, Schnitt, Budget) stehen in JavaScript und Python, `buero/*_beispiele.json` prüfen beide. Immer beide Seiten ändern.
 - **Datenfluss:** Klick → Datenbank der Seite → Aufgabe Büro-Ausführer → `nl.py plan` → Repo → Rückmeldung. Preise und Texte im Shop und Termine auf YouTube ändert die Seite direkt, nach Klick und mit Sperre gegen Doppeltes.
 - **Entscheide des Besitzers vom 28.12.2026:** Geplante Aufgaben nur im Uhrenzimmer. Vier Zimmer bleiben leer für spätere Agenten, noch keine einplanen. Beim Agenten sieht man laufende Aufträge mit Schritten. Rundgang zu Fuss (W A S D, Maus, Daumen). Im Salon höchstens drei Gemälde, täglich andere. Kapelle frei gestaltet: Glasfenster, Kerzen, Glocke, Wort des Tages. Technik: `buero/README.md`, letzte Punkte.
+- **Zweite Runde vom 28.12.2026:** Reden im Rundgang an Ort und Stelle. Alles hat eine Hitbox, Springen geht. Grösseres Anwesen mit Golf, Basketball und Boccia zum Selberspielen. Laufende Aufträge zeigen Jetzt, Weil und Als Nächstes; Serie, Büro-Ausführer und Shop-Auftrag schreiben dafür `warum` und `naechstes`. Charakter-Sheets aus ElevenLabs waren die einzige Ausnahme von «Keine Credits» (Rahmen 3000, verbraucht 2220). Ab jetzt gilt wieder: vorher fragen.
 - Schneidbar sind Folgen ab Folge 6 (ab dann bleiben Bilder und Ton pro Szene in `<J>/material/`).
 
 ---
@@ -140,6 +141,7 @@ Die Serie nie zum Testen starten (kostet Credits). Verbindungen einer Aufgabe tr
 ## 7. Credits
 
 - ElevenLabs «creator», 121'237 pro Monat, Erneuerung **Do 14.01.2027**. Immer live lesen.
+- Stand 29.12.2026: **63'381 übrig** (2220 gingen am 28.12. in die Charakter-Sheets des Büros).
 - Stand 23.12.2026 abends: **81'318 übrig**, bis zur Erneuerung 10 Folgen für 68'000 geplant, danach rund 13'300. Reserve also klein: nichts anderes ausgeben.
 - Gemessen: Folge 3 = 5'556, Folge 4 = 5'663, Folge 5 = 4'147. Sprache ≈ 7,5 Credits pro Sekunde.
 - Nach der Erneuerung rund 17 Folgen pro Monat möglich, geplant rund 13 plus Spezialfolgen.

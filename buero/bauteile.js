@@ -5,6 +5,8 @@ import { mergeGeometries } from './vendor/BufferGeometryUtils.js';
 import { nassesGlas } from './wasser.js';
 import { RoundedBoxGeometry } from './vendor/RoundedBoxGeometry.js';
 
+// An Kanten rechnet die Kantenglättung den Schattenort sonst ausserhalb der Fläche aus: dunkle Punkte, die beim Bewegen flimmern
+for (const n of ['shadowmap_pars_vertex', 'shadowmap_pars_fragment', 'normal_pars_vertex', 'normal_pars_fragment', 'color_pars_vertex', 'color_pars_fragment']) if (!T.ShaderChunk[n].includes('centroid')) T.ShaderChunk[n] = T.ShaderChunk[n].replaceAll('varying vec', 'centroid varying vec');
 export const FARBE = { eiche: 0x855530, eicheHell: 0x9c6a40, nuss: 0x4d2c1b, leinen: 0xe2d8c6, putz: 0xe3dacb, messing: 0xc29a55, stahl: 0x24211f, ofen: 0x7c3529, kalk: 0xeae1d1, ziegel: 0x5a4a43, laden: 0x2f463c, stein: 0xcfc4b1, salbei: 0x5d6f5d, creme: 0xf1e9da, tinte: 0x1f2d40, sand: 0xb3a084 };
 export const ART = { matt: 0, holz: 1, stoff: 2, stein: 3, metall: 4, haar: 5, haut: 6, putz: 7, leder: 8, lack: 9, teppich: 10 };
 const VON = new Map([[FARBE.eiche, 1], [FARBE.eicheHell, 1], [FARBE.nuss, 1], [FARBE.stein, 3], [FARBE.messing, 4], [FARBE.kalk, 7], [FARBE.putz, 7], [FARBE.leinen, 2]]);
@@ -90,3 +92,8 @@ export class Kit {
 }
 export function textur(b, h, zeichne) { const c = document.createElement('canvas'); c.width = b; c.height = h; const x = c.getContext('2d'); zeichne(x, b, h); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; t.userData = { x }; return t; }
 export function bild(eltern, b, h, t, x, y, z, leuchten = 0) { const m = new T.MeshStandardMaterial({ map: t, roughness: 0.8, ...(leuchten && { emissive: 0xffffff, emissiveMap: t, emissiveIntensity: leuchten }) }), o = new T.Mesh(new T.PlaneGeometry(b, h), m); o.position.set(x, y, z); o.receiveShadow = !leuchten; eltern.add(o); return o; }
+
+/** Flacher Stoff aus Rahmen, die sich nicht überdecken: ringe = [[Breite, Farbe], …], der letzte mit Breite 0 füllt die Mitte. y = Boden darunter. */
+export function streifen(kit, x, z, b, t, y, ringe, h = 0.022, mitte = ART.stoff) {
+  let a = b / 2, c = t / 2; const S = { k: 0.004, a: ART.stoff }, Y = y + h / 2 + 0.002; ringe.forEach(([w, f], i) => { if (!w) return kit.box(2 * a, h, 2 * c, f, x, Y, z, { k: 0.004, a: mitte }); for (const s of [-1, 1]) kit.box(2 * a, h, w, f, x, Y, z + s * (c - w / 2), S).box(w, h, 2 * (c - w), f, x + s * (a - w / 2), Y, z, S); a -= w; c -= w; }); return kit;
+}

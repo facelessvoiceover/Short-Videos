@@ -1,20 +1,28 @@
 // Schneedecke im Garten: uneben, an geräumten Wegen angehäuft. Wer hindurchgeht, hinterlässt Spuren.
 import * as T from './vendor/three.module.js';
 
-export const FELD = { x: 0, z: 3, b: 62, t: 46 };
-/** Geräumt oder überdacht: Haus, Wege, Vorplatz, Poolterrasse, Lounge, Kapelle. */
-const FREI = [[-14.7, -13.8, 14.7, 8.8], [-2.7, 7.9, 2.7, 25.4], [-16.4, 9.3, 0, 11.1], [0, 11.8, 23.4, 13.4], [21.5, 4.6, 23.5, 13.2], [-16.4, 7.8, -14.4, 11], [-28.8, -5.8, -14.1, 8.8], [-25.6, -9.5, -16.8, -5.6], [19.8, -3.8, 25.2, 4.7]];
+import { AX, HZ, VZ } from './grundriss.js';
+export const FELD = { x: 0, z: 5, b: 72, t: 56 };
+/** Mitte des Rondells vor dem Haus (x = 0). */
+export const RONDELL = 16.4;
+export const imHaus = (x, z, rand = 0) => Math.abs(x) < AX + rand && z > HZ - rand && z < VZ + rand;
+/** Kieswege: Einfahrt, zum Pool, zur Kapelle, links am Haus vorbei zum Golfplatz, rechts zum Spielfeld. */
+export const WEGE = [[-2.7, 10.3, 2.7, 32.4], [-20.1, 11.7, 0, 13.5], [0, 14.2, 28.1, 15.8], [26.2, 4.6, 28.2, 15.6], [-20.1, 7.8, -18.1, 13.4], [-19.6, -20.2, -18, -5.4], [-19.6, -20.2, 1.4, -18.6], [-1.4, -23, 1.4, -18.8]];
+/** Spielfeld für Basketball und Bahn für Boccia. x1, z1, x2, z2. */
+export const PLATZ_BALL = [9.6, 18, 31.6, 30], PLATZ_BOCCIA = [-30, 20.4, -17, 23.6];
+/** Geräumt oder überdacht: Haus, Wege, Vorplatz, Poolterrasse, Lounge, Kapelle, Spielfelder. */
+const FREI = [[-AX - 0.7, HZ - 0.8, AX + 0.7, VZ + 0.8], ...WEGE, [-32.5, -5.8, -17.8, 8.8], [-29.3, -9.5, -20.5, -5.6], [24.5, -3.8, 29.9, 4.7], PLATZ_BALL.map((v, i) => v + (i < 2 ? -0.6 : 0.6)), PLATZ_BOCCIA.map((v, i) => v + (i < 2 ? -0.4 : 0.4))];
 const h2 = (x, y) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); }, w = t => t * t * (3 - 2 * t);
 const rausch = (x, y) => { const i = Math.floor(x), j = Math.floor(y), a = w(x - i), b = w(y - j); return (h2(i, j) * (1 - a) + h2(i + 1, j) * a) * (1 - b) + (h2(i, j + 1) * (1 - a) + h2(i + 1, j + 1) * a) * b; };
 /** Abstand zur nächsten geräumten Stelle, darin negativ. */
-const rand = (x, z) => { let d = Math.hypot(x, z - 14) < 2.14 ? 2.14 - Math.hypot(x, z - 14) : Math.hypot(x, z - 14) - 4.9; for (const [a, b, c, e] of FREI) { const dx = Math.max(a - x, x - c), dz = Math.max(b - z, z - e); d = Math.min(d, dx > 0 && dz > 0 ? Math.hypot(dx, dz) : Math.max(dx, dz)); } return d; };
+const rand = (x, z) => { let d = Math.hypot(x, z - RONDELL) < 2.14 ? 2.14 - Math.hypot(x, z - RONDELL) : Math.hypot(x, z - RONDELL) - 4.9; for (const [a, b, c, e] of FREI) { const dx = Math.max(a - x, x - c), dz = Math.max(b - z, z - e); d = Math.min(d, dx > 0 && dz > 0 ? Math.hypot(dx, dz) : Math.max(dx, dz)); } return d; };
 /** Höhe der Schneedecke in Metern, 0 = kein Schnee. */
 export function schneehoehe(x, z) {
   const d = rand(x, z); if (d <= 0) return 0; const u = w(Math.min(1, d / 0.45));
   return u * (0.04 + 0.13 * rausch(x * 0.32 + 7, z * 0.32) + 0.06 * rausch(x * 1.1, z * 1.1 + 3) + 0.018 * rausch(x * 3.1, z * 3.1)) + 0.05 * Math.exp(-(((d - 0.5) / 0.28) ** 2)) * (0.4 + rausch(x * 1.7, z * 1.7));
 }
 const WEISS = `float s1(vec2 p){return fract(sin(dot(p,vec2(12.98,78.23)))*43758.54);}float s2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(s1(i),s1(i+vec2(1,0)),f.x),mix(s1(i+vec2(0,1)),s1(i+vec2(1,1)),f.x),f.y);}varying vec3 wP;`;
-const PLATZ = 700, MASCHE = 0.25;
+const PLATZ = 700, MASCHE = 0.32;
 export function baueSchnee(g) {
   const nx = Math.round(FELD.b / MASCHE), nz = Math.round(FELD.t / MASCHE), x0 = FELD.x - FELD.b / 2, z0 = FELD.z - FELD.t / 2, H = new Float32Array((nx + 1) * (nz + 1)), p = [], ix = [];
   for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) { const x = x0 + i * MASCHE, z = z0 + j * MASCHE, h = H[j * (nx + 1) + i] = schneehoehe(x, z); p.push(x, h > 0 ? h : -0.045, z); }

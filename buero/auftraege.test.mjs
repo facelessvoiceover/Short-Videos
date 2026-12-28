@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { sammle, fuer, taetig, gerade, dauer, wasIst } from './auftraege.js';
+import { sammle, fuer, taetig, gerade, gedanke, dauer, wasIst } from './auftraege.js';
 const J = new Date('2026-12-28T20:00:00Z'), vor = min => new Date(+J - min * 6e4).toISOString();
 test('Büro-Auftrag: Zwischenmeldungen zeigen den laufenden Schritt, das Ergebnis schliesst ihn ab', () => {
   const a = { id: '7', zeit: vor(2), inhalt: { schnitt: { folge: 'J1F05' } } }, f = [{ nr: '7', n: 1, text: 'Plan gelesen', zeit: vor(1.5) }, { nr: '7', n: 3, text: 'Rendert', zeit: vor(1) }, { nr: '9', n: 1, zeit: vor(1) }];
@@ -17,4 +17,10 @@ test('Serie: jeder Schritt gehört zu seiner Person und erscheint bei allen Bete
 });
 test('Shop-Auftrag und unbekannte Inhalte brechen nichts', () => {
   const [x] = sammle({ shopauftraege: [{ id: 's', zeit: vor(3), text: 'Preis ändern', fertig: true, ok: true, antwort: 'Erledigt', link: 'javascript:1' }] }, J); assert.equal(x.zustand, 'fertig'); assert.equal(x.link, ''); assert.equal(wasIst().agent, 'plan'); assert.equal(dauer(65e3), '1 Min.'); assert.deepEqual(sammle({}, J), []);
+});
+test('Gedanken: jetzt, warum und was danach kommt, frühere Notizen bleiben beim Schritt', () => {
+  const a = { id: '7', zeit: vor(3), inhalt: { schnitt: {} } }, f = [{ nr: '7', n: 3, text: 'Rendert', warum: 'Zwei Sätze waren zu leise', naechstes: 'Ton prüfen', zeit: vor(1) }, { nr: '7', n: 3, text: 'Liest das Drehbuch', zeit: vor(2) }], [x] = sammle({ auftraege: [a], fortschritt: f }, J);
+  assert.deepEqual(gedanke(x), { jetzt: 'Rendert', warum: 'Zwei Sätze waren zu leise', dann: 'Ton prüfen' }); assert.equal(x.schritte[3].notizen[0].text, 'Liest das Drehbuch');
+  assert.equal(gedanke(sammle({ auftraege: [a], fortschritt: [{ nr: '7', n: 2, text: 'Prüft', zeit: vor(1) }] }, J)[0]).dann, 'Video rendern und prüfen'); assert.equal(gedanke(sammle({ auftraege: [a], ergebnisse: { 7: { ok: true, zeit: vor(0) } } }, J)[0]), null);
+  assert.equal(gedanke(sammle({ auftraege: [a] }, J)[0]).dann, 'Auftrag und Plan lesen');
 });
