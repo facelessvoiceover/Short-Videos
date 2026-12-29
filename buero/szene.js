@@ -24,7 +24,7 @@ import { imHaus as unterDach, FELD, RONDELL } from './schnee.js';
 import { GOLF } from './platz.js';
 import { tagNummer, tagesbilder, tagesvers } from './heute.js';
 
-const TEMPO = 1.4;
+const TEMPO = 1.22;
 /** Höhe der Arbeitsfläche, auf der die Hände liegen. */
 const TISCH = { plan: 0.98, pruefung: 0.98, shop: 0.98, skript: 0.8, credits: 0.8, upload: 0.8, community: 0.8, schnitt: 0.86, studio: 0, shorts: 0, analyse: 0 };
 /** Blick beim Eintreten: Kamera [x, y, z] und Blickpunkt [x, y, z], örtlich im Zimmer. */
@@ -195,7 +195,9 @@ export function erstelleSzene(canvas, { beiWahl, beiWisch, beiVerlust = () => {}
   const dreh = (g, ziel, k) => { const d = Math.atan2(Math.sin(ziel - g.rotation.y), Math.cos(ziel - g.rotation.y)); g.rotation.y += d * k; };
   const d = new T.Vector3(), v = new T.Vector3();
   function laufe(f, tempo, dt) {
-    let rest = tempo * dt; if (!f.weg.length) return false; const g = f.g;
+    if (!f.weg.length) return false; const g = f.g;
+    // Erst drehen, dann gehen: Wer noch quer steht, macht kleine Schritte statt seitwärts zu rutschen
+    d.set(...ORT[f.weg[0]]).sub(g.position); let rest = tempo * dt * (Math.hypot(d.x, d.z) < 0.05 ? 1 : Math.max(0.12, Math.cos(Math.atan2(d.x, d.z) - g.rotation.y)));
     while (f.weg.length && rest > 0) { const z = ORT[f.weg[0]], l = d.set(...z).sub(g.position).length(); if (l <= rest) { g.position.set(...z); f.letzter = f.weg.shift(); f.naechster = f.weg[0] || null; rest -= l; f.schritt += l; } else { g.position.addScaledVector(d, rest / l); f.schritt += rest; dreh(g, Math.atan2(d.x, d.z), 1 - Math.exp(-9 * dt)); rest = 0; } }
     return true;
   }

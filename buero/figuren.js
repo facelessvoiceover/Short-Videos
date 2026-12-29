@@ -72,10 +72,12 @@ function glieder(oben, unten, l1, l2, ziel, pol, vor, qo, qu) {
 
 // ---- Gang: Der Standfuss bleibt am Boden, wo er aufsetzt. p = 0…1 Umlauf, S = Weg je Umlauf
 const STAND = 0.6;
+/** Gang: Aufsetzpunkt vor dem Becken, Abrollwinkel, Zeitpunkt, an dem sich die Ferse hebt. */
+const VORN = 0.33, AB = 0.98, FER = 0.6;
 export function gangfuss(p, S, aus = {}, lauf = 0) {
-  const STAND = 0.6 - 0.24 * lauf, vorn = 0.27 + 0.05 * lauf, weg = STAND * S; let z, dreh, hub = 0;
-  if (p < STAND) { const u = p / STAND; z = vorn - weg * u; dreh = -0.3 * (1 - weich(u, 0, 0.16)) + 0.95 * weich(u, 0.62, 1.12); }
-  else { const u = (p - STAND) / (1 - STAND), h = 1 - STAND, a = vorn - weg, m = -S * h, u2 = u * u, u3 = u2 * u; z = (2 * u3 - 3 * u2 + 1) * a + (u3 - 2 * u2 + u) * m + (3 * u2 - 2 * u3) * vorn + (u3 - u2) * m; dreh = 0.95 * weich(1, 0.62, 1.12) * (1 - weich(u, 0, 0.62)) - 0.3 * weich(u, 0.45, 0.95); hub = 0.05 * sin(PI * u) ** 1.5 + lauf * 0.27 * sin(PI * min(1, u * 1.25)) ** 1.4; dreh += lauf * 0.75 * sin(PI * min(1, u * 1.6)); }
+  const STAND = 0.6 - 0.24 * lauf, vorn = VORN + (0.32 - VORN) * lauf, weg = STAND * S; let z, dreh, hub = 0;
+  if (p < STAND) { const u = p / STAND; z = vorn - weg * u; dreh = -0.3 * (1 - weich(u, 0, 0.16)) + AB * weich(u, FER, 1.12); }
+  else { const u = (p - STAND) / (1 - STAND), h = 1 - STAND, a = vorn - weg, m = -S * h, u2 = u * u, u3 = u2 * u; z = (2 * u3 - 3 * u2 + 1) * a + (u3 - 2 * u2 + u) * m + (3 * u2 - 2 * u3) * vorn + (u3 - u2) * m; dreh = AB * weich(1, FER, 1.12) * (1 - weich(u, 0, 0.62)) - 0.3 * weich(u, 0.45, 0.95); hub = 0.05 * sin(PI * u) ** 1.5 + lauf * 0.27 * sin(PI * min(1, u * 1.25)) ** 1.4; dreh += lauf * 0.75 * sin(PI * min(1, u * 1.6)); }
   // Beim Aufsetzen dreht der Fuss um die Ferse, beim Abstossen um den Ballen
   const dz = dreh > 0 ? 0.1 : -0.055, c = cos(dreh), s = sin(dreh), y0 = KNOECHEL, z0 = -dz; aus.z = z + dz + y0 * s + z0 * c; aus.y = y0 * c - z0 * s + hub; aus.dreh = dreh; aus.zeh = max(0, dreh) * (p < STAND + 0.08 ? 1 : 0.3); return aus;
 }
@@ -104,9 +106,9 @@ export function pose(f, p, t, dt, ruhig) {
   if (c.tischda) for (const h of H.hand) if (!h.am && !h.an && h.p && h.p[1] < c.T + 0.03 && h.p[2] > 0.1) { h.p = [h.p[0], c.T + 0.042, max(h.p[2], 0.27)]; h.f = [h.f[0], max(h.f[1], -0.05), h.f[2]]; }
   if (p.blick !== undefined) { const b = p.blick; H.kopf[1] = b * 0.62 + (H.kopf[1] - b * 0.3) * 0.25; H.brust[1] += b * 0.16; H.auge[0] = b * 0.2; if (!c.werk) H.auge[1] *= 0.3; }
   // ---- Gang
-  const lauf = fe(76, geht ? klemm(((p.tempo || 0) - 2.7) / 1.6, 0, 1) : 0, 9), S = 1.22 * ch.gang[0] * (1 + 0.95 * lauf), gang = fe(0, geht ? 1 : 0, 11); f.umlauf = (f.umlauf ?? f.nr * 0.31) + (f.schritt - (f.weit ?? f.schritt)) / S; f.weit = f.schritt; const ph = f.umlauf % 1, ph2 = ph * PI * 2;
-  if (gang > 0.003) { const [, arm, huefte] = ch.gang, dop = cos(ph2 * 2 - 0.5); H.becken[1] += gang * (-0.032 - 0.013 * dop); H.becken[0] += gang * 0.017 * huefte * -sin(ph2 + 0.35); H.rumpfr[1] += gang * 0.09 * huefte * cos(ph2); H.rumpfr[2] += gang * 0.035 * huefte * sin(ph2 + 0.35); H.rumpfr[0] += gang * 0.035; H.bauch[1] -= gang * 0.09 * huefte * cos(ph2); H.brust[1] -= gang * 0.1 * arm * cos(ph2); H.kopf[1] += gang * 0.09 * arm * cos(ph2); H.brust[2] -= gang * 0.03 * huefte * sin(ph2 + 0.35); H.bauch[0] += gang * 0.012 * dop;
-    if (geht && p.art !== 'bringt') for (const s of [0, 1]) { const q = (s ? -1 : 1) * cos(ph2 - 0.15) * -1 * arm; H.hand[s] = { am: null, an: null, pol: [0.22, -0.5, -1], w: 24, h: 'locker', p: [0.252 - max(0, q) * 0.03, 0.925 + 0.075 * max(0, q) + 0.02 * max(0, -q), 0.05 + q * 0.2], f: [-0.04 - max(0, q) * 0.12, -1, 0.12 + q * 0.42], i: [-1, 0, -0.15] }; } }
+  const lauf = fe(76, geht ? klemm(((p.tempo || 0) - 2.7) / 1.6, 0, 1) : 0, 9), S = 1.3 * ch.gang[0] * (1 + 0.95 * lauf), gang = fe(0, geht ? 1 : 0, 11); f.umlauf = (f.umlauf ?? f.nr * 0.31) + (f.schritt - (f.weit ?? f.schritt)) / S; f.weit = f.schritt; const ph = f.umlauf % 1, ph2 = ph * PI * 2;
+  if (gang > 0.003) { const [, arm, huefte] = ch.gang, dop = cos(ph2 * 2 - 0.5); H.becken[1] += gang * (-0.007 - 0.004 * dop); H.becken[0] += gang * 0.017 * huefte * -sin(ph2 + 0.35); H.rumpfr[1] += gang * 0.09 * huefte * cos(ph2); H.rumpfr[2] += gang * 0.035 * huefte * sin(ph2 + 0.35); H.rumpfr[0] += gang * 0.018; H.bauch[1] -= gang * 0.09 * huefte * cos(ph2); H.brust[1] -= gang * 0.1 * arm * cos(ph2); H.kopf[1] += gang * 0.09 * arm * cos(ph2); H.brust[2] -= gang * 0.03 * huefte * sin(ph2 + 0.35); H.bauch[0] += gang * 0.012 * dop;
+    if (geht && p.art !== 'bringt') for (const s of [0, 1]) { const q = (s ? -1 : 1) * cos(ph2 - 0.15) * -1 * arm, a = 0.04 + q * (q > 0 ? 0.42 : 0.36), r = 0.516 - 0.026 * max(0, q); H.hand[s] = { um: [f.frau ? 0.09 : 0.08, -r * cos(a), r * sin(a)], umw: gang * (1 - lauf), am: null, an: null, pol: [0.25, -0.5, -1], w: 24, h: 'locker', p: [0.25 - max(0, q) * 0.025, 1.4 - r * cos(a), -0.005 + r * sin(a)], f: [0.05 - max(0, q) * 0.1, -cos(a + 0.12), sin(a + 0.12 + 0.14 * max(0, q))], i: [-1, 0, -0.15] }; } }
   rennen(H, lauf, ph2, gang); springen(H, p.luft, p.fall || 0, p.landet || 0); const spiel = p.sport ? sport(H, p.sport) : null;
   // ---- Rumpf und Kopf weich nachführen
   if (!sitzt && !geht && !spiel) { H.becken[0] += H.stand * 0.026; H.becken[1] -= 0.0015; H.rumpfr[2] += H.stand * -0.038; H.bauch[2] += H.stand * 0.032; H.brust[2] += H.stand * 0.016; }
@@ -163,6 +165,8 @@ function arm(f, i, H, W, kopf, senk, c, dt, sofort, fe, w) {
   // Schulter hebt und dreht mit
   const schl = n[`schl${i}`], ob = n[`oarm${i}`], un = n[`uarm${i}`]; schl.quaternion.identity(); fuehre(schl); sp.copy(ob.position).applyQuaternion(lage(schl).q).add(lage(schl).p); const hoch = klemm((zp.y - sp.y) / 0.45, 0, 1) * 0.42 + fe(60 + i * 2, H.schulter[i], w), vor = klemm((zp.z - sp.z - 0.32) / 0.2, -0.2, 1) * 0.26 + klemm((s * -zp.x) / 0.15, 0, 1) * 0.2;
   schl.quaternion.setFromEuler(E.set(0, -s * vor, s * (hoch - 0.12 * (1 - klemm((zp.y - sp.y + 0.5) / 0.5, 0, 1))), 'YXZ')); fuehre(schl); fuehre(ob);
+  // Beim Gehen pendelt die Hand um die eigene Schulter, so bleibt der Arm locker gestreckt
+  if (h.um) { rp.copy(ob.userData.lage.p); rp.x += s * h.um[0]; rp.y += h.um[1]; rp.z += h.um[2]; zp.lerp(rp, h.umw); }
   // Reicht der Arm nicht hin, kommt der Gegenstand näher, nicht die Hand los
   sp.copy(zp).sub(ob.userData.lage.p); const L = OBERARM + UNTERARM - 0.004, lang = sp.length(); if (lang > L) { sp.multiplyScalar(L / lang - 1); zp.add(sp); if (h.an && A.w > 0.98) { const o = f.dinge[name].o; o.position.add(sp); } }
   const po = h.pol || [0.55, -1, -0.4]; [s * po[0], po[1], po[2]].forEach((v, j) => { if (sofort) { A.pz[j * 2] = v; A.pz[j * 2 + 1] = 0; } else feder(A.pz, j * 2, v, 9, dt); }); A.pol.set(A.pz[0], A.pz[2], A.pz[4]);
