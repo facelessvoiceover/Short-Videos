@@ -83,6 +83,7 @@ Windsor-Aktionen ändern echte Konten: jede Aktion **genau einmal** aufrufen, ni
 **Neue Optik ab Folge 5** (Interview + Freigabe 21.12.2026, Besitzer nach Test v4: «das ist nun gut so, Task fortführen wie geplant»):
 - **Ölgemälde-Bilder** (`"style": "oil"` in `episode2.py`): Skizze Strich für Strich, dann **Farbflecken**, die an zufälligen Stellen auftauchen und sich flüssig über das ganze Bild ausbreiten (mind. ca. 10 s, `patch_arrival()`, jedes Videobild berechnet).
 - **Bewegung in den Bildern (ab Folge 6, Freigabe Besitzer 24.12.2026, 0 Credits):** sobald das Bild gemalt ist, bewegen sich Wasser, Flammen, Wolken, Sterne, Laub, Lichtstrahlen und Tiere (`longform/leben.py`). Feste Dinge nie, Köpfe nie verbogen, Gesichter von Menschen nie. Fehlt oder misslingt etwas, bleibt das Bild still wie bisher.
+- **Entscheid Besitzer 29.12.2026: Die Serie bleibt bei Ölgemälden.** 3D-Szenen aus Blender für die Erzählung wurden als Probe gebaut (Folge 7, 7,5 s 3D, 0 Credits, 64 Minuten Rechenzeit in 720p) und nicht übernommen. Nicht erneut vorschlagen.
 - **Zwei Stimmen:** Toni (Erzähler), Hans (nur wörtliche Bibelverse in « »).
   **Entscheid Besitzer 28.12.2026: Die Serie bleibt bei Toni und Hans (ElevenLabs).** Gratis-Stimmen (VoxCPM2, VoiceStudio) getestet und abgelehnt: roboterhaft, verzerrt. Nicht erneut vorschlagen. Toni und Hans nie nachbauen (Stimmen echter Sprecher). `eleven_v4`, `eleven_multilingual_v2` und `eleven_flash_v2_5` kosten gleich viel.
 - **Ganze Untertitel** (Wortzeiten gratis von ElevenLabs, `make_scene.py`).
