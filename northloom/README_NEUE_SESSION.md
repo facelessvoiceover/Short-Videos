@@ -237,7 +237,7 @@ Repo-Änderungen: **kurzer Branch → Pull Request per `gh api` (REST) → sofor
 | C2 | Prüfen, ob Folge 12 nach dem Ende der Windsor-Testphase hochgeladen wurde | 9.1.2027 |
 | C3 | Credits beobachten, nichts Zusätzliches ausgeben | bis 14.01.2027 |
 | C7 | **Geschlossen (Besitzer, 29.12.2026):** neue Art der Folgen (Vers auf verblasstem, passendem Gemälde mit Überschrift; Erklärung gezeichnet, ausgemalt, an der Kernstelle animiert). Probe Folge 7 als «perfekt» abgenommen, am 29.12.2026 um 23:38 **eingebaut** (Abschnitt 4, «Animation und Verse zum Mitlesen») | erledigt |
-| C8 | Animation: Verbindung **OpenArt** in der Aufgabe «Northloom Serie» eintragen (macht der Besitzer). Bis dahin laufen die Folgen mit Versen zum Mitlesen und Gratis-Bewegung. Danach die erste Folge mit Clips ansehen: Bildqualität, Dateigrösse (Grenze 100 MB), Laufzeit | offen |
+| C8 | Animation: OpenArt ist in der Aufgabe «Northloom Serie» eingetragen (Besitzer, 29.12.2026). Noch zu tun: die erste Folge mit Clips ansehen: Bildqualität, Dateigrösse (Grenze 100 MB), Laufzeit | offen |
 | C4 | Staffel 4 planen (Vorschlag Johannes) | vor Ende Staffel 3 (Aug. 2027) |
 | C5 | Repo-Speicher: **vertagt** (Besitzer, 28.12.2026), nichts umbauen. Gemessen 748 MB, rund 110 MB pro Folge. GitHub empfiehlt unter 1 GB, dringend unter 5 GB (keine Sperre). Releases kann Claude in der Cloud nicht erstellen (403); Ausweg wäre ein zweites öffentliches Repo nur für Videos | wieder ansehen bei rund 5 GB (geschätzt Ende März 2027) |
 
