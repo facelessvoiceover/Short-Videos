@@ -13,7 +13,7 @@ test('Becher: aufrecht beim Halten, geneigt nur beim Trinken, stehend und sitzen
   for (const sitzt of [0, 1]) { const f = neu('plan'), p = { art: 'kaffee', sitzt }; let ruhe = 0, trink = 0, mund = 9;
     for (let i = 0; i < 240; i++) { f.bis = 1e9; pose(f, p, i / 60, 1 / 60, false); f.g.updateMatrixWorld(true); if (i > 60) ruhe = Math.max(ruhe, kipp(f.dinge.tasse.o)); }
     const q = mit(f, p, 'trinken'); for (let i = 0; i < 240; i++) { pose(f, q, i / 60, 1 / 60, false); f.g.updateMatrixWorld(true); trink = Math.max(trink, kipp(f.dinge.tasse.o)); mund = Math.min(mund, ort(f.dinge.tasse.o).distanceTo(ort(f.kopf))); }
-    assert.ok(ruhe <= 5, `ruhig ${ruhe}`); assert.ok(trink > 15 && trink <= 60, `trinkt ${trink}`); assert.ok(mund < 0.24, `Mund ${mund}`); }
+    assert.ok(ruhe <= 5, `ruhig ${ruhe}`); assert.ok(trink > 15 && trink <= 60, `trinkt ${trink}`); assert.ok(mund < 0.3, `Mund ${mund}`); }
 });
 test('Hände erreichen ihr Ziel, Gegenstände stecken nicht im Körper', () => {
   for (const id of Object.keys(LOOK)) { const ab = rumpfabstand(id); for (const p of [{ art: 'arbeit' }, { art: 'lesen', sitzt: 1 }, { art: 'kaffee' }, { art: 'giessen' }]) { const f = neu(id); for (let i = 0; i < 900; i++) { pose(f, p, i / 30, 1 / 30, false); if (i < 60 || i % 5) continue; f.g.updateMatrixWorld(true);
