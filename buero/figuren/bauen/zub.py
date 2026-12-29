@@ -18,7 +18,7 @@ def zusammen(T):
     V=[];F=[];o=0
     for v,f in T: V.append(v);F.append(f+o);o+=len(v)
     return np.concatenate(V),np.concatenate(F).astype(np.int64)
-GLAS={'credits':dict(c=(.0400,-.0065),a=(.0278,.0278),p=2.0,z=.094,r=.00085,h=(.069,.004)),'pruefung':dict(c=(.0335,-.0060),a=(.0268,.0175),p=4.5,z=.102,r=.0010,h=(.0665,.0035))}
+GLAS={'credits':dict(c=(.0400,-.0065),a=(.0278,.0278),p=2.0,z=.094,r=.00085,h=(.069,.004)),'pruefung':dict(c=(.0335,-.0060),a=(.0268,.0158),p=4.2,z=.102,r=.00085,h=(.0665,.0035))}
 def rand(g,s,n=44):
     w=np.linspace(0,2*np.pi,n,endpoint=False); c,d=np.cos(w),np.sin(w); r=(np.abs(c)**g['p']+np.abs(d)**g['p'])**(-1/g['p']); return s*g['c'][0]+g['a'][0]*c*r,g['c'][1]+g['a'][1]*d*r
 def brille(q):

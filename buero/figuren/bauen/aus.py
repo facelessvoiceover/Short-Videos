@@ -1,5 +1,5 @@
 # Figur in Dateien fürs Büro schreiben: <id>_nah.bin, <id>_fern.bin und Bilder
-from neu import *
+from farben import *
 KN='wurzel rumpf bauch brust atem hals kopf schl0 oarm0 ellb0 uarm0 dreh0 hueft0 obein0 knie0 ubein0 fuss0 zeh0 schl1 oarm1 ellb1 uarm1 dreh1 hueft1 obein1 knie1 ubein1 fuss1 zeh1'.split(); NR={k:i for i,k in enumerate(KN)}
 Gl=lambda x,m,s:np.exp(-((x-m)/s)**2)
 def abbild(A,B,C,D):
@@ -34,10 +34,10 @@ def hand(q,L,wa):
     ''' Handfarbe aus der Vorderansicht, mittlere bis helle Haut der Hände '''
     F,m=q.V['vorn']; d=nd.distance_transform_edt(m); H=F.shape[0]; y=(q.lin['vorn'][2]-np.arange(H))*q.lin['vorn'][0]*q.k; x=(np.arange(F.shape[1])-q.xm)*q.k; X,Y=np.meshgrid(x,y); w=[np.asarray(L['G'][i]['W']) for i in(0,1)]; k=np.zeros(m.shape,bool)
     for a in w: k|=(np.abs(X-a[0]*1.05)<.07)&(Y<a[1]-.05)&(Y>a[1]-.14)&(d>3)&(X*a[0]>0)&(np.abs(X)>.2)
-    c=F[k].astype('f4'); l=c.sum(1); c=np.median(c[l>=np.quantile(l,.45)],0) if len(c)>60 else np.median(wa,0); print('Hand',k.sum(),c.round(),np.median(wa,0).round()); return np.clip(c*1.08,0,255)[::-1]
+    c=F[k].astype('f4'); l=c.sum(1); c=np.median(c[l>=np.quantile(l,.45)],0) if len(c)>60 else np.median(wa,0); print('Hand',k.sum(),c.round(),np.median(wa,0).round()); c=c*.6+np.median(wa,0)*.4*c.sum()/np.median(wa,0).sum(); return np.clip(c*1.08,0,255)[::-1]
 def ordne(I): return I
-if __name__=='__main__':
-    import struct,json; from basis import *; ziel=sys.argv[1]; os.makedirs(ziel,exist_ok=True)
+if __name__=="__main__":
+    import struct,json; from neu import baue; from basis import *; ziel=sys.argv[1]; os.makedirs(ziel,exist_ok=True)
     for n in sys.argv[2:]:
         q,L,out,zc=baue(n,'fig')
         print('sx',np.round(L['sx'],3),'Winkel',[round(float(np.arctan2(abs(g['W'][0]-g['S'][0]),g['S'][1]-g['W'][1])),2) for g in L['G']] if isinstance(L['G'],list) else [round(float(np.arctan2(abs(L['G'][i]['W'][0]-L['G'][i]['S'][0]),L['G'][i]['S'][1]-L['G'][i]['W'][1])),2) for i in(0,1)])
