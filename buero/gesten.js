@@ -23,7 +23,7 @@ export const CHARAKTER = {
 const hand = (H, s, o) => { H.hand[s] = { am: null, an: null, pol: null, w: 0, h: 'locker', ...o }; }, beide = (H, o) => { hand(H, 0, o); hand(H, 1, o); };
 const plus = (H, teil, x, y = 0, z = 0) => { const a = H[teil]; a[0] += x; a[1] += y; a[2] += z; }, blick = (H, hoch, seite) => { H.auge[0] += seite; H.auge[1] += hoch; };
 const ding = (H, name, p, r = [0, 0, 0], am = null) => { H.ding[name] = { p, r, am }; }, haelt = (H, s, name, griff = s ? 'l' : 'r') => hand(H, s, { an: [name, griff], w: 9 });
-const HAENGT = { pol: [0.2, -1, -1], p: [0.29, 0.878, 0.02], f: [0.16, -1, 0.12], i: [-1, 0, -0.18], h: 'locker' }, SCHOSS = { p: [0.115, 1.045, 0.27], f: [-0.35, -0.1, 1], i: [0, -1, 0.05], h: 'locker' };
+const HAENGT = { pol: [0.2, -1, -1], p: [0.266, 0.874, 0.03], f: [0.06, -1, 0.14], i: [-1, 0, -0.18], h: 'locker' }, SCHOSS = { p: [0.115, 1.045, 0.27], f: [-0.35, -0.1, 1], i: [0, -1, 0.05], h: 'locker' };
 const tischhand = (c, x = 0.2, z = 0.3, dr = -0.3) => ({ p: [x, c.T + 0.042, z], f: [dr, -0.05, 1], i: [0, -1, -0.05], h: 'flach', pol: [0.7, -0.7, -0.3] });
 /** Hand am Kopf, gemessen ab der Augenmitte: so trifft sie das Gesicht auch bei geneigtem Kopf. */
 const kopf = (p, f, i, h, pol = [0.8, -1, 0]) => ({ am: 'kopf', p, f, i, h, pol });

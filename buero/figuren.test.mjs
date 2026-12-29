@@ -27,7 +27,7 @@ test('Freier Ablauf: keine Hand springt, jede Person wechselt ihre Gesten', () =
   for (const id of Object.keys(LOOK)) { const f = neu(id, 23), da = new Set(); for (const p of [{ art: 'schauen' }, { art: 'arbeit' }, { art: 'reden', mit: 1 }]) { let vor = null; for (let i = 0; i < 60 * 40; i++) { pose(f, p, i / 60, 1 / 60, false); f.n.wurzel.updateMatrixWorld(true); const h = f.arme.map(a => ort(a.hand)); if (vor && i > 5) h.forEach((q, j) => { const v = q.distanceTo(vor[j]) * 60; assert.ok(v < 6, `${id} ${p.art} ${f.geste?.n}: ${v.toFixed(1)} m/s`); }); vor = h; if (f.geste) da.add(p.art + f.geste.n); } } assert.ok(da.size >= 9, `${id} nur ${da.size}`); }
 });
 test('Gang: Der Standfuss bleibt stehen, kein Fuss unter dem Boden', () => {
-  const S = 1.22;
+  const S = 1.3;
   for (let i = 0; i < 400; i++) assert.ok(gangfuss(i / 400, S).y > KNOECHEL - 0.012, `Umlauf ${i / 400}`);
   const f = neu('skript'), weg = V(); let gleit = 0, alt = null; for (let i = 0; i < 600; i++) { const v = 1.35 / 60; weg.z += v; f.schritt += v; f.g.position.copy(weg); pose(f, { art: 'geht', geht: 1 }, i / 60, 1 / 60, false); f.g.updateMatrixWorld(true); const z = [0, 1].map(k => ort(f.n[`zeh${k}`])); const tief = z[0].y < z[1].y ? 0 : 1; if (alt && alt.tief === tief && i > 120 && z[tief].y < 0.034) gleit = Math.max(gleit, Math.abs(z[tief].z - alt.z[tief].z)); alt = { tief, z }; }
   assert.ok(gleit < 0.012, `gleitet ${gleit} je Bild`);
@@ -38,3 +38,10 @@ test('Gleiche Haltung bei 30, 60 und 144 Bildern pro Sekunde', () => {
   for (const hz of [60, 144]) nach(hz).forEach((v, i) => assert.ok(Math.abs(v - a[i]) < 0.02, `${hz}: ${v} ${a[i]}`));
 });
 test('Eine Figur ist ein einziger Zeichenaufruf ohne Gegenstände', () => { const f = neu('studio'); pose(f, { geht: 1, art: 'geht' }, 0, 0.1, false); let n = 0; f.g.traverseVisible(o => o.isMesh && n++); assert.equal(n, 1); });
+test('Gehen: Arme pendeln fast gestreckt, das Standbein trägt gestreckt', () => {
+  const p = (f, n) => ort(f.n[n]), knick = (f, a, b, c) => { const m = p(f, b); return m.clone().sub(p(f, a)).angleTo(p(f, c).sub(m)) * GRAD; };
+  for (const id of Object.keys(LOOK)) { const f = neu(id); let arm = 0, knie = 0;
+    for (let i = 0; i < 260; i++) { f.bis = 1e9; f.schritt += 1.22 / 60; pose(f, { geht: 1, art: 'geht' }, i / 60, 1 / 60, false); if (i < 120) continue; f.g.updateMatrixWorld(true);
+      arm = Math.max(arm, knick(f, 'oarm0', 'uarm0', 'hand0')); const u = f.umlauf % 1; if (u > 0.26 && u < 0.36) knie = Math.max(knie, knick(f, 'obein0', 'ubein0', 'fuss0')); }
+    assert.ok(arm < 50, `${id} Ellbogen ${arm}`); assert.ok(knie < 25, `${id} Knie ${knie}`); }
+});
