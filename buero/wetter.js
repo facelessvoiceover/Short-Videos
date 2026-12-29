@@ -1,5 +1,7 @@
 // Jahreszeit, Schmuck und Wetter aus dem Datum: auf jedem Gerät gleich, nicht das echte Wetter.
-const teile = d => { const [j, m, t] = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Zurich', dateStyle: 'short' }).format(d).split('-').map(Number); return { j, m, t, h: +new Intl.DateTimeFormat('de-CH', { timeZone: 'Europe/Zurich', hour: '2-digit', hourCycle: 'h23' }).format(d).replace(/\D/g, '') }; };
+// Einmal anlegen: Ein neuer Formatierer kostet auf dem Handy fast eine Millisekunde
+const TAGFORM = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Zurich', dateStyle: 'short' }); const STUNDE = new Intl.DateTimeFormat('de-CH', { timeZone: 'Europe/Zurich', hour: '2-digit', hourCycle: 'h23' });
+const teile = d => { const [j, m, t] = TAGFORM.format(d).split('-').map(Number); return { j, m, t, h: +STUNDE.format(d).replace(/\D/g, '') }; };
 const wurf = (n, s) => { let x = Math.imul(n ^ (s * 0x9e3779b9), 0x85ebca6b); x ^= x >>> 13; x = Math.imul(x, 0xc2b2ae35); x ^= x >>> 16; return (x >>> 0) / 2 ** 32; };
 /** nass: ab dem ersten Regen bis zum Abend. wetter: klar | regen | sturm | schnee. Wettertage dauern von «ab» bis «bis» Uhr. */
 export function stimmung(datum) {

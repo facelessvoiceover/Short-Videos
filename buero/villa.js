@@ -6,6 +6,8 @@ import { Kit, FARBE as F, ART, mattes, textur, flicken, streifen } from './baute
 import { baueDach } from './dach.js';
 import { BLATT, krone as laubkrone, hecke as laubhecke, bluete as blute } from './laub.js';
 import { MAUERN, RAUM, FREI, OG, TIEF, AX, GX, HX, HZ, GZ, HOF, VZ, BZ, STIEGE, hoehe, raumBei } from './grundriss.js';
+// Einmal anlegen: Ein neuer Formatierer kostet auf dem Handy fast eine Millisekunde
+const UHRZEIT = new Intl.DateTimeFormat('de-CH', { timeZone: 'Europe/Zurich', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
 
 const P2 = Math.PI / 2, DICK = 0.22;
 export const WAND = 3.1;
@@ -179,7 +181,7 @@ export function baueVilla(szene, st) {
   const zeit = textur(512, 640, () => {}), tafel = new T.Mesh(new T.PlaneGeometry(1.6, 2.0), new T.MeshStandardMaterial({ map: zeit, roughness: 0.9, transparent: true, emissive: 0xffffff, emissiveMap: zeit, emissiveIntensity: 0.12 })); tafel.position.set(0, OG + WAND + 1.0, GI + 0.315); og.add(tafel);
   let schonUhr = '';
   function uhr(jetzt, ziel) {
-    const [h, m] = new Intl.DateTimeFormat('de-CH', { timeZone: 'Europe/Zurich', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(jetzt).split(':').map(Number), rest = ziel ? Math.max(0, ziel - jetzt) / 6e4 : 0, st1 = Math.floor(rest / 60), text = !ziel ? 'Serie pausiert' : rest < 1 ? 'gleich' : st1 >= 24 ? `in ${Math.floor(st1 / 24)} T ${st1 % 24} Std` : st1 ? `in ${st1} Std ${Math.floor(rest % 60)} Min` : `in ${Math.floor(rest)} Min`, s = `${h}:${m} ${text}`;
+    const [h, m] = UHRZEIT.format(jetzt).split(':').map(Number), rest = ziel ? Math.max(0, ziel - jetzt) / 6e4 : 0, st1 = Math.floor(rest / 60), text = !ziel ? 'Serie pausiert' : rest < 1 ? 'gleich' : st1 >= 24 ? `in ${Math.floor(st1 / 24)} T ${st1 % 24} Std` : st1 ? `in ${st1} Std ${Math.floor(rest % 60)} Min` : `in ${Math.floor(rest)} Min`, s = `${h}:${m} ${text}`;
     if (s === schonUhr) return false; schonUhr = s; const c = zeit.userData.x; c.clearRect(0, 0, 512, 640); c.fillStyle = '#fbf4e4'; c.beginPath(); c.arc(256, 208, 190, 0, 7); c.fill(); c.strokeStyle = c.fillStyle = '#2b241f'; c.lineCap = 'round';
     for (let i = 0; i < 12; i++) { c.save(); c.translate(256, 208); c.rotate(i * Math.PI / 6); c.fillRect(-5, -176, i % 3 ? 6 : 11, i % 3 ? 20 : 34); c.restore(); }
     for (const [w, l, d] of [[(h % 12 + m / 60) / 12, 96, 15], [m / 60, 148, 9]]) { c.lineWidth = d; c.beginPath(); c.moveTo(256, 208); c.lineTo(256 + Math.sin(w * 2 * Math.PI) * l, 208 - Math.cos(w * 2 * Math.PI) * l); c.stroke(); }

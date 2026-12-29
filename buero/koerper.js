@@ -181,4 +181,22 @@ H.netz(gitter(32, 12, (u, v) => { const yr = EI.m - EI.u * cos(v * PI * 0.45); r
 }
 /** Abstand zum Rumpf in Ruhelage, für die Prüfung, dass nichts im Körper steckt. */
 export const rumpfabstand = id => { const W = LOOK[id].leib; return (x, y, z) => { const p = umriss(y - HUEFTE); return p < 0.01 ? 0.1 : (hypot(x / (W * p), z / (W * TIEF * p)) - 1) * W * p; }; };
-export function baueHaut(id, n, knochen, gruppe) { const m = new T.SkinnedMesh(baueNetz(id, n), MATERIAL.matt); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; m.add(knochen[0]); m.updateMatrixWorld(true); m.bind(new T.Skeleton(knochen)); gruppe.add(m); return m; }
+// ---- Gröbere Fassungen für die Ferne: dieselben Punkte, nur weniger Dreiecke. Nahe Punkte fallen in ein Kästchen zusammen
+const KASTEN = [0.012, 0.03, 0.06];
+function stufen(g) {
+  const p = g.attributes.position, s = g.attributes.skinIndex, f = g.attributes.color, ix = g.index.array, l = [ix], teile = [[0, ix.length]]; let ab = ix.length;
+  for (const h of KASTEN) { const m = new Map(), v = new Uint32Array(p.count); for (let i = 0; i < p.count; i++) { const k = `${Math.round(p.getX(i) / h)},${Math.round(p.getY(i) / h)},${Math.round(p.getZ(i) / h)},${s.array[i * 4]},${f.array[i * 4] >> 11},${f.array[i * 4 + 1] >> 11},${f.array[i * 4 + 2] >> 11}`; let q = m.get(k); if (q === undefined) m.set(k, q = i); v[i] = q; }
+    const o = []; for (let i = 0; i < ix.length; i += 3) { const a = v[ix[i]], b = v[ix[i + 1]], c = v[ix[i + 2]]; if (a !== b && b !== c && a !== c) o.push(a, b, c); } l.push(o); teile.push([ab, o.length]); ab += o.length; }
+  const alle = new ix.constructor(ab); let q = 0; for (const x of l) { alle.set(x, q); q += x.length; } g.setIndex(new T.BufferAttribute(alle, 1)); g.userData.stufen = teile; stelleStufe(g, 0);
+}
+export function stelleStufe(g, i) { const t = g.userData.stufen?.[i]; if (t) g.setDrawRange(t[0], t[1]); }
+/** Wie grob die Figur sein darf, damit man es nicht sieht. punkte: Bildpunkte je Meter an ihrem Ort. */
+export const stufeFuer = punkte => { let s = KASTEN.length; while (s && punkte * KASTEN[s - 1] >= 1.2) s--; return s; };
+/** Ein winziges Dreieck mit allen Feldern: So steht das Grafikprogramm schon bereit, bevor die Figur geformt ist. */
+const platzhalter = () => { const g = new T.BufferGeometry(), a = (n, F2, l, norm) => g.setAttribute(n, new T.BufferAttribute(new F2(3 * l), l, norm)); a('position', Float32Array, 3); a('normal', Int16Array, 4, true); a('color', Uint16Array, 4, true); a('koord', Int16Array, 4, true); a('skinIndex', Uint16Array, 4); a('skinWeight', Float32Array, 4); return g; };
+/** spaeter: Aufgabe annehmen und die Oberfläche in Stücken nachliefern. Gerechnet wird an einem eigenen Skelett in Ruhelage, denn das andere bewegt sich schon. */
+export function baueHaut(id, n, knochen, gruppe, spaeter) {
+  const m = new T.SkinnedMesh(spaeter ? platzhalter() : baueNetz(id, n), MATERIAL.figur), fertig = () => { if (!m.geometry.userData.stufen) stufen(m.geometry); m.visible = true; }; m.castShadow = m.receiveShadow = true; m.boundingSphere = new T.Sphere(new T.Vector3(0, 0.95, 0), 1.7); m.add(knochen[0]); m.updateMatrixWorld(true); m.bind(new T.Skeleton(knochen)); gruppe.add(m);
+  if (!spaeter) return fertig(), m; m.visible = false;
+  m.userData.da = spaeter((function* () { const g = yield* baueSchritte(id, skelett(LOOK[id].form === 'w').n), alt = m.geometry; yield; stufen(g); m.geometry = g; alt.dispose(); fertig(); })()); return m;
+}

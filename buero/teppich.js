@@ -4,10 +4,10 @@ import { textur } from './bauteile.js';
 
 const hsl = (h, s, l, a = 1) => `hsl(${h} ${s}% ${l}% / ${a})`;
 /** f: Grundfarbe des Zimmers, verh: Breite zu Tiefe, hell: heller Teppich mit leisen Farben. */
-export function teppichbild(f, verh, hell = false) {
+export function teppichbild(f, verh, hell = false, wie = textur) {
   const B = 1024, H = Math.round(B / verh / 2) * 2, q = {}; new T.Color(f).getHSL(q); const h = Math.round(q.h * 360), w = (h + 200) % 360, s = Math.min(44, q.s * 100 * 0.85), m = Math.min(20, q.s * 100 * 0.5);
   const grund = hell ? hsl(h, m, 70) : hsl(h, s, 24), tief = hell ? hsl(h, m, 54) : hsl(w, 26, 17), creme = hell ? hsl(38, 30, 84) : hsl(38, 34, 72), gold = hell ? hsl(34, 30, 62) : hsl(34, 40, 48), rost = hell ? hsl(h, m * 1.2, 60) : hsl(12, 44, 34), blau = hell ? hsl(w, 14, 62) : hsl(206, 22, 42), gruen = hell ? hsl(90, 12, 60) : hsl(82, 18, 34);
-  return textur(B, H, c => {
+  return wie(B, H, c => {
     let z = 4242 + f % 977; const zu = () => (z = (z * 16807) % 2147483647) / 2147483647;
     const bluete = (x, y, r, a, b, n = 6) => { for (const [R, F2, m] of [[r, a, n], [r * 0.62, b, n], [r * 0.26, gold, 0]]) { c.fillStyle = F2; c.beginPath(); if (!m) c.arc(x, y, R, 0, 7); else for (let i = 0; i <= 40; i++) { const t = i / 40 * 6.2832, k = R * (0.72 + 0.28 * Math.abs(Math.cos(t * m / 2))); c.lineTo(x + Math.cos(t) * k, y + Math.sin(t) * k); } c.fill(); } };
     const blatt = (x, y, r, l, F2) => { c.save(); c.translate(x, y); c.rotate(r); c.fillStyle = F2; c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(l * 0.5, -l * 0.34, l, 0); c.quadraticCurveTo(l * 0.5, l * 0.34, 0, 0); c.fill(); c.restore(); };

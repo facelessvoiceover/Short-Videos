@@ -1,7 +1,7 @@
 // Spielen auf dem Anwesen: Golf auf drei Bahnen, Basketball, Boccia. Zeichnet die Plätze und führt durchs Spiel, gerechnet wird in platz.js.
 import * as T from './vendor/three.module.js';
 import { laubdach, hecke as laubhecke, saeule, zypressenform, bodenstoff } from './laub.js';
-import { Kit, FARBE as F, ART, textur } from './bauteile.js';
+import { Kit, FARBE as F, ART, textur, zwilling } from './bauteile.js';
 import { FELD } from './schnee.js';
 import { wasserflaeche, ring as wellenring } from './wasser.js';
 import { GOLF, BAHNEN, BUNKER, TEICH, TEICH_Y, BAEUME, SCHLAEGER, BALL_R, LOCH_R, FELDBALL, KOERBE, BB, BOCCIA, gelaende, lage, rate, kraftFuer, schlag, golfSchritt, idealwurf, ballSchritt, kugelSchritt, ruhig } from './platz.js';
@@ -43,7 +43,7 @@ export function baueSport(szene, { winter = false, herbst = false, beiSpiel = ()
   // Bäume als zwei Vorlagen, vielfach gezeichnet
   const LAUB = winter ? [0x5f6f55, 0x56684f] : herbst ? [0xb0622a, 0xc08a36, 0x94452a] : [0x5f8038, 0x6f8f42, 0x4d6d30];
   const vorlage = [new Kit(), new Kit()]; { const q = vorlage[0]; q.rohr(0.1, 0.19, 1.8, 0x6a5240, 0, 0.8, 0, { a: ART.holz }); for (let i = 0; i < 5; i++) { const a = i * 1.257; q.rohr(0.03, 0.075, 1.1, 0x6a5240, Math.cos(a) * 0.32, 1.85, Math.sin(a) * 0.32, { r: [Math.sin(a) * 0.65, 0, -Math.cos(a) * 0.65], a: ART.holz }); } laubdach(q, LAUB, 1, 5, winter, 12); const y = vorlage[1]; y.rohr(0.08, 0.12, 0.6, 0x5a4230, 0, 0.2, 0); saeule(y, winter ? 0x3b5236 : 0x3f5c2f, 0, 0.3, 0, 5.2, zypressenform(0.55), { winter, dicht: 18, gross: 0.4 }); }
-  const baumnetze = vorlage.flatMap((q, art) => { const l = BAEUME.filter(b => b[3] === art), t = new T.Group(), d = new T.Object3D(); q.an(t, true, true); return t.children.map(m0 => { const o = new T.InstancedMesh(m0.geometry, m0.material, l.length); l.forEach(([x, y, s], i) => { d.position.set(x, gelaende(x, y) - 0.05, y); d.rotation.y = i * 2.1; d.scale.setScalar(s * 1.15); d.updateMatrix(); o.setMatrixAt(i, d.matrix); }); o.castShadow = m0.castShadow; o.receiveShadow = true; if (m0.userData.durch) o.userData.durch = 1; o.computeBoundingSphere(); g.add(o); return o; }); });
+  const baumnetze = vorlage.flatMap((q, art) => { const l = BAEUME.filter(b => b[3] === art), t = new T.Group(), d = new T.Object3D(); q.an(t, true, true); return t.children.map(m0 => { const o = new T.InstancedMesh(m0.geometry, zwilling(m0.material), l.length); l.forEach(([x, y, s], i) => { d.position.set(x, gelaende(x, y) - 0.05, y); d.rotation.y = i * 2.1; d.scale.setScalar(s * 1.15); d.updateMatrix(); o.setMatrixAt(i, d.matrix); }); o.castShadow = m0.castShadow; o.receiveShadow = true; if (m0.userData.durch) o.userData.durch = 1; o.computeBoundingSphere(); g.add(o); return o; }); });
 
   // Fahnen, Löcher, Abschläge, Schilder
   const tuecher = []; for (const b of BAHNEN) {

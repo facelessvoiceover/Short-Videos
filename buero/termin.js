@@ -1,11 +1,13 @@
 // Termine und YouTube-Texte prüfen. Reine Logik, getestet in termin.test.mjs.
 const TZ = 'Europe/Zurich', MIN = 60e3;
+// Einmal anlegen: Ein neuer Formatierer kostet auf dem Handy fast eine Millisekunde
+const MINUTE = new Intl.DateTimeFormat('sv-SE', { timeZone: TZ, dateStyle: 'short', timeStyle: 'short' });
 /** ISO-Zeit mit Zeitzone, null wenn es die Uhrzeit an dem Tag nicht gibt (Sommerzeit) oder die Eingabe ungültig ist. */
 export function zuerich(datum, zeit) {
   if (!/^\d{4}-\d\d-\d\d$/.test(datum || '') || !/^([01]\d|2[0-3]):[0-5]\d$/.test(zeit || '')) return null;
   for (const z of ['+02:00', '+01:00']) {
     const iso = `${datum}T${zeit}:00${z}`, t = new Date(iso);
-    if (!isNaN(t) && new Intl.DateTimeFormat('sv-SE', { timeZone: TZ, dateStyle: 'short', timeStyle: 'short' }).format(t) === `${datum} ${zeit}`) return iso;
+    if (!isNaN(t) && MINUTE.format(t) === `${datum} ${zeit}`) return iso;
   }
   return null;
 }

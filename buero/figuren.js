@@ -20,7 +20,7 @@ export class Haut {
   }
   /** Weiche Haut über mehrere Knochen: gewicht(V) → [[Knochen, Anteil], …] in Ruhelage. */
   haut(gewicht, baue) { const k = new Kit(), p = new T.Vector3(); baue(k); for (const g of Object.values(k.teile).flat()) { const n = g.attributes.position.count, i = new Uint16Array(n * 4), w = new Float32Array(n * 4); for (let j = 0; j < n; j++) gewicht(p.fromBufferAttribute(g.attributes.position, j)).forEach(([b, a], q) => { i[j * 4 + q] = b.userData.nr; w[j * 4 + q] = a; }); g.setAttribute('skinIndex', new T.BufferAttribute(i, 4)); g.setAttribute('skinWeight', new T.BufferAttribute(w, 4)); this.geos.push(g); } }
-  fertig(gruppe) { const m = new T.SkinnedMesh(mergeGeometries(this.geos), MATERIAL.matt); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; m.add(this.wurzel); m.updateMatrixWorld(true); m.bind(new T.Skeleton(this.knochen)); gruppe.add(m); return m; }
+  fertig(gruppe) { const m = new T.SkinnedMesh(mergeGeometries(this.geos), MATERIAL.figur); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; m.add(this.wurzel); m.updateMatrixWorld(true); m.bind(new T.Skeleton(this.knochen)); gruppe.add(m); return m; }
 }
 
 const { sin, cos, abs, exp, hypot, atan2, min, max, PI, sqrt } = Math, klemm = T.MathUtils.clamp, weich = T.MathUtils.smoothstep, V = () => new T.Vector3(), Q = () => new T.Quaternion();
@@ -30,8 +30,8 @@ function feder(a, i, ziel, w, dt) { const x = a[i] - ziel, v = a[i + 1], e = exp
 /** Drehung aus Fingerrichtung und Handfläche; s = Seite. */
 export function handdrehung(q, f, p, s) { Y.copy(f).negate().normalize(); X.copy(p).multiplyScalar(-s); X.addScaledVector(Y, -X.dot(Y)); if (X.lengthSq() < 1e-6) X.set(Y.y, -Y.x, 0.01); X.normalize(); Z.crossVectors(X, Y); return q.setFromRotationMatrix(M.makeBasis(X, Y, Z)); }
 
-export function baueFigur(id) {
-  const g = new T.Group(), l = LOOK[id], frau = l.form === 'w', { k, n } = skelett(frau), netz = baueHaut(id, n, k, g);
+export function baueFigur(id, spaeter) {
+  const g = new T.Group(), l = LOOK[id], frau = l.form === 'w', { k, n } = skelett(frau), netz = baueHaut(id, n, k, g, spaeter);
   const ruf = new T.Group(), kr = new Kit(); kr.rohr(0.085, 0.045, 0.34, 0xd6402b, 0, 0.12, 0).kugel(0.058, 0xd6402b, 0, -0.15, 0); kr.an(ruf); ruf.position.y = 2.15; ruf.visible = false; g.add(ruf);
   const dinge = {}, f = { id, g, ruf, n, netz, dinge, schritt: 0, nr: 0, werk: l.werk, look: l, frau, rumpf: n.rumpf, kopf: n.kopf, zeit: 0, zufall: Math.random };
   /** Schuhe aus: nackte Füsse mit hochgekrempelter Hose, die Schuhe stehen daneben. */

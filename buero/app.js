@@ -53,7 +53,7 @@ async function starteSzene() {
   try {
     szene = (await import('./szene.js')).erstelleSzene($('bild'), { beiWahl: (id, folge) => { if (folge?.startsWith('#')) salon.archiv(folge.slice(1)); else if (folge) salon.bild(folge); if (id === z.wahl && folge) salon.zeige(); else waehle(id); }, beiWisch: s => nebenan(s)(), ruhig, beiZuFuss: fuss, beiTat: tat, beiSpiel: o => { if (o) hinweis(''); $('buehne').toggleAttribute('data-ball', o?.art === 'ball'); spielanzeige.zeige(o); }, beiTon: (n, k) => klang.spiel(n, k), beiVerlust: weg => liste(weg, weg ? '3D wurde vom Gerät angehalten. Kommt es nicht zurück, die Seite neu laden.' : '') });
     szene.schilder(ordneSchilder); tageslicht(); if (bilder.length) szene.bilder(bilder); regal(); setzeUhr(); if (kerzen()) szene.kerzen(kerzen());
-    liste(false); szene.waehle(z.wahl); zeichne();
+    szene.waehle(z.wahl); zeichne(); await szene.bereit; liste(false);
   } catch (e) {
     console.warn(e); $('bild').hidden = $('zurueck').hidden = true; szene = null; liste(true, '3D ist hier nicht verfügbar. Alle Zimmer öffnest du über die Namen.');
   }
