@@ -2,6 +2,7 @@
 from person import *
 from skimage import measure
 VT=np.load(__import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)),'vorlage.npz')); TV=VT['v'].astype('f8')/50000; TF=VT['f'].astype(np.int64)
+from grundkopf import runden; TV=runden(TV,TF)
 T_J=((-.02,.0695),(-.068,.0585),(-.10,.0466)); T_OHR=(.014,-.050,.0,-.031)
 smax=lambda a,b,k:np.maximum(a,b)+np.maximum(k-np.abs(a-b),0)**2/(4*k)
 g1=lambda a,s:nd.gaussian_filter1d(np.asarray(a,float),s,axis=0,mode='nearest')
@@ -25,7 +26,10 @@ def gesicht(q):
     for i,v in zip(b[ok],C_[mi,2][ok]): zm[i]=v if np.isnan(zm[i]) else max(zm[i],v)
     k=~np.isnan(zm); zm=np.interp(ym,ym[k],zm[k]); zv=nd.gaussian_filter1d(zm,1.5); dz=zs-zv-.0005; st=.050 if q.n in {'plan','credits','upload'} else .030; dz*=(1-ss(ym,st-.008,st+.012))*ss(ym,q.yk,q.yk+.010)
     if q.n in BRILLE: k=(ym<-.022)|(ym>.024); dz=np.interp(ym,ym[k],dz[k])
-    dz=np.clip(nd.gaussian_filter1d(dz,2.2),-.010,.010); br=np.interp(ym,[q.yk,q.ym-.01,q.ym+.004,-.04,0,.015,.04,.07],[.034,.032,.026,.017,.016,.024,.048,.055]); g=ss(Z,.025,.06)*(Y>q.yk-.002); Z=Z+np.interp(Y,ym,dz,left=dz[0]*0)*np.exp(-(np.abs(X)/np.interp(Y,ym,br))**2.4)*g
+    dz=np.clip(nd.gaussian_filter1d(dz,2.2),-.016,.012); br=np.interp(ym,[q.yk,q.ym-.01,q.ym+.004,-.04,0,.015,.04,.07],[.034,.032,.026,.017,.016,.024,.048,.055]); g=ss(Z,.025,.06)*(Y>q.yk-.002); Z=Z+np.interp(Y,ym,dz,left=dz[0]*0)*np.exp(-(np.abs(X)/np.interp(Y,ym,br))**2.4)*g
+    # Hals und Kiefer nicht breiter als im Porträt: Umriss von vorn je Höhe messen, unter dem Ohr einziehen
+    if q.n not in('skript',):
+        W3=X*(1+np.clip(.075-Z,-.03,.12)/1.45); yb=np.arange(-.20,-.055,.004); br=g1([W3[(np.abs(Y-y_)<.004)].max() for y_ in yb],1.2); so=np.interp(yb,[-.20,q.yk,-.075],[q.hals[0]*.97,q.hals[0]*.97,q.jaw[1]*1.03]); fa_=np.minimum(1,so/br); fa_=1-(1-fa_)*ss(-yb,.066,.090)*(1-ss(-yb,.112,.140)); print('Hals',br[[10,20,30]].round(4),so[[10,20,30]].round(4),end=' '); X=X*np.interp(Y,yb,g1(fa_,1.2))
     q.dz=dz; return np.stack([np.sign(x)*X,Y,Z],1)
 KN=dict(skript=[((0,.112,-.052),(.069,.064,.062))],shop=[((0,-.040,-.090),(.050,.046,.036))])
 LOCK={'schnitt':(.0045,95),'community':(.0055,80),'skript':(.0018,150),'ich':(.0022,85)}

@@ -1,7 +1,15 @@
 # Ganze Figur bauen: Körperform, Kleider aus rezept.py, Kopf, Haare aus Strähnen (straehne.py). Aufruf: bauen.py <Zielordner> <ids>
 import sys; from rezept import *; import rezept,koepfe,straehne
 def kopfnetz(q):
-    kv=gesicht(q); kv,hv,hf=haare(q,kv); return kv,hv,hf
+    kv=gesicht(q); kv,hv,hf=haare(q,kv); return kv,anlegen(q,kv,hv),hf
+def anlegen(q,kv,hv):
+    ''' Haar an der Stirn anlegen statt wie ein Schirm vorstehen lassen; Bob schmaler '''
+    from scipy.spatial import cKDTree
+    hv=hv.copy(); 
+    if q.n in BOB: hv[:,0]*=1-.11*ss(np.abs(hv[:,0]),.045,.09)
+    elif q.n not in LANG: b=np.interp(hv[:,1],[-.03,.03,.09],[q.jaw[0]+.004,q.jaw[0]+.004,.060]); ax=np.abs(hv[:,0]); hv[:,0]=np.sign(hv[:,0])*np.where(ax>b,b+(ax-b)*.55,ax)
+    d,i=cKDTree(kv).query(hv); s=(hv[:,2]>.045)&(np.abs(hv[:,0])<.035); yl=np.percentile(hv[s,1],2) if s.any() else .06
+    w=ss(hv[:,2],.0,.035)*(1-ss(hv[:,1],yl+.012,yl+.050)); soll=np.where(d>.003,.003+(d-.003)*.4,d); f=(soll/np.maximum(d,1e-6)); f=1-(1-f)*w; k=d>.003; hv[k]=kv[i[k]]+(hv[k]-kv[i[k]])*f[k,None]; return hv
 if __name__=='__main__':
     ziel=sys.argv[1]
     for n in sys.argv[2:]:
