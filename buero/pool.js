@@ -2,13 +2,14 @@
 import * as T from './vendor/three.module.js';
 import { mergeGeometries } from './vendor/BufferGeometryUtils.js';
 import { FARBE as F, ART, textur, flicken } from './bauteile.js';
+import { lavendelbusch } from './laub.js';
 import { mitWelt, wasserflaeche, ring } from './wasser.js';
 
 const P2 = Math.PI / 2;
 /** Lavendelbeet: l lang, quer = 1 liegt längs zur Tiefe. */
 export function lavendel(k, x, y, l, quer, winter) {
   k.box(quer ? 0.7 : l, 0.16, quer ? l : 0.7, F.stein, x, 0.06, y, { k: 0.02 }).box(quer ? 0.58 : l - 0.12, 0.17, quer ? l - 0.12 : 0.58, 0x3a2a1e, x, 0.065, y, { k: 0.01 });
-  for (let i = 0; i < l * 3; i++) { const p = -l / 2 + 0.24 + i / (l * 3) * (l - 0.3), q = (i % 2 - 0.5) * 0.24, a = x + (quer ? q : p), b = y + (quer ? p : q); k.geo(new T.IcosahedronGeometry(0.17, 1), winter ? 0x7f8b7c : 0x7d8f74, [a, 0.24, b], { s: [1, 0.8, 1] }); for (let j = 0; j < 5; j++) { const w = j * 1.26 + i; k.rohr(0.012, 0.018, 0.17, winter ? 0x8f8a86 : [0x7a6a9c, 0x8f7fb0, 0x6a5a8c][j % 3], a + Math.cos(w) * 0.1, 0.42 + (j % 2) * 0.04, b + Math.sin(w) * 0.1, { r: [Math.sin(w) * 0.25, 0, -Math.cos(w) * 0.25], n: 3, offen: 1 }); } }
+  for (let i = 0; i < l * 3; i++) { const p = -l / 2 + 0.24 + i / (l * 3) * (l - 0.3), q = (i % 2 - 0.5) * 0.24, a = x + (quer ? q : p), b = y + (quer ? p : q); lavendelbusch(k, a, 0.13, b, winter); }
 }
 
 export function baueBecken(g, k, { x: PX, z: PZ, b: PB, t: PT }, { winter, topf, krone }) {

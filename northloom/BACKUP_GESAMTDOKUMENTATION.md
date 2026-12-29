@@ -1,6 +1,6 @@
 # Northloom – BACKUP Gesamtdokumentation
 
-Stand: 29.12.2026 12:07 (Europe/Zurich). Automatisch erzeugt aus dem Repo `facelessvoiceover/Short-Videos` (`northloom/make_backup.py`).
+Stand: 29.12.2026 13:24 (Europe/Zurich). Automatisch erzeugt aus dem Repo `facelessvoiceover/Short-Videos` (`northloom/make_backup.py`).
 Dieses Dokument ist die Sicherung: geht etwas verloren (Chat, Aufgaben, Repo), lässt sich damit alles neu aufbauen.
 
 ## So baust du alles neu auf (Kurzanleitung)
@@ -169,6 +169,7 @@ Die Serie nie zum Testen starten (kostet Credits). Verbindungen einer Aufgabe tr
 - **Dritte Runde vom 29.12.2026:** Figuren möglichst identisch mit den Charakter-Sheets, nicht vereinfacht. Umgesetzt mit eigenem Code aus den vorhandenen Sheets, 0 Credits: `buero/blatt.js`, Dateien in `buero/figuren/`, neu bauen mit `buero/figuren/bauen/bauen.sh` (siehe `buero/README.md`). Beim Aktualisieren der Seite gehören die Dateien in `buero/figuren/` dazu, der Unterordner `bauen` nicht.
 - **Vierte Runde vom 29.12.2026:** Alle zwölf Figuren selbst in 3D gebaut (Kopf, Haar, Brillen, Kopfhörer, Kleider, Schuhe als eigene Form, Farben aus den Sheets), nach dem Okay des Besitzers zur Probe Planer. 0 Credits, eigener Code in `buero/figuren/bauen/`. Bekannt noch nicht wie das Sheet: Haare und Kragen von der Seite, Übergang Weste zu Ärmel, Schritt sitzt etwas tief.
 - **Bewegung, 29.12.2026** (Rückfrage des Besitzers «sollten sie sich so bewegen?»): Beim Gehen ist das Standbein gestreckt, die Arme pendeln locker um die Schulter, Tempo 1.22 m/s. Wer die Richtung wechselt, dreht sich zuerst. Geprüft in `buero/figuren.test.mjs`, Code in `gangfuss` und `pose` (`buero/figuren.js`).
+- **Echte Vorbilder, 29.12.2026** (Auftrag: «Überprüfe die Vila, nimm aus dem Internet echte referenzen und passe sie so an»): Villa mit Fotos der Villa Gamberaia (Florenz) und eines mediterranen Landhauses in Texas verglichen und angepasst: Himmel, Landschaft, Laub, Ockerputz, Terrakotta, Sandstein, Laternen, dunkles Fensterglas, Nachtlicht, Perserteppiche, Eichenparkett, Balken, Küche. 0 Credits, alles gerechnet, die Fotos liegen nicht im Repo. Technik: `buero/README.md`, Punkt «Echte Vorbilder». Offen: Möbelstoffe, mehr Möbel in grossen Zimmern, Rasenhalme aus der Nähe.
 - Schneidbar sind Folgen ab Folge 6 (ab dann bleiben Bilder und Ton pro Szene in `<J>/material/`).
 
 ---
@@ -1243,6 +1244,9 @@ Konzept und Plan: `docs/superpowers/`. Adresse der Seite nie hier eintragen (Rep
 - **Figuren nach Vorlage:** `LOOK` in `koerper.js` folgt den zwölf Charakter-Sheets aus ElevenLabs (28.12.2026, 2220 Credits, Bilder in den Projektdateien `charakter-sheets/`, nicht im Repo). Bewegungen: `bewegung.js` (Rennen, Springen, Golfschwung, Wurf).
 - **Figuren selbst in 3D gebaut (29.12.2026):** Entscheid des Besitzers: möglichst genau wie die Sheets, in echter 3D-Form, 0 Credits. `blatt.js` lädt je Person `figuren/<id>_nah` und `_fern` (`.bin` Netz und Gewichte, `.webp` Bild, zusammen rund 14 MB; nah rund 30'000 Dreiecke, fern rund 5'000) und bindet sie an das Gerüst aus `koerper.js`. Kopf, Haar, Brille, Kopfhörer, Kragen, Stofflagen und Schuhe sind eigene Formen, die Farben kommen aus den Sheets. Blinzeln, Blick, Lächeln und Mund verschieben das Gesichtsbild im Shader. Hände baut `koerper.js`, damit die Finger greifen; ihre Farbe kommt von den Händen im Sheet (`handton` in `blatt.js`). Bis die Dateien da sind oder ohne Netz steht die gebaute Figur aus `koerper.js` da.
 - **Neue oder geänderte Person:** Sheet (1280×720, vorne, schräg, Seite, Rücken, Porträt) nach `charakter-sheets/` legen, Trennlinien in `figuren/bauen/frei.py`, Gesichtspunkte in `basis.py`, Kopfmasse und Haarlinie in `person.py`, Stofflagen (`LAGE`) in `neu.py`, Saumhöhe (`HEM`) in `fuss.py`, Brille oder Kopfhörer in `zub.py` eintragen. Dann `bash buero/figuren/bauen/bauen.sh <Ordner mit den Sheets> [id]` (alle zwölf rund zwei Minuten, 0 Credits). `vorlage.npz` ist der selbst gebaute Kopf des Planers, aus dem alle Köpfe geformt werden. Test: `blatt.test.mjs`. Der Ordner `figuren/bauen` gehört nicht auf die Seite, die Dateien darüber schon.
+- **Echte Vorbilder:** `laub.js` macht Blätter (gemalte Karten auf dunklem Kern: `krone`, `laubdach`, `hecke`, `saeule`, `ranke`, `lavendelbusch`, `bluete`), Boden (`bodenstoff`) und Himmel samt Hügeln und Feldern (`baueHimmel`). `teppich.js` malt Perserteppiche in der Farbe des Zimmers. Putz, Sandstein und Balken sind Werkstoffe in `bauteile.js` (`ART.fassade`, `sandstein`, `balken`). `MATERIAL.fenster` ist das dunkle Glas von aussen, nachts warm; es hängt an der Wand und verschwindet mit ihr. `garten.schein` sind die Lichtkreise der Laternen.
+- **Rauschen im Shader nur über `uRausch`** (kleine 3D-Textur in `bauteile.js`): ausgerechnetes Rauschen in vielen Zweigen liess den Browser beim Laden bis zu 24 Sekunden übersetzen.
+- **Laub in der Ferne** verliert absichtlich Kontrast (`fl` in `laub.js`), sonst flimmert es bei Kamerabewegung.
 - **Kein Flackern:** Flächen nie auf dieselbe Höhe oder Ebene legen, Wandstücke in einer Linie nicht überlappen (`ueber` in `villa.js`), Schatten- und Farbwerte im Shader mit `centroid` (`bauteile.js`).
 
 

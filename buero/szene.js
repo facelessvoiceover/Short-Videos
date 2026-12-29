@@ -4,6 +4,7 @@ import { OrbitControls } from './vendor/OrbitControls.js';
 import { RoomEnvironment } from './vendor/RoomEnvironment.js';
 import { Kit, FARBE as F, MATERIAL } from './bauteile.js';
 import { baueFigur, pose, baueKatze, poseKatze } from './figuren.js';
+import { baueHimmel } from './laub.js';
 import { RAUM, KAPELLE, AGENTEN, FREI, ORT, OG, TIEF, BZ, mass, welt, wegAb, raumBei, hoehe } from './grundriss.js';
 import { erstelleLeben, partner } from './leben.js';
 import { fahrt as plane } from './kamera.js';
@@ -35,7 +36,7 @@ const BLICK = {
   kapelle: [0, 1.7, 3.0, 0, 1.55, -1.2], uhren: [-1.3, 1.75, 2.3, 0.25, 1.35, -1.0], ...Object.fromEntries(FREI.map(id => [id, [1.2, 1.75, 2.3, -0.15, 1.0, -1.0]])),
 };
 export function erstelleSzene(canvas, { beiWahl, beiWisch, beiVerlust = () => {}, beiZuFuss = {}, beiTat = () => {}, beiSpiel = () => {}, beiTon = () => {}, ruhig = false, datum = () => new Date() }) {
-  const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: false });
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFShadowMap; renderer.shadowMap.autoUpdate = false;
   renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05; renderer.localClippingEnabled = true;
   const szene = new T.Scene(), kamera = new T.PerspectiveCamera(28, 1, 0.5, 260);
@@ -50,12 +51,13 @@ export function erstelleSzene(canvas, { beiWahl, beiWisch, beiVerlust = () => {}
   function sonneAuf(x, y, z, b, h) { sonne.target.position.set(x, y, z); feldlage = [x, y, z, b, h]; const w = 1 + b * 1.35; sonneFern = Math.max(42, w); lichtblick.lookAt(ZUR_SONNE, sonne.target.position.set(0, 0, 0), HOCHX); lq.setFromRotationMatrix(lichtblick); const p = sonne.target.position.set(x, y, z).applyQuaternion(lq.invert()), n = sonne.shadow.mapSize.x; p.x = Math.round(p.x * n / (2 * b)) * 2 * b / n; p.y = Math.round(p.y * n / (2 * h)) * 2 * h / n; p.applyQuaternion(lq.invert());
     sonne.position.copy(ZUR_SONNE).setLength(sonneFern).add(p); Object.assign(sonne.shadow.camera, { left: -b, right: b, top: h, bottom: -h, near: 2, far: sonneFern * 2 }); sonne.shadow.camera.updateProjectionMatrix(); }
   const LICHT = [[-12.9, 2.8, -11.8], [0, 2.8, -11.8], [12.9, 2.8, -11.8], [-13.8, 2.7, 2], [13.8, 2.7, 2], [-7, OG + 2.7, -11.8], [7, OG + 2.7, -11.8], [0, 3.6, BZ]];
-  const lampe = new T.PointLight(0xffc27a, 0, 7, 1.5), warm = LICHT.map(p => { const l = new T.PointLight(0xffb868, 0, 13, 1.5); l.position.set(...p); return l; });
+  const lampe = new T.PointLight(0xffc27a, 0, 7, 1.5), warm = LICHT.map(p => { const l = new T.PointLight(0xffcf98, 0, 13, 1.5); l.position.set(...p); return l; });
   // Der Leuchter wirft im geschlossenen Zimmer echte Schatten nach unten
-  const leuchter = new T.SpotLight(0xffc684, 0, 9, 1.22, 0.55, 1.4); leuchter.castShadow = true; leuchter.shadow.mapSize.setScalar(klein ? 512 : 1024); leuchter.shadow.bias = -0.0012; leuchter.shadow.normalBias = 0.02; leuchter.shadow.camera.near = 0.15; leuchter.shadow.radius = 3; leuchter.shadow.autoUpdate = false; leuchter.shadow.needsUpdate = true;
+  const leuchter = new T.SpotLight(0xffd9ab, 0, 9, 1.22, 0.55, 1.4); leuchter.castShadow = true; leuchter.shadow.mapSize.setScalar(klein ? 512 : 1024); leuchter.shadow.bias = -0.0012; leuchter.shadow.normalBias = 0.02; leuchter.shadow.camera.near = 0.15; leuchter.shadow.radius = 3; leuchter.shadow.autoUpdate = false; leuchter.shadow.needsUpdate = true;
   szene.add(himmel, sonne, lampe, ...warm, leuchter, leuchter.target);
 
   const st = stimmung(datum()), haus = baueVilla(szene, st), innen = richteEin(haus, st), garten = baueGarten(szene, st); haus.k.an(haus.eg); haus.o.an(haus.og);
+  const firmament = baueHimmel(szene, st.jahreszeit === 'winter', st.jahreszeit === 'herbst');
   // ---- Natur: Spiegelbilder, Tropfen, Dampf, Spuren im Schnee
   const winter = st.jahreszeit === 'winter', teile = baueTeilchen(szene), bildWasser = spiegelbild(renderer), bildWand = spiegelbild(renderer), sport = baueSport(szene, { winter, herbst: st.jahreszeit === 'herbst', beiSpiel, beiTon, teile }), wandglas = spiegelglas(bildWand); WASSER.bild.value = bildWasser.bild; WASSER.M.value = bildWasser.M;
   const spiegel = innen.spiegelorte.map(s => { const o = new T.Mesh(new T.CircleGeometry(s.r, 48), wandglas); o.position.copy(s.p); o.lookAt(s.p.clone().add(s.n)); o.visible = false; szene.add(o); return { ...s, o, kugel: new T.Sphere(s.p, s.r) }; });
@@ -110,7 +112,7 @@ export function erstelleSzene(canvas, { beiWahl, beiWisch, beiVerlust = () => {}
   function tageslicht(l) {
     const s = stimmung(datum()); schlecht = s.wetter !== 'klar'; neuerTag(); const trueb = schlecht ? (s.wetter === 'sturm' ? 0.45 : 0.65) : 1; garten.stelle(s.wetter); garten.nass(!!s.nass); sonneNach(l); if (haus.uhr(datum(), naechste)) dreckig = true;
     if (licht === l && tageslicht.t === trueb) return s; licht = l; tageslicht.t = trueb;
-    himmel.color.set(l.hemi); if (l.nacht) sonne.color.set(l.sonne); sonne.intensity = l.kraft * trueb * sonnenkraft; leuchte(); haus.dach.himmel(l); haus.tafel.material.emissiveIntensity = l.nacht ? 0.75 : 0.12; wenden(); schattenNeu = true; dreckig = true; return s;
+    himmel.color.set(l.hemi); if (l.nacht) sonne.color.set(l.sonne); sonne.intensity = l.kraft * trueb * sonnenkraft; leuchte(); haus.dach.himmel(l); garten.schein.visible = l.lampe > 1; garten.schein.material?.color.set(0xff9d45).multiplyScalar(l.nacht ? 1 : 0.45); MATERIAL.fenster.emissiveIntensity = l.nacht ? 0.85 : l.lampe > 1 ? 0.35 : 0; MATERIAL.fenster.opacity = l.nacht ? 0.7 : 0.58; firmament.stelle(l, s.wetter, ZUR_SONNE.toArray()); haus.tafel.material.emissiveIntensity = l.nacht ? 0.75 : 0.12; wenden(); schattenNeu = true; dreckig = true; return s;
   }
 
   // ---- Kamera

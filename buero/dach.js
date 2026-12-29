@@ -6,7 +6,7 @@ import { AX, GX, HZ, GZ, VZ } from './grundriss.js';
 
 const P2 = Math.PI / 2, HOLZ = 0x3a2a1f, EISEN = 0x2b3f37, KUPFER = 0x7d5b3d, SCHNEE = new T.Color(0xf1f4f7);
 const wurf = (a, b) => { const x = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return x - Math.floor(x); };
-const ZIEGEL = [0x7d5443, 0x6c483a, 0x8a604c, 0x5f4238, 0x765041].map(c => new T.Color(c));
+const ZIEGEL = [0xb16e4e, 0xa4634a, 0xbd7d59, 0x985a43, 0xc18c67].map(c => new T.Color(c));
 
 /** Eine Dachfläche aus Hohlziegeln. a: Ecke der Traufe [x, z], d: Richtung der Traufe, n: Richtung zum First, je [x, z]. l, r: 1 = schräger Grat, 0 = gerade. */
 function ziegel(kit, a, d, n, lang, y0, tief, neig, l, r, schnee) {
@@ -24,8 +24,12 @@ function ziegel(kit, a, d, n, lang, y0, tief, neig, l, r, schnee) {
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setIndex(ix); g.computeVertexNormals(); let i = 0; kit.geo(g, () => art[ix[i++]], [0, 0, 0], { a: ART.matt });
   // Unterdach, von oben und unten zu sehen
   const o = [welt(0, 0, 0), welt(lang, 0, 0), welt(lang - r * tief, tief, 0), welt(l * tief, tief, 0)], u = new T.BufferGeometry(); u.setAttribute('position', new T.Float32BufferAttribute([0, 1, 2, 0, 2, 3, 0, 2, 1, 0, 3, 2].flatMap(q => o[q]), 3)); u.computeVertexNormals(); kit.geo(u, HOLZ, [0, 0, 0]);
+  // Sparrenköpfe unter der Traufe, wie an toskanischen Villen
+  // Nur wo die Traufe frei liegt: Wo ein Flügel an den anderen stösst, ragte sie sonst durch die Zimmer im Obergeschoss
+  const frei = s => { const [x, , z] = welt(s, -0.12, 0); return Math.abs(x) > AX || z < HZ || z > VZ || (Math.abs(x) < GX && z > GZ); }; let von = 0, bis = lang; while (von < lang && !frei(von)) von += 0.05; while (bis > von && !frei(bis)) bis -= 0.05; const ganz = lang; lang = bis - von; if (lang < 0.2) return;
+  for (let i = 0; i <= Math.floor(ganz / 0.6); i++) { const q = welt((i + 0.5) * 0.6, 0.26, 0), s = (i + 0.5) * 0.6; if (s > von + 0.05 && s < bis - 0.05) kit.box(d[0] ? 0.1 : 0.52, 0.13, d[0] ? 0.52 : 0.1, HOLZ, q[0], y0 - 0.02, q[2], { k: 0.005, a: ART.holz }); }
   // Dachrinne
-  const m = welt(lang / 2, -0.12, 0); kit.rohr(0.075, 0.075, lang + 0.2, KUPFER, m[0], y0 - 0.03, m[2], { r: d[0] ? [0, 0, P2] : [P2, 0, 0], n: 8, a: ART.metall }).box(d[0] ? lang + 0.1 : 0.05, 0.16, d[0] ? 0.05 : lang + 0.1, F.nuss, m[0] + n[0] * 0.1, y0 - 0.06, m[2] + n[1] * 0.1, { k: 0.005 });
+  const m = welt(von + lang / 2, -0.12, 0); kit.rohr(0.075, 0.075, lang + 0.2, KUPFER, m[0], y0 - 0.03, m[2], { r: d[0] ? [0, 0, P2] : [P2, 0, 0], n: 8, a: ART.metall }).box(d[0] ? lang + 0.1 : 0.05, 0.16, d[0] ? 0.05 : lang + 0.1, F.nuss, m[0] + n[0] * 0.1, y0 - 0.06, m[2] + n[1] * 0.1, { k: 0.005 });
 }
 const AUF = new T.Vector3(0, 1, 0);
 /** Reihe von Firstziegeln zwischen zwei Punkten. */
@@ -49,15 +53,17 @@ function walm(kit, [x1, z1, x2, z2], y, neig, laengs, v, h, schnee) {
 
 // Vorderfront vor dem Hof: Giebel aus Kalkstein, Bogenfenster, Portal mit zwei Flügeln
 export const FZ = VZ + 0.3; const FB = GX + 0.1, TRAUFE = 6.1, SPITZE = 7.7;
-function baueFront(eltern) {
+function baueFront(eltern, schnee) {
   const w = new Kit(), s = new T.Shape([[-FB, 0], [FB, 0], [FB, TRAUFE], [0, SPITZE + 0.12], [-FB, TRAUFE]].map(p => new T.Vector2(...p))), loch = [[0, 2.6, 0.001, 3.7], ...[-1, 1].flatMap(q => [[q * 3.35, 2.3, 0.95, 4.9], [q * 6.05, 2.3, 0.95, 4.9], [q * 8.75, 2.3, 0.95, 4.9]])];
   for (const [m, b, u, o] of loch) { const r = b / 2, h = new T.Path(); h.moveTo(m - r, u); h.lineTo(m + r, u); h.lineTo(m + r, o - r); h.absarc(m, o - r, r, 0, Math.PI, false); h.lineTo(m - r, u); s.holes.push(h); }
-  w.geo(new T.ExtrudeGeometry(s, { depth: 0.3, bevelEnabled: false, curveSegments: 14 }), F.kalk, [0, 0, FZ - 0.15], { a: ART.putz });
+  w.geo(new T.ExtrudeGeometry(s, { depth: 0.3, bevelEnabled: false, curveSegments: 14 }), F.ocker, [0, 0, FZ - 0.15], {});
   const steig = Math.atan2(SPITZE - TRAUFE, FB), schr = Math.hypot(SPITZE - TRAUFE, FB);
   for (const q of [-1, 1]) {
-    w.box(schr + 0.25, 0.16, 0.56, F.stein, q * FB / 2, (TRAUFE + SPITZE) / 2 + 0.2, FZ, { r: [0, 0, -q * steig], k: 0.03 }).box(0.62, TRAUFE, 0.62, F.kalk, q * (FB - 0.2), TRAUFE / 2, FZ - 0.05, { k: 0.02, a: ART.putz }).box(0.76, 0.2, 0.76, F.stein, q * (FB - 0.2), TRAUFE - 0.28, FZ - 0.05, { k: 0.03 }).box(0.72, 0.6, 0.72, F.stein, q * (FB - 0.2), 0.3, FZ - 0.05, { k: 0.03 });
-    for (const x of [1.74, 4.7, 7.4]) w.box(0.34, 5.1, 0.1, F.kalk, q * x, 2.95, FZ + 0.18, { k: 0.02, a: ART.putz }).box(0.44, 0.16, 0.18, F.stein, q * x, 5.45, FZ + 0.19, { k: 0.02 }).box(0.44, 0.44, 0.18, F.stein, q * x, 0.22, FZ + 0.19, { k: 0.02 });
+    w.box(schr + 0.25, 0.16, 0.56, F.stein, q * FB / 2, (TRAUFE + SPITZE) / 2 + 0.2, FZ, { r: [0, 0, -q * steig], k: 0.03 }).box(0.62, TRAUFE, 0.62, F.ocker, q * (FB - 0.2), TRAUFE / 2, FZ - 0.05, { k: 0.02 }).box(0.76, 0.2, 0.76, F.stein, q * (FB - 0.2), TRAUFE - 0.28, FZ - 0.05, { k: 0.03 }).box(0.72, 0.6, 0.72, F.stein, q * (FB - 0.2), 0.3, FZ - 0.05, { k: 0.03 });
+    for (const x of [1.74, 4.7, 7.4]) w.box(0.34, 5.1, 0.1, F.ocker, q * x, 2.95, FZ + 0.18, { k: 0.02 }).box(0.44, 0.16, 0.18, F.stein, q * x, 5.45, FZ + 0.19, { k: 0.02 }).box(0.44, 0.44, 0.18, F.stein, q * x, 0.22, FZ + 0.19, { k: 0.02 });
   }
+  // Hohlziegel auf dem Giebel, damit die Front zum Dach gehört
+  for (const z of [-0.2, 0, 0.2]) for (const q of [-1, 1]) first(w, [q * (FB + 0.1), TRAUFE + 0.27, FZ + z], [0, SPITZE + 0.3, FZ + z], schnee);
   w.box(2 * FB - 0.4, 0.2, 0.2, F.stein, 0, 5.66, FZ + 0.2, { k: 0.03 }).box(2 * FB - 0.5, 0.07, 0.12, F.stein, 0, 5.5, FZ + 0.18, { k: 0.02 }).box(3.2, 0.06, 0.9, F.stein, 0, 0.02, FZ + 0.25, { k: 0.02 }).ring(0.34, 0.05, F.messing, 0, 6.45, FZ + 0.17).kugel(0.16, F.messing, 0, 6.45, FZ + 0.17, { s: [1, 1, 0.4] });
   for (const [m, b, u, o] of loch) {
     const r = b / 2, by = o - r, tuer = !m; w.ring(r + 0.07, 0.07, F.stein, m, by, FZ + 0.16, { bogen: Math.PI }).box(0.24, 0.32, 0.16, F.stein, m, o + 0.08, FZ + 0.19, { k: 0.03 }); for (const q of [-1, 1]) w.box(0.14, by - u, 0.1, F.stein, m + q * (r + 0.07), (by + u) / 2, FZ + 0.16, { k: 0.02 });
@@ -83,11 +89,11 @@ export function baueDach(szene, { schnee, tafel }) {
   walm(k, [-AX - 0.45, HZ - 0.45, AX + 0.45, GZ + 0.45], YH, haupt, 'x', 1, 1, schnee);
   walm(k, [GX - 0.45, -12, AX + 0.45, VZ + 0.45], YH, haupt, 'z', 0, 1, schnee); walm(k, [-AX - 0.45, -12, -GX + 0.45, VZ + 0.45], YH, haupt, 'z', 0, 1, schnee);
   // Kamine mit Tonhauben
-  for (const [x, z, y, h] of [[-16.7, 4.0, 7.1, 2.8], [-13.4, -13.6, 7.6, 2.8], [7.2, -13.6, 7.6, 2.7], [15.4, 4.0, 7.5, 2.5]]) { k.box(0.95, h, 0.66, F.kalk, x, y + h / 2, z, { k: 0.02, a: ART.putz }).box(1.1, 0.12, 0.82, F.stein, x, y + h, z, { k: 0.03 }).box(1.04, 0.1, 0.75, F.stein, x, y + h - 0.35, z, { k: 0.03 }); for (const q of [-0.24, 0.24]) k.rohr(0.12, 0.15, 0.34, 0x8c5c45, x + q, y + h + 0.2, z, { offen: 1 }).rohr(0.11, 0.11, 0.02, 0x15110e, x + q, y + h + 0.3, z); if (schnee) k.box(1.08, 0.07, 0.8, 0xf4f6f8, x, y + h + 0.08, z, { k: 0.03 }); }
+  for (const [x, z, y, h] of [[-16.7, 4.0, 7.1, 2.8], [-13.4, -13.6, 7.6, 2.8], [7.2, -13.6, 7.6, 2.7], [15.4, 4.0, 7.5, 2.5]]) { k.box(0.95, h, 0.66, F.ocker, x, y + h / 2, z, { k: 0.02 }).box(1.1, 0.12, 0.82, F.stein, x, y + h, z, { k: 0.03 }).box(1.04, 0.1, 0.75, F.stein, x, y + h - 0.35, z, { k: 0.03 }); for (const q of [-0.24, 0.24]) k.rohr(0.12, 0.15, 0.34, 0x8c5c45, x + q, y + h + 0.2, z, { offen: 1 }).rohr(0.11, 0.11, 0.02, 0x15110e, x + q, y + h + 0.3, z); if (schnee) k.box(1.08, 0.07, 0.8, 0xf4f6f8, x, y + h + 0.08, z, { k: 0.03 }); }
   // Fallrohre an den Ecken
   for (const [x, z, h] of [[-AX - 0.2, HZ - 0.2, 6.6], [AX + 0.2, HZ - 0.2, 6.6], [-AX - 0.2, VZ + 0.2, 6.6], [AX + 0.2, VZ + 0.2, 6.6]]) k.rohr(0.045, 0.045, h, KUPFER, x, h / 2, z, { a: ART.metall, n: 8 });
   // Uhrgaube über dem Hof
-  { const y = 7.55, z = GZ - 0.45, P = [[2.1, 0], [2.1, 1.0], [1.5, 1.35], [1.15, 1.95], [0, 2.6]]; k.geo(new T.ExtrudeGeometry(new T.Shape([...P, ...P.slice(0, -1).reverse().map(([a, b]) => [-a, b])].map(p => new T.Vector2(...p))), { depth: 1.9, bevelEnabled: false }), F.kalk, [0, y, z - 1.9], { a: ART.putz }); for (let i = 1; i < 4; i++) for (const s of [-1, 1]) { const [a, b] = P[i], [c, d] = P[i + 1]; k.box(Math.hypot(a - c, b - d) + 0.08, 0.1, 2.1, schnee ? 0xf1f4f7 : F.stein, s * (a + c) / 2, y + (b + d) / 2 + 0.03, z - 0.9, { r: [0, 0, s * Math.atan2(d - b, c - a)], k: 0.02 }); } k.ring(0.62, 0.05, F.messing, 0, y + 1.35, z + 0.01).kugel(0.12, F.messing, 0, y + 2.75, z - 0.9);
+  { const y = 7.55, z = GZ - 0.45, P = [[2.1, 0], [2.1, 1.0], [1.5, 1.35], [1.15, 1.95], [0, 2.6]]; k.geo(new T.ExtrudeGeometry(new T.Shape([...P, ...P.slice(0, -1).reverse().map(([a, b]) => [-a, b])].map(p => new T.Vector2(...p))), { depth: 1.9, bevelEnabled: false }), F.ocker, [0, y, z - 1.9], {}); for (let i = 1; i < 4; i++) for (const s of [-1, 1]) { const [a, b] = P[i], [c, d] = P[i + 1]; k.box(Math.hypot(a - c, b - d) + 0.08, 0.1, 2.1, schnee ? 0xf1f4f7 : F.stein, s * (a + c) / 2, y + (b + d) / 2 + 0.03, z - 0.9, { r: [0, 0, s * Math.atan2(d - b, c - a)], k: 0.02 }); } k.ring(0.62, 0.05, F.messing, 0, y + 1.35, z + 0.01).kugel(0.12, F.messing, 0, y + 2.75, z - 0.9);
     const u = new T.Mesh(tafel.geometry, tafel.material.clone()); u.position.set(0, y + 1.0, z + 0.02); u.name = 'uhr'; g.add(u); }
   // ---- Glasdach: Eisenrahmen mit Scheiben, seitlich auf den Mauern
   const zv = FZ - 0.1, zh = GZ - 0.05, sx = GX - 0.1, tief = zv - zh, neig = Math.atan2(SPITZE - TRAUFE, sx), schr = Math.hypot(SPITZE - TRAUFE, sx), n = 18;
@@ -104,7 +110,7 @@ export function baueDach(szene, { schnee, tafel }) {
   const gg = new T.BufferGeometry(); gg.setAttribute('position', new T.Float32BufferAttribute(quad, 3)); gg.computeVertexNormals();
   const glas = nassesGlas(new T.MeshStandardMaterial({ color: 0xbfd2d4, transparent: true, opacity: 0.34, roughness: 0.04, metalness: 0.35, side: T.DoubleSide, depthWrite: false, emissive: 0xffbf78, emissiveIntensity: 0 })), scheibe = new T.Mesh(gg, glas); scheibe.renderOrder = 2; g.add(scheibe);
   const uhr = g.children.find(o => o.name === 'uhr'), alle = [[mat, 1], [glas, 0.34], [uhr.material, 1]];
-  const { front, tor } = baueFront(szene); let himmel = null;
+  const { front, tor } = baueFront(szene, schnee); let himmel = null;
   return {
     g, front, tor, sicht: 1,
     /** 1 = zu, 0 = weg. Dazwischen löst sich das Dach weich auf. */
