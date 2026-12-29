@@ -22,7 +22,7 @@ GLAS={'credits':dict(c=(.0400,-.0065),a=(.0278,.0278),p=2.0,z=.094,r=.00085,h=(.
 def rand(g,s,n=44):
     w=np.linspace(0,2*np.pi,n,endpoint=False); c,d=np.cos(w),np.sin(w); r=(np.abs(c)**g['p']+np.abs(d)**g['p'])**(-1/g['p']); return s*g['c'][0]+g['a'][0]*c*r,g['c'][1]+g['a'][1]*d*r
 def brille(q):
-    g=GLAS[q.n]; T=[]; zf=lambda x:g['z']-3.2*np.maximum(np.abs(x)-.015,0)**2*2
+    g=GLAS[q.n]; T=[]; zf=lambda x:g['z']-4.6*np.maximum(np.abs(x)-.015,0)**2*2
     for s in(-1,1):
         x,y=rand(g,s); T.append(rohr(np.stack([x,y,zf(x)],1),g['r'],6,True)); hx,hy=g['h']; ex=g['c'][0]+g['a'][0]
         yo=q.ohr_[0]-.012; pts=np.array([[ex-.001,hy,zf(ex)],[hx,hy,zf(hx)-.003],[hx+.0035,hy,.055],[q.jaw[0]+.006,hy*.6+yo*.4,.030],[q.jaw[0]+.0075,yo,q.ohr_[2]-.004],[q.jaw[0]+.006,yo-.012,q.ohr_[2]-.026]])
