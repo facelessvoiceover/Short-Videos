@@ -152,10 +152,13 @@ def text(d, t, y, schrift, gross, farbe, breite, hoechstens):
     return y + len(z) * gross * 1.14
 
 
-def rendere(mp4, ziel, s, i, j, titel, folge, untertitel_im_bild):
-    """Ein ffmpeg-Lauf: Papier mit Titel, Bildausschnitt aus der Folge, grosse Untertitel, Ton aus der Folge."""
+def rendere(mp4, ziel, s, i, j, titel, folge, untertitel_im_bild, verse=()):
+    """Ein ffmpeg-Lauf: Papier mit Titel, Bildausschnitt aus der Folge, grosse Untertitel, Ton aus der Folge.
+    verse: Zeiten im Video, in denen der Vers gross im Bild steht. Dort zeigt der Short das ganze Bild, sonst wäre der Text abgeschnitten."""
     von, dauer = s[i]["a"] - VORLAUF, laenge(s, i, j); x, y, b, h = BILD
     hoch = 880 if untertitel_im_bild else 1080; breit = round(hoch * b / h / 2) * 2
+    zeit = "+".join(f"between(t,{x0 - von - 0.45:.2f},{x1 - von + 0.4:.2f})" for x0, x1 in verse if x1 > von and x0 < von + dauer)
+    voll = f"[1:v]scale={b}:-2:flags=lanczos,pad={b}:{h}:0:(oh-ih)/2:color=0xF5ECDD,setsar=1[w];[v0][w]overlay=0:0:enable='{zeit}'[v];" if zeit else "[v0]null[v];"
     with tempfile.TemporaryDirectory() as t:
         t = Path(t); papier = Image.new("RGB", (W, H), "#F5ECDD"); d = ImageDraw.Draw(papier)
         text(d, "Die Geschichte von Jesus", 150, "CG600.ttf", 46, "#8A6420", 900, 1)
@@ -175,7 +178,7 @@ def rendere(mp4, ziel, s, i, j, titel, folge, untertitel_im_bild):
         fertig = max(x["b"] for x in s if x["szene"] == s[i]["szene"]) + 0.4       # fertig gemaltes Bild zuerst: leeres Papier hält niemanden
         subprocess.run(["ffmpeg", "-y", "-v", "error", "-ss", f"{fertig:.3f}", "-i", str(mp4), "-frames:v", "1", "-vf", f"crop={breit}:{hoch}:(iw-{breit})/2:0,scale={b}:{h}:flags=lanczos", str(t / "fertig.png")], check=True, capture_output=True)
         r = subprocess.run(["ffmpeg", "-y", "-v", "error", "-loop", "1", "-framerate", "30", "-i", str(t / "papier.png"), "-ss", f"{von:.3f}", "-t", f"{dauer:.3f}", "-i", str(mp4), "-f", "concat", "-safe", "0", "-i", str(t / "u.txt"), "-loop", "1", "-framerate", "30", "-t", "3", "-i", str(t / "fertig.png"),
-             "-filter_complex", f"[1:v]crop={breit}:{hoch}:(iw-{breit})/2:0,scale={b}:{h}:flags=lanczos,setsar=1[v];[3:v]format=yuva420p,setsar=1,fade=t=out:st=2:d=0.8:alpha=1[s];[0][v]overlay={x}:{y}[k];[k][s]overlay={x}:{y}:eof_action=pass[g];[2:v]fps=30[u];[g][u]overlay=0:1320,format=yuv420p[o];"
+             "-filter_complex", f"[1:v]crop={breit}:{hoch}:(iw-{breit})/2:0,scale={b}:{h}:flags=lanczos,setsar=1[v0];{voll}[3:v]format=yuva420p,setsar=1,fade=t=out:st=2:d=0.8:alpha=1[s];[0][v]overlay={x}:{y}[k];[k][s]overlay={x}:{y}:eof_action=pass[g];[2:v]fps=30[u];[g][u]overlay=0:1320,format=yuv420p[o];"
              f"[1:a]afade=t=in:d=0.2,afade=t=out:st={dauer - 0.7:.3f}:d=0.7,loudnorm=I=-15:TP=-1.5:LRA=11[a]", "-map", "[o]", "-map", "[a]", "-t", f"{dauer:.3f}", "-c:v", "libx264", "-preset", "medium", "-crf", "20", "-r", "30",
              "-c:a", "aac", "-b:a", "160k", "-ar", "48000", "-movflags", "+faststart", str(ziel)], capture_output=True, text=True)
         if r.returncode:

@@ -71,6 +71,7 @@ Konnektoren: **ElevenLabs**, **Windsor.ai for Social Media** (nur YouTube), **Sh
 | ElevenLabs | Plan «creator», 121'237 Credits/Monat, Erneuerung **Do 14.01.2027**. Erzähler **Toni V. Brant `tmYF5Z1Yc5mCe9XaxNwf`**, Bibelverse **Hans `Ww469mKooWKdMb51iYZD`**, Modell **`eleven_v4`**, Bilder `gpt-image-2.5-sunburst` (Standard medium = 63 Credits, high = 190 nur für detailreiche Szenen) |
 | Instagram / Facebook / TikTok | @northloom.ch (Windsor 17841453736579788) · Seite «Northloom Shop» (Windsor 1511398055392948) · @northloom.ch (Windsor `_000P5-sNEGKnCY59VqTSE0RkiQGco2PiT09`) – **in Windsor getrennt, keine automatischen Posts** |
 | Meta | Business-Portfolio 1487562320175294, Katalog 2643000889549823, Pixel 1723122095895117 |
+| OpenArt | Animation der Serie, Modell `vivix-w1`, 10 s = 50 Credits (720p) oder 100 (1080p). Rest live mit `openart_account_get`. Credits verfallen monatlich. Käufe macht nur der Besitzer |
 | Firecrawl | Gratis-Plan, 1'000 Credits/Monat, Erneuerung 11.01.2027 |
 | PC-Ordner | `C:\Users\sandr\Desktop\Nortloom Videos` (lange Folgen, Backup, README, YouTube-Anleitung) |
 
@@ -82,7 +83,8 @@ Windsor-Aktionen ändern echte Konten: jede Aktion **genau einmal** aufrufen, ni
 
 **Neue Optik ab Folge 5** (Interview + Freigabe 21.12.2026, Besitzer nach Test v4: «das ist nun gut so, Task fortführen wie geplant»):
 - **Ölgemälde-Bilder** (`"style": "oil"` in `episode2.py`): Skizze Strich für Strich, dann **Farbflecken**, die an zufälligen Stellen auftauchen und sich flüssig über das ganze Bild ausbreiten (mind. ca. 10 s, `patch_arrival()`, jedes Videobild berechnet).
-- **Bewegung in den Bildern (ab Folge 6, Freigabe Besitzer 24.12.2026, 0 Credits):** sobald das Bild gemalt ist, bewegen sich Wasser, Flammen, Wolken, Sterne, Laub, Lichtstrahlen und Tiere (`longform/leben.py`). Feste Dinge nie, Köpfe nie verbogen, Gesichter von Menschen nie. Fehlt oder misslingt etwas, bleibt das Bild still wie bisher.
+- **Bewegung in den Bildern (ab Folge 6, Freigabe Besitzer 24.12.2026, 0 Credits):** sobald das Bild gemalt ist, bewegen sich Wasser, Flammen, Wolken, Sterne, Laub, Lichtstrahlen und Tiere (`longform/leben.py`). Feste Dinge nie, Köpfe nie verbogen, Gesichter von Menschen nie. Fehlt oder misslingt etwas, bleibt das Bild still wie bisher. Seit 29.12.2026 nur noch Ersatz für Szenen ohne Clip.
+- **Animation und Verse zum Mitlesen, gilt ab Folge 8 (Besitzer 29.12.2026: «einbauen. Videos so animieren wie soeben besprochen»):** Verse stehen gross in der Mitte auf einem verblassten, stillen, zum Vers passenden Gemälde, das gesprochene Wort leuchtet (`longform/vers.py`, 0 Credits, eigenes Vers-Bild 63 ElevenLabs-Credits). Die Erklärung wird gezeichnet, ausgemalt und danach 10 s mit OpenArt Vivix W1 animiert (`nl.py clips`, `longform/schaerfe.py`). **720p ist Standard, 1080p nur für komplexe Szenen** (höchstens 3), Grenze 1'350 OpenArt-Credits pro Folge. Fehlt OpenArt oder reichen die Credits nicht, läuft die Folge trotzdem, mit Versen zum Mitlesen und Gratis-Bewegung.
 - **Entscheid Besitzer 29.12.2026: Die Serie bleibt bei Ölgemälden.** 3D-Szenen aus Blender für die Erzählung wurden als Probe gebaut (Folge 7, 7,5 s 3D, 0 Credits, 64 Minuten Rechenzeit in 720p) und nicht übernommen. Nicht erneut vorschlagen.
 - **Zwei Stimmen:** Toni (Erzähler), Hans (nur wörtliche Bibelverse in « »).
   **Entscheid Besitzer 28.12.2026: Die Serie bleibt bei Toni und Hans (ElevenLabs).** Gratis-Stimmen (VoxCPM2, VoiceStudio) getestet und abgelehnt: roboterhaft, verzerrt. Nicht erneut vorschlagen. Toni und Hans nie nachbauen (Stimmen echter Sprecher). `eleven_v4`, `eleven_multilingual_v2` und `eleven_flash_v2_5` kosten gleich viel.
@@ -181,7 +183,9 @@ northloom/
     episode2.py                   Renderer (Aquarell oder "style": "oil", Untertitel, Titel-/Endkarte)
     leben.py                      Bewegung im Ölbild: Punkte -> Masken -> Prüfung -> Clips (0 Credits)
     bewegung.py / tiere.py        Bausteine dazu (Wasser, Licht / Tiere), Herleitung in bewegung_test/
-    make_scene.py                 Sprachteile verbinden + Untertitel
+    make_scene.py                 Sprachteile verbinden + Untertitel + Wortzeiten
+    vers.py                       Vers gross zum Mitlesen auf verblasstem Gemälde
+    schaerfe.py                   OpenArt-Clip an das Gemälde angleichen, 24 -> 30 Bilder/s
     dl.py                         ElevenLabs-Ergebnisse herunterladen
     make_thumb.py                 Thumbnail mit grossem Titel
     J1F01 … /                      fertige Folgen (mp4, thumb.jpg, youtube.txt, episode.json, new_scenes.json)
@@ -231,7 +235,8 @@ Repo-Änderungen: **kurzer Branch → Pull Request per `gh api` (REST) → sofor
 | C6 | **Erledigt 28.12.2026:** Folge 6 kontrolliert (erste Folge mit Bewegung). Alle 15 Bilder ohne Verzerrung, Riss oder Sprung, mp4 89 MB, Video 10:38, Lauf rund 31 Minuten. Befund: `longform/YOUTUBE_AUTOMATION.md`, Abschnitt 12, Eintrag 28.12.2026 | erledigt |
 | C2 | Prüfen, ob Folge 12 nach dem Ende der Windsor-Testphase hochgeladen wurde | 9.1.2027 |
 | C3 | Credits beobachten, nichts Zusätzliches ausgeben | bis 14.01.2027 |
-| C7 | **Geschlossen (Besitzer, 29.12.2026):** neue Art der Folgen (Vers auf verblasstem, passendem Gemälde mit Überschrift; Erklärung gezeichnet, ausgemalt, an der Kernstelle animiert). Probe Folge 7 als «perfekt» abgenommen, **nicht eingebaut, die Serie läuft unverändert**, kein Abo gekauft. Nur auf Wunsch wieder aufnehmen. Probe und Code: Projektordner `gemaelde-probe/` | erledigt |
+| C7 | **Geschlossen (Besitzer, 29.12.2026):** neue Art der Folgen (Vers auf verblasstem, passendem Gemälde mit Überschrift; Erklärung gezeichnet, ausgemalt, an der Kernstelle animiert). Probe Folge 7 als «perfekt» abgenommen, am 29.12.2026 um 23:38 **eingebaut** (Abschnitt 4, «Animation und Verse zum Mitlesen») | erledigt |
+| C8 | Animation: Verbindung **OpenArt** in der Aufgabe «Northloom Serie» eintragen (macht der Besitzer). Bis dahin laufen die Folgen mit Versen zum Mitlesen und Gratis-Bewegung. Danach die erste Folge mit Clips ansehen: Bildqualität, Dateigrösse (Grenze 100 MB), Laufzeit | offen |
 | C4 | Staffel 4 planen (Vorschlag Johannes) | vor Ende Staffel 3 (Aug. 2027) |
 | C5 | Repo-Speicher: **vertagt** (Besitzer, 28.12.2026), nichts umbauen. Gemessen 748 MB, rund 110 MB pro Folge. GitHub empfiehlt unter 1 GB, dringend unter 5 GB (keine Sperre). Releases kann Claude in der Cloud nicht erstellen (403); Ausweg wäre ein zweites öffentliches Repo nur für Videos | wieder ansehen bei rund 5 GB (geschätzt Ende März 2027) |
 
