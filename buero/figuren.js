@@ -3,7 +3,8 @@
 import * as T from './vendor/three.module.js';
 import { mergeGeometries } from './vendor/BufferGeometryUtils.js';
 import { Kit, FARBE as F, ART, MATERIAL } from './bauteile.js';
-import { LOOK, HUEFTE, OBERARM, UNTERARM, OBERBEIN, UNTERBEIN, KNOECHEL, BEINX, SCHULTERY, KOPF0, KOPFM, MUNDY, DAUMENACHSE, schulterx, skelett, baueHaut, baueSchritte } from './koerper.js';
+import { LOOK, HUEFTE, OBERARM, UNTERARM, OBERBEIN, UNTERBEIN, KNOECHEL, BEINX, SCHULTERY, KOPF0, KOPFM, MUNDY, DAUMENACHSE, schulterx, skelett, baueHaut, baueNetz, baueSchritte } from './koerper.js';
+import { ladeStufe } from './blatt.js';
 import { DINGE, STELLUNG, baueDing } from './griffe.js';
 import { rennen, springen, sport } from './bewegung.js';
 import { CHARAKTER, jetzt, waehleGeste, gruss, bringt } from './gesten.js';
@@ -31,12 +32,18 @@ function feder(a, i, ziel, w, dt) { const x = a[i] - ziel, v = a[i + 1], e = exp
 export function handdrehung(q, f, p, s) { Y.copy(f).negate().normalize(); X.copy(p).multiplyScalar(-s); X.addScaledVector(Y, -X.dot(Y)); if (X.lengthSq() < 1e-6) X.set(Y.y, -Y.x, 0.01); X.normalize(); Z.crossVectors(X, Y); return q.setFromRotationMatrix(M.makeBasis(X, Y, Z)); }
 
 export function baueFigur(id) {
-  const g = new T.Group(), l = LOOK[id], frau = l.form === 'w', { k, n } = skelett(frau), netz = baueHaut(id, n, k, g), fern = netz.geometry; let fein = null, bau = null;
+  const g = new T.Group(), l = LOOK[id], frau = l.form === 'w', { k, n } = skelett(frau), netz = baueHaut(id, n, k, g), fern = netz.geometry; let fein = null;
   const ruf = new T.Group(), kr = new Kit(); kr.rohr(0.085, 0.045, 0.34, 0xd6402b, 0, 0.12, 0).kugel(0.058, 0xd6402b, 0, -0.15, 0); kr.an(ruf); ruf.position.y = 2.15; ruf.visible = false; g.add(ruf);
   const dinge = {}, f = { id, g, ruf, n, netz, dinge, schritt: 0, nr: 0, werk: l.werk, look: l, frau, rumpf: n.rumpf, kopf: n.kopf, zeit: 0, zufall: Math.random };
-  /** Feine Haut nur bei Bedarf und in kleinen Schritten, damit das Bild nicht stockt. sofort: alles auf einmal. */
+  // Aussehen wie auf dem Charakter-Sheet: zuerst die leichte Stufe, die feine erst aus der Nähe. Bis dahin und ohne Netz steht die gebaute Figur da.
+  f.ges = { a: new T.Vector4(), b: new T.Vector2() }; const umkehr = netz.skeleton.boneInverses, stufen = {}, laedt = {};
+  const haende = async (s, haut) => { const r = baueSchritte(id, skelett(frau).n, s === 'fern', haut); let a; do { a = r.next(); await new Promise(z => setTimeout(z)); } while (!a.done); return a.value; };
+  const lade = s => { if (laedt[s] || typeof document === 'undefined') return; laedt[s] = 1; ladeStufe(id, s, n, umkehr, g, f.ges).then(async m => { m.userData.hand = await haende(s, m.userData.haut); stufen[s] = m; f.blatt = true; zeige(); }).catch(() => { setTimeout(() => { laedt[s] = 0; }, 20e3); }); };
+  let nahe = false; const zeige = () => { const m = nahe && stufen.nah || stufen.fern || stufen.nah; if (!m) return; netz.geometry = m.userData.hand; for (const s of ['nah', 'fern']) if (stufen[s]) stufen[s].visible = stufen[s] === m; };
+  /** Feine Stufe nur aus der Nähe. sofort: ohne Sheet-Dateien die gebaute Figur gleich fertig rechnen. */
   f.nah = (an, sofort) => {
-    if (an && !fein && (sofort || !baustelle || baustelle === f)) { baustelle = f; const a = performance.now(); bau ||= (() => { const s = skelett(frau); return baueSchritte(id, s.n, false); })(); do { const r = bau.next(); if (r.done) { fein = r.value; bau = null; baustelle = null; break; } } while (sofort || performance.now() - a < 5); }
+    if (an !== nahe) { nahe = an; zeige(); } lade(an ? 'nah' : 'fern'); if (f.blatt) return !an || !!stufen.nah;
+    if (sofort && an && !fein) fein = baueNetz(id, skelett(frau).n, false);
     const soll = an && fein ? fein : fern; if (netz.geometry !== soll) netz.geometry = soll; return !!fein;
   };
   /** Schuhe aus: nackte Füsse mit hochgekrempelter Hose, die Schuhe stehen daneben. */
@@ -48,7 +55,6 @@ export function baueFigur(id) {
   f.ding = name => dinge[name] ||= { o: baueDing(name, l, g), z: null, w: 0 };
   return f;
 }
-let baustelle = null;
 
 // ---- Gerüst: Lage jedes Knochens im Mass der Figur, ohne Umweg über die Szene
 const lage = b => b.userData.lage ||= { p: V(), q: Q() };
@@ -100,7 +106,7 @@ export function pose(f, p, t, dt, ruhig) {
   // ---- Gang
   const lauf = fe(76, geht ? klemm(((p.tempo || 0) - 2.7) / 1.6, 0, 1) : 0, 9), S = 1.22 * ch.gang[0] * (1 + 0.95 * lauf), gang = fe(0, geht ? 1 : 0, 11); f.umlauf = (f.umlauf ?? f.nr * 0.31) + (f.schritt - (f.weit ?? f.schritt)) / S; f.weit = f.schritt; const ph = f.umlauf % 1, ph2 = ph * PI * 2;
   if (gang > 0.003) { const [, arm, huefte] = ch.gang, dop = cos(ph2 * 2 - 0.5); H.becken[1] += gang * (-0.032 - 0.013 * dop); H.becken[0] += gang * 0.017 * huefte * -sin(ph2 + 0.35); H.rumpfr[1] += gang * 0.09 * huefte * cos(ph2); H.rumpfr[2] += gang * 0.035 * huefte * sin(ph2 + 0.35); H.rumpfr[0] += gang * 0.035; H.bauch[1] -= gang * 0.09 * huefte * cos(ph2); H.brust[1] -= gang * 0.1 * arm * cos(ph2); H.kopf[1] += gang * 0.09 * arm * cos(ph2); H.brust[2] -= gang * 0.03 * huefte * sin(ph2 + 0.35); H.bauch[0] += gang * 0.012 * dop;
-    if (geht && p.art !== 'bringt') for (const s of [0, 1]) { const q = (s ? -1 : 1) * cos(ph2 - 0.15) * -1 * arm; H.hand[s] = { am: null, an: null, pol: [0.55, -0.4, -1], w: 24, h: 'locker', p: [0.225 - max(0, q) * 0.03, 0.935 + 0.075 * max(0, q) + 0.02 * max(0, -q), 0.05 + q * 0.2], f: [-0.04 - max(0, q) * 0.12, -1, 0.12 + q * 0.42], i: [-1, 0, -0.15] }; } }
+    if (geht && p.art !== 'bringt') for (const s of [0, 1]) { const q = (s ? -1 : 1) * cos(ph2 - 0.15) * -1 * arm; H.hand[s] = { am: null, an: null, pol: [0.55, -0.4, -1], w: 24, h: 'locker', p: [0.252 - max(0, q) * 0.03, 0.925 + 0.075 * max(0, q) + 0.02 * max(0, -q), 0.05 + q * 0.2], f: [-0.04 - max(0, q) * 0.12, -1, 0.12 + q * 0.42], i: [-1, 0, -0.15] }; } }
   rennen(H, lauf, ph2, gang); springen(H, p.luft, p.fall || 0, p.landet || 0); const spiel = p.sport ? sport(H, p.sport) : null;
   // ---- Rumpf und Kopf weich nachführen
   if (!sitzt && !geht && !spiel) { H.becken[0] += H.stand * 0.026; H.becken[1] -= 0.011; H.rumpfr[2] += H.stand * -0.038; H.bauch[2] += H.stand * 0.032; H.brust[2] += H.stand * 0.016; }
@@ -183,6 +189,7 @@ function gesicht(f, H, fe, dt, ruhig, c) {
   // Augen springen kurz weiter, wie echte Blicke
   if (!ruhig && f.zeit > (f.sprung || 0)) { f.sprung = f.zeit + 0.6 + f.zufall() * 2.2; f.sx = (f.zufall() - 0.5) * 0.12; f.sy = (f.zufall() - 0.5) * 0.06; }
   const ax = fe(64, klemm(H.auge[0] + (f.sx || 0), -0.5, 0.5), 30), ay = fe(66, klemm(H.auge[1] + (f.sy || 0), -0.4, 0.4), 30), lid = klemm(fe(68, klemm(H.lid + (H.zwinker ? 0.3 : 0), -0.2, 1), 12), -0.2, 1), la = fe(70, klemm(H.lachen, -1, 1.4), 7), mu = fe(72, klemm(H.mund, 0, 1), 26), br = fe(74, klemm(H.braue, -0.8, 1.2), 9), zu = klemm(max(lid, bl), -0.1, 1);
+  f.ges.a.set(max(0, zu), ax, ay, mu); f.ges.b.set(la, br);
   for (const i of [0, 1]) n[`auge${i}`].quaternion.setFromEuler(E.set(-ay, ax, 0, 'YXZ')); n.lidO.rotation.set(zu * (f.frau ? 0.72 : 0.65) - ay * 0.35 * (1 - zu), 0, 0); n.lidU.rotation.set(-0.1 * zu - max(0, la) * 0.13 - ay * 0.2, 0, 0); n.braue.position.copy(n.braue.userData.ort); n.braue.position.y += br * 0.0048; n.kiefer.rotation.set(mu * 0.2 - 0.03, 0, 0);
   for (const i of [0, 1]) { const m = n[`mund${i}`], s = i ? 1 : -1; m.position.copy(m.userData.ort); m.position.x += s * (max(0, la) * 0.0032 - mu * 0.001); m.position.y += la * 0.0034 - mu * 0.0012; m.position.z -= max(0, la) * 0.0014; }
 }

@@ -1,6 +1,6 @@
 # Northloom – BACKUP Gesamtdokumentation
 
-Stand: 29.12.2026 00:59 (Europe/Zurich). Automatisch erzeugt aus dem Repo `facelessvoiceover/Short-Videos` (`northloom/make_backup.py`).
+Stand: 29.12.2026 01:56 (Europe/Zurich). Automatisch erzeugt aus dem Repo `facelessvoiceover/Short-Videos` (`northloom/make_backup.py`).
 Dieses Dokument ist die Sicherung: geht etwas verloren (Chat, Aufgaben, Repo), lässt sich damit alles neu aufbauen.
 
 ## So baust du alles neu auf (Kurzanleitung)
@@ -159,13 +159,14 @@ Die Serie nie zum Testen starten (kostet Credits). Verbindungen einer Aufgabe tr
 ### 6. 3D-Büro
 
 - **Seite finden:** `list_artifacts`, Titel «Northloom Büro» (gehört dem Besitzer, privat). **Adresse und Kennung nie ins Repo schreiben.**
-- **Quelle:** `buero/` auf main. Am 28.12.2026 waren Seite und Repo gleich.
+- **Quelle:** `buero/` auf main. Am 29.12.2026 waren Seite und Repo gleich.
 - **Aktualisieren:** zuerst `get_artifact` (aktuelle Version), dann `publish_files` mit dieser Version als `base_version`, nur die geänderten Dateien. Dem Besitzer gegenüber «aktualisiert» sagen, nie «veröffentlicht».
 - **Regeln des Besitzers:** «Benutze für alles aber lediglich Codierungen. Keine Credits.» three.js liegt in `buero/vendor/`, keine weiteren Bibliotheken, nichts von fremden Servern laden.
 - **Doppelte Regeln** (Plan, Schnitt, Budget) stehen in JavaScript und Python, `buero/*_beispiele.json` prüfen beide. Immer beide Seiten ändern.
 - **Datenfluss:** Klick → Datenbank der Seite → Aufgabe Büro-Ausführer → `nl.py plan` → Repo → Rückmeldung. Preise und Texte im Shop und Termine auf YouTube ändert die Seite direkt, nach Klick und mit Sperre gegen Doppeltes.
 - **Entscheide des Besitzers vom 28.12.2026:** Geplante Aufgaben nur im Uhrenzimmer. Vier Zimmer bleiben leer für spätere Agenten, noch keine einplanen. Beim Agenten sieht man laufende Aufträge mit Schritten. Rundgang zu Fuss (W A S D, Maus, Daumen). Im Salon höchstens drei Gemälde, täglich andere. Kapelle frei gestaltet: Glasfenster, Kerzen, Glocke, Wort des Tages. Technik: `buero/README.md`, letzte Punkte.
 - **Zweite Runde vom 28.12.2026:** Reden im Rundgang an Ort und Stelle. Alles hat eine Hitbox, Springen geht. Grösseres Anwesen mit Golf, Basketball und Boccia zum Selberspielen. Laufende Aufträge zeigen Jetzt, Weil und Als Nächstes; Serie, Büro-Ausführer und Shop-Auftrag schreiben dafür `warum` und `naechstes`. Charakter-Sheets aus ElevenLabs waren die einzige Ausnahme von «Keine Credits» (Rahmen 3000, verbraucht 2220). Ab jetzt gilt wieder: vorher fragen.
+- **Dritte Runde vom 29.12.2026:** Figuren möglichst identisch mit den Charakter-Sheets, nicht vereinfacht. Umgesetzt mit eigenem Code aus den vorhandenen Sheets, 0 Credits: `buero/blatt.js`, Dateien in `buero/figuren/`, neu bauen mit `buero/figuren/bauen/bauen.sh` (siehe `buero/README.md`). Beim Aktualisieren der Seite gehören die Dateien in `buero/figuren/` dazu, der Unterordner `bauen` nicht.
 - Schneidbar sind Folgen ab Folge 6 (ab dann bleiben Bilder und Ton pro Szene in `<J>/material/`).
 
 ---
@@ -1196,7 +1197,7 @@ Konzept und Plan: `docs/superpowers/`. Adresse der Seite nie hier eintragen (Rep
 - Zimmer gewählt: Die Kamera steht im geschlossenen Raum (`BLICK`, `halteDrin`, `wechsel` in `szene.js`), Wände und Decke bleiben deckend, nur die Türe ist offen. Nur in der Übersicht und während der Fahrt weichen Wände im Weg (`waende` in `zimmer.js`).
 - Feinheiten, die man nur von innen sieht (`nah`, `wandnah` in `zimmer.js`, Decken in `villa.js`), hängen an `decken[id]` und werden draussen nicht gezeichnet.
 - Werkstoffe (Holz, Stoff, Stein, Metall, Haut, Haar …) rechnet ein einziger Shader in `bauteile.js` (`ART`). Neue Teile mit `mattes()` statt `MATERIAL.matt.clone()`.
-- Figuren haben zwei Fassungen: fein im Zimmer, leicht aus der Ferne (`f.nah`, `groeber`). Ein Zeichenaufruf pro Figur.
+- Figuren haben zwei Fassungen: fein im Zimmer, leicht aus der Ferne (`f.nah`, `groeber`). Zwei Zeichenaufrufe pro Figur (Körper und Hände).
 - `licht.js`: Tageslicht nach Zürcher Uhrzeit; `klang.js`: Geräusche, Regen, Donner, Glocke ohne Dateien
 - `chef.js`: Chefzimmer (alles, was auf den Besitzer wartet) und Bilder im Salon. `galerie.py` baut `galerie/` und `galerie.json` aus Plan und Thumbnails: nach jeder veröffentlichten Folge ausführen und Seite aktualisieren.
 - Grenzen: seit dem grossen Anwesen (28.12.2026) rund 300 bis 400 Zeichenaufrufe und bis 1,5 Millionen Dreiecke samt Schatten im Hof; nicht weiter wachsen lassen. Schwache Geräte zeigen weniger Details, nicht weniger Bilder.
@@ -1237,6 +1238,8 @@ Konzept und Plan: `docs/superpowers/`. Adresse der Seite nie hier eintragen (Rep
 - **Brunnen** (`brunnen.js`): Strahlen fliegen auf echten Wurfbahnen von Schale zu Schale, `rausche` in `szene.js` macht das Rauschen nach Abstand.
 - **Rundgang, Hitbox:** Möbel, Geländer, Säulen und Personen halten auf; Leertaste springt, auf niedrige Dinge kann man steigen. Reden geschieht an Ort und Stelle (`#gespraech`), nie mit einem Sprung ins Zimmer.
 - **Figuren nach Vorlage:** `LOOK` in `koerper.js` folgt den zwölf Charakter-Sheets aus ElevenLabs (28.12.2026, 2220 Credits, Bilder in den Projektdateien `charakter-sheets/`, nicht im Repo). Bewegungen: `bewegung.js` (Rennen, Springen, Golfschwung, Wurf).
+- **Figuren aus den Sheets (29.12.2026):** Entscheid des Besitzers: Die Figuren sollen den Sheets möglichst genau entsprechen, nicht vereinfacht sein. `blatt.js` lädt je Person `figuren/<id>_nah` und `_fern` (`.bin` Netz und Gewichte, `.webp` Bild, zusammen rund 8 MB) und bindet sie an das Gerüst aus `koerper.js`. Der Körper kommt aus den Umrissen von vorne, Seite und Rücken, die Oberfläche sind die Sheet-Bilder, das Gesicht ist das Porträt. Blinzeln, Blick, Lächeln und Mund verschieben das Bild im Shader. Hände bleiben gebaut, damit die Finger greifen, in der Hautfarbe des Porträts. Bis die Dateien da sind oder ohne Netz steht die gebaute Figur aus `koerper.js` da.
+- **Neue oder geänderte Person:** Sheet (1280×720, vorne, schräg, Seite, Rücken, Porträt) nach `charakter-sheets/` legen, Trennlinien in `figuren/bauen/frei.py` und Gesichtspunkte in `basis.py` eintragen, dann `bash buero/figuren/bauen/bauen.sh <Ordner mit den Sheets> [id]` (rund eine Minute, 0 Credits). Test: `blatt.test.mjs`. Der Ordner `figuren/bauen` gehört nicht auf die Seite, die Dateien darüber schon.
 - **Kein Flackern:** Flächen nie auf dieselbe Höhe oder Ebene legen, Wandstücke in einer Linie nicht überlappen (`ueber` in `villa.js`), Schatten- und Farbwerte im Shader mit `centroid` (`bauteile.js`).
 
 
