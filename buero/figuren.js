@@ -5,6 +5,7 @@ import { mergeGeometries } from './vendor/BufferGeometryUtils.js';
 import { Kit, FARBE as F, ART, MATERIAL } from './bauteile.js';
 import { LOOK, HUEFTE, OBERARM, UNTERARM, OBERBEIN, UNTERBEIN, KNOECHEL, BEINX, SCHULTERY, KOPF0, KOPFM, MUNDY, DAUMENACHSE, schulterx, skelett, baueHaut, baueSchritte } from './koerper.js';
 import { DINGE, STELLUNG, baueDing } from './griffe.js';
+import { rennen, springen, sport } from './bewegung.js';
 import { CHARAKTER, jetzt, waehleGeste, gruss, bringt } from './gesten.js';
 export { LOOK, HUEFTE };
 
@@ -65,10 +66,10 @@ function glieder(oben, unten, l1, l2, ziel, pol, vor, qo, qu) {
 
 // ---- Gang: Der Standfuss bleibt am Boden, wo er aufsetzt. p = 0…1 Umlauf, S = Weg je Umlauf
 const STAND = 0.6;
-export function gangfuss(p, S, aus = {}) {
-  const vorn = 0.27, weg = STAND * S; let z, dreh, hub = 0;
+export function gangfuss(p, S, aus = {}, lauf = 0) {
+  const STAND = 0.6 - 0.24 * lauf, vorn = 0.27 + 0.05 * lauf, weg = STAND * S; let z, dreh, hub = 0;
   if (p < STAND) { const u = p / STAND; z = vorn - weg * u; dreh = -0.3 * (1 - weich(u, 0, 0.16)) + 0.95 * weich(u, 0.62, 1.12); }
-  else { const u = (p - STAND) / (1 - STAND), h = 1 - STAND, a = vorn - weg, m = -S * h, u2 = u * u, u3 = u2 * u; z = (2 * u3 - 3 * u2 + 1) * a + (u3 - 2 * u2 + u) * m + (3 * u2 - 2 * u3) * vorn + (u3 - u2) * m; dreh = 0.95 * weich(1, 0.62, 1.12) * (1 - weich(u, 0, 0.62)) - 0.3 * weich(u, 0.45, 0.95); hub = 0.05 * sin(PI * u) ** 1.5; }
+  else { const u = (p - STAND) / (1 - STAND), h = 1 - STAND, a = vorn - weg, m = -S * h, u2 = u * u, u3 = u2 * u; z = (2 * u3 - 3 * u2 + 1) * a + (u3 - 2 * u2 + u) * m + (3 * u2 - 2 * u3) * vorn + (u3 - u2) * m; dreh = 0.95 * weich(1, 0.62, 1.12) * (1 - weich(u, 0, 0.62)) - 0.3 * weich(u, 0.45, 0.95); hub = 0.05 * sin(PI * u) ** 1.5 + lauf * 0.27 * sin(PI * min(1, u * 1.25)) ** 1.4; dreh += lauf * 0.75 * sin(PI * min(1, u * 1.6)); }
   // Beim Aufsetzen dreht der Fuss um die Ferse, beim Abstossen um den Ballen
   const dz = dreh > 0 ? 0.1 : -0.055, c = cos(dreh), s = sin(dreh), y0 = KNOECHEL, z0 = -dz; aus.z = z + dz + y0 * s + z0 * c; aus.y = y0 * c - z0 * s + hub; aus.dreh = dreh; aus.zeh = max(0, dreh) * (p < STAND + 0.08 ? 1 : 0.3); return aus;
 }
@@ -97,16 +98,17 @@ export function pose(f, p, t, dt, ruhig) {
   if (c.tischda) for (const h of H.hand) if (!h.am && !h.an && h.p && h.p[1] < c.T + 0.03 && h.p[2] > 0.1) { h.p = [h.p[0], c.T + 0.042, max(h.p[2], 0.27)]; h.f = [h.f[0], max(h.f[1], -0.05), h.f[2]]; }
   if (p.blick !== undefined) { const b = p.blick; H.kopf[1] = b * 0.62 + (H.kopf[1] - b * 0.3) * 0.25; H.brust[1] += b * 0.16; H.auge[0] = b * 0.2; if (!c.werk) H.auge[1] *= 0.3; }
   // ---- Gang
-  const S = 1.22 * ch.gang[0], gang = fe(0, geht ? 1 : 0, 11), ph = (f.schritt / S + f.nr * 0.31) % 1, ph2 = ph * PI * 2;
+  const lauf = fe(76, geht ? klemm(((p.tempo || 0) - 2.7) / 1.6, 0, 1) : 0, 9), S = 1.22 * ch.gang[0] * (1 + 0.95 * lauf), gang = fe(0, geht ? 1 : 0, 11); f.umlauf = (f.umlauf ?? f.nr * 0.31) + (f.schritt - (f.weit ?? f.schritt)) / S; f.weit = f.schritt; const ph = f.umlauf % 1, ph2 = ph * PI * 2;
   if (gang > 0.003) { const [, arm, huefte] = ch.gang, dop = cos(ph2 * 2 - 0.5); H.becken[1] += gang * (-0.032 - 0.013 * dop); H.becken[0] += gang * 0.017 * huefte * -sin(ph2 + 0.35); H.rumpfr[1] += gang * 0.09 * huefte * cos(ph2); H.rumpfr[2] += gang * 0.035 * huefte * sin(ph2 + 0.35); H.rumpfr[0] += gang * 0.035; H.bauch[1] -= gang * 0.09 * huefte * cos(ph2); H.brust[1] -= gang * 0.1 * arm * cos(ph2); H.kopf[1] += gang * 0.09 * arm * cos(ph2); H.brust[2] -= gang * 0.03 * huefte * sin(ph2 + 0.35); H.bauch[0] += gang * 0.012 * dop;
     if (geht && p.art !== 'bringt') for (const s of [0, 1]) { const q = (s ? -1 : 1) * cos(ph2 - 0.15) * -1 * arm; H.hand[s] = { am: null, an: null, pol: [0.55, -0.4, -1], w: 24, h: 'locker', p: [0.225 - max(0, q) * 0.03, 0.935 + 0.075 * max(0, q) + 0.02 * max(0, -q), 0.05 + q * 0.2], f: [-0.04 - max(0, q) * 0.12, -1, 0.12 + q * 0.42], i: [-1, 0, -0.15] }; } }
+  rennen(H, lauf, ph2, gang); springen(H, p.luft, p.fall || 0, p.landet || 0); const spiel = p.sport ? sport(H, p.sport) : null;
   // ---- Rumpf und Kopf weich nachführen
-  if (!sitzt && !geht) { H.becken[0] += H.stand * 0.026; H.becken[1] -= 0.011; H.rumpfr[2] += H.stand * -0.038; H.bauch[2] += H.stand * 0.032; H.brust[2] += H.stand * 0.016; }
+  if (!sitzt && !geht && !spiel) { H.becken[0] += H.stand * 0.026; H.becken[1] -= 0.011; H.rumpfr[2] += H.stand * -0.038; H.bauch[2] += H.stand * 0.032; H.brust[2] += H.stand * 0.016; }
   if (liegt) { H.rumpfr[0] -= 0.72; H.bauch[0] += 0.06; H.brust[0] += 0.06; H.kopf[0] += 0.1; } else if (sitzt) H.rumpfr[0] -= 0.03;
-  const schnell = gang > 0.5 ? 26 : 0, W = {}; KANAL.forEach((k, i) => { W[k] = [0, 1, 2].map(j => fe(2 + i * 6 + j * 2, H[k][j], schnell || (i > 3 ? w * 1.15 : w * 0.85))); }); const hoehe = fe(38, senk, 5.2), sitz = klemm(hoehe / (SITZ - HUEFTE), 0, 1.3);
+  const schnell = p.sport?.art === 'golf' ? 34 : gang > 0.5 || p.luft || p.landet > 0 ? 26 : 0, W = {}; KANAL.forEach((k, i) => { W[k] = [0, 1, 2].map(j => fe(2 + i * 6 + j * 2, H[k][j], schnell || (i > 3 ? w * 1.15 : w * 0.85))); }); const hoehe = fe(38, senk, 5.2), sitz = klemm(hoehe / (SITZ - HUEFTE), 0, 1.3);
   const rumpf = n.rumpf; rumpf.position.set(W.becken[0], HUEFTE + hoehe + W.becken[1], W.becken[2]); fuehre(n.wurzel);
   // Füsse: gehen, stehen oder sitzen
-  const fuss = f.fuss ||= [{}, {}], bodenvor = [0, 1].map(i => { const s = i ? 1 : -1, g = gangfuss((ph + (i ? 0.5 : 0)) % 1, S, FA), st = H.stand || 1, q = fuss[i], sx = s * (sitz > 0.5 ? (f.frau ? 0.085 : 0.125) : 0.105), sz = liegt ? 0.78 : amrand ? 0.46 - i * 0.03 : sitz > 0.5 ? 0.4 - (i ? 0.03 : -0.03) : s * st > 0 ? -0.01 : 0.055; const k = 40 + i * 6; q.x = fe(k, sx, 7) * (1 - gang) + s * 0.055 * gang; q.z = fe(k + 2, sz, 7) * (1 - gang) + g.z * gang; q.y = (KNOECHEL + fe(k + 4, liegt ? 0.36 : amrand ? -0.3 : 0, 7)) * (1 - gang) + g.y * gang; if (amrand) { const w = c.t * 2.6 + i * PI, k2 = H.planscht * puls1(sitz); q.z += sin(w) * 0.07 * k2; q.y += max(0, cos(w)) * 0.07 * k2; } q.dreh = g.dreh * gang + (1 - gang) * (fe(52 + i * 2, liegt ? -0.5 : i ? 0 : H.fusswippt - (H.fusswippt ? 0.15 : 0), 14)); q.zeh = g.zeh * gang; q.aus = s * (0.17 * (1 - gang) + 0.06 * gang); return q; });
+  const fuss = f.fuss ||= [{}, {}], bodenvor = [0, 1].map(i => { const s = i ? 1 : -1, g = gangfuss((ph + (i ? 0.5 : 0)) % 1, S, FA, lauf), st = H.stand || 1, q = fuss[i], sx = s * (sitz > 0.5 ? (f.frau ? 0.085 : 0.125) : spiel?.breit || 0.105), sz = spiel ? -s * (spiel.schritt || 0) * 0.5 : liegt ? 0.78 : amrand ? 0.46 - i * 0.03 : sitz > 0.5 ? 0.4 - (i ? 0.03 : -0.03) : s * st > 0 ? -0.01 : 0.055; const k = 40 + i * 6; q.x = fe(k, sx, 7) * (1 - gang) + s * 0.055 * gang; q.z = fe(k + 2, sz, 7) * (1 - gang) + g.z * gang; q.y = (KNOECHEL + fe(k + 4, liegt ? 0.36 : amrand ? -0.3 : p.luft ? (i ? 0.3 : 0.17) * klemm(0.55 + (p.fall || 0) / 8, 0.15, 1) : 0, p.luft || p.landet > 0 ? 18 : 7)) * (1 - gang) + g.y * gang; if (amrand) { const w = c.t * 2.6 + i * PI, k2 = H.planscht * puls1(sitz); q.z += sin(w) * 0.07 * k2; q.y += max(0, cos(w)) * 0.07 * k2; } q.dreh = g.dreh * gang + (1 - gang) * (fe(52 + i * 2, liegt ? -0.5 : p.luft ? 0.45 : i ? 0 : H.fusswippt - (H.fusswippt ? 0.15 : 0), 14)); q.zeh = g.zeh * gang; q.aus = s * (0.17 * (1 - gang) + 0.06 * gang); return q; });
   // Becken so tief, dass jedes Bein seinen Fuss erreicht: kein Schweben, kein Durchstrecken
   let tief = 0; beuge(rumpf, ...W.rumpfr); for (const i of [0, 1]) { const h = n[`obein${i}`], q = bodenvor[i], hp = fuehre(h).p, dx = hypot(hp.x - q.x, hp.z - q.z), L = OBERBEIN + UNTERBEIN - 0.006; if (dx < L) tief = max(tief, hp.y - q.y - sqrt(L * L - dx * dx)); } if (sitz < 0.6) rumpf.position.y -= tief; fuehre(rumpf);
   const atem = ruhig ? 0 : sin(c.t * (liegt ? 1.1 : 1.65)); beuge(n.bauch, ...W.bauch); beuge(n.brust, W.brust[0] - atem * 0.006, W.brust[1], W.brust[2]); n.atem.position.copy(n.atem.userData.ort); n.atem.position.z += 0.0035 * atem; n.atem.position.y += 0.002 * atem; fuehre(n.atem); beuge(n.hals, W.hals[0] + W.kopf[0] * 0.4, W.kopf[1] * 0.35, W.kopf[2] * 0.4); const kopf = beuge(n.kopf, W.kopf[0] * 0.6, W.kopf[1] * 0.65, W.kopf[2] * 0.6);

@@ -16,6 +16,7 @@ import { erstelleAnalyst } from './analyst.js';
 import { erstelleShorts, freierTag, laenge, pruefeAusschnitt } from './shorts.js';
 import { erstelleCommunity, pruefeAntwort } from './community.js';
 import { erstelleChat } from './chat.js';
+import { erstelleSpielanzeige } from './spielanzeige.js';
 import { suchePlan } from './wissen.js';
 import { START, budgetGrund, kosten } from './konto.js';
 import { bereit } from './hochladen.js';
@@ -50,7 +51,7 @@ const ruhig = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const liste = (an, grund = '') => { $('buehne').classList.toggle('liste', an); $('ohne').hidden = !grund; setz('ohne', grund); };
 async function starteSzene() {
   try {
-    szene = (await import('./szene.js')).erstelleSzene($('bild'), { beiWahl: (id, folge) => { if (folge?.startsWith('#')) salon.archiv(folge.slice(1)); else if (folge) salon.bild(folge); if (id === z.wahl && folge) salon.zeige(); else waehle(id); }, beiWisch: s => nebenan(s)(), ruhig, beiZuFuss: fuss, beiTat: tat, beiVerlust: weg => liste(weg, weg ? '3D wurde vom Gerät angehalten. Kommt es nicht zurück, die Seite neu laden.' : '') });
+    szene = (await import('./szene.js')).erstelleSzene($('bild'), { beiWahl: (id, folge) => { if (folge?.startsWith('#')) salon.archiv(folge.slice(1)); else if (folge) salon.bild(folge); if (id === z.wahl && folge) salon.zeige(); else waehle(id); }, beiWisch: s => nebenan(s)(), ruhig, beiZuFuss: fuss, beiTat: tat, beiSpiel: o => { if (o) hinweis(''); $('buehne').toggleAttribute('data-ball', o?.art === 'ball'); spielanzeige.zeige(o); }, beiTon: (n, k) => klang.spiel(n, k), beiVerlust: weg => liste(weg, weg ? '3D wurde vom Gerät angehalten. Kommt es nicht zurück, die Seite neu laden.' : '') });
     szene.schilder(ordneSchilder); tageslicht(); if (bilder.length) szene.bilder(bilder); regal(); setzeUhr(); if (kerzen()) szene.kerzen(kerzen());
     liste(false); szene.waehle(z.wahl); zeichne();
   } catch (e) {
@@ -72,7 +73,7 @@ function ordneSchilder(id, x, y, da, dt, fern) {
   }
 }
 // Zimmerliste: führt von überall in jedes Zimmer
-const zettel = Object.fromEntries(TEAM.map(r => { const b = neu('button', r.name); b.onclick = () => { zeigeZimmer(false); waehle(r.id); $('zimmer').focus({ preventScroll: true }); }; $('zimmerliste').append(b); return [r.id, b]; }));
+const zettel = Object.fromEntries(TEAM.map(r => { const b = neu('button', r.name); b.onclick = () => { zeigeZimmer(false); waehle(r.id, true); $('zimmer').focus({ preventScroll: true }); }; $('zimmerliste').append(b); return [r.id, b]; }));
 function zeigeZimmer(an) { $('zimmerliste').hidden = !an; $('zimmer').setAttribute('aria-expanded', an); if (an) zettel[z.wahl || TEAM[0].id].focus({ preventScroll: true }); }
 $('zimmer').onclick = () => zeigeZimmer($('zimmerliste').hidden);
 $('zimmerliste').addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); zeigeZimmer(false); $('zimmer').focus(); } });
@@ -84,17 +85,24 @@ tageslicht(); setInterval(tageslicht, 60e3);
 $('ton').onclick = () => { ton = !ton; ton ? klang.an() : klang.aus(); $('ton').setAttribute('aria-pressed', ton); setz('ton', ton ? 'Ton aus' : 'Ton an'); };
 
 // ---- Anzeige
-function waehle(id) { const war = z.wahl, zurueck = !id && war && document.activeElement?.closest('#karte,#arbeit,#chat'); z.wahl = id; szene?.waehle(id); zeichne(); if (zurueck) for (const e of [schilder[war], $('zurueck'), $('ton')]) { e.focus({ preventScroll: true }); if (document.activeElement === e && e.checkVisibility({ visibilityProperty: true })) break; } }
+function waehle(id, hin = false) { const war = z.wahl, zurueck = !id && war && document.activeElement?.closest('#karte,#arbeit,#chat'); z.wahl = id; szene?.waehle(id, hin); zeichne(); if (zurueck) for (const e of [schilder[war], $('zurueck'), $('ton')]) { e.focus({ preventScroll: true }); if (document.activeElement === e && e.checkVisibility({ visibilityProperty: true })) break; } }
 
 // ---- Rundgang: zu Fuss durch die Villa. Die Bewegung steht in rundgang.js, hier nur Knöpfe und Hinweise
 const grob = matchMedia('(pointer: coarse)').matches; let hilfeUhr = null;
 const hinweis = (t, ms = 5000) => { clearTimeout(hilfeUhr); setz('gangtext', t); $('gangtext').hidden = !t; if (t) hilfeUhr = setTimeout(() => { $('gangtext').hidden = true; }, ms); };
+const spielanzeige = erstelleSpielanzeige($('spiel'), { spiel: () => szene?.spiel, grob });
+/** Gespräch im Rundgang: Der Chat und die laufenden Aufträge der Person kommen ins Bild, man bleibt stehen, wo man ist. */
+const gespraech = {
+  auf: id => { setz('gname', TEAM.find(r => r.id === id)?.name || ''); $('gplatz').append($('laufend'), $('chat')); $('gespraech').hidden = false; $('buehne').classList.add('redet'); if (!$('chat').childElementCount || $('chat').hidden) setz('gname', `${$('gname').textContent}: Schreiben geht, sobald Claude für diese Seite erlaubt ist`); if (!grob) (($('chat').hidden ? null : $('chat').querySelector('textarea')) || $('gweiter')).focus({ preventScroll: true }); },
+  zu: () => { if ($('gespraech').hidden) return; $('ameldung').after($('laufend'), $('chat')); $('gespraech').hidden = true; $('buehne').classList.remove('redet'); $('bild').focus({ preventScroll: true }); },
+};
+$('gweiter').onclick = () => szene.redeEnde();
 const fuss = {
   name: id => TEAM.find(r => r.id === id)?.name, schritt: (art, k) => klang.schritt(art, k),
   hinweis: h => { $('nutze').hidden = !h; if (h) setz('nutze', grob ? h.text : `${h.text} (E)`); },
   stab: (x, y, dx, dy) => { $('stab').hidden = x == null; if (x == null) return; $('stab').style.transform = `translate(${x}px,${y}px) translate(-50%,-50%)`; $('stab').firstElementChild.style.transform = `translate(${dx}px,${dy}px)`; },
   ohneSperre: () => hinweis('Zum Umsehen die Maustaste gedrückt halten und ziehen. Klick oder E: benutzen.', 7000),
-  reden: () => { const f = $('chat').querySelector('input,textarea'); if (!grob && f && !$('chat').hidden) { $('chat').scrollIntoView({ block: 'nearest' }); f.focus({ preventScroll: true }); } },
+reden: gespraech.auf, weiter: () => szene.redeEnde(), redeSchluss: gespraech.zu,
   draussen: () => { if (z.wahl) { z.wahl = null; szene.waehle(null); zeichne(); } },
   an: an => {
     $('buehne').classList.toggle('zufuss', an); setz('gehen', an ? 'Rundgang beenden' : 'Rundgang'); $('gehen').setAttribute('aria-pressed', an); $('sicht').hidden = $('fadenkreuz').hidden = !an; if (!an) { $('nutze').hidden = true; clearTimeout(hilfeUhr); $('gangtext').hidden = true; z.wahl = szene.zuFussWahl(); zeichne(); return; }
@@ -110,6 +118,7 @@ function tat(was, wert) {
   else if (was === 'bibel') { hinweis(`${wert.stelle}: ${wert.text}`, 14000); if (!szene.zuFussAn()) andacht.zeige(); }
 }
 const andacht = { zeige() { const { stelle, text } = tagesvers(tagNummer()), n = kerzen(); $('andacht').replaceChildren(neu('h2', 'Wort des Tages'), neu('p', text, 'vers'), neu('p', `${stelle}, Lutherbibel 1912`, 'leise'), reihe(taste(n >= 12 ? 'Kerzen löschen' : 'Kerze anzünden', () => szene?.kapelle('kerzen')), taste('Glocke läuten', () => (szene ? szene.kapelle('glocke') : klang.laeute()))), neu('p', n ? `${n} von 12 Kerzen brennen heute` : 'Heute brennt noch keine Kerze', 'leise')); } };
+addEventListener('keydown', e => { if (e.key !== 'Escape' || !szene?.zuFussAn() || document.querySelector('dialog[open]')) return; if (!$('gespraech').hidden) { e.stopImmediatePropagation(); szene.redeEnde(); } else if (szene.spiel.laeuft()) { e.stopImmediatePropagation(); szene.spiel.ende(); } });
 addEventListener('keydown', e => { if (e.key === 'Escape' && szene?.zuFussAn() && !document.querySelector('dialog[open]') && !e.target.closest?.('input,textarea,select')) { e.stopImmediatePropagation(); szene.zuFuss(false); } });
 addEventListener('keydown', e => { if (e.key === 'Escape' && z.wahl && !document.querySelector('dialog[open]') && !e.target.closest?.('input,textarea,select')) waehle(null); });
 /** Was in den neuen Zimmern offen ist: Bestellungen, Kommentare, fertige Shorts. */
@@ -141,7 +150,7 @@ function zeichne() {
 }
 let laufende = [];
 $('kzu').onclick = () => waehle(null);
-const nebenan = s => () => waehle(RUNDGANG[(RUNDGANG.indexOf(z.wahl) + s + RUNDGANG.length) % RUNDGANG.length]);
+const nebenan = s => () => waehle(RUNDGANG[(RUNDGANG.indexOf(z.wahl) + s + RUNDGANG.length) % RUNDGANG.length], true);
 const wartet = () => wartetAufMich({ plan: plan(), events: z.events || [], pakete: pakete.liste(), auftraege: z.auftraege, ergebnisse: z.ergebnisse, berichte: z.berichte, laden: z.laden, termine: z.termine, weiter: z.weiter, uploads: z.uploads, videos: publisher.videos(), laeuft: !z.events || !!(serie() && laeuftAufgabe(serie())), sicher: urteil() });
 let bilder = []; const setzeUhr = () => szene?.naechsteFolge(naechsterTermin(plan()));
 $('kvor').onclick = nebenan(1); $('kback').onclick = nebenan(-1);

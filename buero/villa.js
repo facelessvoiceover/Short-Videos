@@ -1,15 +1,16 @@
 // Das Haus: Böden, Mauern mit Täfelung und Vorhängen, Decken, Hof mit Brunnen, Treppen, Galerie, Uhr. Einrichtung: zimmer.js, draussen: garten.js.
-import { wasserflaeche } from './wasser.js';
+import { baueBrunnen } from './brunnen.js';
 import * as T from './vendor/three.module.js';
 import { mergeGeometries } from './vendor/BufferGeometryUtils.js';
-import { Kit, FARBE as F, ART, mattes, textur, flicken } from './bauteile.js';
+import { Kit, FARBE as F, ART, mattes, textur, flicken, streifen } from './bauteile.js';
 import { baueDach } from './dach.js';
-import { MAUERN, RAUM, FREI, OG, TIEF, hoehe, raumBei } from './grundriss.js';
+import { MAUERN, RAUM, FREI, OG, TIEF, AX, GX, HX, HZ, GZ, HOF, VZ, BZ, STIEGE, hoehe, raumBei } from './grundriss.js';
 
 const P2 = Math.PI / 2, DICK = 0.22;
 export const WAND = 3.1;
 /** So weit nach vorn reichen die Galerien im Obergeschoss. */
-const VORN = 7.5;
+const VORN = VZ - 0.5;
+const GM = (GX + HX) / 2, GB = GX - HX, HM = (GZ + HOF) / 2, SEITE = (AX + GX) / 2;   // Mitte und Breite der Gänge, Mitte der Seitenflügel
 /** Raumhöhe: unter dem Obergeschoss höher. */
 export const lichte = id => !RAUM[id].e ? OG - 0.32 : WAND;
 /** Kleid der Zimmer: Wand, Täfelung, Rahmen der Felder, Vorhang. */
@@ -56,7 +57,7 @@ const quer = (x1, z1, x2) => x1 === x2 ? -P2 : 0;
 const ohneTuer = (lang, loch, rand) => { const l = []; let von = 0; for (const [m, b, u] of [...loch, [lang + 9, 18, 0]].sort((a, b2) => a[0] - b2[0])) { if (u) continue; const bis = m - b / 2 - rand; if (Math.min(bis, lang) - von > 0.06) l.push([von, Math.min(bis, lang)]); von = m + b / 2 + rand; } return l; };
 /** Vorhang: eine gefaltete Stoffbahn, oben gerafft gehalten, in der Mitte gebunden. */
 const vorhang = (w, f, x, y, hoch, zz, s) => w.geo(flicken(16, 5, (u, v) => { const h = v * hoch, taille = 1 - 0.45 * Math.exp(-(((h - 1.05) / 0.42) ** 2)); return [(u - (s > 0 ? 0 : 1)) * 0.42 * taille, h, Math.sin(u * 28) * 0.028 + 0.05]; }), f, [x, y, zz], { r: [0, zz < 0 ? Math.PI : 0, 0], a: ART.stoff });
-const olive = (k, x, y, z, s) => { k.rohr(0.36 * s, 0.27 * s, 0.6 * s, F.stein, x, y + 0.3 * s, z).ring(0.35 * s, 0.035 * s, F.stein, x, y + 0.58 * s, z, { r: [P2, 0, 0] }).rohr(0.31 * s, 0.31 * s, 0.02, 0x3a2a1e, x, y + 0.59 * s, z).rohr(0.035 * s, 0.06 * s, 0.9 * s, 0x6d5a47, x, y + 1.0 * s, z, { r: [0, 0, 0.08] }); for (let i = 0; i < 11; i++) { const a = i * 2.4, r = (i ? 0.3 : 0) * s, f = [0x6d7f62, 0x7d8d6c, 0x5c6f55][i % 3]; k.geo(new T.IcosahedronGeometry(0.24 * s, 1), f, [x + Math.cos(a) * r, y + (1.55 + (i % 4) * 0.13) * s, z + Math.sin(a) * r], { s: [1, 0.8, 1], r: [i, i * 2, 0] }); } };
+const olive = (k, x, y, z, s) => { k.rohr(0.36 * s, 0.27 * s, 0.6 * s, F.stein, x, y + 0.3 * s, z).ring(0.35 * s, 0.035 * s, F.stein, x, y + 0.58 * s, z, { r: [P2, 0, 0] }).rohr(0.31 * s, 0.31 * s, 0.02, 0x3a2a1e, x, y + 0.61 * s, z).rohr(0.035 * s, 0.06 * s, 0.9 * s, 0x6d5a47, x, y + 1.0 * s, z, { r: [0, 0, 0.08] }); for (let i = 0; i < 11; i++) { const a = i * 2.4, r = (i ? 0.3 : 0) * s, f = [0x6d7f62, 0x7d8d6c, 0x5c6f55][i % 3]; k.geo(new T.IcosahedronGeometry(0.24 * s, 1), f, [x + Math.cos(a) * r, y + (1.55 + (i % 4) * 0.13) * s, z + Math.sin(a) * r], { s: [1, 0.8, 1], r: [i, i * 2, 0] }); } };
 
 export function baueVilla(szene, st) {
   const eg = new T.Group(), og = new T.Group(), treppe = new T.Group(); szene.add(eg, og, treppe);
@@ -64,31 +65,33 @@ export function baueVilla(szene, st) {
   // ---- Böden
   const feld = id => { const r = RAUM[id], q = Math.abs(Math.sin(r.d)) > 0.5, b = (q ? TIEF : r.w) / 2, t = (q ? r.w : TIEF) / 2; return [r.x - b, r.z - t, r.x + b, r.z + t, hoehe(r.e) + 0.012]; };
   const ids = Object.keys(RAUM), stein = ['kueche', 'shop'];
-  boeden(eg, ids.filter(i => !RAUM[i].e && !stein.includes(i)).map(feld), holz, 3.4); boeden(eg, ids.filter(i => stein.includes(i)).map(feld), schach, 4.8, 0.25); boeden(eg, [[-8, -7, 8, 8, 0.011]], marmor, 6.4, 0.3);
-  boeden(og, ids.filter(i => RAUM[i].e).map(feld), holz, 3.4); boeden(og, [[-8, -7, 8, -5.4, OG + 0.011], [6.4, -5.4, 8, VORN, OG + 0.011], [-8, -5.4, -6.4, VORN, OG + 0.011]], marmor, 6.4, 0.3);
+  boeden(eg, ids.filter(i => !RAUM[i].e && !stein.includes(i)).map(feld), holz, 3.4); boeden(eg, ids.filter(i => stein.includes(i)).map(feld), schach, 4.8, 0.25); boeden(eg, [[-GX, GZ, GX, VZ, 0.011]], marmor, 6.4, 0.3);
+  boeden(og, ids.filter(i => RAUM[i].e).map(feld), holz, 3.4); boeden(og, [[-GX, GZ, GX, HOF, OG + 0.011], [HX, HOF, GX, VORN, OG + 0.011], [-GX, HOF, -HX, VORN, OG + 0.011]], marmor, 6.4, 0.3);
   const k = new Kit(), o = new Kit();
-  k.geo(new T.BoxGeometry(28.5, 0.3, 21.5, 14, 1, 11), F.stein, [0, -0.15, -2.5]);   // in Felder geteilt: riesige Dreiecke verdecken sonst bei naher Kamera den Boden
-  o.box(28.2, 0.3, 6.1, F.kalk, 0, OG - 0.16, -10, { k: 0.02 }).box(16, 0.3, 1.66, F.kalk, 0, OG - 0.16, -6.2, { k: 0.02 });
-  for (const s of [-1, 1]) o.box(6.2, 0.3, 15, F.kalk, s * 11, OG - 0.16, 0.5, { k: 0.02 }).box(1.66, 0.3, VORN + 5.4, F.kalk, s * 7.2, OG - 0.16, (VORN - 5.4) / 2, { k: 0.02 }).box(0.1, 0.09, VORN + 5.4, F.stein, s * 6.36, OG - 0.06, (VORN - 5.4) / 2, { k: 0.02 });
-  for (const s of [-1, 1]) for (let i = 0; i < 23; i++) o.box(1.5, 0.15, 0.13, F.nuss, s * 7.2, OG - 0.38, -4.9 + i * 0.55, { k: 0.005 });
-  for (let i = 0; i < 29; i++) o.box(0.13, 0.15, 1.5, F.nuss, -7.7 + i * 0.55, OG - 0.38, -6.2, { k: 0.005 });                      // Holzbalken unter der Galerie
-  o.box(16.1, 0.09, 0.1, F.stein, 0, OG - 0.06, -5.36, { k: 0.02 });
+  k.geo(new T.BoxGeometry(2 * AX + 0.5, 0.3, VZ - HZ + 0.5, 18, 1, 13), F.stein, [0, -0.15, (HZ + VZ) / 2]);   // in Felder geteilt: riesige Dreiecke verdecken sonst bei naher Kamera den Boden
+  o.box(2 * AX + 0.2, 0.3, TIEF + 0.1, F.kalk, 0, OG - 0.16, (HZ + GZ) / 2, { k: 0.02 }).box(2 * GX, 0.3, GB + 0.06, F.kalk, 0, OG - 0.16, HM, { k: 0.02 });
+  for (const s of [-1, 1]) o.box(TIEF + 0.2, 0.3, VZ - GZ, F.kalk, s * SEITE, OG - 0.16, (VZ + GZ) / 2, { k: 0.02 }).box(GB + 0.06, 0.3, VORN - HOF, F.kalk, s * GM, OG - 0.16, (VORN + HOF) / 2, { k: 0.02 }).box(0.1, 0.09, VORN - HOF, F.stein, s * (HX - 0.04), OG - 0.06, (VORN + HOF) / 2, { k: 0.02 });
+  for (const s of [-1, 1]) for (let i = 0; i < 29; i++) o.box(GB - 0.1, 0.15, 0.13, F.nuss, s * GM, OG - 0.38, HOF + 0.5 + i * 0.55, { k: 0.005 });
+  for (let i = 0; i < 38; i++) o.box(0.13, 0.15, GB - 0.1, F.nuss, -10.17 + i * 0.55, OG - 0.38, HM, { k: 0.005 });                      // Holzbalken unter der Galerie
+  o.box(2 * HX + 0.1, 0.09, 0.1, F.stein, 0, OG - 0.06, HOF + 0.04, { k: 0.02 });
 
   // ---- Mauern: jede für sich. Von aussen verschwindet die vorderste, im Zimmer stehen alle. Der Sockel bleibt immer.
   const mauern = [];
-  for (const [e, x1, z1, x2, z2, offen] of MAUERN) {
+  /** Wie weit ein Mauerstück über sein Ende hinausgeht: gar nicht, wo die Mauer gerade weiterläuft, sonst bis ins Innere der Querwand. So liegt nie Fläche auf Fläche, sonst flackert es. */
+  const ueber = (e, x, z, quer, selbst) => MAUERN.some(m => m !== selbst && m[0] === e && (m[1] === m[3]) === quer && (m[1] === x && m[2] === z || m[3] === x && m[4] === z)) ? 0 : DICK * 0.42;
+  for (const stueck of MAUERN) { const [e, x1, z1, x2, z2, offen] = stueck;
     const w = new Kit(), dr = quer(x1, z1, x2), lang = dr ? z2 - z1 : x2 - x1, ab = dr ? z1 : x1, y = hoehe(e), h = e ? WAND : OG - 0.3, deckel = h === WAND, mx = (x1 + x2) / 2, mz = (z1 + z2) / 2;
     w.lage = new T.Matrix4().makeRotationY(dr).setPosition(x1, y, z1);
     const loch = offen.map(([m, b, art]) => [m - ab, b, art === 't' ? 0 : 0.88, art === 't' ? 2.5 : 2.45]);
     const zimmer = { 1: null, [-1]: null }; for (const s of [-1, 1]) zimmer[s] = raumBei(mx + (dr ? -s * 0.7 : 0), mz + (dr ? 0 : s * 0.7), e);
     const farbe = s => zimmer[s] ? KLEID[zimmer[s]][0] : F.kalk;
-    w.geo(platte(lang + DICK * 0.98, h, loch.map(([m, ...r]) => [m + DICK * 0.49, ...r])), v => farbe(v.z > 0 ? 1 : -1), [-DICK * 0.49, 0, 0], { a: ART.putz });
+    const ua = ueber(e, x1, z1, x1 === x2, stueck), ub = ueber(e, x2, z2, x1 === x2, stueck); w.geo(platte(lang + ua + ub, h, loch.map(([m, ...r]) => [m + ua, ...r])), v => farbe(v.z > 0 ? 1 : -1), [-ua, 0, 0], { a: ART.putz });
     if (deckel) w.box(lang + 0.3, 0.07, 0.3, F.stein, lang / 2, h + 0.01, 0, { k: 0.02 });
     // Fassade: Sockel, Gesims und Eckquader aus Stein
-    const fass = [-1, 1].find(s => !zimmer[s]); if (fass && (dr ? Math.abs(x1) === 14 : z1 === -13 || z1 === 8)) {
+    const fass = [-1, 1].find(s => !zimmer[s]); if (fass && (dr ? Math.abs(x1) === AX : z1 === HZ || z1 === VZ)) {
       const d = t => fass * (DICK / 2 + t); w.box(lang + 0.2, 0.2, 0.16, F.stein, lang / 2, h - 0.2, d(0.06), { k: 0.03 }).box(lang + 0.12, 0.07, 0.1, F.stein, lang / 2, h - 0.36, d(0.03), { k: 0.02 });
       if (e) w.box(lang + 0.16, 0.36, 0.12, F.stein, lang / 2, -0.14, d(0.04), { k: 0.03 }).box(lang + 0.18, 0.08, 0.18, F.stein, lang / 2, 0.06, d(0.06), { k: 0.02 }); else w.box(lang + 0.14, 0.46, 0.09, F.stein, lang / 2, 0.23, d(0.03), { k: 0.02 }).box(lang + 0.16, 0.07, 0.13, F.stein, lang / 2, 0.48, d(0.045), { k: 0.02 });
-      for (const [q, r] of [[0, 1], [lang, -1]]) { const ax = dr ? x1 : x1 + q, az = dr ? z1 + q : z1; if (Math.abs(ax) !== 14 || ![-13, 8].includes(az)) { if (r > 0 && Math.abs(ax) !== 8) w.box(0.44, h - 0.3, 0.07, F.kalk, q, h / 2 - 0.05, d(0.02), { k: 0.015, a: ART.putz }); continue; } for (let i = 0, y0 = e ? 0.28 : 0.68; y0 + i * 0.3 < h - 0.5; i++) { const b = i % 2 ? 0.3 : 0.5; w.box(b, 0.28, 0.05, F.stein, q + r * (b / 2 - 0.14), y0 + i * 0.3, d(0.015), { k: 0.015 }); } }
+      for (const [q, r] of [[0, 1], [lang, -1]]) { const ax = dr ? x1 : x1 + q, az = dr ? z1 + q : z1; if (Math.abs(ax) !== AX || ![HZ, VZ].includes(az)) { if (r > 0 && Math.abs(ax) !== GX) w.box(0.44, h - 0.3, 0.07, F.kalk, q, h / 2 - 0.05, d(0.02), { k: 0.015, a: ART.putz }); continue; } for (let i = 0, y0 = e ? 0.28 : 0.68; y0 + i * 0.3 < h - 0.5; i++) { const b = i % 2 ? 0.3 : 0.5; w.box(b, 0.28, 0.05, F.stein, q + r * (b / 2 - 0.14), y0 + i * 0.3, d(0.015), { k: 0.015 }); } }
     }
     for (const s of [-1, 1]) {
       const id = zimmer[s], zz = s * DICK / 2, d = t => zz + s * t; if (!id) { for (const [a, b] of ohneTuer(lang, loch, 0.1)) w.box(b - a, 0.05, 0.03, F.stein, (a + b) / 2, 0.98, d(0.012), { k: 0.005 }); continue; }
@@ -105,9 +108,9 @@ export function baueVilla(szene, st) {
       const r = b / 2, by = sch - r, rf = u ? F.stein : F.nuss; for (const s of [-1, 1]) { w.ring(r + 0.045, 0.045, rf, m, by, s * 0.115, { bogen: Math.PI }).ring(r + 0.09, 0.016, u ? F.stein : F.messing, m, by, s * 0.125, { bogen: Math.PI }); for (const q of [-1, 1]) w.box(0.1, by - u, 0.06, rf, m + q * (r + 0.045), (by + u) / 2, s * 0.12, { k: 0.01 }); }
       for (const q of [-1, 1]) w.box(0.02, by - u, 0.24, rf, m + q * (r - 0.008), (by + u) / 2, 0, { k: 0.005 });
       if (u) {
-        w.box(b + 0.34, 0.06, 0.4, F.stein, m, u - 0.02, 0, { k: 0.015 }).box(0.04, sch - u, 0.05, 0xefe7d9, m, (u + sch) / 2, 0).box(b, 0.04, 0.05, 0xefe7d9, m, by, 0).box(b, 0.03, 0.04, 0xefe7d9, m, u + (by - u) / 2, 0); for (const q of [-1, 1]) w.box(0.04, by - u, 0.05, 0xefe7d9, m + q * (r - 0.03), (by + u) / 2, 0);
+        w.box(b + 0.34, 0.06, 0.4, F.stein, m, u - 0.012, 0, { k: 0.015 }).box(0.04, sch - u, 0.05, 0xefe7d9, m, (u + sch) / 2, 0).box(b, 0.04, 0.05, 0xefe7d9, m, by, 0).box(b, 0.03, 0.04, 0xefe7d9, m, u + (by - u) / 2, 0); for (const q of [-1, 1]) w.box(0.04, by - u, 0.05, 0xefe7d9, m + q * (r - 0.03), (by + u) / 2, 0);
         const g = (e ? o : k), alt = g.lage; g.lage = w.lage; g.box(b, sch - u, 0.012, 0, m, (u + sch) / 2, 0, { m: 'glas' }); g.lage = alt;
-        if (!zimmer[gangS] && (z1 === -13 || Math.abs(x1) === 14 || (z1 === 8 && !dr))) for (const q of [-1, 1]) { const zz = gangS * 0.15; w.box(b * 0.5, by - u, 0.045, F.laden, m + q * (b * 0.78 + 0.08), (by + u) / 2, zz, { k: 0.01 }); for (let i = 0; i < 8; i++) w.box(b * 0.4, 0.025, 0.02, 0x466256, m + q * (b * 0.78 + 0.08), u + 0.12 + i * (by - u - 0.2) / 7, zz + gangS * 0.025, { k: 0.004 }); }
+        if (!zimmer[gangS] && (z1 === HZ || Math.abs(x1) === AX || (z1 === VZ && !dr))) for (const q of [-1, 1]) { const zz = gangS * 0.15; w.box(b * 0.5, by - u, 0.045, F.laden, m + q * (b * 0.78 + 0.08), (by + u) / 2, zz, { k: 0.01 }); for (let i = 0; i < 8; i++) w.box(b * 0.4, 0.025, 0.02, 0x466256, m + q * (b * 0.78 + 0.08), u + 0.12 + i * (by - u - 0.2) / 7, zz + gangS * 0.025, { k: 0.004 }); }
       } else {
         // Türflügel aus Nussbaum, ganz aufgeschlagen an der Gangwand
         w.box(b, 0.025, 0.26, F.messing, m, 0.012, 0, { k: 0.004 });
@@ -140,41 +143,37 @@ export function baueVilla(szene, st) {
     for (let i = 0; i <= n; i++) w.rohr(0.115, 0.14, 1.62, F.stein, i * f, 1.05, 0, { n: 16 }).ring(0.135, 0.022, F.stein, i * f, 0.27, 0, { r: [P2, 0, 0] }).ring(0.122, 0.018, F.stein, i * f, 1.8, 0, { r: [P2, 0, 0] }).box(0.4, 0.12, 0.4, F.stein, i * f, 1.92, 0, { k: 0.03 }).box(0.42, 0.22, 0.42, F.stein, i * f, 0.12, 0, { k: 0.03 });
     if (hoch < 3.3) w.box(lang + 0.3, 0.07, 0.46, F.stein, lang / 2, hoch + 0.02, 0, { k: 0.02 });
     const [m] = w.an(eg, true, true), mat = m.material = mattes(); mauern.push({ o: m, mat, e, arkade: 1, mitte: new T.Vector3((x1 + x2) / 2, 1.5, (z1 + z2) / 2), dr, lang, sicht: 1, ziel: 1 }); };
-  arkade(-6.4, -5.4, 6.4, -5.4, 5, OG - 0.3); arkade(-6.4, -5.4, -6.4, 6.6, 5, OG - 0.3); arkade(6.4, -5.4, 6.4, 6.6, 5, OG - 0.3);
+  arkade(-HX, HOF, HX, HOF, 5, OG - 0.3); arkade(-HX, HOF, -HX, 8.8, 5, OG - 0.3); arkade(HX, HOF, HX, 8.8, 5, OG - 0.3);
   // Vorne niedrig mit Portal, damit man in den Hof sieht
-  for (const s of [-1, 1]) { k.box(6.1, 0.85, 0.26, F.kalk, s * 4.85, 0.42, 8, { k: 0.02 }).box(6.2, 0.1, 0.4, F.stein, s * 4.85, 0.88, 8, { k: 0.03 }).box(0.5, 1.45, 0.5, F.kalk, s * 1.65, 0.72, 8, { k: 0.02 }).box(0.62, 0.12, 0.62, F.stein, s * 1.65, 1.48, 8).box(0.6, 0.16, 0.6, F.stein, s * 1.65, 0.08, 8).kugel(0.2, F.stein, s * 1.65, 1.74, 8).ring(0.13, 0.025, F.messing, s * 1.65, 1.56, 8, { r: [P2, 0, 0] }); for (const x of [2.9, 4.85, 6.8]) { k.rohr(0.19, 0.13, 0.3, F.ziegel, s * x, 1.08, 8).ring(0.19, 0.016, F.messing, s * x, 1.2, 8, { r: [P2, 0, 0] }).kugel(0.23, 0x56734a, s * x, 1.36, 8); } }
+  for (const s of [-1, 1]) { k.box(8.6, 0.85, 0.26, F.kalk, s * 6.1, 0.42, VZ, { k: 0.02 }).box(8.7, 0.1, 0.4, F.stein, s * 6.1, 0.88, VZ, { k: 0.03 }).box(0.5, 1.45, 0.5, F.kalk, s * 1.65, 0.72, VZ, { k: 0.02 }).box(0.62, 0.12, 0.62, F.stein, s * 1.65, 1.48, VZ).box(0.6, 0.16, 0.6, F.stein, s * 1.65, 0.08, VZ).kugel(0.2, F.stein, s * 1.65, 1.74, VZ).ring(0.13, 0.025, F.messing, s * 1.65, 1.56, VZ, { r: [P2, 0, 0] }); for (const x of [3.1, 5.2, 7.3, 9.4]) { k.rohr(0.19, 0.13, 0.3, F.ziegel, s * x, 1.08, VZ).ring(0.19, 0.016, F.messing, s * x, 1.2, VZ, { r: [P2, 0, 0] }).kugel(0.23, 0x56734a, s * x, 1.36, VZ); } }
 
   // ---- Freitreppen: Marmorstufen, Läufer mit Messingstangen, schmiedeeisernes Geländer
-  const q = new Kit(), TV = -5.15, TL = 6.7, neig = Math.atan2(OG, TL), schraeg = Math.hypot(OG, TL); for (const s of [-1, 1]) { const x = s * 5.7, n = 20; for (let i = 0; i < n; i++) { const y = OG - (i + 0.5) * OG / n, z = TV + (i + 0.5) * TL / n, d = TL / n; q.box(1.05, OG / n + 0.02, d + 0.05, F.kalk, x, y, z, { k: 0.005 }).box(1.1, 0.035, d + 0.07, F.stein, x, y + OG / n / 2, z, { k: 0.01 }).box(0.66, 0.012, d + 0.075, 0x5f2529, x, y + OG / n / 2 + 0.024, z, { k: 0.004, a: ART.stoff }).box(0.66, OG / n, 0.012, 0x5f2529, x, y - 0.0, z + d / 2 + 0.035, { k: 0.004, a: ART.stoff }).rohr(0.009, 0.009, 0.74, F.messing, x, y + OG / n / 2 - 0.13, z + d / 2 + 0.05, { r: [0, 0, P2] }); }
-    for (const d of [-0.52, 0.52]) q.box(0.1, 0.32, schraeg + 0.1, F.kalk, x + d, OG / 2 - 0.12, TV + TL / 2, { r: [neig, 0, 0], k: 0.02 });
-    const gx = x - s * 0.52; q.rohr(0.03, 0.03, schraeg, F.nuss, gx, OG / 2 + 0.96, TV + TL / 2, { r: [P2 + neig, 0, 0] }).rohr(0.012, 0.012, schraeg, F.messing, gx, OG / 2 + 0.82, TV + TL / 2, { r: [P2 + neig, 0, 0] }); for (let i = 0; i < 24; i++) { const y = OG - (i + 0.5) * OG / 24, z = TV + (i + 0.5) * TL / 24; q.rohr(0.01, 0.01, 0.9, F.stahl, gx, y + 0.46, z); if (i % 3 === 1) q.ring(0.07, 0.008, F.messing, gx, y + 0.5, z, { r: [0, P2, 0] }); }
+  const q = new Kit(), TV = STIEGE.oben, TL = STIEGE.bis - STIEGE.oben, SB = STIEGE.b, neig = Math.atan2(OG, TL), schraeg = Math.hypot(OG, TL); for (const s of [-1, 1]) { const x = s * STIEGE.x, n = 22; for (let i = 0; i < n; i++) { const y = OG - (i + 0.5) * OG / n, z = TV + (i + 0.5) * TL / n, d = TL / n; q.box(2 * SB + 0.05, OG / n + 0.02, d + 0.05, F.kalk, x, y, z, { k: 0.005 }).box(2 * SB + 0.1, 0.035, d + 0.07, F.stein, x, y + OG / n / 2, z, { k: 0.01 }).box(1.1, 0.012, d + 0.075, 0x5f2529, x, y + OG / n / 2 + 0.024, z, { k: 0.004, a: ART.stoff }).box(1.1, OG / n, 0.012, 0x5f2529, x, y - 0.0, z + d / 2 + 0.035, { k: 0.004, a: ART.stoff }).rohr(0.009, 0.009, 1.18, F.messing, x, y + OG / n / 2 - 0.13, z + d / 2 + 0.05, { r: [0, 0, P2] }); }
+    for (const d of [-SB - 0.02, SB + 0.02]) q.box(0.1, 0.32, schraeg + 0.1, F.kalk, x + d, OG / 2 - 0.12, TV + TL / 2, { r: [neig, 0, 0], k: 0.02 });
+    const gx = x - s * (SB + 0.02); q.rohr(0.03, 0.03, schraeg, F.nuss, gx, OG / 2 + 0.96, TV + TL / 2, { r: [P2 + neig, 0, 0] }).rohr(0.012, 0.012, schraeg, F.messing, gx, OG / 2 + 0.82, TV + TL / 2, { r: [P2 + neig, 0, 0] }); for (let i = 0; i < 24; i++) { const y = OG - (i + 0.5) * OG / 24, z = TV + (i + 0.5) * TL / 24; q.rohr(0.01, 0.01, 0.9, F.stahl, gx, y + 0.46, z); if (i % 3 === 1) q.ring(0.07, 0.008, F.messing, gx, y + 0.5, z, { r: [0, P2, 0] }); }
     q.rohr(0.06, 0.08, 1.15, F.nuss, gx, 0.58, TV + TL + 0.05).kugel(0.09, F.messing, gx, 1.22, TV + TL + 0.05); }
   q.an(treppe);
   const gelaender = (x1, z1, x2, z2) => { const l = Math.hypot(x2 - x1, z2 - z1), dr = quer(x1, z1, x2), m = [(x1 + x2) / 2, (z1 + z2) / 2]; o.rohr(0.032, 0.032, l, F.nuss, m[0], OG + 1.02, m[1], { r: dr ? [P2, 0, 0] : [0, 0, P2] }); for (const y of [0.12, 0.9]) o.rohr(0.012, 0.012, l, y < 0.5 ? F.stahl : F.messing, m[0], OG + y, m[1], { r: dr ? [P2, 0, 0] : [0, 0, P2] }); const n = Math.round(l / 0.17); for (let i = 0; i <= n; i++) { const t = i / n, x = x1 + (x2 - x1) * t, z = z1 + (z2 - z1) * t; if (i % 12 === 0 || i === n) o.box(0.07, 1.05, 0.07, F.nuss, x, OG + 0.52, z, { k: 0.01 }).kugel(0.05, F.messing, x, OG + 1.1, z); else o.rohr(0.009, 0.009, 0.92, F.stahl, x, OG + 0.54, z, { n: 6 }); if (i % 4 === 2 && i < n) o.ring(0.07, 0.008, F.messing, x, OG + 0.52, z, { r: [0, dr ? P2 : 0, 0] }); } };
-  gelaender(-5.12, -5.44, 5.12, -5.44); for (const s of [-1, 1]) { gelaender(s * 6.44, -5.4, s * 6.44, VORN - 0.05); gelaender(Math.min(s * 6.44, s * 7.9), VORN - 0.05, Math.max(s * 6.44, s * 7.9), VORN - 0.05); }
+  gelaender(-STIEGE.x + SB + 0.08, HOF - 0.04, STIEGE.x - SB - 0.08, HOF - 0.04); for (const s of [-1, 1]) { gelaender(s * (HX + 0.04), HOF, s * (HX + 0.04), VORN - 0.05); gelaender(Math.min(s * (HX + 0.04), s * (GX - 0.1)), VORN - 0.05, Math.max(s * (HX + 0.04), s * (GX - 0.1)), VORN - 0.05); }
 
   // ---- Gänge: Läufer, Konsolen mit Vasen, Bilder
-  const laeufer = (kit, x1, z1, x2, z2, y, f) => { const b = x2 - x1, t = z2 - z1, m = [(x1 + x2) / 2, (z1 + z2) / 2]; kit.box(b, 0.014, t, F.messing, m[0], y + 0.018, m[1], { k: 0.004, a: ART.stoff }).box(b - 0.1, 0.016, t - 0.1, f, m[0], y + 0.019, m[1], { k: 0.004, a: ART.stoff }).box(b - 0.22, 0.017, t - 0.22, F.messing, m[0], y + 0.0195, m[1], { k: 0.004, a: ART.stoff }).box(b - 0.25, 0.018, t - 0.25, f, m[0], y + 0.02, m[1], { k: 0.004, a: ART.stoff }); };
-  laeufer(k, -6.1, -6.62, 6.1, -5.78, 0, 0x39463f); laeufer(k, -7.62, -4.6, -6.8, 6.6, 0, 0x39463f); laeufer(k, 6.8, -4.6, 7.62, 6.6, 0, 0x39463f); laeufer(o, -7.6, -6.62, 7.6, -5.82, OG, 0x5f2529); for (const s of [-1, 1]) laeufer(o, s * 7.21 - 0.41, -5.7, s * 7.21 + 0.41, 7.1, OG + 0.004, 0x5f2529);
+  /** Läufer aus nebeneinander liegenden Streifen: nichts liegt dicht übereinander, so flackert auch von weitem nichts. */
+  const laeufer = (kit, x1, z1, x2, z2, y, f) => streifen(kit, (x1 + x2) / 2, (z1 + z2) / 2, x2 - x1, z2 - z1, y, [[0.05, F.messing], [0.06, f], [0.03, F.messing], [0, f]]);
+  laeufer(k, -7.9, HM - 0.6, 7.9, HM + 0.6, 0, 0x39463f); for (const s of [-1, 1]) { laeufer(k, s * GM - 0.6, -5.6, s * GM + 0.6, 8.8, 0, 0x39463f); laeufer(o, s * GM - 0.6, HM + 0.72, s * GM + 0.6, VORN - 0.4, OG, 0x5f2529); } laeufer(o, -10.1, HM - 0.6, 10.1, HM + 0.6, OG, 0x5f2529);
   const konsole = (kit, x, y, z, r, i) => { const alt = kit.lage; kit.lage = new T.Matrix4().makeRotationY(r).setPosition(x, y, z); kit.box(0.95, 0.04, 0.26, F.stein, 0, 0.84, 0.14, { k: 0.01 }).box(0.88, 0.08, 0.22, F.nuss, 0, 0.78, 0.14, { k: 0.01 }); for (const s of [-1, 1]) kit.rohr(0.018, 0.012, 0.76, F.messing, s * 0.4, 0.38, 0.2); kit.geo(new T.LatheGeometry([[0, 0], [0.05, 0], [0.09, 0.1], [0.07, 0.2], [0.03, 0.25], [0.045, 0.29]].map(p => new T.Vector2(...p)), 14), [0x3e5a68, 0xefe7d9, 0x5d6f5d][i % 3], [0, 0.86, 0.14], { a: ART.lack }); for (let j = 0; j < 9; j++) { const a = j * 2.4; kit.rohr(0.004, 0.004, 0.24, 0x5c6f55, Math.cos(a) * 0.05, 1.24, 0.14 + Math.sin(a) * 0.04, { r: [Math.sin(a) * 0.3, 0, -Math.cos(a) * 0.3], n: 4 }).kugel(0.035, [0xefe3da, 0xd9a99c, 0xb9584a][(i + j) % 3], Math.cos(a) * 0.1, 1.36 + (j % 3) * 0.03, 0.14 + Math.sin(a) * 0.07); }
     kit.box(0.62, 0.78, 0.03, F.messing, 0, 1.95, 0.02, { k: 0.01 }).box(0.54, 0.7, 0.034, 0xd9dcd6, 0, 1.95, 0.022, { a: ART.lack }); kit.lage = alt; };
-  konsole(k, -5.3, 0, -6.88, 0, 0); konsole(k, 5.3, 0, -6.88, 0, 1); konsole(k, 0, 0, -6.88, 0, 2); konsole(k, -7.88, 0, -1.4, P2, 1); konsole(k, 7.88, 0, 3, -P2, 0); konsole(o, 0, OG, -6.88, 0, 0); konsole(o, 5.3, OG, -6.88, 0, 2); konsole(o, -5.3, OG, -6.88, 0, 1); konsole(o, -7.88, OG, 3.3, P2, 0); konsole(o, 7.88, OG, 3, -P2, 1);
+  for (const [q, y, a] of [[k, 0, 0], [o, OG, 1]]) { konsole(q, -6.7, y, GZ + 0.12, 0, a); konsole(q, 6.7, y, GZ + 0.12, 0, a + 1); konsole(q, 0, y, GZ + 0.12, 0, a + 2); konsole(q, -GX + 0.12, y, -1.6, P2, a + 1); konsole(q, GX - 0.12, y, 4.1, -P2, a); konsole(q, GX - 0.12, y, -2.2, -P2, a + 2); } konsole(o, -GX + 0.12, OG, 4.4, P2, 0);
 
   // ---- Hof: Brunnen, Olivenbäume, Buchs und Rosen
-  const BZ = 1.2, rund = (r1, r2, h, f, y) => k.geo(new T.LatheGeometry([[r1, 0], [r2, 0], [r2, h * 0.3], [r2 - 0.05, h * 0.4], [r2 - 0.05, h * 0.8], [r2 + 0.05, h * 0.86], [r2 + 0.05, h], [r2 - 0.16, h], [r2 - 0.16, 0.05], [r1, 0.05]].map(p => new T.Vector2(...p)), 48), f, [0, y, BZ]);
-  const schale = (r, y) => k.geo(new T.LatheGeometry([[0.05, 0], [r * 0.5, 0.05], [r * 0.94, 0.2], [r, 0.27], [r * 0.9, 0.25], [0.05, 0.1]].map(p => new T.Vector2(...p)), 32), F.stein, [0, y, BZ]);
-  rund(0, 1.75, 0.5, F.stein, 0.01); k.ring(1.95, 0.05, F.stein, 0, 0.03, BZ, { r: [P2, 0, 0] }).rohr(0.17, 0.28, 0.95, F.stein, 0, 0.48, BZ).ring(0.2, 0.04, F.stein, 0, 0.6, BZ, { r: [P2, 0, 0] }); schale(0.85, 0.92); k.rohr(0.09, 0.14, 0.55, F.stein, 0, 1.4, BZ); schale(0.46, 1.62); k.rohr(0.05, 0.08, 0.3, F.stein, 0, 1.95, BZ).kugel(0.1, F.messing, 0, 2.14, BZ);
-  const wasser = wasserflaeche({ farbe: 0x4f929b, unruhe: 0.8, klar: 0.55, eigen: 0 }), spiegel = new T.Mesh(mergeGeometries([new T.CircleGeometry(1.6, 40).rotateX(-P2).translate(0, 0.42, BZ), new T.CircleGeometry(0.78, 30).rotateX(-P2).translate(0, 1.15, BZ), new T.CircleGeometry(0.42, 24).rotateX(-P2).translate(0, 1.85, BZ)]), wasser); eg.add(spiegel);
-  const tropfen = new T.InstancedMesh(new T.SphereGeometry(0.022, 4, 3), new T.MeshStandardMaterial({ color: 0xe4f4f6, roughness: 0.1, transparent: true, opacity: 0.8 }), 96); tropfen.frustumCulled = false; eg.add(tropfen);
-  const M = new T.Matrix4(); const brunnen = t => { for (let i = 0; i < 96; i++) { const oben = i < 32, mitte = i < 64, u = (t * (oben ? 0.9 : 1.1) + i * 0.618) % 1, a = i * 2.399, r = oben ? 0.05 + u * 0.24 : mitte ? 0.45 + u * 0.24 : 0.83 + u * 0.34, y = oben ? 2.2 + u * 0.9 - u * u * 1.25 : mitte ? 1.88 + u * 0.1 - u * u * 0.82 : 1.18 + u * 0.12 - u * u * 0.88; M.makeTranslation(Math.cos(a) * r, y, BZ + Math.sin(a) * r); tropfen.setMatrixAt(i, M); } tropfen.instanceMatrix.needsUpdate = true; }; brunnen(0.3);
-  for (const [x, z, s] of [[3.4, -2.05, 0.85], [4.05, 5.2, 0.85], [-4.2, 5.0, 1], [-3.9, 1.3, 0.8], [3.9, 1.4, 0.8]]) olive(k, x, 0, z, s);
-  for (const s of [-1, 1]) for (const v of [-1, 1]) { for (let i = 0; i < 7; i++) { const a = (0.28 + i * 0.165) * P2 * 1.0, x = Math.cos(a) * 2.75 * s, z = BZ + Math.sin(a) * 2.75 * v; k.box(0.5, 0.36, 0.3, 0x4c6a45, x, 0.18, z, { k: 0.08, r: [0, s * v * (P2 - a), 0] }); if (i % 2) k.kugel(0.07, [0xf1e4dc, 0xc06a5c, 0xd9a99c][i % 3], x, 0.4, z); } }
+  const brunnen = baueBrunnen(k, eg);
+  for (const [x, z, s] of [[4.3, -2.6, 0.95], [5.3, 6.9, 0.95], [-5.5, 6.7, 1.1], [-4.9, 1.6, 0.9], [4.9, 1.8, 0.9]]) olive(k, x, 0, z, s);
+  for (const s of [-1, 1]) for (const v of [-1, 1]) { for (let i = 0; i < 7; i++) { const a = (0.28 + i * 0.165) * P2 * 1.0, x = Math.cos(a) * 3.55 * s, z = BZ + Math.sin(a) * 3.55 * v; k.box(0.62, 0.36, 0.34, 0x4c6a45, x, 0.18, z, { k: 0.08, r: [0, s * v * (P2 - a), 0] }); if (i % 2) k.kugel(0.07, [0xf1e4dc, 0xc06a5c, 0xd9a99c][i % 3], x, 0.4, z); } }
 
   // ---- Uhrgiebel über dem Hof: zählt bis zur nächsten Folge
-  const gk = new Kit(), GZ = -13.15; gk.geo(new T.ExtrudeGeometry(new T.Shape([[-2.1, 0], [2.1, 0], [2.1, 1.0], [1.5, 1.35], [1.15, 1.95], [0, 2.6], [-1.15, 1.95], [-1.5, 1.35], [-2.1, 1.0]].map(p => new T.Vector2(...p))), { depth: 0.3, bevelEnabled: false }), F.kalk, [0, OG + WAND + 0.05, GZ]);
-  for (const [x1, y1, x2, y2] of [[2.1, 1, 1.5, 1.35], [1.5, 1.35, 1.15, 1.95], [1.15, 1.95, 0, 2.6]]) for (const s of [-1, 1]) gk.box(Math.hypot(x2 - x1, y2 - y1) + 0.06, 0.09, 0.42, F.stein, s * (x1 + x2) / 2, OG + WAND + 0.07 + (y1 + y2) / 2, GZ + 0.15, { r: [0, 0, s * Math.atan2(y2 - y1, x2 - x1) + (s < 0 ? 0 : 0)], k: 0.02 });
-  gk.ring(0.62, 0.05, F.messing, 0, OG + WAND + 1.35, GZ + 0.31); const [giebel] = gk.an(og, true, true);
-  const zeit = textur(512, 640, () => {}), tafel = new T.Mesh(new T.PlaneGeometry(1.6, 2.0), new T.MeshStandardMaterial({ map: zeit, roughness: 0.9, transparent: true, emissive: 0xffffff, emissiveMap: zeit, emissiveIntensity: 0.12 })); tafel.position.set(0, OG + WAND + 1.0, GZ + 0.315); og.add(tafel);
+  const gk = new Kit(), GI = HZ - 0.15; gk.geo(new T.ExtrudeGeometry(new T.Shape([[-2.1, 0], [2.1, 0], [2.1, 1.0], [1.5, 1.35], [1.15, 1.95], [0, 2.6], [-1.15, 1.95], [-1.5, 1.35], [-2.1, 1.0]].map(p => new T.Vector2(...p))), { depth: 0.3, bevelEnabled: false }), F.kalk, [0, OG + WAND + 0.05, GI]);
+  for (const [x1, y1, x2, y2] of [[2.1, 1, 1.5, 1.35], [1.5, 1.35, 1.15, 1.95], [1.15, 1.95, 0, 2.6]]) for (const s of [-1, 1]) gk.box(Math.hypot(x2 - x1, y2 - y1) + 0.06, 0.09, 0.42, F.stein, s * (x1 + x2) / 2, OG + WAND + 0.07 + (y1 + y2) / 2, GI + 0.15, { r: [0, 0, s * Math.atan2(y2 - y1, x2 - x1) + (s < 0 ? 0 : 0)], k: 0.02 });
+  gk.ring(0.62, 0.05, F.messing, 0, OG + WAND + 1.35, GI + 0.31); const [giebel] = gk.an(og, true, true);
+  const zeit = textur(512, 640, () => {}), tafel = new T.Mesh(new T.PlaneGeometry(1.6, 2.0), new T.MeshStandardMaterial({ map: zeit, roughness: 0.9, transparent: true, emissive: 0xffffff, emissiveMap: zeit, emissiveIntensity: 0.12 })); tafel.position.set(0, OG + WAND + 1.0, GI + 0.315); og.add(tafel);
   let schonUhr = '';
   function uhr(jetzt, ziel) {
     const [h, m] = new Intl.DateTimeFormat('de-CH', { timeZone: 'Europe/Zurich', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(jetzt).split(':').map(Number), rest = ziel ? Math.max(0, ziel - jetzt) / 6e4 : 0, st1 = Math.floor(rest / 60), text = !ziel ? 'Serie pausiert' : rest < 1 ? 'gleich' : st1 >= 24 ? `in ${Math.floor(st1 / 24)} T ${st1 % 24} Std` : st1 ? `in ${st1} Std ${Math.floor(rest % 60)} Min` : `in ${Math.floor(rest)} Min`, s = `${h}:${m} ${text}`;
@@ -185,7 +184,7 @@ export function baueVilla(szene, st) {
   }
   // Laternen im Hof und unter den Arkaden
   const lk = new Kit(), laterne = (x, y, z) => lk.rohr(0.006, 0.006, 0.35, F.messing, x, y + 0.38, z).box(0.18, 0.27, 0.18, F.stahl, x, y, z, { k: 0.02 }).box(0.13, 0.19, 0.19, 0, x, y, z, { m: 'lampe' }).box(0.19, 0.19, 0.13, 0, x, y, z, { m: 'lampe' }).geo(new T.ConeGeometry(0.15, 0.1, 4), F.messing, [x, y + 0.18, z], { r: [0, Math.PI / 4, 0] });
-  for (const x of [-7.2, 7.2]) for (const z of [0.8, 5.4]) laterne(x, 2.85, z); for (const x of [-5.12, -2.56, 0, 2.56, 5.12]) laterne(x, 2.85, -6.2);
+  for (const x of [-GM, GM]) for (const z of [-1.8, 1.2, 4.2, 7.2]) laterne(x, 2.85, z); for (const x of [-6.56, -3.28, 0, 3.28, 6.56]) laterne(x, 2.85, HM);
   lk.an(treppe);
   const dach = baueDach(szene, { schnee, tafel }); mauern.push(dach.front);
   return { eg, og, treppe, k, o, mauern, decken, brunnen, uhr, schnee, tafel, giebel, dach };

@@ -9,9 +9,9 @@ export function ring(x, z, kraft = 1) { WASSER.ringe.value[naechster].set(x, z, 
 
 export const WELLE = `uniform float zeit,regen,da;uniform sampler2D bild;uniform mat4 M;uniform vec3 oben,unten;uniform vec4 ringe[${RINGE}];varying vec3 wP;
 float w1(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
-vec2 kipp(vec2 p){float t=zeit;vec2 s=vec2(0.);s+=vec2(.8,.6)*cos(dot(p,vec2(.8,.6))*2.3+t*1.1);s+=vec2(-.5,.86)*cos(dot(p,vec2(-.5,.86))*3.7-t*1.4)*.8;s+=vec2(.95,-.3)*cos(dot(p,vec2(.95,-.3))*6.1+t*1.9)*.6;s+=vec2(.2,.98)*cos(dot(p,vec2(.2,.98))*11.+t*2.6)*.4;return s;}
-vec2 stoss(vec2 p){vec2 s=vec2(0.);
-for(int i=0;i<${RINGE};i++){vec4 r=ringe[i];float a=zeit-r.z;if(r.w>0.&&a<4.){vec2 d=p-r.xy;float l=length(d)+.001,f=l-a*.62;s+=d/l*sin(f*30.)*exp(-f*f*34.)*r.w*exp(-a*.9)*4.;}}
+vec2 kipp(vec2 p){float t=zeit,fw=length(fwidth(p));vec2 s=vec2(0.);s+=vec2(.8,.6)*cos(dot(p,vec2(.8,.6))*2.3+t*1.1)*smoothstep(.7,.2,fw);s+=vec2(-.5,.86)*cos(dot(p,vec2(-.5,.86))*3.7-t*1.4)*.8*smoothstep(.45,.12,fw);s+=vec2(.95,-.3)*cos(dot(p,vec2(.95,-.3))*6.1+t*1.9)*.6*smoothstep(.27,.07,fw);s+=vec2(.2,.98)*cos(dot(p,vec2(.2,.98))*11.+t*2.6)*.4*smoothstep(.15,.04,fw);return s;}
+vec2 stoss(vec2 p){vec2 s=vec2(0.);float fern=smoothstep(.06,.015,length(fwidth(p)));if(fern>0.)
+for(int i=0;i<${RINGE};i++){vec4 r=ringe[i];float a=zeit-r.z;if(r.w>0.&&a<4.){vec2 d=p-r.xy;float l=length(d)+.001,f=l-a*.62;s+=d/l*sin(f*30.)*exp(-f*f*34.)*r.w*exp(-a*.9)*4.*fern;}}
 float fein=clamp(1.5-(abs(dFdx(p.x))+abs(dFdy(p.x))+abs(dFdx(p.y))+abs(dFdy(p.y)))*22.,0.,1.);if(regen>0.)for(int j=0;j<2;j++){vec2 q=p*(j==0?2.6:4.1)+float(j)*7.3,c=floor(q);float z=zeit*.95+w1(c)*9.,a=fract(z);vec2 d=q-c-.5-(vec2(w1(c+floor(z)),w1(c-floor(z)))-.5)*.5;float l=length(d)+.001,f=l-a*.42;s+=d/l*sin(f*46.)*exp(-f*f*260.)*(1.-a)*4.5*fein*min(regen,1.);}
 return s;}
 float netz(vec2 p){p=mod(p,6.2832)-250.;vec2 i=p;float c=1.;for(int n=0;n<3;n++){float t=zeit*.55*(1.-(3./float(n+1)));i=p+vec2(cos(t-i.x)+sin(t+i.y),sin(t-i.y)+cos(t+i.x));c+=1./length(vec2(p.x/(sin(i.x+t)/.005),p.y/(cos(i.y+t)/.005)));}c/=3.;return pow(abs(1.17-pow(c,1.4)),8.);}
