@@ -21,7 +21,7 @@ function ziegel(kit, a, d, n, lang, y0, tief, neig, l, r, schnee) {
       for (let q = 0; q < 4; q++) { const e = i0 + q * 2; dreh(e, e + 2, e + 1); dreh(e + 1, e + 2, e + 3); }
     }
   }
-  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setIndex(ix); g.computeVertexNormals(); let i = 0; kit.geo(g, () => art[ix[i++]], [0, 0, 0], { a: ART.matt });
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setIndex(ix); g.computeVertexNormals(); let i = 0; kit.geo(g, () => art[i++], [0, 0, 0], { a: ART.matt });
   // Unterdach, von oben und unten zu sehen
   const o = [welt(0, 0, 0), welt(lang, 0, 0), welt(lang - r * tief, tief, 0), welt(l * tief, tief, 0)], u = new T.BufferGeometry(); u.setAttribute('position', new T.Float32BufferAttribute([0, 1, 2, 0, 2, 3, 0, 2, 1, 0, 3, 2].flatMap(q => o[q]), 3)); u.computeVertexNormals(); kit.geo(u, HOLZ, [0, 0, 0]);
   // Sparrenköpfe unter der Traufe, wie an toskanischen Villen

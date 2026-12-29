@@ -16,6 +16,9 @@ import { stufe } from './stufen.js';
 import { sonnenlicht } from './sonne.js';
 import { WASSER, ring as wellenring } from './wasser.js';
 import { spiegelbild, spiegelglas } from './spiegel.js';
+import { spaeter, arbeite, treibe, wartet, WARTE } from './spaeter.js';
+import { stelleStufe, stufeFuer } from './koerper.js';
+import { baueBuendel } from './buendel.js';
 import { baueTeilchen } from './teilchen.js';
 import { erstelleRundgang, tippt } from './rundgang.js';
 import { inKapelle, wo as woZuFuss } from './begehen.js';
@@ -39,6 +42,7 @@ export function erstelleSzene(canvas, { beiWahl, beiWisch, beiVerlust = () => {}
   const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: false });
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFShadowMap; renderer.shadowMap.autoUpdate = false;
   renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05; renderer.localClippingEnabled = true;
+  renderer.debug.checkShaderErrors = false;      // sonst wartet das erste Bild auf jedes Grafikprogramm einzeln
   const szene = new T.Scene(), kamera = new T.PerspectiveCamera(28, 1, 0.5, 260);
   const umgebung = () => { const pm = new T.PMREMGenerator(renderer), raum = new RoomEnvironment(); szene.environment = pm.fromScene(raum, 0.04).texture; raum.dispose(); pm.dispose(); }; umgebung();
   // Das Mausrad fährt weich statt in Stufen: Es setzt nur ein Ziel, die Bildschleife holt es ein. Darum vor OrbitControls angemeldet
@@ -54,18 +58,20 @@ export function erstelleSzene(canvas, { beiWahl, beiWisch, beiVerlust = () => {}
   const lampe = new T.PointLight(0xffc27a, 0, 7, 1.5), warm = LICHT.map(p => { const l = new T.PointLight(0xffcf98, 0, 13, 1.5); l.position.set(...p); return l; });
   // Der Leuchter wirft im geschlossenen Zimmer echte Schatten nach unten
   const leuchter = new T.SpotLight(0xffd9ab, 0, 9, 1.22, 0.55, 1.4); leuchter.castShadow = true; leuchter.shadow.mapSize.setScalar(klein ? 512 : 1024); leuchter.shadow.bias = -0.0012; leuchter.shadow.normalBias = 0.02; leuchter.shadow.camera.near = 0.15; leuchter.shadow.radius = 3; leuchter.shadow.autoUpdate = false; leuchter.shadow.needsUpdate = true;
+  szene.matrixWorldAutoUpdate = false;           // einmal je Bild genügt, nicht noch einmal für jedes Spiegelbild
   szene.add(himmel, sonne, lampe, ...warm, leuchter, leuchter.target);
 
   const st = stimmung(datum()), haus = baueVilla(szene, st), innen = richteEin(haus, st), garten = baueGarten(szene, st); haus.k.an(haus.eg); haus.o.an(haus.og);
+  for (const m of haus.mauern) m.o.material = MATERIAL.matt;      // den eigenen Werkstoff braucht eine Mauer nur, solange sie verblasst
   const firmament = baueHimmel(szene, st.jahreszeit === 'winter', st.jahreszeit === 'herbst');
   // ---- Natur: Spiegelbilder, Tropfen, Dampf, Spuren im Schnee
   const winter = st.jahreszeit === 'winter', teile = baueTeilchen(szene), bildWasser = spiegelbild(renderer), bildWand = spiegelbild(renderer), sport = baueSport(szene, { winter, herbst: st.jahreszeit === 'herbst', beiSpiel, beiTon, teile }), wandglas = spiegelglas(bildWand); WASSER.bild.value = bildWasser.bild; WASSER.M.value = bildWasser.M;
-  const spiegel = innen.spiegelorte.map(s => { const o = new T.Mesh(new T.CircleGeometry(s.r, 48), wandglas); o.position.copy(s.p); o.lookAt(s.p.clone().add(s.n)); o.visible = false; szene.add(o); return { ...s, o, kugel: new T.Sphere(s.p, s.r) }; });
+  const spiegel = innen.spiegelorte.map(s => { const o = new T.Mesh(new T.CircleGeometry(s.r, 48), wandglas); o.position.copy(s.p); o.lookAt(s.p.clone().add(s.n)); o.visible = false; szene.add(o); o.updateMatrixWorld(); return { ...s, o, kugel: new T.Sphere(s.p, s.r), ecken: [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([x, y]) => o.localToWorld(new T.Vector3(x * s.r, y * s.r, 0))) }; });
   if (garten.schnee) for (const [ax, az, bx, bz] of [[-8.8, 13.6, -8.8, 15], [-8.8, 15, -8.4, 17.6], [6.4, 15.8, 8.6, 15.9], [8.6, 15.9, 8.8, 18.6]]) for (const h of [0, 1]) { const w = Math.atan2(bx - ax, bz - az) + h * Math.PI, l = Math.hypot(bx - ax, bz - az), n = Math.floor(l / 0.61); for (let i = 0; i < n; i++) { const u = (i + 0.4 + h * 0.3) / n, s = i % 2 ? 1 : -1, q = s * 0.075 + (h ? 0.16 : -0.14); garten.schnee.spur(ax + (bx - ax) * u + Math.cos(w) * q, az + (bz - az) * u - Math.sin(w) * q, w + s * 0.12, i % 2); } }
   const leben = erstelleLeben(), treffer = [], figuren = {}, unsichtbar = new T.MeshBasicMaterial();
   const vonPlatz = n => new T.Vector3(...ORT[n]);
   AGENTEN.forEach((id, nr) => {
-    const f = baueFigur(id); f.nr = nr; szene.add(f.g); const feld = new T.Mesh(new T.CylinderGeometry(0.42, 0.42, 2, 8), unsichtbar); feld.position.y = 1; feld.visible = false; feld.userData.id = id; f.g.add(feld); treffer.push(feld);
+    const f = baueFigur(id, spaeter); f.nr = nr; szene.add(f.g); const feld = new T.Mesh(new T.CylinderGeometry(0.42, 0.42, 2, 8), unsichtbar); feld.position.y = 1; feld.visible = false; feld.userData.id = id; f.g.add(feld); treffer.push(feld);
     const ring = new T.Mesh(new T.TorusGeometry(0.42, 0.025, 8, 48), new T.MeshBasicMaterial({ color: F.messing })); ring.rotation.x = Math.PI / 2; ring.position.y = 0.05; ring.visible = false; f.g.add(ring);
     figuren[id] = Object.assign(f, { ring, letzter: null, naechster: null, weg: [], ziel: null, art: 'da', gruss: 0 });
   });
@@ -148,10 +154,10 @@ export function erstelleSzene(canvas, { beiWahl, beiWisch, beiVerlust = () => {}
     if (ruhig) { linse(fov); kamera.position.copy(z.ort); steuer.target.copy(z.mitte); steuer.update(); fahrt = null; } else fahrt = { f: plane({ ort: kamera.position.toArray(), mitte: steuer.target.toArray() }, { ort: z.ort.toArray(), mitte: z.mitte.toArray() }), t: 0, von: kamera.fov, nach: fov };
     dreckig = true;
   }
-  let schonGross = '', guete = 0, weitest = 50;
+  let schonGross = '', guete = 0, fein = 1, weitest = 50;
   function groesse() {
     const b = canvas.clientWidth, h = canvas.clientHeight; if (!b || !h) return;
-    renderer.setPixelRatio(guete ? Math.min(devicePixelRatio, [0, 1.25, 1, 0.8][guete]) : Math.max(1.5, Math.min(devicePixelRatio, b < 700 ? 1.75 : 2))); renderer.setSize(b, h, false); teile.hoehe(canvas.height); bildWand.groesse(canvas.width * 0.75, canvas.height * 0.75); bildWasser.groesse(canvas.width * (guete ? 0.35 : 0.5), canvas.height * (guete ? 0.35 : 0.5)); WASSER.da.value = 0; kamera.aspect = b / h; hoch = kamera.aspect < 0.95; gesten();
+    renderer.setPixelRatio(guete ? Math.min(devicePixelRatio, [0, 1.25, 1, 0.8][guete]) : Math.max(1.5, Math.min(devicePixelRatio, b < 700 ? 1.75 : 2)) * fein); renderer.setSize(b, h, false); teile.hoehe(canvas.height); bildWand.groesse(canvas.width * 0.75, canvas.height * 0.75); bildWasser.groesse(canvas.width * (guete ? 0.35 : 0.5), canvas.height * (guete ? 0.35 : 0.5)); WASSER.da.value = 0; kamera.aspect = b / h; hoch = kamera.aspect < 0.95; gesten();
     kamera.setViewOffset(b, h, 0, gang?.an() ? 0 : -h * 0.045, b, h); dreckig = true; if (gang?.an()) { linse(hoch ? 78 : 68); schonGross = `${b}x${h}`; return; }
     weitest = ueberblick().d; if (schonGross === `${b}x${h}`) return; const z = wahl ? zimmer(wahl) : ueberblick();
     if (!schonGross) { kamera.position.copy(z.ort); steuer.target.copy(z.mitte); steuer.maxDistance = 140; steuer.minDistance = z.fov ? 0.9 : 4; linse(z.fov || 28); steuer.update(); } else fahre(z); schonGross = `${b}x${h}`;
@@ -225,7 +231,7 @@ export function erstelleSzene(canvas, { beiWahl, beiWisch, beiVerlust = () => {}
   let schattenOrt = null; const NAH = 11;
   function umZuFuss(dt) {
     garten.kap.drin.visible = kamera.position.distanceTo(kapellenmitte) < 22; const p = gang.ort(), y = gang.hoehe(), k = ruhig ? 1 : 1 - Math.exp(-5 * dt); let neu = false; if (haus.dach.sicht < 1) dachAn(1); nahe = 2; haus.og.visible = haus.treppe.visible = ogDa = true; haus.giebel.visible = haus.tafel.visible = false; garten.kapelle.visible = true; torAuf(dt);
-    for (const m of haus.mauern) if (m.sicht < 1 || !m.o.visible) { m.ziel = m.sicht = 1; m.o.visible = m.o.castShadow = true; m.mat.transparent = false; m.mat.opacity = 1; m.mat.depthWrite = true; neu = true; } for (const m of innen.waende) if (!m.o.visible) { m.o.visible = true; neu = true; }
+    for (const m of haus.mauern) if (m.sicht < 1 || !m.o.visible) { m.ziel = m.sicht = 1; m.o.visible = m.o.castShadow = true; m.mat.transparent = false; m.mat.opacity = 1; m.mat.depthWrite = true; m.o.material = MATERIAL.matt; neu = true; } for (const m of innen.waende) if (!m.o.visible) { m.o.visible = true; neu = true; }
     for (const id of Object.keys(RAUM)) { const r = RAUM[id], t = ORT[`d:${id}`], da = id === drin || (r.e === p.e || p.treppe) && drin !== 'kapelle' && Math.min(Math.hypot(t[0] - p.x, t[2] - p.z), Math.hypot(r.x - p.x, r.z - p.z)) < NAH; if (innen.raeume[id].visible !== da) { innen.raeume[id].visible = da; neu = true; } haus.decken[id].visible = true; }
     if (lichtRaum !== drin) { lampenK -= dt * 7; if (lampenK <= 0 || ruhig) { lichtRaum = drin; lampenK = ruhig ? 1 : 0; } } else if (lampenK < 1) lampenK = Math.min(1, lampenK + dt * 4); const ik = (drin ? 1 : 0) - innenK; if (Math.abs(ik) > 0.002) innenK += ik * k; if (lampenK < 1 || Math.abs(ik) > 0.002 || !schattenOrt) leuchte();
     if (!schattenOrt || Math.hypot(schattenOrt[0] - p.x, schattenOrt[1] - y, schattenOrt[2] - p.z) > 3) { schattenOrt = [Math.round(p.x), y, Math.round(p.z)]; sonneAuf(schattenOrt[0], y + 1, schattenOrt[2], 17, 14); neu = true; } if (neu) schattenNeu = true; return true;
@@ -239,7 +245,7 @@ export function erstelleSzene(canvas, { beiWahl, beiWisch, beiVerlust = () => {}
     for (const id of AGENTEN) { const g = figuren[id].g; if (g.visible && Math.abs(g.position.y - y) < 1 && (figuren[id].wo || null) === (hier || null)) l.push({ id, p: kopf.copy(g.position).setY(g.position.y + 1.35).clone(), weit: 3, eng: 0.82, text: `Mit ${beiZuFuss.name?.(id) || id} reden`, reden: 1, tu: () => { figuren[id].gruss = 2.6; beiWahl(id); rede(id); } }); }
     if (katze.g.visible && Math.abs(katze.g.position.y - y) < 1) l.push({ id: 'katze', p: katze.g.position.clone().setY(katze.g.position.y + 0.3), weit: 2.2, eng: 0.7, text: 'Katze streicheln', tu: () => { katze.weg = []; beiTat('katze'); } }); if (!hier && y < 2) l.push(...sport.ziele()); return l;
   }
-  const ich = baueFigur('ich'); ich.nr = 11; ich.g.visible = false; szene.add(ich.g);
+  const ich = baueFigur('ich', spaeter); ich.nr = 11; ich.g.visible = false; szene.add(ich.g);
   gang = erstelleRundgang({ kamera, canvas, ruhig, winter, koerper: ich, ziele, netze: e => (e ? [haus.og] : [haus.eg, haus.dach.front.o, garten.g, sport.g]), weg: () => new Set([haus.og, garten.schnee?.decke, garten.schnee?.spuren, garten.becken.wasser, ...haus.dach.front.fluegel].filter(o => o && o !== haus.og)), pose: (f, h, t, dt) => pose(f, { geht: h.geht ? 1 : 0, art: h.geht ? 'geht' : 'da', tempo: h.tempo, luft: h.luft, fall: h.fall, landet: h.landet, sport: h.fest?.art ? h.fest : sport.haltung() }, t, dt, ruhig),
     dazu: r => sport.hitbox(r), spiel: { fest: () => sport.fest(), taste: (e, an) => sport.taste(e, an), druck: an => sport.druck(an) }, beiWeiter: () => beiZuFuss.weiter?.(),
     koerper2: () => { const l = []; for (const id of AGENTEN) { const f = figuren[id], q = f.g.position, sitzt = !f.weg.length && (f.platz ? f.platz.sitzt : RAUM[id].a[3]); l.push({ x: q.x, y: q.y, z: q.z, r: 0.44, h: sitzt ? 1.3 : 1.75 }); } const q = katze.g.position; l.push({ x: q.x, y: q.y, z: q.z, r: 0.3, h: 0.34 }); return l; },
@@ -286,7 +292,7 @@ export function erstelleSzene(canvas, { beiWahl, beiWisch, beiVerlust = () => {}
       if (m.arkade && nah && !nah.e) { const t = m.dr ? [nah.x - m.mitte.x, v.x] : [nah.z - m.mitte.z, v.z]; weg = t[0] * t[1] < 0; }
       if (nah && !weg && !m.arkade) { const t = m.dr ? [nah.x - m.mitte.x, v.x] : [nah.z - m.mitte.z, v.z]; weg = t[0] * t[1] < 0 && Math.abs(m.dr ? nah.z - m.mitte.z : nah.x - m.mitte.x) < m.lang / 2 + 2.6; }
       if (m.front) weg = v.z > 0;
-      if (drin || nahe < 2) weg = false; const ziel = weg ? 0 : 1; if (m.ziel !== ziel) { m.ziel = ziel; } if (Math.abs(m.sicht - ziel) > 0.004) { m.sicht += (ziel - m.sicht) * k; if (Math.abs(m.sicht - ziel) <= 0.01) m.sicht = ziel; const da = m.sicht > 0.01; if (m.o.visible !== da || m.sicht === 1) schattenNeu = true; m.o.visible = da; m.mat.transparent = m.sicht < 1; m.mat.opacity = m.sicht; m.mat.depthWrite = m.sicht > 0.6; m.o.castShadow = m.sicht > 0.5; bewegt = true; }
+      if (drin || nahe < 2) weg = false; const ziel = weg ? 0 : 1; if (m.ziel !== ziel) { m.ziel = ziel; } if (Math.abs(m.sicht - ziel) > 0.004) { m.sicht += (ziel - m.sicht) * k; if (Math.abs(m.sicht - ziel) <= 0.01) m.sicht = ziel; const da = m.sicht > 0.01; if (m.o.visible !== da || m.sicht === 1) schattenNeu = true; m.o.visible = da; m.mat.transparent = m.sicht < 1; m.mat.opacity = m.sicht; m.mat.depthWrite = m.sicht > 0.6; m.o.material = m.sicht < 1 ? m.mat : MATERIAL.matt; m.o.castShadow = m.sicht > 0.5; bewegt = true; }
     }
     for (const m of innen.waende) { const da = drin || nahe < 2 || v.copy(kamera.position).sub(m.p).dot(m.n) / Math.hypot(v.x, v.y * 0.4, v.z) > -0.2; if (m.o.visible !== !!da) { m.o.visible = !!da; schattenNeu = bewegt = true; } }
     const kap = drin || wahl === 'kapelle' || !(wahl && kamera.position.x > 18); garten.kap.drin.visible = drin === 'kapelle' || !drin && kamera.position.distanceTo(kapellenmitte) < 45; if (garten.kapelle.visible !== !!kap) { garten.kapelle.visible = !!kap; schattenNeu = bewegt = true; }
@@ -297,22 +303,33 @@ export function erstelleSzene(canvas, { beiWahl, beiWisch, beiVerlust = () => {}
   }
   // ---- Spiegelbilder: im Zimmer der grösste sichtbare Wandspiegel, draussen Pool und Pfützen. Nie mehr als eines je Bild
   const kegel = new T.Frustum(), k4 = new T.Matrix4(), OBEN = new T.Vector3(0, 1, 0), WAGE = new T.Vector3(), poolkugel = new T.Sphere(new T.Vector3(garten.POOL.x, 0, garten.POOL.z), 6), pfuetzkugel = new T.Sphere(new T.Vector3(0, 0, RONDELL), 15), zuletztVon = new T.Matrix4(); let spiegelNr = 0;
+  const viereck = b => [[b.min.x, b.min.z], [b.max.x, b.min.z], [b.min.x, b.max.z], [b.max.x, b.max.z]].map(([x, z]) => new T.Vector3(x, (b.min.y + b.max.y) / 2, z)), poolecken = viereck(new T.Box3().setFromObject(garten.becken.wasser)), pfuetzecken = viereck(new T.Box3().setFromObject(garten.pfuetzen));
   // Spiegelbilder brauchen eigene Fassungen aller Werkstoffe. Die entstehen erst nach dem Start im Hintergrund, damit das Büro sofort da ist
-  let bereit = 0; function vorbereiten() { if (bereit || guete >= 2) return; bereit = 1; renderer.setRenderTarget(bildWasser.ziel); renderer.compileAsync(szene, kamera).catch(() => {}); renderer.setRenderTarget(null); setTimeout(() => { bereit = 2; dreckig = true; }, 1500); }
+  /** Warten, bis alle Grafikprogramme gebaut sind, und jedes einzeln übernehmen: So hält das erste Bild damit nichts mehr auf. */
+  function* programme() { for (const p of [...renderer.info.programs]) { while (!p.isReady()) yield WARTE; p.getUniforms(); yield; } }
+  let bereit = 0; function vorbereiten() { if (bereit || guete >= 2) return; bereit = 1; spaeter((function* () { yield* bildWasser.bereite(szene, kamera); yield* programme(); bereit = 2; dreckig = true; })()); }
+  // Start: Zuerst entstehen alle Grafikprogramme gleichzeitig, derweil werden Figuren geformt und Bilder hochgeladen. Erst wenn alles da ist, kommt das erste Bild
+  let angelaufen = 0, starter; const da = new Promise(r => { starter = r; });
+  function anlaufen() {
+    angelaufen = 1; sicht(0); szene.updateMatrixWorld(true); renderer.compile(szene, kamera); let gebaut = false; const p = programme();
+    spaeter((function* () { const l = new Set(); szene.traverse(o => { for (const m of [o.material].flat()) for (const k in m || {}) if (m[k]?.isTexture && !m[k].isRenderTargetTexture) l.add(m[k]); }); for (const t of l) if (t.image?.width) { renderer.initTexture(t); yield; } })());
+    treibe(() => gebaut ||= p.next().done).then(() => { angelaufen = 2; dreckig = schattenNeu = true;
+      spaeter(baueBuendel(szene, { haus: [haus.eg, haus.og, haus.treppe].flatMap(matte), zimmer: [...Object.values(innen.raeume), ...innen.waende.map(w => w.o)].flatMap(matte) })).then(b => { buendel = b; dreckig = true; }); });
+  }
   if (ruhig) setTimeout(vorbereiten, 2500);      // sonst meldet messe(), dass das Gerät flüssig läuft
   function spiegeln() {
     for (const s of spiegel) s.o.visible = false; const geht = guete < 2 && bereit === 2; spiegelNr++; kamera.updateMatrixWorld(); kegel.setFromProjectionMatrix(k4.multiplyMatrices(kamera.projectionMatrix, kamera.matrixWorldInverse));
     if (!geht) { WASSER.da.value = 0; return; }
     if (drin) {
       WASSER.da.value = 0; const s = spiegel.filter(q => q.id === drin && kegel.intersectsSphere(q.kugel)).sort((a, b) => a.p.distanceTo(kamera.position) - b.p.distanceTo(kamera.position))[0]; if (!s) return;
-       s.o.visible = bildWand.male(szene, kamera, s.p, s.n); return;
+       s.o.visible = bildWand.male(szene, kamera, s.p, s.n, s.ecken); return;
     }
     const nass = garten.pfuetzen.visible && kegel.intersectsSphere(pfuetzkugel), pool = kegel.intersectsSphere(poolkugel); if (!nass && !pool) return;
     // Bewegt sich der Blick, gibt es in jedem Bild ein frisches Spiegelbild: eines aus dem vorigen Bild zittert
     const bewegt = !zuletztVon.equals(kamera.matrixWorld); if (WASSER.da.value && !bewegt && spiegelNr % (3 + guete * 3)) return; zuletztVon.copy(kamera.matrixWorld);
     // Im Spiegelbild fehlen das Wasser selbst, der Niederschlag und die Einrichtung im geschlossenen Haus
-    const weg = [garten.becken.wasser, garten.pfuetzen, ...(nahe === 0 ? Object.values(innen.raeume) : [])].filter(o => o.visible); for (const o of weg) o.visible = false;
-    WAGE.set(garten.POOL.x, nass && !(pool && kamera.position.distanceTo(poolkugel.center) < 16) ? 0.004 : -0.12, garten.POOL.z); WASSER.da.value = 0; WASSER.bild.value = null; const ja = bildWasser.male(szene, kamera, WAGE, OBEN); WASSER.bild.value = bildWasser.bild; WASSER.da.value = ja ? 1 : 0; for (const o of weg) o.visible = true;
+    const weg = [garten.becken.wasser, garten.pfuetzen, ...(nahe === 0 ? [...Object.values(innen.raeume), ...(buendel?.alle.zimmer.teile || [])] : []), ...(buendel?.alle.haus.teile.filter(o => !o.castShadow) || []), garten.schnee?.decke].filter(o => o?.visible); for (const o of weg) o.visible = false;
+    WAGE.set(garten.POOL.x, nass && !(pool && kamera.position.distanceTo(poolkugel.center) < 16) ? 0.004 : -0.12, garten.POOL.z); WASSER.da.value = 0; WASSER.bild.value = null; const ja = bildWasser.male(szene, kamera, WAGE, OBEN, [...(pool ? poolecken : []), ...(nass ? pfuetzecken : [])]); WASSER.bild.value = bildWasser.bild; WASSER.da.value = ja ? 1 : 0; for (const o of weg) o.visible = true;
   }
 
   // ---- Was tropft, spritzt und dampft
@@ -337,22 +354,32 @@ export function erstelleSzene(canvas, { beiWahl, beiWisch, beiVerlust = () => {}
       if (WASSER.regen.value && fern < 45) for (let i = teile.strom('regen', 170 * WASSER.regen.value, dt); i > 0; i--) { const x = steuer.target.x + wirr(26), z = steuer.target.z + wirr(22); if (imHaus({ x, z }) || Math.abs(x) > FELD.b / 2 || z > FELD.z + FELD.t / 2 || z < FELD.z - FELD.t / 2) continue; const pool = Math.abs(x - garten.POOL.x) < 3 && Math.abs(z - garten.POOL.z) < 5, y = pool ? -0.12 : 0; for (let j = 0; j < 2; j++) teile.tropfen(x, y + 0.01, z, wirr(0.7), 0.7 + zufall() * 0.8, wirr(0.7), y, { gr: 0.013 }); } }
     teile.bewege(dt, schlecht ? 0.05 : 0);
   }
+  // Alle Mauern da und niemand drin: Mauern und Zimmer als Bündel zeichnen
+  let buendel = null; const matte = o => o.children.filter(k => k.material === MATERIAL.matt && k.name === 'matt' && k !== haus.giebel);
+  function buendle() {
+    if (!buendel) return; const zu = !drin && !gang.an() && ogDa && haus.og.visible && haus.mauern.every(m => m.sicht === 1 && m.o.visible) && innen.waende.every(w => w.o.visible);
+    const a = buendel.zeige('haus', zu), b = buendel.zeige('zimmer', zu && Object.values(innen.raeume).every(g => g.visible)); if (a || b) schattenNeu = true;
+  }
+  /** Ferne Figuren brauchen weniger Dreiecke. Der Unterschied bleibt unter einem Bildpunkt. */
+  const FIG = [...AGENTEN.map(id => figuren[id]), ich]; function feinheit() {
+    const k = canvas.height / (2 * Math.tan(T.MathUtils.degToRad(kamera.fov / 2))); for (const f of FIG) { if (!f.g.visible) continue; const p = k / Math.max(0.3, kamera.position.distanceTo(f.g.position) - 1); if (f.stufe !== undefined && Math.abs(p / f.punkte - 1) < 0.08 && f.netz.geometry === f.geformt) continue; f.punkte = p; f.stufe = stufeFuer(p); f.geformt = f.netz.geometry; stelleStufe(f.geformt, f.stufe); }
+  }
   const oben = p => p.y > OG * 0.55;
   /** Wer in einem anderen Zimmer ist, braucht nicht gezeichnet zu werden, solange man drin ist. */
   const zuSehen = f => { const p = f.g.position, o = oben(p); f.wo = raumBei(p.x, p.z, o ? 1 : 0); if (gang.an()) return (!f.wo || innen.raeume[f.wo].visible) && p.distanceTo(kamera.position) < 34; return (ogDa || !o) && (!drin || !f.wo || f.wo === drin); };
 
   // ---- Bildschleife: jeder Bildschirmtakt ein Bild. Schwache Geräte zeigen weniger Details, nicht weniger Bilder
-  let seit = 0, vor = 0, nr = 0, langsam = 0, gemessen = 0, vorher = 0, fest = false, imBild = true, weg = false;
+  let seit = 0, vor = 0, erstes = true, nr = 0, langsam = 0, gemessen = 0, vorher = 0, fest = false, imBild = true, weg = false;
   function messe(dt) {
-    if (ruhig || fest || guete >= 3 || dt > 0.25 || (seit += dt) < 6) { langsam = gemessen = 0; return; } gemessen += dt; langsam++; if (gemessen < 2) return; const bps = langsam / gemessen; langsam = gemessen = 0;
-    if (guete === 1 && bps >= 26 && bps < vorher * 1.1) { guete = 0; fest = true; vorbereiten(); return groesse(); }      // Stromsparmodus: das Gerät begrenzt auf 30 Bilder, weniger Schärfe hilft nicht
-    if (bps >= 45) vorbereiten(); else { vorher = bps; guete++; if (guete === 2) { leuchter.castShadow = false; sonne.shadow.mapSize.setScalar(1024); sonne.shadow.map?.dispose(); sonne.shadow.map = null; schattenNeu = true; } if (guete === 3) garten.sparen(); groesse(); }
+    if (ruhig || fest || guete >= 3 || dt > 1 || wartet() || (seit += dt) < 1.5) { langsam = gemessen = 0; return; } gemessen += dt; langsam++; if (gemessen < 1.2) return; const bps = langsam / gemessen; langsam = gemessen = 0;
+    if (guete === 1 && fein === 1 && bps >= 26 && bps < vorher * 1.1) { guete = 0; fest = true; vorbereiten(); return groesse(); }      // Stromsparmodus: das Gerät begrenzt auf 30 Bilder, weniger Schärfe hilft nicht
+    if (bps >= 50) vorbereiten(); else if (!guete && fein === 1 && bps > 35) { fein = 0.8; groesse(); } else { vorher = bps; fein = 1; guete++; if (guete === 2) { sonne.shadow.mapSize.setScalar(1024); sonne.shadow.map?.dispose(); sonne.shadow.map = null; schattenNeu = true; } if (guete === 3) garten.sparen(); groesse(); }
   }
   new IntersectionObserver(l => { imBild = l.at(-1).isIntersecting; dreckig = true; }).observe(canvas);
   canvas.addEventListener('webglcontextlost', () => { weg = true; beiVerlust(true); });
   canvas.addEventListener('webglcontextrestored', () => { weg = false; umgebung(); dreckig = schattenNeu = true; beiVerlust(false); });
   renderer.setAnimationLoop(ms => {
-    if (document.hidden || !imBild || weg) return; const roh = (ms - vor) / 1000, dt = Math.min(0.1, roh), t = ms / 1000; vor = ms; nr++; messe(roh);
+    if (document.hidden || !imBild || weg) return; if (angelaufen < 2) { vor = ms; if (!angelaufen && licht && canvas.clientWidth) anlaufen(); return; } const roh = (ms - vor) / 1000; if (wartet()) { arbeite(Math.min(40, Math.max(4, roh * 250))); dreckig = true; } const dt = Math.min(0.1, roh), t = ms / 1000; vor = ms; nr++; messe(roh);
     const lange = Date.now() - zuletzt > 5000 && zuletzt; if (lange) denke(true); else if (nr % 30 === 0) denke(false); zuletzt = Date.now();   // nach langer Pause stehen alle sofort richtig
     if (fahrt) { fahrt.t = Math.min(1, fahrt.t + dt / 1.6); const p = fahrt.f(fahrt.t); kamera.position.set(...p.ort); steuer.target.set(...p.mitte); linse(fahrt.von + (fahrt.nach - fahrt.von) * fahrt.t); if (fahrt.t === 1) { fahrt = null; soll = zuvor = kamera.position.distanceTo(steuer.target); } dreckig = true; }
     if (gang.an()) { if (imGespraech) { const k = figuren[imGespraech].kopf; k.getWorldPosition(gesicht); gesicht.y -= 0.3 * Math.min(1.6, Math.hypot(gesicht.x - gang.ort().x, gesicht.z - gang.ort().z)); gang.schauZu(gesicht); } const go = gang.ort(); sport.traegt({ x: go.x, y: gang.hoehe(), z: go.z, w: gang.richtung(), tempo: ich.tempo || 0 }); if (sport.laeuft() === 'golf' || sport.laeuft() === 'boccia' || sport.laeuft() === 'ball' || !ruhig) sport.bild(dt, t, true); gang.bild(dt, t); steuer.target.copy(kamera.position).add(kamera.getWorldDirection(v).multiplyScalar(4)); meldeRaum(); rausche(t); dreckig = true; } else { if (!ruhig && sport.bild(dt, t, nahe === null || kamera.position.z < 30 || nr % 2 === 0)) dreckig = true; schiebe(dt); steuer.dampingFactor = 1 - Math.exp(-7 * dt); steuer.update(); if (wahl && drin && !fahrt) halteDrin(); if (!drin) feldNach(); } naheBei(); const mauer = sicht(dt); if (ruhig && !dreckig && !mauer && !schattenNeu) return; dreckig = false;
@@ -361,13 +388,13 @@ export function erstelleSzene(canvas, { beiWahl, beiWisch, beiVerlust = () => {}
     if (flug) { flug.t = Math.min(1, flug.t + dt * 2.2); mappe.position.lerpVectors(flug.von, flug.nach, flug.t); mappe.position.y += Math.sin(flug.t * Math.PI) * 0.12; if (flug.t === 1) flug = null; } const mz = mappe.visible && mappe.position.y > OG; if (mz && !ogDa) mappe.visible = false; else if (!mappe.visible && mappeBei && ogDa) mappe.visible = true;
     if (!ruhig) { haus.brunnen.bewege(t); innen.feuer(t); if (drin === 'uhren') innen.uhrwerk(t, datum()); const blitz = garten.bewege(t, dt); if (licht) himmel.intensity = himmelshell() + blitz; natur(dt, t); }
     // Der Schatten kommt immer im gleichen Takt dran. Wechselt der Takt mit der Bewegung, sieht das wie Flackern aus
-    if (schattenNeu || !(nr % [2, 2, 4, 10][guete])) { renderer.shadowMap.needsUpdate = true; leuchter.shadow.needsUpdate = !!drin; schattenNeu = false; } const selbst = gang.an() && !ich.g.visible && drin; if (selbst) ich.g.visible = true; spiegeln(); if (selbst) ich.g.visible = false; renderer.render(szene, kamera);
+    if (schattenNeu || !(nr % [2, 2, 4, 10][guete])) { renderer.shadowMap.needsUpdate = true; leuchter.shadow.needsUpdate = !!drin && guete < 2; schattenNeu = false; } const selbst = gang.an() && !ich.g.visible && drin; if (selbst) ich.g.visible = true; feinheit(); buendle(); szene.updateMatrixWorld(); spiegeln(); if (selbst) ich.g.visible = false; renderer.render(szene, kamera); if (erstes) { erstes = false; starter(); }
     if (schilderRuf && gang.an()) for (const id of [...Object.keys(RAUM), 'kapelle']) { const f = figuren[id], da = f?.g.visible && f.g.position.distanceTo(kamera.position) < 7 && (f.wo || null) === (drin || null); if (da) v.copy(f.g.position).setY(f.g.position.y + ((f.platz ? f.platz.sitzt : RAUM[id].a[3] && !f.weg.length) ? 1.8 : 2.2)).project(kamera); schilderRuf(id, (v.x + 1) / 2 * canvas.clientWidth, (1 - v.y) / 2 * canvas.clientHeight, !!da && v.z < 1, 0, false); }
     else if (schilderRuf && !(v.set(KAPELLE.x, 6.6, KAPELLE.z).project(kamera), schilderRuf('kapelle', (v.x + 1) / 2 * canvas.clientWidth, (1 - v.y) / 2 * canvas.clientHeight, v.z < 1 && !drin && wahl !== 'kapelle', 0, nahe === 0), 0)) for (const id of Object.keys(RAUM)) { const r = RAUM[id]; if (drin === id && r.a) v.set(...welt(id, r.a[0], r.a[1], r.a[3] ? 1.75 : 2.1)); else v.set(r.x, hoehe(r.e) + (id === wahl ? 2.65 : 2.05), r.z); v.project(kamera); schilderRuf(id, (v.x + 1) / 2 * canvas.clientWidth, (1 - v.y) / 2 * canvas.clientHeight, v.z < 1 && (drin ? id === drin : ogDa || !r.e), 0, nahe === 0); }
     if (schilderRuf) schilderRuf(null, 0, 0, false, dt);
   });
   groesse();
-  return {
+  return { bereit: da,
     setze(s) { const neu = !stand; stand = s; if (neu) denke(true); wenden(); const f = s.rollen.upload?.zustand === 'fertig' ? s.lauf : null; if (f && letzteFolge === '' && !ruhig) garten.laeute(); letzteFolge = f || ''; },
     waehle, redet: id => { for (const k of AGENTEN) figuren[k].redet = k === id; dreckig = true; }, zurueck: () => fahre(ueberblick()), tageslicht, schilder: cb => { schilderRuf = cb; dreckig = true; }, zahlen: () => renderer.info.render, offenes: n => { innen.offenes(n); dreckig = true; }, bilder: l => { folgen = l; neuerTag(true); dreckig = true; }, zuFuss, redeEnde, spiel: sport, zuFussAn: () => gang.an(), zuFussWahl: () => wahl, kapelle: was => kapelleTut(was), ansicht: () => gang.ansicht(), benutze: () => gang.benutze(), loslassen: () => gang.loslassen(), kerzen: n => { garten.kap.kerzen(n); leuchte(); dreckig = true; }, fahrplan: l => { innen.fahrplan(l); dreckig = true; }, archiv: l => { innen.archiv(l); dreckig = true; }, naechsteFolge: t => { naechste = t; if (haus.uhr(datum(), naechste)) dreckig = true; },
     pruefe: { gang, sport, rede, ziele, innen, bereit: () => bereit, teile, garten, spiegel, wasser: WASSER, sonne, renderer, leben, figuren, kamera, haus, steuer, guete: () => guete, haltGuete: () => { fest = true; vorbereiten(); }, denke, katze, drin: () => drin, stufe: () => nahe },
