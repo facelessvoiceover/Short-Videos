@@ -8,7 +8,7 @@ Dieses Repo gehört zum christlichen Shop **Northloom** (Besitzer Sandro Dias Br
 0. **Geplanter Lauf (Serie, Credits-Bericht, Abendmeldung, Büro-Ausführer, Shop-Auftrag)?** Dann nur den Prompt der Aufgabe befolgen (bei der Serie auch `northloom/longform/ABLAUF_KURZ.md`), den Rest hier überspringen (spart Tokens).
 1. Sonst: `git pull --ff-only` auf main, `northloom/README_NEUE_SESSION.md` lesen (kurz: Stand, Regeln, offene Punkte), dann den Weg aus der Tabelle unten.
 2. Mit dem Besitzer Deutsch sprechen, Schweizer Schreibweise («ss», nie «ß»), kurze Fakten statt langer Texte: was, wie, was er tun muss.
-3. Immer die ElevenLabs-Credits nennen (Werkzeug `account_get_usage`). Vor allem, was Credits kostet und nicht schon freigegeben ist: fragen, Kosten, Rest und wie viele Videos das noch erlaubt.
+3. Immer die ElevenLabs-Credits nennen (Werkzeug `account_get_usage`), bei der Serie auch die OpenArt-Credits (`openart_account_get`). Vor allem, was Credits kostet und nicht schon freigegeben ist: fragen, Kosten, Rest und wie viele Videos das noch erlaubt.
 4. Nichts bezahlen. Keine Passwörter/Karten eingeben; Anmeldungen und CAPTCHAs macht der Besitzer.
 5. Gratis-Selbsttest vor und nach jeder Code-Änderung: `python3 northloom/check.py`, für das Büro `node --test buero/*.test.mjs`.
 6. Repo nur über kurzen Branch → Pull Request per `gh api` (REST) → sofort mergen. Branch löschen ist blockiert. Nie die Historie umschreiben (Video-Links hängen an Commit-SHAs).

@@ -342,5 +342,38 @@ case "$*" in *merge*) cd {t} && rm -rf w && git clone -q o.git w && cd w && git 
         (o / "youtube.txt").write_text("TITEL:\n" + "x" * 101 + "\n\nBESCHREIBUNG:\n@shop northloom-ch.com"); self.nl("pruefen", "J1F05", "--nachtraeglich", code=1)
         self.assertEqual([x[1] for x in b()["punkte"] if x[2] == "fehler"], ["Titel höchstens 100 Zeichen", "Kein ß, kein @"])
 
+    def test_verse_zum_mitlesen_und_clips(self):
+        import sys; sys.path[:0] = [str(NL.parent), str(NL.parent / "longform")]; import nl, vers
+        o = self.o; w = lambda t, ab: [[x, ab + i * .4, ab + i * .4 + .3] for i, x in enumerate(t.split())]
+        jobs = {}
+        for k, s in self.s.items():
+            sh(f"{FF}-f lavfi -i sine=300 -t 52 {o}/a/{k}.mp3"); sh(f"{FF}-f lavfi -i color=green:s=640x360 -frames:v 1 {o}/i/{k}.png")
+            t = [nl.ohne_tags(p["vo"]) for p in s["parts"]]; (o / f"a/{k}.subs.json").write_text(json.dumps([[0.2, 51, " ".join(t)]]))
+            (o / f"a/{k}.woerter.json").write_text(json.dumps([w(t[0], .1), w(t[1], 12)])); jobs[f"{k}_bild"] = {"session": f"s{k}", "da": True}
+        (o / "gen.json").write_text(json.dumps({"flow": "f", "jobs": jobs})); (o / "meta.json").write_text(json.dumps({"kurztext": "Kurz.", "kapitel": {"01": "Hook"}, "thumb_szene": "03"}))
+        c = lambda *x, code=0: self.nl("clips", "J1F05", *x, code=code)
+        gut = {"bewegung": "The leaves move gently in the wind."}
+        (o / "clips.json").write_text(json.dumps({"99": gut})); c("--rest", "3000", code=1)
+        (o / "clips.json").write_text(json.dumps({"01": gut, "02": {**gut, "aufloesung": "1080p"}, "03": gut})); c(code=1)
+        z = [json.loads(x) for x in c("--rest", "160").splitlines() if x.startswith("{")]
+        self.assertEqual([(x["id"], x["credits"], x["video"]["params"]["resolution"]) for x in z], [("01", 50, "720p"), ("02", 100, "1080p")])      # für den dritten reicht es nicht
+        x = c("--rest", "0"); self.assertNotIn("{", x); self.assertIn("UNKLAR", x)                                                             # nie doppelt
+        c("--ids", "01=abcdefgh12"); c("--ids", "07=abcdefgh12", code=1); c("--laden", "01=https://boese.ch/x.mp4", code=1)
+        (o / "clip/01.mp4").write_bytes(b""); sh(f"{FF}-f lavfi -i testsrc=s=640x360:r=24 -t 10 {o}/clip/01.mp4"); c("--laden", "01=https://cdn.openart.ai/a/b.mp4"); self.assertTrue((o / "clips_kontrolle_1.jpg").exists())
+        z = json.loads(c("--neu", "01", "--rest", "500").splitlines()[0]); self.assertEqual(z["id"], "01"); c("--ids", "01=abcdefgh13"); self.assertFalse((o / "clip/01.mp4").exists())
+        sh(f"{FF}-f lavfi -i testsrc=s=640x360:r=24 -t 10 {o}/clip/01.mp4"); c("--laden", "01=https://cdn.openart.ai/a/c.mp4"); c("--neu", "01", "--rest", "500", code=1)      # höchstens einmal
+        (self.plan.parent / "schaerfe.py").write_text("import shutil,sys; shutil.copy(sys.argv[2], sys.argv[3])")
+        self.assertIn("Animiert: 01", self.nl("bauen", "J1F05")); e = json.loads((o / "episode.json").read_text())["scenes"]
+        self.assertEqual((e[0]["clip"], e[0]["verse"][0]["stelle"], "clip" in e[1]), ("clip/01.mkv", "1. Mose 2,18", False)); self.assertTrue((o / "kontrollbogen_verse.jpg").exists())
+        jobs["01_bild"]["session"] = "neu"; (o / "gen.json").write_text(json.dumps({"flow": "f", "jobs": jobs})); self.assertIn("Animiert: keine", self.nl("bauen", "J1F05"))      # Bild ersetzt: alter Clip gilt nicht
+        # Stammbaum: gleicher Satz gehört zum nächsten Vers; Schnitt mitten im Vers
+        alt = nl.bibel; nl.bibel = lambda s: "1 Mose 5,4  und zeugte Söhne\n1 Mose 5,5  und starb.\n1 Mose 5,7  und zeugte Söhne\n1 Mose 5,8  und starb."
+        a, n = nl.versstelle(["x"], ["und", "starb"]); b, n = nl.versstelle(["x"], ["und", "zeugte", "söhne", "und", "starb"], n); nl.bibel = alt
+        self.assertEqual((a, b), ("1. Mose 5,5", "1. Mose 5,7–8"))
+        v = nl.verse_im([{"a": 1, "b": 5, "stelle": "", "bild": "", "woerter": [["a", 1, 2], ["b", 4, 5]]}], 3, 20); self.assertEqual((v[0]["a"], v[0]["mitten"], len(v[0]["woerter"])), (1, True, 1))
+        lang = w("Und Gott sprach, es werde Licht; " * 20, 0); s = vers.seiten(lang); self.assertGreater(len(s), 1); self.assertEqual([x for y in s for x in y[0]], lang)
+        self.assertTrue(all(len(y[2]) <= 6 for y in s))
+        f = vers.fenster([{"a": 0, "b": 5}, {"a": 20, "b": 30}], .7, 40, 43.4); self.assertAlmostEqual(vers.uhr(f, 43.4), 43.4 - 5.85 - 10.6, 2)
+
 
 unittest.main()

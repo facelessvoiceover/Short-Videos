@@ -3,10 +3,13 @@ stroke by stroke in a soft dark brown (not harsh black), then transparent waterc
 paper stays visible; soft paper wipe between scenes. Images: ink line + light watercolor, generated in colour.
 Interview 21 Dec 2026: optional  "style": "oil"  in episode.json = oil-painting scenes (ink sketch drawn stroke by stroke on paper,
 then the finished painting blooms in); optional "subs": "<scene>.subs.json" per scene = burned-in subtitles (see make_scene.py).
+Owner 29 Dec 2026: optional "verse" per scene = Bible verse to read along on a faded painting (vers.py); optional "clip" = Vivix video of the finished
+painting (already matched to it by schaerfe.py), played after the painting is drawn and coloured, never during a verse.
 Usage: python3 episode2.py [episode.json] [preview_seconds,...] [noaudio]"""
 import json, os, shutil, signal, subprocess, sys, tempfile, numpy as np, cv2
 from PIL import Image, ImageDraw, ImageFont
 from skimage.morphology import skeletonize
+import vers
 
 W, H, FPS = 1920, 1080, 30
 FONTS = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'fonts')      # works wherever the repo is cloned
@@ -104,6 +107,15 @@ def stroke_path(lmask, min_small=8):
 def ease(x): return 0.5 - 0.5 * np.cos(np.pi * min(max(x, 0.0), 1.0))
 
 
+def weg(f, paper, x, fade):
+    """End of a scene: soft paper wipe from the left, or the whole picture fades."""
+    e = ease(x) * (W + 600) - 300
+    wv = np.clip((e - np.arange(W, dtype=np.float32)) / 300, 0, 1).astype(np.float32)
+    if fade: wv = np.full(W, ease(x), np.float32)
+    wm = np.ascontiguousarray(np.broadcast_to(wv, (H, W)))
+    return cv2.blendLinear(paper, f, wm, 1 - wm)
+
+
 class Scene:
     """col: final colour image (BGR, W x H). t: draw lines in [T0,T1], bloom colour in [T1-0.3, T2], hold, wipe."""
     def __init__(self, col, dur, T1, T2, wipe=1.5, seed=0, oil=False, fade=False):
@@ -180,12 +192,7 @@ class Scene:
             # watercolour soaks in: soft fronts driven by smooth noise
             m = np.clip((ease(c) * 1.35 - self.noise) / 0.35, 0, 1).astype(np.float32)
             f = cv2.blendLinear(self.col, f, m, 1 - m)
-        if wipe_t > 0:
-            e = ease(wipe_t / self.wipe) * (W + 600) - 300
-            wv = np.clip((e - np.arange(W, dtype=np.float32)) / 300, 0, 1).astype(np.float32)
-            if self.fade: wv = np.full(W, ease(wipe_t / self.wipe), np.float32)
-            wm = np.ascontiguousarray(np.broadcast_to(wv, (H, W)))
-            f = cv2.blendLinear(self.paper, f, wm, 1 - wm)
+        if wipe_t > 0: f = weg(f, self.paper, wipe_t / self.wipe, self.fade)
         self.last, self.lastkey = f, key
         return f
 
@@ -193,6 +200,20 @@ class Scene:
 def dur(f): return float(subprocess.check_output(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f]))
 
 
+class MitVers:
+    """A scene whose Bible verses are shown as text on a faded painting; the drawn picture pauses meanwhile."""
+    def __init__(self, sc, buch, dur, wipe, fade):
+        self.sc, self.buch, self.dur, self.wipe, self.fade = sc, buch, dur, wipe, fade
+        sc.dur = 1e9                                  # the wipe is done here, over picture or verse
+
+    def frame(self, t):
+        d = self.buch.deck(t)
+        f = self.buch.ueber(self.sc.frame(self.buch.uhr(t)) if d < 1 else None, t)
+        x = t - (self.dur - self.wipe)
+        return weg(f, PAPER, x / self.wipe, self.fade) if x > 0 and self.wipe else f
+
+
+CLIPS = {}         # segment index -> (video file, first frame on the picture's clock): Vivix animation of the finished painting
 LEBEN = {}         # segment index -> Leser: finished picture with free motion (leben.py, owner 24 Dec 2026)
 EXTRA = {}         # segment index -> scene entry with values from the cutting list (nl.py bauen, northloom/schnitt.py)
 SUBS = {}          # segment index -> list of subtitle cues [start, end, text] (seconds from scene audio start)
@@ -239,6 +260,7 @@ def with_subs(fr, cues, ta):
 
 
 LEAD_IN, TAIL, WIPE = 0.7, 1.2, 1.5
+CLIP_SEK = 10.6    # Vivix clip of 10 s plus a short rest: painting ends this long before the scene does
 segs = []
 t = 0.0
 ti = cfg['title']
@@ -257,6 +279,13 @@ for i, sc in enumerate(cfg['scenes']):
     EXTRA[len(segs)] = sc
     if 'cues' in sc: SUBS[len(segs)] = sc['cues']
     elif sc.get('subs'): SUBS[len(segs)] = json.load(open(sc['subs']))
+    ve = sc.get('verse') or []
+    if ve:                                                         # the verse itself stands in the middle: no subtitle below it
+        SUBS[len(segs)] = [c for c in SUBS.get(len(segs), []) if not any(v['a'] - 0.2 <= (c[0] + c[1]) / 2 <= v['b'] + 0.4 for v in ve)]
+    if (ve or sc.get('clip')) and not sc.get('weiter'):
+        fe = vers.fenster(ve, lead, d, L)
+        frei = vers.uhr(fe, L - wipe)                              # seconds the drawn picture is on screen
+        T2 = max(frei - (CLIP_SEK if sc.get('clip') else 2.0), 5.1); T1 = min(9.0, max(T2 - 10.0, min(3.5, 0.45 * T2)))
     segs.append((t, ('img', sc['image']), L, T1, T2, (sc['audio'], t + lead))); t += L
 e = cfg['end']
 END_DUR = float(e.get('dauer', 9.0))     # end card: drawn by 2.2 s, colour by 3.2 s, readable until the wipe starts at 7.5 s (before: readable only ~1.5 s)
@@ -291,7 +320,27 @@ def build(s, i):
     sc = Scene(col, s[2], s[3], s[4], x.get('wisch', WIPE), seed=i, oil=(STYLE == 'oil' and kind == 'img'), fade=x.get('uebergang') == 'blende')
     if x.get('weiter'): sc.T0 = -10.0
     sc.leben = LEBEN.get(i)
+    if i in CLIPS: import leben; sc.leben = leben.Leser(*CLIPS[i])
+    if x.get('verse'): sc = MitVers(sc, vers.Buch(x['verse'], x.get('vor', LEAD_IN), s[2] - x.get('vor', LEAD_IN) - x.get('nach', TAIL) - x.get('wisch', WIPE), s[2], PAPER), s[2], x.get('wisch', WIPE), x.get('uebergang') == 'blende')
     return sc
+
+
+def clips_verteilen():
+    """Every clip runs once, in the part of its scene where the picture is seen longest; later parts keep its last frame."""
+    teile = {}
+    for i, s in enumerate(segs):
+        x = EXTRA.get(i, {})
+        if not x.get('clip'): continue
+        fe = vers.fenster(x.get('verse') or [], x.get('vor', LEAD_IN), s[2] - x.get('vor', LEAD_IN) - x.get('nach', TAIL) - x.get('wisch', WIPE), s[2])
+        teile.setdefault(x['clip'], []).append((vers.uhr(fe, s[2]), i))
+    for datei, li in teile.items():
+        haupt = max(li, key=lambda y: (y[0], -y[1]))[1]
+        for _, i in li:
+            if i == haupt: CLIPS[i] = (datei, int(max(segs[i][4] + 0.3, 0.4) * FPS))
+            elif i > haupt: CLIPS[i] = (datei, -900)
+
+
+clips_verteilen()
 
 
 def finish(fr, i, t):
@@ -314,7 +363,7 @@ if preview:
 
 def leben_bereit():
     """Render the motion clips (material/bew.json, made by leben.py) in a separate program. Any error or missing clip: the picture simply stays still."""
-    if STYLE != 'oil' or not os.path.exists('material/bew.json'): return None
+    if STYLE != 'oil' or not os.path.exists('material/bew.json') or all(EXTRA[i].get('clip') for i in EXTRA): return None
     d = None; hier = os.path.dirname(os.path.abspath(__file__))
     try:
         d = tempfile.mkdtemp(prefix='leben_')
@@ -324,7 +373,7 @@ def leben_bereit():
             if s[1][0] != 'img': continue
             weiter = EXTRA[i].get('weiter'); ab = ab if weiter else 0.0                # cut inside one picture: the motion runs on
             k = os.path.splitext(os.path.basename(s[1][1]))[0]
-            if k in bew: a.append([i, k, ab, max(0, int((s[3] - 0.3) * FPS)), n, ab + n / FPS])
+            if k in bew and not EXTRA[i].get('clip'): a.append([i, k, ab, max(0, int((s[3] - 0.3) * FPS)), n, ab + n / FPS])
             ab += n / FPS
         for x, y in zip(a[-2::-1], a[:0:-1]):                                        # one common length for all parts of a picture
             if y[2] > 0 and x[1] == y[1]: x[5] = max(x[5], y[5])
