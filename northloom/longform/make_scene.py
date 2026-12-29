@@ -7,6 +7,8 @@ Usage:  python3 make_scene.py <out_base> <part1.mp3>:<part1.status.json> [<part2
 Writes  <out_base>.mp3        all parts in the given order, GAP seconds of silence between them
         <out_base>.subs.json  [[start, end, "text"], ...] in seconds from the start of the scene audio
 
+        <out_base>.woerter.json  [[["word", start, end], ...] per part]: verses to read along (vers.py)
+
 episode.json then gets  "audio": "<out_base>.mp3", "subs": "<out_base>.subs.json"  for that scene (renderer: episode2.py).
 Direction tags such as [slowly, reverent] or [pause] are not shown in the subtitles."""
 import json, subprocess, sys
@@ -80,13 +82,16 @@ def main():
     words, off, ins = [], 0.0, []
     for mp3, st in parts:
         d = dur(mp3); ins += ['-i', mp3]
-        words += [(t, a + off, b + off) for t, a, b in strip_tags(read_words(st))]
+        words.append([(t, round(a + off, 3), round(b + off, 3)) for t, a, b in strip_tags(read_words(st))])
         off += d + GAP
     n = len(parts)
     fc = ''.join(f'[{i}:a]aresample=48000,apad=pad_dur={GAP}[a{i}];' for i in range(n)) + ''.join(f'[a{i}]' for i in range(n)) + f'concat=n={n}:v=0:a=1[o]'
     subprocess.check_call(['ffmpeg', '-v', 'error', '-y', *ins, '-filter_complex', fc, '-map', '[o]', '-ac', '1', '-c:a', 'libmp3lame', '-q:a', '2', base + '.mp3'])
-    json.dump(cues(words), open(base + '.subs.json', 'w'), ensure_ascii=False)
-    print(f'{base}.mp3 {dur(base + ".mp3"):.2f}s, {len(cues(words))} Untertitel-Cues')
+    subs = [c for w in words if w for c in cues(w)]                      # per part: a subtitle never mixes narrator and verse
+    for x, y in zip(subs, subs[1:]): x[1] = min(x[1], y[0])
+    json.dump(subs, open(base + '.subs.json', 'w'), ensure_ascii=False)
+    json.dump(words, open(base + '.woerter.json', 'w'), ensure_ascii=False)
+    print(f'{base}.mp3 {dur(base + ".mp3"):.2f}s, {len(subs)} Untertitel-Cues')
 
 
 if __name__ == '__main__':

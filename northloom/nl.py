@@ -30,6 +30,11 @@ CR_SEK, CR_FOLGE = 7.5, 7000      # gemessen 21.12.2026
 CR_QUAL = {"medium": 63, "high": 190}           # Besitzer 21.12.2026: medium ist Standard, high nur für wichtige, detailreiche Szenen
 BUDGET = {"folge": 9000, "reserve": 10000}        # Besitzer 22.12.2026; 0 = aus. Gleicher Startwert in buero/konto.js
 MAX_HIGH = 4                                    # mehr als so viele high-Bilder pro Folge: Warnung
+CR_CLIP = {"720p": 50, "1080p": 100}             # OpenArt Vivix W1, 10 s. Besitzer 29.12.2026: 720p ist Standard, 1080p nur für komplexe Szenen
+CLIP_BUDGET, MAX_1080 = 1350, 3                 # OpenArt-Credits pro Folge samt Wiederholungen (besprochen: 15'600 bis 18'000 für 13 bis 15 Folgen)
+CLIP_MIN = 9.0                                  # so viele Sekunden muss das gemalte Bild zu sehen sein, sonst lohnt sich kein Clip
+CLIP_REGELN = ("A classical oil painting comes gently alive, keeping its visible brushstrokes, canvas texture and warm colours the whole time. Static locked camera, no zoom, no cut. "
+               "Every person keeps the same size and place and stays fully in frame; faces stay the same, mouths stay closed. Buildings, mountains and rocks stay perfectly still. Nothing new appears, no text. Quiet, reverent mood.")
 WOERTER_SEK = 2.2                               # 130 Wörter = ca. 60 s
 KARTE, SZENE_EXTRA = 9.0, 0.7 + 1.2 + 1.5       # Sekunden, YOUTUBE_AUTOMATION.md Abschnitt 8
 MAX_SEK, MIN_SEK = 720, 480
@@ -330,6 +335,8 @@ def pruefe_skript(z, sz):
             continue
         if qualitaet(s) not in CR_QUAL:
             fehler.append(f"{k}: qualitaet muss medium oder high sein")
+        if "vers_img" in s and (not isinstance(s["vers_img"], str) or len(s["vers_img"]) < 10 or not any(p["voice"] == "vers" for p in s["parts"])):
+            fehler.append(f"{k}: vers_img nur als Bildbeschreibung und nur in Szenen mit Bibelvers")
         for i, p in enumerate(s["parts"], 1):
             wo, vo = f"{k}/{i}", p["vo"]
             text = ohne_tags(vo)
@@ -374,14 +381,14 @@ def pruefe_skript(z, sz):
         fehler.append(f"geschätzt {dauer / 60:.1f} Min, erlaubt sind 12: Erklärung kürzen")
     elif dauer < MIN_SEK:
         warn.append(f"geschätzt nur {dauer / 60:.1f} Min (Ziel 8–12)")
-    return fehler, warn, len(alles), dauer, round(sprech * CR_SEK + sum(CR_QUAL.get(qualitaet(s), 190) for _, s in sz))
+    return fehler, warn, len(alles), dauer, round(sprech * CR_SEK + sum(CR_QUAL.get(qualitaet(s), 190) + CR_QUAL["medium"] * ("vers_img" in s) for _, s in sz))
 
 
 def schaetzung(sz, g):
     """(ganze Folge, davon noch nicht beauftragt) in Credits: gemessen, wo ElevenLabs den Preis schon gemeldet hat."""
     gesamt = offen = 0
     for k, s in sz:
-        for j, c in [*((f"{k}_{i}", len(woerter(ohne_tags(p["vo"]))) / WOERTER_SEK * CR_SEK) for i, p in enumerate(s["parts"], 1)), (f"{k}_bild", CR_QUAL.get(qualitaet(s), 190))]:
+        for j, c in [*((f"{k}_{i}", len(woerter(ohne_tags(p["vo"]))) / WOERTER_SEK * CR_SEK) for i, p in enumerate(s["parts"], 1)), (f"{k}_bild", CR_QUAL.get(qualitaet(s), 190)), *([(f"{k}v_bild", CR_QUAL["medium"])] if "vers_img" in s else [])]:
             v = g["jobs"].get(j)
             gesamt += v["credits"] + v.get("vorher", 0) if v and "credits" in v else c
             offen += 0 if v else c
@@ -427,6 +434,9 @@ def alle_jobs(sz, ersatz=False):
             yield f"{k}_{i}", "creative_generate_speech", dict(prompt=p["vo"], model_id="eleven_v4", voice_id=STIMMEN[p["voice"]])
         yield f"{k}_bild", "creative_generate_image", dict(prompt=f"{s['img'].rstrip('. ')}. {STIL}", model_id="gpt-image-2.5-sunburst", 
                                                          model_parameters={"quality": "high" if ersatz else qualitaet(s), "aspect_ratio": "16:9", "resolution": "1K"})
+        if "vers_img" in s:                     # eigenes Gemälde hinter dem Vers (Besitzer 29.12.2026: das verblasste Bild muss zum Vers passen)
+            yield f"{k}v_bild", "creative_generate_image", dict(prompt=f"{s['vers_img'].rstrip('. ')}. {STIL}", model_id="gpt-image-2.5-sunburst",
+                                                              model_parameters={"quality": "high" if ersatz else "medium", "aspect_ratio": "16:9", "resolution": "1K"})
 
 
 def auftrag(a):
@@ -551,8 +561,8 @@ def verbraucht(g):
 
 def datei(o, art, k):
     """Szenendatei aus dem Arbeitsordner, sonst aus dem gespeicherten Material."""
-    p = o / {"mp3": f"a/{k}.mp3", "subs": f"a/{k}.subs.json", "bild": f"i/{k}.png"}[art]
-    return p if p.exists() else o / "material" / {"mp3": f"{k}.mp3", "subs": f"{k}.subs.json", "bild": f"{k}.jpg"}[art]
+    p = o / {"mp3": f"a/{k}.mp3", "subs": f"a/{k}.subs.json", "bild": f"i/{k}.png", "woerter": f"a/{k}.woerter.json"}[art]
+    return p if p.exists() else o / "material" / {"mp3": f"{k}.mp3", "subs": f"{k}.subs.json", "bild": f"{k}.jpg", "woerter": f"{k}.woerter.json"}[art]
 
 
 def schnitt_anpassen(o):
@@ -576,8 +586,11 @@ def material_speichern(folge):
     schnitt_anpassen(o)
     (o / "material").mkdir(exist_ok=True)
     for k, _ in szenen(o):
-        if (o / f"i/{k}.png").exists():
-            lauf(["ffmpeg", "-y", "-v", "error", "-i", f"i/{k}.png", "-vf", "scale=1920:1080:flags=lanczos", "-q:v", "3", f"material/{k}.jpg"], cwd=o)
+        for b in (k, f"{k}v"):
+            if (o / f"i/{b}.png").exists():
+                lauf(["ffmpeg", "-y", "-v", "error", "-i", f"i/{b}.png", "-vf", "scale=1920:1080:flags=lanczos", "-q:v", "3", f"material/{b}.jpg"], cwd=o)
+        if (o / f"a/{k}.woerter.json").exists():
+            shutil.copy(o / f"a/{k}.woerter.json", o / f"material/{k}.woerter.json")
         if (o / f"a/{k}.mp3").exists():
             shutil.copy(o / f"a/{k}.mp3", o / f"material/{k}.mp3")
             shutil.copy(o / f"a/{k}.subs.json", o / f"material/{k}.subs.json")
@@ -585,6 +598,216 @@ def material_speichern(folge):
 
 def material(o, sz):
     return {k: {"dauer": round(dauer(datei(o, "mp3", k)), 2), "cues": lies(datei(o, "subs", k)), "vers": any(p["voice"] == "vers" for p in s["parts"])} for k, s in sz}
+
+
+def versstelle(stellen, gesprochen, ab=0):
+    """(«1. Mose 4,6–7», Ende) zu wörtlich gelesenen Versen. «ab»: gleiche Sätze (Stammbäume) gehören zur nächsten Stelle nach dem vorigen Vers."""
+    alle, wo = [], []
+    for s in stellen:
+        for l in bibel(s).splitlines():
+            m = re.match(r"\s*((?:\d\.?\s*)?[A-ZÄÖÜ][^\d]*?)\s*(\d+)[,:](\d+)\s+(.*)", l)
+            if m:
+                ws = woerter(m[4])
+                alle += ws
+                wo += [(re.sub(r"^(\d)\.?\s*", r"\1. ", m[1]), int(m[2]), int(m[3]))] * len(ws)
+    n = len(gesprochen)
+    treffer = [i for i in range(len(alle) - n + 1) if alle[i:i + n] == gesprochen] if n else []
+    if not treffer:
+        return "", ab
+    i = next((t for t in treffer if t >= ab), treffer[0])
+    (b, k, v), (b2, k2, v2) = wo[i], wo[i + n - 1]
+    return f"{b} {k},{v}" + ("" if (b, k, v) == (b2, k2, v2) else f"–{v2}" if (b, k) == (b2, k2) else f"–{k2},{v2}"), i + n
+
+
+def verse(o, z, sz):
+    """Szene -> Verse zum Mitlesen für vers.py. Fehlen Wortzeiten (Folgen bis J1F07), bleibt die Szene wie früher."""
+    meta = lies(o / "meta.json") if (o / "meta.json").exists() else {}
+    stellen, aus, ab = [stelle(z)] if stelle(z) else meta.get("stellen", []), {}, 0
+    for k, s in sz:
+        p = datei(o, "woerter", k)
+        teile = lies(p) if p.exists() else []
+        if len(teile) != len(s["parts"]):
+            continue
+        bild = datei(o, "bild", f"{k}v")
+        bild = bild if bild.exists() else datei(o, "bild", k)
+        for t, w in zip(s["parts"], teile):
+            if t["voice"] != "vers" or not w:
+                continue
+            wo, ab = versstelle(stellen, woerter(ohne_tags(t["vo"])), ab)
+            aus.setdefault(k, []).append({"a": w[0][1], "b": w[-1][2], "stelle": wo, "bild": str(bild.relative_to(o)), "woerter": [[bereinige(x), a, b] for x, a, b in w]})
+    return aus
+
+
+def verse_im(vv, von, bis):
+    """Verse eines Ausschnitts, Zeiten ab dessen Anfang."""
+    aus = []
+    for v in vv:
+        w = [[x, round(a - von, 3), round(b - von, 3)] for x, a, b in v["woerter"] if von <= (a + b) / 2 <= bis]
+        if w:
+            aus.append({**v, "a": max(0, w[0][1]), "b": min(bis - von, w[-1][2]), "woerter": w, **({"mitten": True} if v["a"] < von - 0.05 else {})})
+    return aus
+
+
+# ---------------------------------------------------------------- Animation (OpenArt Vivix W1)
+
+def clip_stand(o):
+    return lies(o / "clips_stand.json") if (o / "clips_stand.json").exists() else {}
+
+
+def bild_id(o, k):
+    """Kennung des Gemäldes: wird das Bild ersetzt, gilt sein alter Clip nicht mehr."""
+    return lies(o / "gen.json")["jobs"].get(f"{k}_bild", {}).get("session") if (o / "gen.json").exists() else None
+
+
+def bild_sekunden(o, k, s):
+    """So lange ist das gemalte Bild zu sehen (Szene ohne Verse)."""
+    p = datei(o, "woerter", k)
+    w = lies(p) if p.exists() else []
+    v = sum(x[-1][2] - x[0][1] + 0.4 for t, x in zip(s["parts"], w) if t["voice"] == "vers" and x) if len(w) == len(s["parts"]) else 0
+    return dauer(datei(o, "mp3", k)) + 1.9 - v
+
+
+def clips(a):
+    """Animation: Aufträge für OpenArt ausgeben (jeden genau einmal), Ergebnisse laden, Kontrollbild bauen."""
+    o = LONG / a.folge
+    sz, st = dict(szenen(o)), clip_stand(o)
+    ausgegeben = lambda: sum(v["credits"] + v.get("vorher", 0) for v in st.values())
+    if a.ids:                                   # 01=<historyId> …
+        for p in a.ids:
+            k, _, h = p.partition("=")
+            if k not in st or not re.fullmatch(r"[\w-]{8,60}", h):
+                raise Fehler(f"Unbekannter Clip: {p}")
+            st[k]["id"] = h
+        schreib(o / "clips_stand.json", st)
+        print("gespeichert; danach je Clip openart_creation_get (gratis), bis COMPLETED, dann: nl clips " + a.folge + " --laden NN=<url> …")
+        return 0
+    if a.laden:                                 # 01=<url> …
+        for p in a.laden:
+            k, _, u = p.partition("=")
+            if k not in st or not re.fullmatch(r"https://cdn\.openart\.ai/[\w./-]+\.mp4", u):
+                raise Fehler(f"Unbekannter Clip oder Link: {p}")
+            st[k]["url"] = u
+        schreib(o / "clips_stand.json", st)
+        da = [k for k in (p.partition("=")[0] for p in a.laden) if clip_datei(o, k, st[k])]
+        clip_bogen(o, da)
+        print(f"{len(da)}/{len(a.laden)} Clips geladen. Ansehen: " + " ".join(sorted(p.name for p in o.glob("clips_kontrolle_*.jpg"))))
+        return len(da) < len(a.laden)
+    if a.weg:
+        for k in a.weg:
+            if k in st:
+                st[k]["weg"] = True
+        schreib(o / "clips_stand.json", st)
+        print("bleiben ohne Clip: " + " ".join(a.weg))
+        return 0
+    if a.rest is None:
+        raise Fehler("--rest <OpenArt-Credits laut openart_account_get> angeben")
+    wunsch, fehler = lies(o / "clips.json"), []
+    for k, w in wunsch.items():
+        if k not in sz or not any(p["voice"] == "narr" for p in sz[k]["parts"]):
+            fehler.append(f"{k}: keine Szene mit Erklärung")
+        elif not isinstance(w.get("bewegung"), str) or not 20 <= len(w["bewegung"]) <= 900:
+            fehler.append(f"{k}: «bewegung» mit 20 bis 900 Zeichen nötig (englisch)")
+        elif w.get("aufloesung", "720p") not in CR_CLIP:
+            fehler.append(f"{k}: aufloesung 720p oder 1080p")
+    if sum(w.get("aufloesung") == "1080p" for w in wunsch.values()) > MAX_1080:
+        fehler.append(f"höchstens {MAX_1080} Szenen in 1080p")
+    if fehler:
+        raise Fehler("; ".join(fehler))
+    if a.neu:
+        alt = st.get(a.neu)
+        if not alt or not alt.get("url") or a.neu not in wunsch:
+            raise Fehler("Nur für einen Clip, der schon geladen ist.")
+        if alt.get("vorher"):
+            raise Fehler("Dieser Clip wurde schon einmal ersetzt (Regel: höchstens einmal). Mit --weg streichen, das Bild bewegt sich dann nicht oder nur gratis.")
+        dran = [a.neu]
+    else:
+        dran = [k for k in sorted(wunsch) if k not in st]
+    (o / "clip").mkdir(exist_ok=True)
+    rest, neue, ohne, vorher = a.rest, [], [], ausgegeben()
+    for k in dran:
+        aufl = wunsch[k].get("aufloesung", "720p")
+        cr = CR_CLIP[aufl]
+        if bild_sekunden(o, k, sz[k]) < CLIP_MIN:
+            ohne.append(f"{k} (Erklärung zu kurz)")
+            continue
+        if cr > rest or vorher + cr > CLIP_BUDGET:
+            ohne.append(f"{k} ({'OpenArt-Credits reichen nicht' if cr > rest else 'Grenze pro Folge erreicht'})")
+            continue
+        rest, vorher = rest - cr, vorher + cr
+        st[k] = {"credits": cr, "aufloesung": aufl, "bild": bild_id(o, k), **({"vorher": st[k]["credits"]} if a.neu else {})}
+        for alt in (o / "clip").glob(f"{k}.*"):
+            alt.unlink()
+        lauf(["ffmpeg", "-y", "-v", "error", "-i", datei(o, "bild", k), "-vf", "scale=1920:1080:flags=lanczos", "-q:v", "2", o / f"clip/{k}.jpg"])
+        neue.append(k)
+    schreib(o / "clips_stand.json", st)         # zuerst merken, dann ausgeben: nie doppelt bezahlen
+    for k in neue:
+        g = (o / f"clip/{k}.jpg").stat().st_size
+        zeige(id=k, credits=st[k]["credits"], sign=dict(mediaType="image", contentType="image/jpeg", size=g, filename=f"{k}.jpg", purpose="create-video"), datei=str(o / f"clip/{k}.jpg"),
+              video=dict(model="vivix-w1", mode="image2video", params={"duration": 10, "resolution": st[k]["aufloesung"], "aspectRatio": "16:9", "videoCount": 1, "startFrame": "<visualReference>", "prompt": f"{wunsch[k]['bewegung'].strip()} {CLIP_REGELN}"}))
+    if neue:
+        print(f'Vor dem ersten Video-Aufruf merken: nl repo "{a.folge}: Clips" --folge {a.folge} --teil')
+    print(f"Clips: {len(neue)} neu, {sum(st[k]['credits'] for k in neue)} OpenArt-Credits, diese Folge bisher {ausgegeben()}" + (f"; ohne Clip: {', '.join(ohne)}" if ohne else ""))
+    unklar = [k for k, v in st.items() if not v.get("id") and not v.get("weg") and k not in neue]
+    if unklar:
+        print("UNKLAR (schon ausgegeben, keine historyId gemeldet, NICHT neu aufrufen; bleibt sonst ohne Clip): " + " ".join(unklar))
+
+
+def clip_datei(o, k, v):
+    """Clip aus dem Ordner, sonst neu geladen (die Dateien liegen bei OpenArt, nicht im Repo). None: Bild bleibt ohne Clip."""
+    if v.get("weg") or not v.get("url") or v.get("bild") != bild_id(o, k):
+        return None
+    p = o / f"clip/{k}.mp4"
+    if not p.exists():
+        p.parent.mkdir(exist_ok=True)
+        for u in (v["url"], v["url"].replace("https://cdn.openart.ai/", "https://storage.googleapis.com/cdn.openart.ai/")):
+            if subprocess.run(["curl", "-sfL", "--retry", "2", "-m", "300", "-o", f"{p}.teil", u]).returncode == 0 and Path(f"{p}.teil").stat().st_size > 50000:
+                Path(f"{p}.teil").replace(p)
+                break
+    return p if p.exists() else None
+
+
+def clip_bogen(o, ks):
+    """Je Clip eine Zeile mit fünf Standbildern (0, 2.5, 5, 7.5, 9.8 s), sechs Clips pro Blatt."""
+    for p in o.glob("clips_kontrolle_*.jpg"):
+        p.unlink()
+    for n in range(0, len(ks), 6):
+        bilder = []
+        for k in ks[n:n + 6]:
+            for i, t in enumerate((0, 2.5, 5, 7.5, 9.8)):
+                p = o / f"clip/still_{k}_{i}.jpg"
+                lauf(["ffmpeg", "-y", "-v", "error", "-ss", t, "-i", o / f"clip/{k}.mp4", "-frames:v", "1", "-vf", "scale=480:270", p])
+                bilder.append(p)
+        kacheln(bilder, o / f"clips_kontrolle_{n // 6 + 1}.jpg", 5)
+        print(f"clips_kontrolle_{n // 6 + 1}.jpg, Zeilen von oben: {' '.join(ks[n:n + 6])}")
+        for p in bilder:
+            p.unlink()
+
+
+def clips_fertig(o, sz):
+    """Szene -> an das Gemälde angeglichener Clip (schaerfe.py). Misslingt einer, bleibt sein Bild still, die Folge läuft weiter."""
+    st, los = clip_stand(o), []
+    for k, _ in sz:
+        p = k in st and clip_datei(o, k, st[k])
+        if p and not (o / f"clip/{k}.mkv").exists():
+            los.append(k)
+    laufend, ab = {}, time.time()
+    while los or laufend:                       # drei gleichzeitig: je rund 4 GB Arbeitsspeicher
+        while los and len(laufend) < 3:
+            k = los.pop(0)
+            laufend[k] = subprocess.Popen([sys.executable, str(LONG / "schaerfe.py"), str(datei(o, "bild", k)), str(o / f"clip/{k}.mp4"), str(o / f"clip/{k}.teil.mkv")], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        time.sleep(0.2)
+        for k, p in list(laufend.items()):
+            if time.time() - ab > 40 * 60:
+                p.kill()
+                los = []
+            if p.poll() is not None:
+                del laufend[k]
+                if p.returncode == 0:
+                    (o / f"clip/{k}.teil.mkv").replace(o / f"clip/{k}.mkv")
+    aus = {k: f"clip/{k}.mkv" for k, _ in sz if k in st and clip_datei(o, k, st[k]) and (o / f"clip/{k}.mkv").exists()}
+    if st:
+        print(f"Animiert: {' '.join(aus) or 'keine'}")
+    return aus
 
 
 def karten(z):
@@ -691,7 +914,7 @@ def short(a):
     fehler = pruefe_short(s, i, j, name)
     if fehler:
         raise Fehler("Short: " + "; ".join(fehler))
-    lang = sh.rendere(o / f"{a.folge}.mp4", o / "short.mp4", s, i, j, name, f"{label(z)}, {titel(z)}", genau or untertitel_im_bild(a.folge))
+    lang = sh.rendere(o / f"{a.folge}.mp4", o / "short.mp4", s, i, j, name, f"{label(z)}, {titel(z)}", genau or untertitel_im_bild(a.folge), lies(o / "episode.json").get("vers_zeiten", []) if (o / "episode.json").exists() else [])
     schreib(o / "short.json", {"folge": a.folge, "von": i, "bis": j, "titel": name, "dauer": lang, "genau": genau, "saetze": [[x["szene"], x["a"], x["b"], x["text"]] for x in s]})
     fehler = pruefe_mp4(o / "short.mp4", lang)
     if fehler:
@@ -767,7 +990,7 @@ def yt_text(z, meta, sz, st, kap=None):
 def bauen(a):
     o, z = LONG / a.folge, zeile(a.folge)
     sz, meta = szenen(o), lies(o / "meta.json")
-    fehlt = [str(p) for k, _ in sz for p in (datei(o, "mp3", k), datei(o, "subs", k), datei(o, "bild", k)) if not p.exists()]
+    fehlt = [str(p) for k, s in sz for p in (datei(o, "mp3", k), datei(o, "subs", k), datei(o, "bild", k), *([datei(o, "bild", f"{k}v")] if "vers_img" in s else [])) if not p.exists()]
     fehlt += [f"meta.json:{k}" for k in ("kurztext", "kapitel", "thumb_szene") if k not in meta]
     if (o / "gen.json").exists():
         fehlt += [f"{k} (beauftragt, zuerst «nl laden»)" for k, v in lies(o / "gen.json")["jobs"].items() if not v.get("da")]
@@ -776,8 +999,10 @@ def bauen(a):
     schnitt_anpassen(o)
     mp4, (kt, ke) = f"{a.folge}.mp4", karten(z)
     rel = lambda art, k: str(datei(o, art, k).relative_to(o))
+    vv, cl = verse(o, z, sz), {} if a.nur_vorschau else clips_fertig(o, sz)
+    dazu = lambda k: {**({"verse": vv[k]} if k in vv else {}), **({"clip": cl[k]} if k in cl else {})}
     ep = {"out": mp4, "style": "oil", "title": {"series": kt["l1"], "episode": kt["l2"], "ref": kt["l3"]}, "end": ke,
-          "scenes": [{"audio": rel("mp3", k), "image": rel("bild", k), "subs": rel("subs", k)} for k, _ in sz]}
+          "scenes": [{"audio": rel("mp3", k), "image": rel("bild", k), "subs": rel("subs", k), **dazu(k)} for k, _ in sz]}
     st, ende = starts(o, sz)
     kap = None
     if (o / "schnitt.json").exists():           # vom Besitzer im Büro geschnitten
@@ -791,7 +1016,10 @@ def bauen(a):
         ep.update(title={"series": t["l1"], "episode": t["l2"], "ref": t["l3"], "dauer": t.get("dauer", KARTE)}, end={"dauer": KARTE, **e},
                   musik=li.get("musik", 1), stimme=li.get("stimme", 1),
                   scenes=[{"audio": rel("mp3", c["szene"]), "image": rel("bild", c.get("bild") or c["szene"]), "von": c["von"], "bis": c["bis"], "uebergang": c["uebergang"],
-                           "cues": sn.cues(c, mat) if li.get("untertitel", True) else [], **{n: x[n] for n in ("vor", "nach", "wisch", "weiter", "z0", "z1")}} for c, x in zip(li["clips"], zt)])
+                           "cues": sn.cues(c, mat) if li.get("untertitel", True) else [], **({"verse": q} if (q := verse_im(vv.get(c["szene"], []), c["von"], c["bis"])) else {}), **({"clip": cl[b]} if (b := c.get("bild") or c["szene"]) in cl else {}),
+                           **{n: x[n] for n in ("vor", "nach", "wisch", "weiter", "z0", "z1")}} for c, x in zip(li["clips"], zt)])
+    ep["vers_zeiten"] = [[round(t + s.get("vor", 0.7) + v["a"], 2), round(t + s.get("vor", 0.7) + v["b"], 2)] for t, s in zip(st, ep["scenes"]) for v in s.get("verse", [])]     # im Video; für Shorts und Kontrollbild
+    versz = ep["vers_zeiten"]
     schreib(o / "episode.json", ep)
     (o / "youtube.txt").write_text(yt_text(z, meta, sz, st, kap), encoding="utf-8")
     ep = LONG / "episode2.py"
@@ -805,13 +1033,37 @@ def bauen(a):
         (o / "szenen").mkdir(exist_ok=True)     # klein, fürs spätere Thumbnail aus dem Büro
         for k, _ in sz:
             lauf(["ffmpeg", "-y", "-v", "error", "-i", datei(o, "bild", k), "-vf", "scale=1280:720", "-q:v", "4", f"szenen/{k}.jpg"], cwd=o)
-        if (o / mp4).stat().st_size > MAX_MB * 1e6:
-            lauf(["ffmpeg", "-y", "-v", "error", "-i", mp4, "-crf", "25", "-c:a", "copy", "klein.mp4"], cwd=o)
+        for crf in ("24", "27", "30"):          # animierte Bilder brauchen mehr Platz
+            if (o / ("klein.mp4" if (o / "klein.mp4").exists() else mp4)).stat().st_size <= MAX_MB * 1e6:
+                break
+            lauf(["ffmpeg", "-y", "-v", "error", "-i", mp4, "-preset", "medium", "-crf", crf, "-c:a", "copy", "klein.mp4"], cwd=o)
+        if (o / "klein.mp4").exists():
             (o / "klein.mp4").replace(o / mp4)
     lauf([sys.executable, LONG / "make_thumb.py", rel("bild", meta["thumb_szene"]), "thumb.jpg", label(z), titel(z),
           " – ".join(filter(None, [stelle(z), "einfach erklärt"])), *(["mirror"] if meta.get("spiegeln") else [])], cwd=o)
     bogen(o, mp4, st, ende, a.nur_vorschau)
+    if versz and not a.nur_vorschau:
+        bilder = []
+        for i, (x, y) in enumerate(versz):
+            bilder.append(o / f"still_v{i:02d}.jpg")
+            lauf(["ffmpeg", "-y", "-v", "error", "-ss", f"{(x + y) / 2:.2f}", "-i", o / mp4, "-frames:v", "1", bilder[-1]])
+        kacheln(bilder, o / "kontrollbogen_verse.jpg")
+        for b in bilder:
+            b.unlink()
+        print(f"Verse zum Mitlesen: {o / 'kontrollbogen_verse.jpg'} ansehen")
     print(f"gebaut: {o / 'kontrollbogen.jpg'} ansehen (Reihenfolge: Titel 4/6/8 s, Thumbnail, Szenen, Endkarte)")
+
+
+def kacheln(bilder, ziel, breit=4):
+    ein, filt = [], ""
+    for i, b in enumerate(bilder):
+        ein += ["-i", b]
+        filt += f"[{i}:v]scale=480:270,setsar=1,format=yuvj420p[v{i}];"
+    if len(bilder) == 1:
+        return lauf(["ffmpeg", "-y", "-v", "error", *ein, "-vf", "scale=480:270", "-frames:v", "1", "-update", "1", ziel])
+    lage = "|".join(f"{(i % breit) * 480}_{(i // breit) * 270}" for i in range(len(bilder)))
+    filt += "".join(f"[v{i}]" for i in range(len(bilder))) + f"xstack=inputs={len(bilder)}:layout={lage}:fill=black"
+    lauf(["ffmpeg", "-y", "-v", "error", *ein, "-filter_complex", filt, "-frames:v", "1", "-update", "1", ziel])
 
 
 def bogen(o, mp4, st, ende, nur_vorschau):
@@ -824,13 +1076,7 @@ def bogen(o, mp4, st, ende, nur_vorschau):
             p = o / f"still_{i:02d}.jpg"
             lauf(["ffmpeg", "-y", "-v", "error", "-ss", f"{t:.2f}", "-i", o / mp4, "-frames:v", "1", p])
             bilder.append(p)
-    ein, filt = [], ""
-    for i, b in enumerate(bilder):
-        ein += ["-i", b]
-        filt += f"[{i}:v]scale=480:270,setsar=1,format=yuvj420p[v{i}];"
-    lage = "|".join(f"{(i % 4) * 480}_{(i // 4) * 270}" for i in range(len(bilder)))
-    filt += "".join(f"[v{i}]" for i in range(len(bilder))) + f"xstack=inputs={len(bilder)}:layout={lage}:fill=black"
-    lauf(["ffmpeg", "-y", "-v", "error", *ein, "-filter_complex", filt, "-frames:v", "1", "-update", "1", o / "kontrollbogen.jpg"])
+    kacheln(bilder, o / "kontrollbogen.jpg")
     for b in o.glob("still_*.jpg"):
         b.unlink()
 
@@ -1002,7 +1248,7 @@ def repo(a):
         namen = [f"{a.folge}.mp4", "thumb.jpg", "youtube.txt", "episode.json", "new_scenes.json", "meta.json", "gen.json", "bewegung.json",
                  *(f"{d}/{p.name}" for d in ("szenen", "material") for p in sorted((LONG / a.folge / d).glob("*.*")))]
         namen = [n for n in namen if n != "bewegung.json" or (LONG / a.folge / n).exists()]
-        namen += [n for n in ("stand.json", "schnitt.json", "pruefung.json", "sicht.json", "upload.json") if (LONG / a.folge / n).exists()]
+        namen += [n for n in ("stand.json", "schnitt.json", "pruefung.json", "sicht.json", "upload.json", "clips.json", "clips_stand.json") if (LONG / a.folge / n).exists()]
         if a.teil:
             namen = [n for n in namen if (LONG / a.folge / n).exists() and not n.endswith(".mp4")]
         pfade = [f"northloom/longform/{a.folge}/{n}" for n in namen]
@@ -1364,6 +1610,12 @@ def main():
     b(session, "Session-IDs merken: 01_1=abc 01_bild=def").add_argument("paare", nargs="+")
     b(status, "Status-Abfragen in 20er-Gruppen")
     b(laden, "Status-Dateien: Ton, Bilder, Untertitel fertig machen").add_argument("status", nargs="+")
+    x = b(clips, "Animation mit OpenArt Vivix: Aufträge, Sessions, Laden, Kontrollbild")
+    x.add_argument("--rest", type=int, help="OpenArt-Credits laut openart_account_get")
+    x.add_argument("--neu", metavar="NN", help="misslungener Clip, einmal neu mit geänderter «bewegung»")
+    x.add_argument("--ids", nargs="+", metavar="NN=historyId")
+    x.add_argument("--laden", nargs="+", metavar="NN=url")
+    x.add_argument("--weg", nargs="+", metavar="NN", help="Clip nicht verwenden")
     b(bauen, "episode.json, youtube.txt, Render, Thumbnail, Kontrollbogen").add_argument("--nur-vorschau", action="store_true")
     b(pruefen, "alle messbaren Prüfungen").add_argument("--nachtraeglich", action="store_true", help="alte Folge ohne Szenendateien; gilt nie als bestanden")
     b(sicht, "Urteil der Sichtprüfung: titel=ok gesichter=fehler:Bild 7 …").add_argument("urteile", nargs="+")
