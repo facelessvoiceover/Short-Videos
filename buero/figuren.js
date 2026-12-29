@@ -3,8 +3,7 @@
 import * as T from './vendor/three.module.js';
 import { mergeGeometries } from './vendor/BufferGeometryUtils.js';
 import { Kit, FARBE as F, ART, MATERIAL } from './bauteile.js';
-import { LOOK, HUEFTE, OBERARM, UNTERARM, OBERBEIN, UNTERBEIN, KNOECHEL, BEINX, SCHULTERY, KOPF0, KOPFM, MUNDY, DAUMENACHSE, schulterx, skelett, baueHaut, baueNetz, baueSchritte } from './koerper.js';
-import { ladeStufe } from './blatt.js';
+import { LOOK, HUEFTE, OBERARM, UNTERARM, OBERBEIN, UNTERBEIN, KNOECHEL, BEINX, SCHULTERY, KOPF0, KOPFM, MUNDY, MUNDZ, DAUMENACHSE, schulterx, skelett, baueHaut } from './koerper.js';
 import { DINGE, STELLUNG, baueDing } from './griffe.js';
 import { rennen, springen, sport } from './bewegung.js';
 import { CHARAKTER, jetzt, waehleGeste, gruss, bringt } from './gesten.js';
@@ -32,20 +31,9 @@ function feder(a, i, ziel, w, dt) { const x = a[i] - ziel, v = a[i + 1], e = exp
 export function handdrehung(q, f, p, s) { Y.copy(f).negate().normalize(); X.copy(p).multiplyScalar(-s); X.addScaledVector(Y, -X.dot(Y)); if (X.lengthSq() < 1e-6) X.set(Y.y, -Y.x, 0.01); X.normalize(); Z.crossVectors(X, Y); return q.setFromRotationMatrix(M.makeBasis(X, Y, Z)); }
 
 export function baueFigur(id) {
-  const g = new T.Group(), l = LOOK[id], frau = l.form === 'w', { k, n } = skelett(frau), netz = baueHaut(id, n, k, g), fern = netz.geometry; let fein = null;
+  const g = new T.Group(), l = LOOK[id], frau = l.form === 'w', { k, n } = skelett(frau), netz = baueHaut(id, n, k, g);
   const ruf = new T.Group(), kr = new Kit(); kr.rohr(0.085, 0.045, 0.34, 0xd6402b, 0, 0.12, 0).kugel(0.058, 0xd6402b, 0, -0.15, 0); kr.an(ruf); ruf.position.y = 2.15; ruf.visible = false; g.add(ruf);
   const dinge = {}, f = { id, g, ruf, n, netz, dinge, schritt: 0, nr: 0, werk: l.werk, look: l, frau, rumpf: n.rumpf, kopf: n.kopf, zeit: 0, zufall: Math.random };
-  // Aussehen wie auf dem Charakter-Sheet: zuerst die leichte Stufe, die feine erst aus der Nähe. Bis dahin und ohne Netz steht die gebaute Figur da.
-  f.ges = { a: new T.Vector4(), b: new T.Vector2() }; const umkehr = netz.skeleton.boneInverses, stufen = {}, laedt = {};
-  const haende = async (s, haut) => { const r = baueSchritte(id, skelett(frau).n, s === 'fern', haut); let a; do { a = r.next(); await new Promise(z => setTimeout(z)); } while (!a.done); return a.value; };
-  const lade = s => { if (laedt[s] || typeof document === 'undefined') return; laedt[s] = 1; ladeStufe(id, s, n, umkehr, g, f.ges).then(async m => { m.userData.hand = await haende(s, m.userData.haut); stufen[s] = m; f.blatt = true; zeige(); }).catch(() => { setTimeout(() => { laedt[s] = 0; }, 20e3); }); };
-  let nahe = false; const zeige = () => { const m = nahe && stufen.nah || stufen.fern || stufen.nah; if (!m) return; netz.geometry = m.userData.hand; for (const s of ['nah', 'fern']) if (stufen[s]) stufen[s].visible = stufen[s] === m; };
-  /** Feine Stufe nur aus der Nähe. sofort: ohne Sheet-Dateien die gebaute Figur gleich fertig rechnen. */
-  f.nah = (an, sofort) => {
-    if (an !== nahe) { nahe = an; zeige(); } lade(an ? 'nah' : 'fern'); if (f.blatt) return !an || !!stufen.nah;
-    if (sofort && an && !fein) fein = baueNetz(id, skelett(frau).n, false);
-    const soll = an && fein ? fein : fern; if (netz.geometry !== soll) netz.geometry = soll; return !!fein;
-  };
   /** Schuhe aus: nackte Füsse mit hochgekrempelter Hose, die Schuhe stehen daneben. */
   f.barfuss = an => {
     if (!an && !f.nackt) return; f.nackt ||= [0, 1].map(i => { const s = i ? 1 : -1, o = new T.Group(), q = new Kit(), H = { a: ART.haut }; q.kugel(0.036, l.haut, 0, -0.032, -0.036, { s: [0.95, 1, 1.05], ...H }).kapsel(0.031, 0.1, l.haut, 0, -0.035, 0.035, { r: [PI / 2 + 0.2, 0, 0], ...H }).kugel(0.043, l.haut, 0, -0.05, 0.1, { s: [1, 0.5, 0.9], ...H }); [[0, 0.0165, 0.152], [0.021, 0.0115, 0.153], [0.037, 0.0105, 0.146], [0.051, 0.0098, 0.136], [0.062, 0.009, 0.123]].forEach(([x, r, z]) => q.kugel(r, l.haut, s * (x - 0.026), -0.056, z, { s: [1, 0.85, 1.35], ...H })); q.an(o); g.add(o); const u = new T.Group(), k = new Kit(); k.rohr(0.036, 0.034, 0.16, l.haut, 0, 0.07, 0, H).ring(0.05, 0.015, l.hose, 0, 0.135, 0, { r: [PI / 2, 0, 0], a: ART.stoff }).rohr(0.054, 0.051, 0.05, l.hose, 0, 0.16, 0, { a: ART.stoff }); k.an(u); g.add(u); o.userData.bein = u; return o; });
@@ -108,15 +96,15 @@ export function pose(f, p, t, dt, ruhig) {
   // ---- Gang
   const lauf = fe(76, geht ? klemm(((p.tempo || 0) - 2.7) / 1.6, 0, 1) : 0, 9), S = 1.3 * ch.gang[0] * (1 + 0.95 * lauf), gang = fe(0, geht ? 1 : 0, 11); f.umlauf = (f.umlauf ?? f.nr * 0.31) + (f.schritt - (f.weit ?? f.schritt)) / S; f.weit = f.schritt; const ph = f.umlauf % 1, ph2 = ph * PI * 2;
   if (gang > 0.003) { const [, arm, huefte] = ch.gang, dop = cos(ph2 * 2 - 0.5); H.becken[1] += gang * (-0.007 - 0.004 * dop); H.becken[0] += gang * 0.017 * huefte * -sin(ph2 + 0.35); H.rumpfr[1] += gang * 0.09 * huefte * cos(ph2); H.rumpfr[2] += gang * 0.035 * huefte * sin(ph2 + 0.35); H.rumpfr[0] += gang * 0.018; H.bauch[1] -= gang * 0.09 * huefte * cos(ph2); H.brust[1] -= gang * 0.1 * arm * cos(ph2); H.kopf[1] += gang * 0.09 * arm * cos(ph2); H.brust[2] -= gang * 0.03 * huefte * sin(ph2 + 0.35); H.bauch[0] += gang * 0.012 * dop;
-    if (geht && p.art !== 'bringt') for (const s of [0, 1]) { const q = (s ? -1 : 1) * cos(ph2 - 0.15) * -1 * arm, a = 0.04 + q * (q > 0 ? 0.42 : 0.36), r = 0.516 - 0.026 * max(0, q); H.hand[s] = { um: [f.frau ? 0.09 : 0.08, -r * cos(a), r * sin(a)], umw: gang * (1 - lauf), am: null, an: null, pol: [0.25, -0.5, -1], w: 24, h: 'locker', p: [0.25 - max(0, q) * 0.025, 1.4 - r * cos(a), -0.005 + r * sin(a)], f: [0.05 - max(0, q) * 0.1, -cos(a + 0.12), sin(a + 0.12 + 0.14 * max(0, q))], i: [-1, 0, -0.15] }; } }
+    if (geht && p.art !== 'bringt') for (const s of [0, 1]) { const q = (s ? -1 : 1) * cos(ph2 - 0.15) * -1 * arm, a = 0.04 + q * (q > 0 ? 0.42 : 0.36), r = 0.516 - 0.026 * max(0, q); H.hand[s] = { um: [f.look.leib + 0.062 - schulterx(f.frau), -r * cos(a), r * sin(a)], umw: gang * (1 - lauf), am: null, an: null, pol: [0.25, -0.5, -1], w: 24, h: 'locker', p: [0.25 - max(0, q) * 0.025, 1.4 - r * cos(a), -0.005 + r * sin(a)], f: [0.05 - max(0, q) * 0.1, -cos(a + 0.12), sin(a + 0.12 + 0.14 * max(0, q))], i: [-1, 0, -0.15] }; } }
   rennen(H, lauf, ph2, gang); springen(H, p.luft, p.fall || 0, p.landet || 0); const spiel = p.sport ? sport(H, p.sport) : null;
   // ---- Rumpf und Kopf weich nachführen
   if (!sitzt && !geht && !spiel) { H.becken[0] += H.stand * 0.026; H.becken[1] -= 0.0015; H.rumpfr[2] += H.stand * -0.038; H.bauch[2] += H.stand * 0.032; H.brust[2] += H.stand * 0.016; }
   if (liegt) { H.rumpfr[0] -= 0.72; H.bauch[0] += 0.06; H.brust[0] += 0.06; H.kopf[0] += 0.1; } else if (sitzt) H.rumpfr[0] -= 0.03;
   const schnell = p.sport?.art === 'golf' ? 34 : gang > 0.5 || p.luft || p.landet > 0 ? 26 : 0, W = {}; KANAL.forEach((k, i) => { W[k] = [0, 1, 2].map(j => fe(2 + i * 6 + j * 2, H[k][j], schnell || (i > 3 ? w * 1.15 : w * 0.85))); }); const hoehe = fe(38, senk, 5.2), sitz = klemm(hoehe / (SITZ - HUEFTE), 0, 1.3);
-  const rumpf = n.rumpf; rumpf.position.set(W.becken[0], HUEFTE + hoehe + W.becken[1], W.becken[2]); fuehre(n.wurzel);
+  const rumpf = n.rumpf; rumpf.position.set(W.becken[0], HUEFTE + hoehe + W.becken[1], W.becken[2]); fuehre(n.wurzel); n.po.scale.set(1 + 0.06 * sitz, 1 - 0.55 * klemm(sitz, 0, 1), 1 + 0.1 * sitz);
   // Füsse: gehen, stehen oder sitzen
-  const fuss = f.fuss ||= [{}, {}], bodenvor = [0, 1].map(i => { const s = i ? 1 : -1, g = gangfuss((ph + (i ? 0.5 : 0)) % 1, S, FA, lauf), st = H.stand || 1, q = fuss[i], sx = s * (sitz > 0.5 ? (f.frau ? 0.085 : 0.125) : spiel?.breit || 0.105), sz = spiel ? -s * (spiel.schritt || 0) * 0.5 : liegt ? 0.78 : amrand ? 0.46 - i * 0.03 : sitz > 0.5 ? 0.4 - (i ? 0.03 : -0.03) : s * st > 0 ? -0.01 : 0.055; const k = 40 + i * 6; q.x = fe(k, sx, 7) * (1 - gang) + s * 0.055 * gang; q.z = fe(k + 2, sz, 7) * (1 - gang) + g.z * gang; q.y = (KNOECHEL + fe(k + 4, liegt ? 0.36 : amrand ? -0.3 : p.luft ? (i ? 0.3 : 0.17) * klemm(0.55 + (p.fall || 0) / 8, 0.15, 1) : 0, p.luft || p.landet > 0 ? 18 : 7)) * (1 - gang) + g.y * gang; if (amrand) { const w = c.t * 2.6 + i * PI, k2 = H.planscht * puls1(sitz); q.z += sin(w) * 0.07 * k2; q.y += max(0, cos(w)) * 0.07 * k2; } q.dreh = g.dreh * gang + (1 - gang) * (fe(52 + i * 2, liegt ? -0.5 : p.luft ? 0.45 : i ? 0 : H.fusswippt - (H.fusswippt ? 0.15 : 0), 14)); q.zeh = g.zeh * gang; q.aus = s * (0.17 * (1 - gang) + 0.06 * gang); return q; });
+  const fuss = f.fuss ||= [{}, {}], bodenvor = [0, 1].map(i => { const s = i ? 1 : -1, g = gangfuss((ph + (i ? 0.5 : 0)) % 1, S, FA, lauf), st = H.stand || 1, q = fuss[i], sx = s * (sitz > 0.5 ? (f.frau ? 0.085 : 0.125) : spiel?.breit || 0.105), sz = spiel ? -s * (spiel.schritt || 0) * 0.5 : liegt ? 0.78 : amrand ? 0.46 - i * 0.03 : sitz > 0.5 ? 0.4 - (i ? 0.03 : -0.03) : s * st > 0 ? -0.01 : 0.055; const k = 40 + i * 6; q.x = fe(k, sx, 7) * (1 - gang) + s * 0.078 * gang; q.z = fe(k + 2, sz, 7) * (1 - gang) + g.z * gang; q.y = (KNOECHEL + fe(k + 4, liegt ? 0.36 : amrand ? -0.3 : p.luft ? (i ? 0.3 : 0.17) * klemm(0.55 + (p.fall || 0) / 8, 0.15, 1) : 0, p.luft || p.landet > 0 ? 18 : 7)) * (1 - gang) + g.y * gang; if (amrand) { const w = c.t * 2.6 + i * PI, k2 = H.planscht * puls1(sitz); q.z += sin(w) * 0.07 * k2; q.y += max(0, cos(w)) * 0.07 * k2; } q.dreh = g.dreh * gang + (1 - gang) * (fe(52 + i * 2, liegt ? -0.5 : p.luft ? 0.45 : i ? 0 : H.fusswippt - (H.fusswippt ? 0.15 : 0), 14)); q.zeh = g.zeh * gang; q.aus = s * (0.17 * (1 - gang) + 0.06 * gang); return q; });
   // Becken so tief, dass jedes Bein seinen Fuss erreicht: kein Schweben, kein Durchstrecken
   let tief = 0; beuge(rumpf, ...W.rumpfr); for (const i of [0, 1]) { const h = n[`obein${i}`], q = bodenvor[i], hp = fuehre(h).p, dx = hypot(hp.x - q.x, hp.z - q.z), L = OBERBEIN + UNTERBEIN - 0.006; if (dx < L) tief = max(tief, hp.y - q.y - sqrt(L * L - dx * dx)); } if (sitz < 0.6) rumpf.position.y -= tief; fuehre(rumpf);
   const atem = ruhig ? 0 : sin(c.t * (liegt ? 1.1 : 1.65)); beuge(n.bauch, ...W.bauch); beuge(n.brust, W.brust[0] - atem * 0.006, W.brust[1], W.brust[2]); n.atem.position.copy(n.atem.userData.ort); n.atem.position.z += 0.0035 * atem; n.atem.position.y += 0.002 * atem; fuehre(n.atem); beuge(n.hals, W.hals[0] + W.kopf[0] * 0.4, W.kopf[1] * 0.35, W.kopf[2] * 0.4); const kopf = beuge(n.kopf, W.kopf[0] * 0.6, W.kopf[1] * 0.65, W.kopf[2] * 0.6);
@@ -134,9 +122,9 @@ export function pose(f, p, t, dt, ruhig) {
   for (const [name, d] of Object.entries(f.dinge)) { const halter = [0, 1].filter(i => H.hand[i].an?.[0] === name), griff = halter.length ? max(...halter.map(i => f.arme[i].w)) : name === 'paket' ? 1 : 0; const da = d.soll && !H.leer[name] && (name === 'paket' || griff > 0.55) ? 1 : 0; d.w = sofort ? da : klemm(d.w + (da ? 1 : -1) * dt * 7, 0, 1); d.o.visible = d.w > 0.01; d.o.scale.setScalar(max(0.01, d.w)); if (!d.soll && !d.o.visible) d.z = null; if (name === 'buch') { const s = d.o.userData.seite; s.visible = H.seite > 0; const a2 = PI * (1 - H.seite); s.rotation.y = a2; s.scale.z = cos(a2) || 0.01; } }
   if (amrand ? sitz > 0.75 : f.nackt) f.barfuss(amrand);
   f.planscht = amrand && sitz > 1.2 ? H.planscht : 0; f.spuelt = !geht && H.spuelt; f.haucht = H.haucht; f.auf = [0, 1].map(i => geht ? (ph + (i ? 0.5 : 0)) % 1 : 1);
-  f.giesst = H.giesst && f.dinge.kanne?.w > 0.9 ? 1 : 0; if (f.ruf.visible) f.ruf.position.y = (sitzt ? 1.85 : 2.12) + sin(t * 4) * 0.05 * (ruhig ? 0 : 1);
+  f.giesst = H.giesst && f.dinge.kanne?.w > 0.9 ? 1 : 0; if (f.ruf.visible) f.ruf.position.y = (sitzt ? 1.98 : 2.27) + sin(t * 4) * 0.05 * (ruhig ? 0 : 1);
 }
-const RAND = V().set(0, 0.043, -0.04), qd = Q(), LIPPE = V().set(0, MUNDY + 0.001, 0.1);
+const RAND = V().set(0, 0.043, -0.04), qd = Q(), LIPPE = V().set(0, MUNDY + 0.004, MUNDZ + 0.03);
 /** Becher zum Mund: Der Rand liegt an der Lippe, die Neigung kommt vom Schluck. */
 function tasseAnMund(z, a, kopf, senk, mehr) { const k = weich(a, 0, 0.92), neig = 0.72 * weich(a, 0.72, 1); vc.copy(LIPPE).add(kopfnull).applyQuaternion(kopf.q).add(kopf.p); z.q = Q().setFromEuler(E.set(-neig, 0, 0)); vd.copy(RAND).applyQuaternion(z.q); z.q.multiply(qd.setFromAxisAngle(va.set(0, 1, 0), z.r[1] + mehr * k)); vc.sub(vd); vc.z += 0.012 * (1 - weich(a, 0.7, 0.95)); z.p = [z.p[0] + (vc.x - z.p[0]) * k, z.p[1] + (vc.y - senk - z.p[1]) * k, z.p[2] + (vc.z - z.p[2]) * k + 0.03 * sin(PI * k)]; }
 
@@ -155,13 +143,13 @@ function arm(f, i, H, W, kopf, senk, c, dt, sofort, fe, w) {
   else if (A.rahmen !== rahmen) { A.vp.copy(A.ziel); A.vq.copy(A.dreh); werte.forEach((v, j) => { z[j * 2] = v; z[j * 2 + 1] = 0; }); A.w = 0; A.zeit = 0; A.rahmen = rahmen; }
   else { if (z[6] * zq.x + z[8] * zq.y + z[10] * zq.z + z[12] * zq.w < 0) for (let j = 3; j < 7; j++) werte[j] = -werte[j]; if (frei && A.w > 0.99) { rp.set(z[0], z[2], z[4]); rund(rp, s, R1); rund(zp, s, R2); if (abs(R1.w - R2.w) > 1.1) { A.vp.copy(A.ziel); A.vq.copy(A.dreh); A.w = 0; A.zeit = 0; for (let j = 0; j < 7; j++) { z[j * 2] = werte[j]; z[j * 2 + 1] = 0; } } } const wi = h.w || w; werte.forEach((v, j) => feder(z, j * 2, v, wi, dt)); }
   zp.set(z[0], z[2], z[4]); zq.set(z[6], z[8], z[10], z[12]).normalize();
-  if (!frei) { if (name === 'kopf') { rp.copy(kopf.p).add(va.copy(kopfnull).applyQuaternion(kopf.q)); rq.copy(kopf.q); } else { const o = f.dinge[name].o; rp.copy(o.position); rq.copy(o.quaternion); } zp.applyQuaternion(rq).add(rp); zq.premultiply(rq); }
+  if (!frei) { if (name === 'kopf') { rp.copy(kopf.p).add(va.copy(kopfnull).applyQuaternion(kopf.q)); rq.copy(kopf.q); } else { const o = f.dinge[name].o; rp.copy(o.position); rq.copy(o.quaternion); } if (name === 'kopf') { va.set(zp.x, zp.y - 0.04, zp.z); zp.addScaledVector(va, 0.1 / va.length()); } zp.applyQuaternion(rq).add(rp); zq.premultiply(rq); }
   if (A.w < 1) { if (!A.zeit) A.zeit = wegzeit(A.vp, zp, s) / CHARAKTER[f.id].tempo ** 0.5; A.w = min(1, A.w + dt / A.zeit); const k = A.w * A.w * A.w * (A.w * (A.w * 6 - 15) + 10); va.copy(zp); mischweg(zp, A.vp, va, k, s, c.tischda ? 0 : 0.5); rund(A.vp, s, R1); rund(va, s, R2); if (abs(R1.w - R2.w) > 1.1) { handdrehung(qb, vb.set(s * 0.1, -1, 0.1), vc.set(-s, 0, -0.18), s); qa.copy(A.vq).slerp(qb, weich(k, 0, 0.45)).slerp(zq, weich(k, 0.5, 1)); } else qa.copy(A.vq).slerp(zq, k); zq.copy(qa); }
   // Nicht durch die eigene Schulter
   const so = lage(n[`oarm${i}`]).p; sp.copy(zp).sub(so); const nahe = sp.length(); if (nahe < 0.18 && nahe > 0 && !h.an) { sp.z += (0.18 - nahe) * 0.6; sp.x += s * (0.18 - nahe) * 0.4; zp.copy(so).add(sp.setLength(0.18)); }
   // Nie durch die Tischplatte und nie in den Bauch
   if (c.tischda) { const T0 = c.T + senk; if (zp.y < T0 + 0.024 && zp.z > 0.06) { const u = weich(zp.y, T0 - 0.02, T0 + 0.024), unten = weich(T0 - 0.09 - zp.y, 0, 0.05); zp.z = 0.06 + (zp.z - 0.06) * max(u, unten); } }
-  const bx = 0.185, bz = 0.15, hu = lage(n.rumpf).p, u2 = hypot((zp.x - hu.x) / bx, (zp.z - hu.z) / bz); if (u2 < 1 && u2 > 1e-3 && zp.y < SCHULTERY + senk - 0.03 && zp.y > hu.y - 0.1 && !h.an) { const k = 1 / u2; zp.x = hu.x + (zp.x - hu.x) * k; zp.z = hu.z + (zp.z - hu.z) * k; }
+  const bx = f.look.leib + 0.055, bz = f.look.leib * 0.84 + 0.04, hu = lage(n.rumpf).p, u2 = hypot((zp.x - hu.x) / bx, (zp.z - hu.z) / bz); if (u2 < 1 && u2 > 1e-3 && zp.y < SCHULTERY + senk - 0.03 && zp.y > hu.y - 0.1 && !h.an) { const k = 1 / u2; zp.x = hu.x + (zp.x - hu.x) * k; zp.z = hu.z + (zp.z - hu.z) * k; }
   // Schulter hebt und dreht mit
   const schl = n[`schl${i}`], ob = n[`oarm${i}`], un = n[`uarm${i}`]; schl.quaternion.identity(); fuehre(schl); sp.copy(ob.position).applyQuaternion(lage(schl).q).add(lage(schl).p); const hoch = klemm((zp.y - sp.y) / 0.45, 0, 1) * 0.42 + fe(60 + i * 2, H.schulter[i], w), vor = klemm((zp.z - sp.z - 0.32) / 0.2, -0.2, 1) * 0.26 + klemm((s * -zp.x) / 0.15, 0, 1) * 0.2;
   schl.quaternion.setFromEuler(E.set(0, -s * vor, s * (hoch - 0.12 * (1 - klemm((zp.y - sp.y + 0.5) / 0.5, 0, 1))), 'YXZ')); fuehre(schl); fuehre(ob);
@@ -193,9 +181,8 @@ function gesicht(f, H, fe, dt, ruhig, c) {
   // Augen springen kurz weiter, wie echte Blicke
   if (!ruhig && f.zeit > (f.sprung || 0)) { f.sprung = f.zeit + 0.6 + f.zufall() * 2.2; f.sx = (f.zufall() - 0.5) * 0.12; f.sy = (f.zufall() - 0.5) * 0.06; }
   const ax = fe(64, klemm(H.auge[0] + (f.sx || 0), -0.5, 0.5), 30), ay = fe(66, klemm(H.auge[1] + (f.sy || 0), -0.4, 0.4), 30), lid = klemm(fe(68, klemm(H.lid + (H.zwinker ? 0.3 : 0), -0.2, 1), 12), -0.2, 1), la = fe(70, klemm(H.lachen, -1, 1.4), 7), mu = fe(72, klemm(H.mund, 0, 1), 26), br = fe(74, klemm(H.braue, -0.8, 1.2), 9), zu = klemm(max(lid, bl), -0.1, 1);
-  f.ges.a.set(max(0, zu), ax, ay, mu); f.ges.b.set(la, br);
-  for (const i of [0, 1]) n[`auge${i}`].quaternion.setFromEuler(E.set(-ay, ax, 0, 'YXZ')); n.lidO.rotation.set(zu * (f.frau ? 0.72 : 0.65) - ay * 0.35 * (1 - zu), 0, 0); n.lidU.rotation.set(-0.1 * zu - max(0, la) * 0.13 - ay * 0.2, 0, 0); n.braue.position.copy(n.braue.userData.ort); n.braue.position.y += br * 0.0048; n.kiefer.rotation.set(mu * 0.2 - 0.03, 0, 0);
-  for (const i of [0, 1]) { const m = n[`mund${i}`], s = i ? 1 : -1; m.position.copy(m.userData.ort); m.position.x += s * (max(0, la) * 0.0032 - mu * 0.001); m.position.y += la * 0.0034 - mu * 0.0012; m.position.z -= max(0, la) * 0.0014; }
+  for (const i of [0, 1]) n[`auge${i}`].quaternion.setFromEuler(E.set(-ay, ax, 0, 'YXZ')); n.lidO.rotation.set(zu * 0.95 - ay * 0.4 * (1 - zu) - br * 0.12 * (1 - zu), 0, 0); n.lidU.rotation.set(-0.55 * zu - max(0, la) * 0.3 * (1 - zu) - ay * 0.2, 0, 0); n.braue.position.copy(n.braue.userData.ort); n.braue.position.y += br * 0.017; n.kiefer.rotation.set(mu * 0.27, 0, 0);
+  for (const i of [0, 1]) { const m = n[`mund${i}`], s = i ? 1 : -1; m.position.copy(m.userData.ort); m.position.x += s * (max(0, la) * 0.013 - mu * 0.012); m.position.y += la * 0.013 - mu * 0.004; m.position.z += max(0, la) * 0.002; }
 }
 
 /** Hauskatze: sitzt, schläft, läuft. */
