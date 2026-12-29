@@ -19,6 +19,7 @@ function blattbild() {
     for (let i = 0; i < 190; i++) { const a = z() * 6.283, r = Math.sqrt(z()) * 0.42 * H; blatt(H * 1.5 + Math.cos(a) * r, H * 1.5 + Math.sin(a) * r, 74 * (0.7 + z() * 0.5), 15, z() * 6.283, Math.round(110 + i * 0.5 + z() * 50)); }
   });
 }
+const SPARSAM = typeof innerWidth === 'number' && Math.min(innerWidth, 1200) < 700;   // Handy: weniger, dafür grössere Blattkarten
 function laubstoff() {
   if (MATERIAL.laub) return; const map = blattbild(), m = new T.MeshStandardMaterial({ map, vertexColors: true, roughness: 0.78, side: T.DoubleSide, alphaTest: 0.42, alphaToCoverage: true, envMapIntensity: 0.5 });
   // In der Ferne (fl) werden Blätter zu ruhigen Flächen: weniger Kontrast und Löcher, sonst flimmert das Laub bei jeder Kamerabewegung
@@ -29,7 +30,7 @@ function laubstoff() {
 let z = saat(4711); const N = new T.Vector3(), P = new T.Vector3(), A = new T.Vector3(), B = new T.Vector3(), F = new T.Color(), Q = new T.Color(), M3 = new T.Matrix3();
 /** Karten auf eine Oberfläche streuen. punkt() liefert [Ort, Richtung nach aussen]. */
 function karten(kit, n, art, gross, farbe, punkt, { winter = false, ab = 0.45, hoch = false } = {}) {
-  if (typeof document === 'undefined') return; laubstoff();
+  if (typeof document === 'undefined') return; laubstoff(); if (SPARSAM) { n = Math.ceil(n * 0.6); gross *= 1.22; }
   const p = new Float32Array(n * 12), no = new Int8Array(n * 16), co = new Uint8Array(n * 16), uv = new Float32Array(n * 8), ix = new Uint32Array(n * 6), u0 = (art % 2) * 0.5, v0 = art > 1 ? 0 : 0.5; F.set(farbe); if (kit.lage) M3.getNormalMatrix(kit.lage);
   for (let i = 0; i < n; i++) {
     const [ort, aus] = punkt(i); P.set(...ort); N.set(...aus).normalize(); A.set(z() - 0.5, z() - 0.5, z() - 0.5).cross(N).normalize(); if (hoch) A.set(0, 1, 0).cross(N).normalize().applyAxisAngle(N, (z() - 0.5) * 0.7); B.copy(N).cross(A).normalize();
@@ -100,7 +101,7 @@ vec3 wiese=diffuseColor.rgb*(.25+1.75*h)*(.46+.4*gross);wiese=mix(wiese,wiese*ve
 // ---- Himmel: Kugel um die Kamera, unten eine Landschaft mit Feldern und Hügeln bis in den Dunst
 export function baueHimmel(szene, winter, herbst) {
   const u = { oben: { value: new T.Color() }, mitte: { value: new T.Color() }, dunst: { value: new T.Color() }, licht: { value: new T.Color(0xffffff) }, wolken: { value: 0.5 }, nacht: { value: 0 }, sonne: { value: new T.Vector3(0, 1, 0) }, zeit: WASSER.zeit, feld: { value: new T.Color(winter ? 0xdfe5ea : herbst ? 0x8c8450 : 0x70843f) }, wald: { value: new T.Color(winter ? 0x8f9a94 : herbst ? 0x6e6238 : 0x3f5530) }, acker: { value: new T.Color(winter ? 0xd2d9df : 0xa99a62) } };
-  const o = new T.Mesh(new T.SphereGeometry(1, 48, 32), new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, depthTest: false, uniforms: u,
+  const o = new T.Mesh(new T.SphereGeometry(1, 48, 32), new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, uniforms: u,
     vertexShader: 'varying vec3 d;void main(){d=position;vec4 p=projectionMatrix*vec4(mat3(viewMatrix)*position*50.,1.);gl_Position=vec4(p.xy,p.w*.9999,p.w);}',
     fragmentShader: `varying vec3 d;uniform vec3 oben,mitte,dunst,licht,feld,wald,acker,sonne;uniform float wolken,nacht,zeit;
 float h1(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}
@@ -110,7 +111,7 @@ float huegel(float w,float f,float s){return fb(vec2(cos(w)*f+s,sin(w)*f-s));}
 void main(){vec3 r=normalize(d);float w=atan(r.z,r.x),y=r.y;vec3 c;
 if(y>0.){c=mix(dunst,mitte,smoothstep(0.,.14,y));c=mix(c,oben*vec3(.72,.86,1.02),smoothstep(.06,.55,y));
  float s=max(dot(r,normalize(sonne)),0.);c+=licht*(pow(s,420.)*2.2+pow(s,14.)*.13)*(1.-nacht);
- vec2 q=r.xz/(y+.16)*1.15+vec2(zeit*.0035,zeit*.0012);float n=fb(q+fb(q*1.7+4.)*.55),k=smoothstep(.62-wolken*.36,.76-wolken*.3,n);float n2=fb(q+normalize(sonne).xz*.16+fb(q*1.7+4.)*.55);
+ vec2 q=r.xz/(y+.16)*1.15+vec2(zeit*.0035,zeit*.0012);float wi=fb(q*1.7+4.)*.55,n=fb(q+wi),k=smoothstep(.62-wolken*.36,.76-wolken*.3,n);float n2=fb(q+normalize(sonne).xz*.16+wi);
  vec3 wo=licht*mix(1.06,.72,clamp((n2-n)*2.6+.35+wolken*.25,0.,1.));c=mix(c,mix(wo,dunst,.25),k*smoothstep(.015,.14,y)*mix(.92,.3,nacht));
  if(nacht>.5){vec2 g=vec2(w*150.,y*190.);float t=h1(floor(g));c+=vec3(.8,.85,1.)*step(.985,t)*mix(.25,1.,fract(t*917.))*(1.-smoothstep(.03,.24,length(fract(g)-.5)))*(1.-k);}
 }else c=dunst;
@@ -125,6 +126,7 @@ gl_FragColor=vec4(c,1.);
 #include <tonemapping_fragment>
 #include <colorspace_fragment>
 }` }));
-  o.frustumCulled = false; o.renderOrder = -100; o.name = 'himmel'; o.userData.durch = 1; szene.add(o);
+  o.frustumCulled = false; o.renderOrder = 100;   // zuletzt und ganz hinten: gerechnet wird nur, was frei bleibt
+  o.name = 'himmel'; o.userData.durch = 1; szene.add(o);
   return { o, stelle(l, wetter, zur) { u.oben.value.set(l.himmel[0]); u.mitte.value.set(l.himmel[1]); u.dunst.value.set(l.himmel[2]); u.nacht.value = l.nacht ? 1 : 0; const t = wetter === 'klar' ? 0.42 : wetter === 'sturm' ? 1.1 : 0.9; u.wolken.value = t; u.licht.value.set(l.sonne).lerp(new T.Color(0xffffff), 0.45).multiplyScalar(l.nacht ? 0.16 : l.lampe > 1 ? 0.8 : wetter === 'klar' ? 1 : 0.72); if (wetter !== 'klar') { const grau = new T.Color(l.nacht ? 0x1a2130 : 0x9aa4ac); for (const k of ['oben', 'mitte', 'dunst']) u[k].value.lerp(grau, 0.55); } u.sonne.value.set(...zur); } };
 }
