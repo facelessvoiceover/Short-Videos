@@ -1,6 +1,6 @@
 # Northloom – BACKUP Gesamtdokumentation
 
-Stand: 29.12.2026 23:01 (Europe/Zurich). Automatisch erzeugt aus dem Repo `facelessvoiceover/Short-Videos` (`northloom/make_backup.py`).
+Stand: 29.12.2026 23:02 (Europe/Zurich). Automatisch erzeugt aus dem Repo `facelessvoiceover/Short-Videos` (`northloom/make_backup.py`).
 Dieses Dokument ist die Sicherung: geht etwas verloren (Chat, Aufgaben, Repo), lässt sich damit alles neu aufbauen.
 
 ## So baust du alles neu auf (Kurzanleitung)
@@ -263,7 +263,7 @@ Repo-Änderungen: **kurzer Branch → Pull Request per `gh api` (REST) → sofor
 | C6 | **Erledigt 28.12.2026:** Folge 6 kontrolliert (erste Folge mit Bewegung). Alle 15 Bilder ohne Verzerrung, Riss oder Sprung, mp4 89 MB, Video 10:38, Lauf rund 31 Minuten. Befund: `longform/YOUTUBE_AUTOMATION.md`, Abschnitt 12, Eintrag 28.12.2026 | erledigt |
 | C2 | Prüfen, ob Folge 12 nach dem Ende der Windsor-Testphase hochgeladen wurde | 9.1.2027 |
 | C3 | Credits beobachten, nichts Zusätzliches ausgeben | bis 14.01.2027 |
-| C7 | **Neue Art der Folgen** (Probe Folge 7 vom Besitzer am 29.12.2026 als «perfekt» abgenommen): Vers auf verblasstem Gemälde, das zum Vers passt, mit Überschrift; Erklärung gezeichnet, ausgemalt, dann an der Kernstelle animiert (rund 60 s pro Folge, Higgsfield Kling 4.5, Entwurf 480p, Abo nötig). **Bis dahin bleibt die Serie genau, wie sie ist**, ausser der Besitzer sagt etwas anderes. Am 13.1. Preise prüfen und Start freigeben lassen. Probe und Code: Projektordner `gemaelde-probe/` | 13.1.2027 |
+| C7 | **Geschlossen (Besitzer, 29.12.2026):** neue Art der Folgen (Vers auf verblasstem, passendem Gemälde mit Überschrift; Erklärung gezeichnet, ausgemalt, an der Kernstelle animiert). Probe Folge 7 als «perfekt» abgenommen, **nicht eingebaut, die Serie läuft unverändert**, kein Abo gekauft. Nur auf Wunsch wieder aufnehmen. Probe und Code: Projektordner `gemaelde-probe/` | erledigt |
 | C4 | Staffel 4 planen (Vorschlag Johannes) | vor Ende Staffel 3 (Aug. 2027) |
 | C5 | Repo-Speicher: **vertagt** (Besitzer, 28.12.2026), nichts umbauen. Gemessen 748 MB, rund 110 MB pro Folge. GitHub empfiehlt unter 1 GB, dringend unter 5 GB (keine Sperre). Releases kann Claude in der Cloud nicht erstellen (403); Ausweg wäre ein zweites öffentliches Repo nur für Videos | wieder ansehen bei rund 5 GB (geschätzt Ende März 2027) |
 
