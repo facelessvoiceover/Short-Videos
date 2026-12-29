@@ -1,4 +1,4 @@
-// Figuren nach den Charakter-Sheets: Körper aus den Umrissen von vorne, Seite und Rücken, darauf die Bilder der Sheets selbst.
+// Figuren nach den Charakter-Sheets: selbst gebaute 3D-Form (Kopf, Haar, Kleider, Schuhe), Farben aus den Sheets.
 // Die Dateien in figuren/ baut figuren/bauen/aus.py. Hier werden sie geladen und an das Gerüst aus koerper.js gebunden.
 import * as T from './vendor/three.module.js';
 
@@ -38,8 +38,11 @@ export function binde(d, material, n, umkehr) {
   m.castShadow = m.receiveShadow = true; m.frustumCulled = false; m.bind(new T.Skeleton(kn, inv), new T.Matrix4()); return m;
 }
 
+/** Hautton der gebauten Hände, damit sie im Licht der Villa zum Gesicht passen: dunkle Haut braucht mehr Abzug. */
+const handton = haut => { const c = new T.Color(haut), hell = ((haut >> 16) + (haut >> 8 & 255) + (haut & 255)) / 765; return c.multiplyScalar(0.48 + 0.3 * Math.min(1, Math.max(0, (hell - 0.4) / 0.35))).getHex(); };
+
 /** Lädt eine Stufe und hängt sie unsichtbar an die Gruppe. */
 export async function ladeStufe(id, stufe, n, umkehr, gruppe, ges) {
   const [d, bild] = await hole(id, stufe); bild.flipY = false; bild.colorSpace = T.SRGBColorSpace; bild.anisotropy = 4; bild.needsUpdate = true;
-  const m = binde(d, stoff(bild, d, ges), n, umkehr); m.userData.haut = new T.Color(d.haut).multiplyScalar(0.86).getHex(); m.visible = false; gruppe.add(m); return m;
+  const m = binde(d, stoff(bild, d, ges), n, umkehr); m.userData.haut = handton(d.haut); m.visible = false; gruppe.add(m); return m;
 }
