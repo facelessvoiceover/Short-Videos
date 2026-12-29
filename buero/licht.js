@@ -1,8 +1,8 @@
 // Licht nach echter Zürcher Uhrzeit. Reine Berechnung, getestet in logik.test.mjs.
 const PHASE = {
-  nacht: { himmel: ['#0d1626', '#1d2c44', '#3a4560'], berge: ['#1b2638', '#141d2b', '#0e1520'], sonne: 0x9fb4e0, kraft: 0.55, hemi: 0x8c98b8, hell: 0.5, umgebung: 0.16, grund: '#2a2320', text: '#f6ecdb', lampe: 2.6, nacht: true },
+  nacht: { himmel: ['#0d1626', '#1d2c44', '#3a4560'], berge: ['#1b2638', '#141d2b', '#0e1520'], sonne: 0x9fb4e0, kraft: 0.4, hemi: 0x7f8fb8, hell: 0.27, umgebung: 0.1, grund: '#2a2320', text: '#f6ecdb', lampe: 2.6, nacht: true },
   daemmerung: { himmel: ['#5d6d92', '#d99a7a', '#f6cf9b'], berge: ['#8a7488', '#665a6e', '#483f4c'], sonne: 0xffb27a, kraft: 3.1, hemi: 0xf0cdb4, hell: 0.7, umgebung: 0.3, grund: '#8f5a45', text: '#fff3e2', lampe: 1.7 },
-  tag: { himmel: ['#8db9d6', '#c3dbe6', '#f0efe4'], berge: ['#a9bcc6', '#7f98a0', '#617a68'], sonne: 0xfff0d6, kraft: 4.0, hemi: 0xffffff, hell: 0.92, umgebung: 0.45, grund: '#ddd2c0', text: '#2b211a', lampe: 0.6 },
+  tag: { himmel: ['#5f9bd0', '#a9cde6', '#e9ecea'], berge: ['#a9bcc6', '#7f98a0', '#617a68'], sonne: 0xfff0d6, kraft: 3.7, hemi: 0xeaf1fa, hell: 0.72, umgebung: 0.36, grund: '#ddd2c0', text: '#2b211a', lampe: 0.6 },
 };
 /** Sonnenauf- und -untergang für die Schweiz, grob über das Jahr (Ortszeit in Stunden). */
 export function sonnenzeiten(datum) {
