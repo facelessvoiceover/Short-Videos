@@ -283,6 +283,8 @@ case "$*" in *merge*) cd {t} && rm -rf w && git clone -q o.git w && cd w && git 
         h = json.loads(self.nl("heute", NL_JETZT="2027-01-20T10:47")); self.assertEqual((h["titel"], h["wunsch"]["ton"]), ("Neues Thema", "tröstlich"))
         self.auftrag(code=1, nr="test-0007", aenderungen=[{"id": "J1F06", "wunsch": {"befehl": "x"}}])
         self.auftrag(nr="test-0008", aenderungen=[{"id": "J1F06", "wunsch": {"ton": "tröstlich", "test": "Beginnt mit einer Frage.", "test_short": "Höchstens 35 Sekunden."}}]); self.assertEqual(json.loads(self.nl("heute", NL_JETZT="2027-01-20T10:47"))["wunsch"]["test"], "Beginnt mit einer Frage.")
+        self.auftrag(nr="test-0009", aenderungen=[{"id": "J1F06", "wunsch": {"test": "\n".join(["x" * 380] * 7)}}])
+        self.auftrag(code=1, nr="test-0010", aenderungen=[{"id": "J1F06", "wunsch": {"test": "x" * 3001}}]); self.auftrag(code=1, nr="test-0011", aenderungen=[{"id": "J1F06", "wunsch": {"ton": "x" * 401}}])
 
     def test_buero_short(self):
         o = self.plan.parent / "J1F04"; (o / "material").mkdir(); (o / "new_scenes.json").write_text(json.dumps({"01": {"img": "x", "parts": [{"voice": "narr", "vo": "Was ist Odem? Odem ist Atem."}]}}))

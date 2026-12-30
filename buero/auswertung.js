@@ -54,8 +54,8 @@ export function tipps(l, art) {
   }
   return t.map(x => ({ ...x, art, n, sicher: n >= 5 * GENUG }));
 }
-/** Test auswerten. test: { art, messwert, vorher }, v: Video der Folge oder null. */
-export function testErgebnis(test, v) {
+/** Test auswerten. test: { art, messwert, vorher }, v: Video der Folge oder null, zusammen: Anzahl Tipps an dieser Folge. */
+export function testErgebnis(test, v, zusammen = 1) {
   if (!v) return { fertig: false, text: 'Das Video ist noch nicht erschienen.' }; const w = messe(v, test.messwert, test.art); if (v.views < GENUG || w == null) return { fertig: false, text: `Erst ${v.views} von ${GENUG} Aufrufen. Für ein Urteil zu früh.` };
-  const e = test.messwert === 'aufrufe' ? '' : ' %', d = w - test.vorher, gross = test.messwert === 'aufrufe' ? Math.abs(d) >= 0.2 * test.vorher : Math.abs(d) >= 5; return { fertig: true, besser: gross ? d > 0 : null, text: `${Math.round(w)}${e} statt ${Math.round(test.vorher)}${e} ${MESSWERT[test.messwert](test.art)}. ${!gross ? 'Kein klarer Unterschied.' : d > 0 ? 'Besser, der Tipp hilft.' : 'Schlechter, lieber nicht beibehalten.'}` };
+  const e = test.messwert === 'aufrufe' ? '' : ' %', d = w - test.vorher, gross = test.messwert === 'aufrufe' ? Math.abs(d) >= 0.2 * test.vorher : Math.abs(d) >= 5; return { fertig: true, besser: gross ? d > 0 : null, text: `${Math.round(w)}${e} statt ${Math.round(test.vorher)}${e} ${MESSWERT[test.messwert](test.art)}. ${!gross ? 'Kein klarer Unterschied.' : d > 0 ? zusammen > 1 ? `Besser, aber ${zusammen} Tipps liefen zusammen. Welcher hilft, ist offen.` : 'Besser, der Tipp hilft.' : zusammen > 1 ? `Schlechter mit ${zusammen} Tipps zusammen. Lieber einzeln testen.` : 'Schlechter, lieber nicht beibehalten.'}` };
 }
