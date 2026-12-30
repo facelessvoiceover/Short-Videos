@@ -300,6 +300,26 @@ case "$*" in *merge*) cd {t} && rm -rf w && git clone -q o.git w && cd w && git 
         for b in d["beispiele"]:
             with self.subTest(b["name"]): self.assertEqual(len(film.pruefe(b["liste"], d["sek"], d["stoff"])), b["fehler"])
 
+    def test_speicher(self):
+        ids = [f"J1F{i:02d}" for i in range(1, 10)]; p = json.loads(self.plan.read_text()); muster = next(z for z in p if isinstance(z, list) and "http" in str(z[-1]))
+        self.plan.write_text(json.dumps([[f"Folge {i}", f"2026-11-{i:02d}", *muster[2:]] for i in range(1, 10)]))
+        assets, d = [], {n: {} for n in ("ablage", "shorts", "pakete", "filme", "weiter", "uploads", "entwuerfe")}; Z = "2026-11-01T00:00:00Z"
+        def neu(k, mb): assets.append({"opaque_id": k, "size_bytes": mb * 10**6, "created_at": "2026-11-01T00:00:00Z"}); return k
+        for J in ids:
+            d["ablage"][J] = {"stoff": neu(J + "s", 10), "film": neu(J + "f", 25), "clips": neu(J + "c", 15), "zeit": Z}; d["shorts"][J] = {"asset": neu(J + "k", 30), "zeit": Z}
+        d["uploads"]["J1F02-short"] = {"zustand": "da"}; neu("waise", 20); f = self.plan.parent / "sp.json"
+        def ruf(code=0, **k): f.write_text(json.dumps({"assets": assets, "usage": {"files": len(assets), "bytes": sum(x["size_bytes"] for x in assets)}, "anzahl": {n: len(x) for n, x in d.items()}, **d, **k})); a = self.nl("speicher", str(f), code=code); return a if code else json.loads(a.splitlines()[-1])
+        a = ruf(); weg = [x.split(": ")[1] for x in a["danach"] if x.startswith("Asset")]
+        self.assertEqual(weg, ["waise", "J1F01f", "J1F01c", "J1F02f", "J1F02c", "J1F02k", "J1F03f"]); self.assertEqual((a["belegt_mb"], a["nachher_mb"]), (740, 585))
+        self.assertEqual(a["danach"][0], 'ArtifactData update collection "ablage" doc_id "J1F01": {"film": null, "clips": null}'); self.assertNotIn("warnung", a)
+        neu("gross", 150); d["pakete"]["J1F09"] = {"asset": "gross"}; a = ruf(); t = " ".join(a["danach"])
+        self.assertIn("J1F02k", t); self.assertNotIn("J1F01k", t); self.assertNotIn(": gross", t); self.assertTrue(all(J not in t for J in ids[5:])); self.assertNotIn("warnung", a)     # neuste 4 bleiben, nicht hochgeladene Shorts bis 900 MB
+        d["entwuerfe"]["film-J1F09"] = {"liste": {"ueber": [{"q": "J1F03/b01"}]}}; assets[-1]["size_bytes"] = 400 * 10**6; t = " ".join(ruf()["danach"]); self.assertIn("J1F01k", t); self.assertIn("J1F04s", t); self.assertNotIn("J1F03s", t); self.assertTrue(all(J not in t for J in ids[5:])); self.assertIn("warnung", ruf())     # Notstufe, Entwurf geschützt
+        o9 = d["ablage"].pop("J1F09"); self.assertNotIn("J1F09", " ".join(ruf()["danach"])); self.assertIn("J1F09", ruf()["ohne_verweis"]); self.assertIn("unvollständig", ruf(1, anzahl={"ablage": 9})); d["ablage"]["J1F09"] = o9
+        assets[34]["created_at"] = "2026-11-09T00:00:00Z"; self.assertIn("jünger", ruf(1)); assets[34]["created_at"] = Z; self.assertIn("zwei Orten", ruf(1, shorts={**d["shorts"], "J1F01": {"asset": "J1F09f", "zeit": Z}}))
+        self.assertIn("ohne Datei", ruf(1, anzahl={**{n: len(x) for n, x in d.items()}, "weiter": 1}, weiter={"J1F09": {"asset": "vertippt"}})); self.assertIn("unvollständig", ruf(1, usage={"files": 3, "bytes": 800 * 10**6})); self.assertIn("Sammlung fehlt", ruf(1, filme=None))
+        self.assertFalse(ruf(usage={"bytes": 10**8})["aufraeumen"])
+
     def test_buero_film_und_ablage(self):
         o = self.plan.parent / "J1F04"; (o / "a").mkdir(); (o / "material").mkdir()
         (o / "new_scenes.json").write_text(json.dumps({"01": {"img": "x", "parts": [{"voice": "narr", "vo": "[warm] Was ist Odem? Odem ist Atem."}, {"voice": "vers", "vo": "«Es werde Licht.»"}]}}))

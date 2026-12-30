@@ -1876,6 +1876,77 @@ def ablage(a):
                   f'ArtifactData {"update" if a.nur_stoff else "set"} collection "ablage" doc_id "{a.folge}": ' + json.dumps({**{k: f"<Asset-ID {k}>" for k, _ in dateien if k != "film"}, **film_, "zeit": "<UTC>"}, ensure_ascii=False)])
 
 
+SPEICHER = {"max": 1073741824, "ab": 700_000_000, "ziel": 600_000_000, "not": 900_000_000, "neu": 4}      # Bytes der Büro-Seite; die neusten 4 Folgen bleiben immer ganz
+
+
+def speicher(a):
+    """Speicher der Büro-Seite (1 GB) nie voll werden lassen (Besitzer 30.12.2026: «plan das so ein, das der speicher nie die maximal kapatzität erreicht»).
+    Datei: {"assets": [{opaque_id, size_bytes, created_at}], "usage": {files, bytes}, "ablage": {J: daten}, "shorts": {}, "pakete": {}, "filme": {}, "weiter": {}, "uploads": {}, "entwuerfe": {},
+    "anzahl": {Sammlung: Zahl der Dokumente laut Antwort}}. Alles geprüft, denn ein fehlender oder vertauschter Verweis würde die falsche Datei löschen.
+    Löscht nichts selbst, zeigt nur die Schritte. Erst ab 700 MB, dann bis unter 600 MB: verwaiste Dateien, hochgeladene Fassungen,
+    danach von der ältesten Folge her Paket, Video und Clips, der hochgeladene Short, zuletzt Bilder und Stimmen. Ab 900 MB auch alte, nie hochgeladene Shorts. Alles lässt sich mit nl ablage und nl hook --bauen neu bauen."""
+    d = lies(a.datei)
+    G = SPEICHER
+    nutzung = d.get("usage") or {}
+    if not isinstance(nutzung.get("bytes"), int):
+        raise Fehler("usage.bytes fehlt (steht am Ende der Antwort von list_assets)")
+    mb = lambda n: round(n / 1e6)
+    if nutzung["bytes"] < G["ab"]:
+        return zeige(belegt_mb=mb(nutzung["bytes"]), grenze_mb=mb(G["max"]), aufraeumen=False)
+    da = {x["opaque_id"]: x for x in d.get("assets") or []}
+    if len(da) != nutzung.get("files") or sum(x["size_bytes"] for x in da.values()) != nutzung["bytes"]:
+        raise Fehler("Die Liste der Dateien ist unvollständig oder falsch abgeschrieben. Nichts löschen.")
+    if fehlt := [n for n in ("ablage", "shorts", "pakete", "filme", "weiter", "uploads", "entwuerfe") if not isinstance(d.get(n), dict) or (d.get("anzahl") or {}).get(n) != len(d[n])]:
+        raise Fehler(f"Sammlung fehlt oder ist unvollständig: {' '.join(fehlt)}. Nichts löschen.")
+    felder = {"ablage": ("stoff", "clips", "film"), "shorts": ("asset",), "pakete": ("asset",), "filme": ("asset",), "weiter": ("asset",)}
+    nutzt = {}
+    for n, ff in felder.items():
+        for i, x in d[n].items():
+            for f in ff:
+                if x.get(f):
+                    nutzt.setdefault(x[f], []).append((n, i, f))
+    if fremd := [f"{o[0][0]}/{o[0][1]}" for k, o in nutzt.items() if k not in da]:
+        raise Fehler(f"Verweis ohne Datei: {' '.join(fremd)}. Falsch abgeschrieben? Nichts löschen.")
+    if doppelt := [k for k, o in nutzt.items() if len({x[:2] for x in o if x[0] not in ("pakete", "weiter")}) > 1 or len({x[2] for x in o}) > 1]:
+        raise Fehler(f"Dieselbe Datei an zwei Orten: {' '.join(doppelt)}. Falsch abgeschrieben? Nichts löschen.")
+    utc = lambda t: dt.datetime.fromisoformat(str(t).replace("Z", "+00:00"))
+    for k, o in nutzt.items():      # eine Datei kann nicht jünger sein als ihr Verweis: fängt vertauschte Kennungen
+        for n, i, f in o:
+            if n in ("ablage", "shorts") and utc(da[k]["created_at"]) > utc(d[n][i]["zeit"]) + dt.timedelta(hours=1):
+                raise Fehler(f"{n}/{i}: Datei {k} ist jünger als ihr Eintrag. Vertauscht? Nichts löschen.")
+    oben = [u for u in d["uploads"].values() if u.get("zustand") == "da"]
+    reihe = sorted((z for z in plan() if url(z) and "wartet auf Freigabe" not in z[STATUS] and kennung(z) in d["ablage"]), key=lambda z: z[DATUM])
+    alt = [kennung(z) for z in reihe][:-G["neu"]]
+    grenze = (dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=3)).isoformat()[:19]
+    fertig_ = [kennung(z) for z in plan() if url(z) and z[DATUM] < str(dt.date.today() - dt.timedelta(days=3))]
+    luecke = [J for J in fertig_ if any(f not in d["ablage"].get(J, {}) for f in ("stoff", "film")) or "asset" not in d["shorts"].get(J, {})]     # ohne Verweis wäre ihre Datei scheinbar verwaist
+    kann = [] if luecke else [(k, None) for k, x in sorted(da.items(), key=lambda y: y[1]["created_at"]) if k not in nutzt and x["created_at"][:19] < grenze]     # ein frischer Upload kann noch auf seinen Verweis warten
+    kann += [(x["asset"], ("filme", i, "asset")) for i, x in d["filme"].items() if x.get("asset") and i.replace("-short", "") in alt and any(u.get("sha") == x.get("sha") and x.get("sha") for u in oben)]
+    for J in alt:
+        kann += [(d[n][J]["asset"], (n, J, "asset")) for n in ("pakete", "weiter") if d[n].get(J, {}).get("asset")]
+        kann += [(d["ablage"][J][f], ("ablage", J, f)) for f in ("film", "clips") if d["ablage"][J].get(f)]
+        if d["shorts"].get(J, {}).get("asset") and d["uploads"].get(f"{J}-short", {}).get("zustand") == "da":
+            kann.append((d["shorts"][J]["asset"], ("shorts", J, "asset")))
+    kann += [(d["ablage"][J]["stoff"], ("ablage", J, "stoff")) for J in alt if d["ablage"][J].get("stoff") and f'"{J}/' not in json.dumps(d["entwuerfe"])]     # Entwürfe im Cutter brauchen ihr Material
+    if nutzung["bytes"] >= G["not"]:      # Der Platz geht vor: short.mp4 bleibt im Repo
+        kann += [(d["shorts"][J]["asset"], ("shorts", J, "asset")) for J in alt if d["shorts"].get(J, {}).get("asset")]
+    rest, leer, weg = nutzung["bytes"], {}, []
+    for k, _ in kann:
+        if rest <= G["ziel"]:
+            break
+        if k in weg:
+            continue
+        weg.append(k)
+        rest -= da[k]["size_bytes"]
+        for n, i, f in nutzt.get(k, []):
+            leer.setdefault((n, i), {})[f] = None
+    zeige(belegt_mb=mb(nutzung["bytes"]), grenze_mb=mb(G["max"]), aufraeumen=bool(weg), nachher_mb=mb(rest),
+          **({"warnung": "Der Platz reicht so nicht, dem Besitzer melden."} if rest >= G["ab"] else {}),
+          **({"ohne_verweis": luecke} if luecke else {}), folgen=sorted({w[1] for w in leer}),
+          danach=[*(f'ArtifactData update collection "{n}" doc_id "{i}": {json.dumps(x)}' for (n, i), x in leer.items()),
+                  *(f"Asset löschen (delete_asset, Büro-Seite): {k}" for k in weg)])
+
+
 def skripttext(a):
     """Skript einer Folge zum Lesen fürs Büro (Autor), ohne Regie-Hinweise. Kostet nichts."""
     o, z = LONG / a.folge, zeile(a.folge)
@@ -2200,6 +2271,8 @@ def main():
     x = b(film, "im Cutter geändertes Video rendern, 0 Credits")
     x.add_argument("--short", action="store_true")
     b(stoff, "im Studio erzeugte Fassung in die Ablage laden").add_argument("--laden", nargs="+", metavar="status.json")
+    s.add_parser("speicher", help="alte Dateien der Büro-Seite finden, bevor 1 GB voll ist, löscht nichts selbst").set_defaults(f=speicher)
+    s.choices["speicher"].add_argument("datei")
     b(skripttext, "Skript zum Lesen fürs Büro (Autor)")
     x = s.add_parser("material", help="Bilder und Ton pro Szene behalten")
     x.set_defaults(f=lambda a: material_speichern(a.folge))

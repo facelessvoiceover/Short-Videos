@@ -35,7 +35,7 @@ export function erstelleFilmschnitt(wurzel, ctx) {
     await Promise.all([...z.l.teile, ...z.l.ueber].filter(x => x.q).map(async x => {
       const s = A.finde(x.q); if (!s) return;
       if (x.art === 'bild' && !bilder.has(x.q)) { const b = new Image(); b.src = s.bild; bilder.set(x.q, b); await b.decode().catch(() => {}); }
-      if (x.art === 'clip') { const f = zerlege(x.q)[0]; if (!clips.has(f)) { const v = video(await A.clips(f), true); clips.set(f, v); await warte(v, 'loadeddata').catch(() => clips.delete(f)); } }
+      if (x.art === 'clip') { const f = zerlege(x.q)[0]; if (!clips.has(f)) { const u = await A.clips(f).catch(() => null); if (!u) { z.m = 'Ein Clip dieses Entwurfs liegt nicht mehr in der Ablage.'; return; } const v = video(u, true); clips.set(f, v); await warte(v, 'loadeddata').catch(() => clips.delete(f)); } }
     }));
   }
   function sichere() { z.schmutz = false; const q = z.quelle, l = structuredClone(z.l); doc(q)?.set({ liste: l, zeit: new Date().toISOString() }).catch(() => { z.m = 'Der Entwurf liess sich nicht speichern.'; }); }
@@ -127,7 +127,7 @@ export function erstelleFilmschnitt(wurzel, ctx) {
     } box.append(ul, reihe(knopf('Im Studio aussuchen', () => ctx.gehe('studio')))); return box;
   }
   function fertig() {
-    const f = ctx.filme()[z.quelle]; if (!f) return []; const box = neu('div', null, 'kasten'), v = neu('video', null, hoch() ? 'hoch' : 'cbild'); Object.assign(v, { controls: true, playsInline: true, preload: 'none' }); v.setAttribute('aria-label', 'Dein letztes geändertes Video'); A.datei(f.asset).then(u => { v.src = u; }).catch(() => v.replaceWith(neu('p', 'Vorschau nicht lesbar.', 'rot')));
+    const f = ctx.filme()[z.quelle]; if (!f?.asset) return []; const box = neu('div', null, 'kasten'), v = neu('video', null, hoch() ? 'hoch' : 'cbild'); Object.assign(v, { controls: true, playsInline: true, preload: 'none' }); v.setAttribute('aria-label', 'Dein letztes geändertes Video'); A.datei(f.asset).then(u => { v.src = u; }).catch(() => v.replaceWith(neu('p', 'Vorschau nicht lesbar.', 'rot')));
     box.append(neu('h3', 'Dein geändertes Video ist fertig'), v, neu('p', `${zeit(f.dauer)} lang. ${hoch() ? 'Hochladen kannst du es beim Shorts-Macher oder beim Publisher.' : 'Hochladen kannst du es beim Publisher.'}`, 'leise'), reihe(knopf('Zum Publisher', () => ctx.gehe('upload')))); return [box];
   }
   function zeichne() {
