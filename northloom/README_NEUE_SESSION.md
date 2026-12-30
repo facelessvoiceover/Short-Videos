@@ -109,13 +109,15 @@ Spezialfolgen: Weihnachten 24.12.2026, Karfreitag 26.03., Ostern 28.03., Auffahr
 
 **Stand der Folgen:** `python3 northloom/stand.py` (liest `plan_year1.json`, dort trägt die Serie jede Folge selbst ein). Am 23.12.2026 waren Folge 1 bis 5 öffentlich.
 
-**Shorts PAUSIERT** (Besitzer 30.12.2026, 16:35: «der short ist nicht wie ich es mir forgestellt habe»): Die Art unten ist abgelehnt. Neu: Frage am Anfang, Antwort erst am Schluss, Bilder passend zum Text (geprüft wird, ob alle Bilder über OpenArt entstehen). Zuerst Skript mit Stimme, neuer Short erst nach seinem Okay.
-
-**Bisherige Art, Shorts mit starkem Anfang** (Besitzer 30.12.2026, nach Interview und Probe «Kain»: «Ansonsten so einbauen»), ab Folge 9 automatisch nach jeder Folge, Folge 7 schon neu:
-- Ziel ist das Abo. Erster Satz = überraschende Tatsache genau nach dem Bibeltext, im Short erklärt. Toni spricht neu, Verse Hans, rund 30 s.
-- Bild füllt den Schirm: eigenes 9:16-Gemälde, bewegt ab Sekunde 0 (OpenArt), danach Bilder der Folge. **In jedem Bild muss man das Motiv erkennen** (der Hirtenstab in der Probe war es nicht): `box` und `zeigt` in `hook.json`, Blindtest durch einen zweiten Agenten.
-- Schluss: «Abonnieren für mehr» nur im Bild, Schleife ohne Naht, keine gesprochene Aufforderung. YouTube-Titel = Hook. Der Besitzer lädt selbst hoch.
-- Kosten rund 315 ElevenLabs- und 50 OpenArt-Credits (höchstens 100), bei 15 im Monat rund 4'700 und 750. Unter der Reserve gibt es keinen Short. Code `northloom/hook.py`, Ablauf `ABLAUF_KURZ.md` «Short». Messen: Anteil der Zuschauer, die nicht wegwischen (Weihnachts-Short alt: 83 von 527 = 16 %).
+**Shorts als 2D-Zeichentrick** (Besitzer 30.12.2026, 17:21, am Muster «Kain»: «Das Passt so perfekt, danke dir, bitte einbauen»), ab Folge 9 automatisch nach jeder Folge, Folge 7 (Kain) liegt im Büro:
+- Ziel ist das Abo. Beginnt mit einer Frage, die Antwort kommt erst im letzten Satz. Rund 45 s, 12 bis 14 Szenen.
+- Zuerst gehetzt (schnelle Schnitte, Herzschlag wird schneller), ab Gottes Antwort still, langsam und ruhig.
+- Animationsfilm, keine bewegten Gemälde. Zu jedem Satz ein eigenes Bild, das Motiv sofort erkennbar. Alles über OpenArt: Figurenblatt, Bilder (GPT Image 2.5 Sunburst), Clips (Vivix W1, 720p).
+- Toni erzählt, Hans liest die Verse, Figuren haben eigene Stimmen, **Gott nie**. Mutig, aber genau nach dem Bibeltext.
+- Schluss: «Abonnieren für mehr» nur im Bild, Schleife ohne Naht. Der Besitzer lädt selbst hoch.
+- Freigegeben pro Short samt Wiederholungen: höchstens 700 ElevenLabs- und 800 OpenArt-Credits (Kain: 542 und 594). Bei 9 im Monat rund 5'000 und 5'400, die Serie wird dafür nicht kürzer. Unter der Reserve gibt es keinen Short.
+- Code `northloom/hook.py`, Ablauf `ABLAUF_KURZ.md` «Short». Messen: Anteil der Zuschauer, die nicht wegwischen (Weihnachts-Short alt: 83 von 527 = 16 %).
+- Abgelehnt am selben Tag: «überraschender erster Satz» mit bewegtem Gemälde und Bildern der Folge.
 
 **Alte Shorts** (0 Credits, `nl.py short`): Nr. 1 bis 5 liegen fertig im Büro, der Besitzer lädt sie hoch. An Tagen ohne Folge, ab 09:00: Short 1 am 25.12., 2 am 28.12., 3 am 29.12., 4 am 31.12., 5 am 1.1.2027.
 
@@ -165,7 +167,7 @@ Die Serie nie zum Testen starten (kostet Credits). Verbindungen einer Aufgabe tr
 - Stand 23.12.2026 abends: **81'318 übrig**, bis zur Erneuerung 10 Folgen für 68'000 geplant, danach rund 13'300. Reserve also klein: nichts anderes ausgeben.
 - Gemessen: Folge 3 = 5'556, Folge 4 = 5'663, Folge 5 = 4'147. Sprache ≈ 7,5 Credits pro Sekunde.
 - Nach der Erneuerung rund 17 Folgen pro Monat möglich, geplant rund 9 plus Spezialfolgen, dazu Platz für Sonntagsvideos auf Wunsch.
-- OpenArt «Pro» (Animation, höchstens 1'350 pro Folge): Stand 30.12.2026 **23'300 Credits**. Immer live lesen (`openart_account_get`); der Tagesbericht nennt sie mit `nl.py credits … --openart <Credits>`.
+- OpenArt «Pro», 24'000 pro Monat (Animation höchstens 1'350 pro Folge, Short höchstens 800): Stand 30.12.2026, 17:21 **22'656 Credits**. Immer live lesen (`openart_account_get`); der Tagesbericht nennt sie mit `nl.py credits … --openart <Credits>`.
 
 ---
 

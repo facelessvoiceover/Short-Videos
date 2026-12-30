@@ -1,33 +1,34 @@
-"""Shorts mit starkem Anfang (Besitzer 30.12.2026, abgenommen an der Probe «Kain»): Hochformat, das Bild füllt den Schirm, Schleife ohne Naht.
+"""Shorts als 2D-Zeichentrick (Besitzer 30.12.2026, abgenommen an «Kain»: «Das Passt so perfekt»): Hochformat, rund 45 s, Schleife ohne Naht.
 
-Aufbau: überraschender erster Satz auf einem eigenen, bewegten Hochformat-Gemälde, danach Bilder der Folge, neu gesprochen (Toni, Verse Hans).
-Schluss: «Abonnieren für mehr» steht nur im Bild, der letzte Satz führt zurück in den ersten.
-Regel des Besitzers: In jedem Bild muss man erkennen, was es zeigt. Darum hat jedes Bild der Folge einen Rahmen («box») um sein Motiv;
-rahmen() rechnet den Ausschnitt so, dass das Motiv die ganze Zeit gross, ganz und frei von Text im Bild ist, sonst gibt es einen Fehler.
-Ablauf und Aufrufe: nl.py hook. Braucht opencv, numpy, pillow und ffmpeg. 0 Credits."""
+Aufbau: Der Short beginnt mit einer Frage, die Antwort kommt erst im letzten Satz. Zuerst gehetzt (schnelle Schnitte, Herzschlag, der schneller wird),
+ab der «wende» Stille, dann langsam und ruhig. Erzähler Toni, Verse liest Hans (Gott bekommt nie eine eigene Stimme), Figuren haben eigene Stimmen.
+Jede Szene ist ein eigenes Bild, passend zum gesprochenen Satz, mit denselben Figuren (Figurenblatt als Vorlage), danach von Vivix W1 bewegt.
+Schluss: «Abonnieren für mehr» nur im Bild, das letzte Bild geht in das erste über.
+Ablauf und Aufrufe: nl.py hook. Vorlage: longform/J1F07/hook.json. Braucht numpy, pillow und ffmpeg; der Schnitt kostet 0 Credits."""
 import re, subprocess
 from pathlib import Path
-import cv2, numpy as np
-from PIL import Image, ImageDraw, ImageFont
+import numpy as np
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
-W, H, FPS, SR = 1080, 1920, 30, 48000
-BW, BH = 1920, 1080                             # Bilder der Folge
+W, H, FPS, SR = 1080, 1920, 24, 44100
 KURZ, LANG = 20, 59
 F = Path(__file__).resolve().parent / "fonts"
-HELL, GOLD = (255, 247, 230), (255, 200, 80)
-ZOOM = 600                                      # kleinster Ausschnitt in Bildpunkten Höhe, sonst wird es unscharf
-MOTIV = 380                                     # so breit oder hoch ist das Motiv auf dem Schirm mindestens
-UNTEN, OBEN = 1330, 170                         # Text endet hier (unten) oder beginnt hier (oben)
-ABO_Y, ABO_SEK = 1405, 5.0
-LUFT = {"narr": 0.45, "vers": 0.3}              # Pause vor einem neuen Teil
-SCHLEIFE = 0.23
+GOLD, WEISS = (255, 205, 80), (255, 255, 255)
+TEMPO = {"narr": 1.15, "figur": 1.15, "vers": 1.1}      # vor der Wende; danach 1
+LUFT, LUFT_RUHIG, STILLE = .09, .7, 1.0                 # Pause zwischen zwei Teilen: gehetzt, ruhig, direkt vor der Wende
+ATEM = .45                                              # längere Pausen in einer Aufnahme werden vor der Wende gekürzt
+SCHLUSS, UEBER, ABO = .75, .4, 2.0                      # nach dem letzten Wort, Übergang in die Schleife, so lange steht «Abonnieren»
+MB = 22                                                 # grösser darf der Short nicht sein: das Büro nimmt Pakete bis 32 MB (base64 braucht ein Drittel mehr)
+TEXT_Y = 1330                                           # Mitte der Untertitel, wenn die Szene kein «y» hat
+
+STIL = ("clean confident ink outlines, flat two-tone cel shading, bold simple shapes. NOT a painting, NOT photorealistic, NOT 3D.")
+FIGUR = "Character model sheet for a hand-drawn 2D animated feature film: " + STIL + " Slightly stylised proportions, expressive faces. Plain light grey background. {} Show each character full body from the front and from behind and one large close-up of the face, clearly different from each other. Same line weight and colours everywhere. Modest ancient Near Eastern clothing. No text, no letters, no labels, no signature."
+BILD = "Vertical film still from a hand-drawn 2D animated feature film, same style as Image 1: " + STIL + " The characters are the ones from Image 1, exactly the same faces, hair and clothes. {} Everyone modestly dressed. God is never shown as a person, only as light. No text, no letters, no signature."
+CLIP = "Hand-drawn 2D animated film, clean ink outlines and flat cel shading stay exactly like the start image, never photorealistic, no 3D. {} Hands keep exactly five fingers each. No new people, no figure or face in the sky, no text."
 
 
-def schrift(n, g):
-    return ImageFont.truetype(str(F / n), g)
-
-
-GROSS, NORM, VERS = schrift("CG600.ttf", 128), schrift("CG600.ttf", 98), schrift("CG500i.ttf", 98)
+def schrift(g):
+    return ImageFont.truetype(str(F / "IN800.otf"), g)
 
 
 # ---------------------------------------------------------------- Text
@@ -47,28 +48,17 @@ def woerter(t):
     return out
 
 
-def umbruch(ws, f, breit=960):
-    """So wenige Zeilen wie möglich, möglichst gleich lang."""
-    lang = lambda a, b: f.getlength(" ".join(ws[a:b]))
-    n = len(ws)
-    best = {0: (0, 0.0, [])}
-    for j in range(1, n + 1):
-        moeglich = [(best[i][0] + 1, best[i][1] + lang(i, j) ** 2, best[i][2] + [ws[i:j]]) for i in range(j) if i in best and (lang(i, j) <= breit or j - i == 1)]
-        best[j] = min(moeglich, key=lambda x: x[:2])
-    return best[n][2]
-
-
-def bloecke(ws, f, zeilen):
-    """Wörter in Einblendungen teilen: am Satzende immer, am Komma, wenn es sonst zu viele Zeilen gibt. Liste von (von, bis)."""
+def bloecke(ws, breit=21):
+    """Wörter in kurze Einblendungen teilen, am Satzzeichen, sonst nahe der Mitte. Liste von (von, bis)."""
     def teile(a, b):
-        if len(umbruch(ws[a:b], f)) <= zeilen or b - a == 1:
+        if len(" ".join(ws[a:b])) <= breit or b - a == 1:
             return [(a, b)]
         ganz = len(" ".join(ws[a:b]))
-        wo = min(range(a + 1, b), key=lambda i: abs(len(" ".join(ws[a:i])) - ganz / 2) - (ganz / 4 if re.search(r"[,;–]$", ws[i - 1]) else 0))
+        wo = min(range(a + 1, b), key=lambda i: abs(len(" ".join(ws[a:i])) - ganz / 2))
         return teile(a, wo) + teile(wo, b)
     out, a = [], 0
     for i, w in enumerate(ws, 1):
-        if i == len(ws) or re.search(r"[.:?!]»?$", w):
+        if i == len(ws) or re.search(r"[.:;,?!]»?$", w):
             out += teile(a, i)
             a = i
     return out
@@ -91,323 +81,255 @@ def zeiten(ws, gesprochen):
     return out
 
 
-# ---------------------------------------------------------------- Ausschnitt: das Motiv muss erkennbar sein
-
-def frei(zeilen, oben):
-    """Bereich des Schirms ohne Text: (links, oben, rechts, unten)."""
-    return (40, OBEN + zeilen * 106 + 90, W - 40, 1390) if oben else (40, 110, W - 40, UNTEN - zeilen * 105 - 25)
-
-
-def lage(box, x, y, h):
-    """Motiv auf dem Schirm bei Ausschnittmitte x/y und Ausschnitthöhe h."""
-    k = H / h
-    return tuple((v - m) * k + s / 2 for v, m, s in zip(box, (x, y, x, y), (W, H, W, H)))
-
-
-def drin(r, z):
-    return r[0] >= z[0] - .5 and r[1] >= z[1] - .5 and r[2] <= z[2] + .5 and r[3] <= z[3] + .5
-
-
-def ausschnitt(box, h, z):
-    """Mitte des Ausschnitts, damit das Motiv in der Mitte des freien Bereichs steht, soweit das Gemälde reicht. None: geht nicht."""
-    k, w = H / h, h * W / H
-    x = np.clip((box[0] + box[2]) / 2 - ((z[0] + z[2]) / 2 - W / 2) / k, w / 2, BW - w / 2)
-    y = np.clip((box[1] + box[3]) / 2 - ((z[1] + z[3]) / 2 - H / 2) / k, h / 2, BH - h / 2)
-    return (float(x), float(y), float(h)) if drin(lage(box, x, y, h), z) else None
-
-
-def rahmen(box, zeilen, nah=False):
-    """(Anfang, Ende, Text oben?); nah: so gross wie möglich statt mit Umgebung. Eine langsame Fahrt auf das Motiv zu; Text unten, wenn möglich. Sonst ValueError."""
-    b, t = box[2] - box[0], box[3] - box[1]
-    if not (0 <= box[0] < box[2] <= BW and 0 <= box[1] < box[3] <= BH):
-        raise ValueError("box liegt nicht im Bild (Koordinaten 1920x1080: links, oben, rechts, unten)")
-    for oben in (False, True):
-        z = frei(zeilen, oben)
-        eng = max(ZOOM, b * H / (z[2] - z[0]), t * H / (z[3] - z[1]))
-        if eng > BH:
-            continue
-        for h in np.linspace(min(BH, max(eng, 1.25 * eng if eng * 1.25 < BH else eng)) if not nah else eng, eng, 12):      # so viel Umgebung wie möglich
-            if max(b, t) * H / h < MOTIV:
-                continue
-            ende = ausschnitt(box, h, z)
-            if not ende:
-                continue
-            for mehr in (1.18, 1.12, 1.07, 1.03):
-                anfang = ausschnitt(box, min(BH, h * mehr), z)
-                if anfang and max(b, t) * H / anfang[2] >= MOTIV * .8:
-                    return anfang, ende, oben
-            return ende, ende, oben
-    if max(b, t) * H / ZOOM < MOTIV:
-        raise ValueError(f"Motiv zu klein ({b}x{t}), auf dem Handy nicht erkennbar: anderes Bild nehmen")
-    raise ValueError(f"Motiv {b}x{t} passt nicht ganz und ohne Text darüber ins Hochformat: box enger um das Wichtigste legen (z. B. Gesicht statt ganze Figur) oder anderes Bild")
-
-
-def heller(bild, box):
-    """Dunkle Motive aufhellen: Gamma, bis die Stelle im Rahmen etwa mittelhell ist."""
-    g = cv2.cvtColor(bild[box[1]:box[3], box[0]:box[2]], cv2.COLOR_BGR2GRAY).mean() / 255
-    return float(np.clip(np.log(.34) / np.log(max(g, .02)), .68, 1)) if g < .34 else 1.0
-
-
-def scharf(f, s):
-    return cv2.addWeighted(f, 1 + s, cv2.GaussianBlur(f, (0, 0), 2.2), -s, 0)
-
-
-def zeige_bild(bild, a, b, p):
-    """Fahrt von Ausschnitt a nach b, p von 0 bis 1."""
-    p = p + .12 * np.sin(np.pi * p) * (1 - p)
-    x, y, h = (u + (v - u) * p for u, v in zip(a, b))
-    w, k = h * W / H, H / h
-    x, y = np.clip(x, w / 2, BW - w / 2), np.clip(y, h / 2, BH - h / 2)
-    return scharf(cv2.warpAffine(bild, np.float32([[k, 0, W / 2 - x * k], [0, k, H / 2 - y * k]]), (W, H), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE), .45)
-
-
-def laden_bild(p, box):
-    b = cv2.imread(str(p))
-    if b.shape[:2] != (BH, BW):
-        b = cv2.resize(b, (BW, BH), interpolation=cv2.INTER_CUBIC)
-    g = heller(b, box)
-    return b if g == 1 else cv2.LUT(b, (np.linspace(0, 1, 256) ** g * 255).astype(np.uint8))
-
-
 # ---------------------------------------------------------------- Prüfen und planen
 
-def zeilenzahl(teil, stueck):
-    f, n = (VERS, 3) if teil["voice"] == "vers" else (NORM, 2)
-    ws = woerter(stueck["text"])
-    return max(len(umbruch(ws[a:b], f)) for a, b in bloecke(ws, f, n))
+def szenen(d):
+    """Alle Szenen in Reihenfolge; Kennung 01, 02 …"""
+    return [(f"{i:02d}", s) for i, s in enumerate((s for p in d["teile"] for s in p["stuecke"] if "bild" in s), 1)]
 
 
-def pruefe(d, bilder):
-    """Fehler und Warnungen zu hook.json, ohne Bibeltext (den prüft nl.py). bilder: Szene -> Pfad."""
-    f, warn, clip = [], [], 0
+def pruefe(d):
+    """Fehler und Warnungen zu hook.json, ohne Bibeltext (den prüft nl.py)."""
+    f, warn = [], []
     t = d.get("titel")
-    if not isinstance(t, str) or not 10 <= len(t) <= 85 or re.search(r"[ß@<>\n«»]", t):
-        f.append("titel: 10 bis 85 Zeichen, ohne ß, @ und « »")
-    for k in ("startbild", "bewegung"):
-        if not isinstance(d.get(k), str) or not 20 <= len(d[k]) <= 900:
-            f.append(f"{k}: 20 bis 900 Zeichen, englisch")
+    if not isinstance(t, str) or not 10 <= len(t) <= 60 or re.search(r"[ß@<>\n«»]", t) or not t.endswith("?"):
+        f.append("titel: die Frage am Anfang, 10 bis 60 Zeichen, endet mit «?», ohne ß, @ und « »")
+    if not isinstance(d.get("figuren"), str) or not 60 <= len(d["figuren"]) <= 1500:
+        f.append("figuren: Aussehen und Kleider der Hauptfiguren, englisch, 60 bis 1500 Zeichen")
     teile = d.get("teile") or []
-    if not teile or teile[0].get("voice") != "narr" or teile[-1].get("voice") != "narr":
-        return f + ["teile: beginnt und endet mit «narr»"], warn
-    alle = [(f"{i}/{j}", p, s) for i, p in enumerate(teile, 1) for j, s in enumerate(p.get("stuecke") or [], 1)]
-    if any(p.get("voice") not in LUFT or not p.get("stuecke") for p in teile) or any(not isinstance(s.get("text"), str) or not woerter(s["text"]) for *_, s in alle):
-        return f + ["jeder Teil braucht voice (narr oder vers) und stuecke mit text"], warn
-    if ohne_tags(alle[0][2]["text"]) != t or alle[0][2].get("bild") != "start":
-        f.append("Das erste Stück ist der Hook: sein Text ist genau der titel, sein Bild «start»")
-    if len(woerter(t or "")) > 14:
-        f.append("Hook höchstens 14 Wörter")
-    elif len(umbruch(woerter(t or "x"), GROSS)) > 5:
-        f.append("Hook zu lang für das Bild")
-    for wo, p, s in alle:
-        if re.search(r"[ß@]", s["text"]):
-            f.append(f"{wo}: ohne ß und @")
-        if s.get("bild") == "start":
-            clip += 1
-            continue
-        if s.get("bild") not in bilder:
-            f.append(f"{wo}: Bild {s.get('bild')} gibt es nicht")
-        elif not isinstance(s.get("zeigt"), str) or len(s["zeigt"]) < 3 or not isinstance(s.get("box"), list) or len(s["box"]) != 4 or any(type(x) is not int for x in s["box"]):
-            f.append(f"{wo}: «zeigt» (was man erkennen muss) und «box» [links, oben, rechts, unten] nötig")
-        else:
-            try:
-                rahmen(s["box"], zeilenzahl(p, s), s.get("nah"))
-            except ValueError as e:
-                f.append(f"{wo}, Bild {s['bild']} ({s['zeigt']}): {e}")
-    if clip > 2:
-        f.append("Das Startbild höchstens zweimal zeigen (der Clip hat 10 s)")
-    n = sum(len(woerter(s["text"])) for *_, s in alle)
-    if not 45 <= n <= 90:
-        f.append(f"{n} Wörter, erlaubt 45 bis 90 (gut: 60 bis 80, rund 30 s)")
-    if alle[-1][2]["text"].rstrip()[-1:] == "." or len(alle) < 6:
-        warn.append("Schluss soll in den ersten Satz führen (z. B. mit «:»), und mindestens 6 Bilder halten den Blick")
+    if not teile or any(p.get("voice") not in TEMPO or not p.get("stuecke") or any(not isinstance(s.get("text"), str) or not woerter(s["text"]) for s in p["stuecke"]) for p in teile):
+        return f + ["jeder Teil braucht voice (narr, vers oder figur) und stuecke mit text"], warn
+    if teile[0]["voice"] != "narr" or teile[-1]["voice"] != "narr":
+        f.append("Erster und letzter Teil spricht der Erzähler (narr)")
+    if ohne_tags(teile[0]["stuecke"][0]["text"]) != t or "bild" not in teile[0]["stuecke"][0]:
+        f.append("Das erste Stück ist genau die Frage (titel) und hat ein eigenes Bild")
+    w = d.get("wende")
+    if type(w) is not int or not 3 <= w <= len(teile) or "bild" not in teile[w - 1]["stuecke"][0]:
+        f.append("wende: Nummer des Teils, mit dem es ruhig wird (Gottes Antwort); er beginnt mit einem eigenen Bild")
+    elif w < len(teile) / 2:
+        warn.append("Die Wende kommt früh: die Antwort gehört ganz an den Schluss")
+    for i, p in enumerate(teile, 1):
+        if p["voice"] == "figur" and not re.fullmatch(r"\w{15,30}", str(p.get("stimme"))):
+            f.append(f"Teil {i}: Figur braucht «stimme» (voice_id aus creative_list_voices)")
+        if any(re.search(r"[ß@]|abonnier", s["text"], re.I) for s in p["stuecke"]):
+            f.append(f"Teil {i}: ohne ß, @ und ohne gesprochene Aufforderung zum Abo")
+    for k, s in szenen(d):
+        for n in ("bild", "bewegung"):
+            if not isinstance(s.get(n), str) or not 40 <= len(s[n]) <= 1500:
+                f.append(f"Szene {k}: {n} englisch, 40 bis 1500 Zeichen")
+        if not isinstance(s.get("zeigt"), str) or len(s["zeigt"]) < 5:
+            f.append(f"Szene {k}: «zeigt» sagt auf Deutsch, was man erkennen muss")
+        for n, w, u, v in (("y", TEXT_Y, 150, 1560), ("ab", 0, 0, 10)):
+            w = s.get(n, w)
+            if type(w) not in (int, float) or not u <= w <= v:
+                f.append(f"Szene {k}: {n} ist eine Zahl zwischen {u} und {v}")
+    n, sz = sum(len(woerter(s["text"])) for p in teile for s in p["stuecke"]), len(szenen(d))
+    if not 55 <= n <= 120:
+        f.append(f"{n} Wörter, erlaubt 55 bis 120 (gut: 90 bis 115, rund 45 s)")
+    if not 8 <= sz <= 16:
+        f.append(f"{sz} Szenen, erlaubt 8 bis 16 (gut: 12 bis 14)")
+    if teile[-1]["stuecke"][-1]["text"].rstrip().endswith("?"):
+        f.append("Der letzte Satz ist die Antwort, keine Frage")
     return f, warn
 
 
 def zeitplan(d, gesprochen):
-    """Lage aller Teile, Bilder und Texte. gesprochen: je Teil [(Wort, Start, Ende), ...]."""
-    t, ab, shots, texte, saetze = 0.0, [], [], [], []
-    for i, (p, w) in enumerate(zip(d["teile"], gesprochen)):
-        ws = [x for s in p["stuecke"] for x in woerter(s["text"])]
-        z = zeiten(ws, w)
-        o = (t + LUFT[p["voice"]] if i else min(z[0][0], .08)) - z[0][0]
-        ab.append(o)
+    """Lage aller Teile, Szenen und Texte. gesprochen: je Teil [(Wort, Start, Ende), ...] in der Aufnahme."""
+    t, teile, sz, texte, saetze, wende = 0.0, [], [], [], [], None
+    nr = iter(k for k, _ in szenen(d))
+    for i, (p, w) in enumerate(zip(d["teile"], gesprochen), 1):
+        z = zeiten([x for s in p["stuecke"] for x in woerter(s["text"])], w)
+        ruhig = i >= d["wende"]
+        v = 1.0 if ruhig else TEMPO[p["voice"]]
+        stuecke = [[max(0, z[0][0] - .04), z[-1][1] + .12]]
+        for (_, x), (y, _) in zip(z, z[1:]):
+            if not ruhig and y - x > ATEM and x > stuecke[-1][0]:       # lange Atempausen kürzen, solange es gehetzt ist
+                stuecke[-1][1] = x + .12
+                stuecke.append([y - .06, z[-1][1] + .12])
+        def lage(q):
+            """Zeit in der Aufnahme -> Zeit im Film."""
+            weg = 0
+            for a, b in stuecke:
+                if q <= b:
+                    return t + (weg + max(0, q - a)) / v
+                weg += b - a
+            return t + weg / v
+        if i > 1:
+            t += STILLE if i == d["wende"] else LUFT if i < d["wende"] else LUFT_RUHIG
+        if i == d["wende"]:
+            wende = t - STILLE
+        teile.append({"t": t, "stuecke": stuecke, "tempo": v, "laut": -17.5 if ruhig else -15.5})
+        z = [(lage(a), lage(b)) for a, b in z]
         n = 0
         for s in p["stuecke"]:
-            m = len(woerter(s["text"]))
-            q = [(a + o, b + o) for a, b in z[n:n + m]]
-            erst = not shots
-            fuer = VERS if p["voice"] == "vers" else NORM
-            sh = {"t": 0.0 if erst else q[0][0] - .1, "stueck": s, "oben": False}
-            if s["bild"] != "start":
-                sh["a"], sh["b"], sh["oben"] = rahmen(s["box"], zeilenzahl(p, s), s.get("nah"))
-            shots.append(sh)
-            teile = bloecke(ws[n:n + m], GROSS if erst else fuer, 5 if erst else 3 if fuer is VERS else 2)
-            for j, (a, b) in enumerate(teile):
-                texte.append({"a": q[a][0], "b": q[b - 1][1], "zeit": q[a:b], "zeilen": umbruch(ws[n + a:n + b], GROSS if erst else fuer), "art": "hook" if erst else p["voice"],
-                              "gold": erst and j == len(teile) - 1 and j > 0, "stelle": p.get("stelle"), "oben": sh["oben"]})
-            saetze.append([str(i + 1), round(q[0][0], 2), round(q[-1][1], 2), ohne_tags(s["text"])])
-            n += m
-        t = z[-1][1] + o
-    lang = int((t + SCHLEIFE) * FPS) / FPS
+            ws = woerter(s["text"])
+            q, n = z[n:n + len(ws)], n + len(ws)
+            if "bild" in s:
+                sz.append({"k": next(nr), "t": max(0, q[0][0] - .1) if sz else 0.0, "blende": .6 if s.get("blende") and sz else 0, "ab": s.get("ab", .2 if sz else 0), "y": s.get("y", TEXT_Y)})
+            for a, b in bloecke(ws) if texte else [(0, len(ws))]:
+                texte.append({"a": q[a][0], "b": q[b - 1][1], "ws": ws[a:b], "zeit": [x for x, _ in q[a:b]], "stelle": p.get("stelle"), "y": sz[-1]["y"], "frage": not texte})
+            saetze.append([str(i), round(q[0][0], 2), round(q[-1][1], 2), ohne_tags(s["text"])])
+        t += sum(b - a for a, b in stuecke) / v
+    lang = int((z[-1][1] + SCHLUSS) * FPS) / FPS
+    for a, b in zip(sz, sz[1:] + [{"t": lang, "blende": 0}]):
+        a["bis"], a["laenge"] = b["t"], b["t"] + b["blende"] - a["t"]
     texte[0]["a"] = 0.0
-    for a, b in zip(texte, texte[1:]):
-        a["b"] = b["a"] - .03 if b["a"] - a["b"] <= .4 or a["art"] == "hook" and b["art"] == "hook" else a["b"] + .35
-    texte[-1]["b"] = lang
-    for a, b in zip(shots, shots[1:] + [{"t": lang}]):
-        a["bis"] = b["t"]
-    v = 0.0
-    for s in shots:                             # der Clip läuft beim zweiten Mal dort weiter, wo er aufhörte
-        if s["stueck"]["bild"] == "start":
-            s["clip"] = v
-            v += s["bis"] - s["t"]
-    return {"ab": ab, "shots": shots, "texte": texte, "saetze": saetze, "lang": lang}
+    for a, b in zip(texte, texte[1:] + [{"a": lang - UEBER}]):      # Text bleibt kurz stehen, aber nie über den nächsten Text oder Schnitt hinaus
+        a["b"] = min(a["b"] + .45, b["a"], *(max(s["t"], a["b"]) for s in sz if s["t"] > a["a"] + .3))
+    return {"teile": teile, "szenen": sz, "texte": texte, "saetze": saetze, "wende": wende, "lang": lang}
+
+
+def clip_dauer(s):
+    """Sekunden, die der Clip einer Szene haben muss (OpenArt: 5 bis 15)."""
+    return int(min(15, max(5, np.ceil(s["laenge"] + s["ab"] + .1))))
 
 
 # ---------------------------------------------------------------- Ton
 
-def lautheit(p):
-    r = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(p), "-af", "ebur128", "-f", "null", "-"], capture_output=True, text=True).stderr
-    m = re.findall(r"I:\s+(-?[\d.]+) LUFS", r)
-    return float(m[-1]) if m and float(m[-1]) > -60 else -19.0
+def pcm(ein, daten=None):
+    return np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", *ein, "-f", "f32le", "-ac", "1", "-ar", str(SR), "-"], input=daten, stdout=subprocess.PIPE, check=True).stdout, np.float32).copy()
+
+
+def rand(y, r):
+    """Kurz ein- und ausblenden, damit ein Schnitt nicht knackt."""
+    r = min(r, len(y) // 2)
+    y[:r] *= np.linspace(0, 1, r)
+    y[len(y) - r:] *= np.linspace(1, 0, r)
+    return y
 
 
 def ton(plan, stimmen):
-    lang, n = plan["lang"], int(plan["lang"] * SR)
-    spur = np.zeros(n * 2, np.float32)
-    for o, p in zip(plan["ab"], stimmen):
-        x = np.frombuffer(subprocess.check_output(["ffmpeg", "-v", "error", "-i", str(p), "-f", "f32le", "-ac", "1", "-ar", str(SR), "-"]), np.float32) * 10 ** ((-19 - lautheit(p)) / 20)
-        a = int(o * SR)
-        x, a = x[max(0, -a):], max(0, a)
-        spur[a:a + len(x)] += x[:len(spur) - a]
-    spur = spur[:n] + spur[n:]                  # was übersteht, läuft vorne weiter: Schleife
-    tt, musik = np.arange(n) / SR, np.zeros(n, np.float32)
-    for c, akk in enumerate([[130.81, 196, 261.63, 329.63], [110, 164.81, 220, 261.63], [87.31, 174.61, 220, 261.63], [98, 146.83, 196, 246.94]]):
-        s = lang / 4
-        x = (tt - c * s) % lang
-        e = np.clip(np.minimum(x / 2, (s + 2 - x) / 2), 0, 1)
-        for k, f in enumerate(akk):
-            f = round(f * lang) / lang
-            musik += (e * (np.sin(2 * np.pi * f * tt) + .25 * np.sin(4 * np.pi * f * tt)) * (.5 if k == 0 else .35)).astype(np.float32)
-    return (spur + musik / np.abs(musik).max() * .045).astype(np.float32)
+    """Stimmen, dazu ein Herzschlag, der bis zur Wende schneller wird und dann stoppt; danach ein leiser warmer Klang."""
+    n = int(plan["lang"] * SR)
+    spur = np.zeros(n + SR, np.float32)
+    for x, p in zip(plan["teile"], stimmen):
+        roh, r, a = pcm(["-i", str(p)]), int(.008 * SR), int(x["t"] * SR)
+        y = np.concatenate([rand(roh[int(u * SR):int(v * SR)], r) for u, v in x["stuecke"]])
+        y = rand(pcm(["-f", "f32le", "-ar", str(SR), "-ac", "1", "-i", "-", "-af", f"atempo={x['tempo']},loudnorm=I={x['laut']}:TP=-1.5"], y.tobytes()), r)
+        y = y[:len(spur) - a]
+        spur[a:a + len(y)] += y
+    w, k = plan["wende"], 0.0
+
+    def schlag(t, g):
+        q = np.arange(int(.22 * SR)) / SR
+        i = int(t * SR)
+        spur[i:i + len(q)] += (np.sin(2 * np.pi * (48 * q + 1.6 * (1 - np.exp(-q * 30)))) * np.exp(-q * 16) * np.minimum(q / .004, 1) + .35 * np.sin(2 * np.pi * 110 * q) * np.exp(-q * 28)) * g
+    while k < w - .1:
+        a = k / w
+        schlag(k, .20 + .12 * a)
+        schlag(k + .17, .13 + .08 * a)
+        k += 60 / (95 + 65 * a)
+    spur, tt = spur[:n], np.arange(n) / SR
+    e = np.clip((tt - w - STILLE - 1.5) / 4, 0, 1) * np.clip((plan["lang"] - tt) / 1.5, 0, 1)
+    for f, g in ((130.81, 1), (196, .7), (261.63, .5), (329.63, .4)):
+        spur += (e * g * .022 * np.sin(2 * np.pi * f * tt + .6 * np.sin(2 * np.pi * .18 * tt + f))).astype(np.float32)
+    return (spur * min(1, .92 / np.abs(spur).max())).astype(np.float32)
 
 
 # ---------------------------------------------------------------- Bild
 
-def tafel(t, aktiv):
-    """Text mit weichem Schatten; das gesprochene Wort in Gold. Gibt (Faktor fürs Bild, Farbe) zurück."""
-    f = GROSS if t["art"] == "hook" else VERS if t["art"] == "vers" else NORM
-    im, sch = Image.new("RGBA", (W, H)), Image.new("L", (W, H))
-    d, ds, n, lh = ImageDraw.Draw(im), ImageDraw.Draw(sch), 0, f.size * 1.08
-    y = OBEN if t["oben"] or t["art"] == "hook" else UNTEN - len(t["zeilen"]) * 105
-    for z, ws in enumerate(t["zeilen"]):
-        x = (W - d.textlength(" ".join(ws), font=f)) / 2
-        for w in ws:
-            ds.text((x, y + z * lh), w, font=f, fill=255, stroke_width=10)
-            d.text((x, y + z * lh), w, font=f, fill=GOLD if t["gold"] or t["art"] != "hook" and n == aktiv else HELL, stroke_width=3, stroke_fill=(20, 12, 6))
-            x += d.textlength(w + " ", font=f)
-            n += 1
-    if t["art"] == "vers" and t["stelle"]:
-        k = schrift("CG600.ttf", 46)
-        x, q = (W - d.textlength(t["stelle"], font=k)) / 2, y + len(t["zeilen"]) * lh + 16
-        ds.text((x, q), t["stelle"], font=k, fill=255, stroke_width=8)
-        d.text((x, q), t["stelle"], font=k, fill=HELL, stroke_width=2, stroke_fill=(20, 12, 6))
-    s = np.clip(cv2.GaussianBlur(np.array(sch), (0, 0), 16).astype(np.float32) * 1.5, 0, 215) / 255
-    a = np.array(im).astype(np.float32)
-    al = a[..., 3:] / 255
-    return (1 - s[..., None]) * (1 - al), a[..., 2::-1] * al
+def tafel(x, akt):
+    """Text mit weichem Schatten, das gesprochene Wort in Gold, bei Versen die Stelle darunter."""
+    im, sch = Image.new("RGBA", (W, H)), Image.new("RGBA", (W, H))
+    d, s = ImageDraw.Draw(im), ImageDraw.Draw(sch)
+    ws, m = x["ws"], len(x["ws"])
+    if x["frage"]:                              # die Frage gross in zwei Zeilen, möglichst gleich lang
+        m = min(range(1, m + 1), key=lambda i: max(len(" ".join(ws[:i])), len(" ".join(ws[i:]))))
+    zeilen = [z for z in (list(enumerate(ws))[:m], list(enumerate(ws))[m:]) if z]
+    g = 104 if x["frage"] else 88 if len(" ".join(ws)) < 19 else 76
+    while max(schrift(g).getlength(" ".join(a for _, a in z)) for z in zeilen) > W - 140:
+        g -= 2
+    f, y0 = schrift(g), (270 if x["frage"] else x["y"]) - int(g * 1.18) * len(zeilen) // 2
+    for j, z in enumerate(zeilen):
+        px, y = (W - f.getlength(" ".join(a for _, a in z))) / 2, y0 + j * int(g * 1.18)
+        for i, a in z:
+            s.text((px, y + 5), a, font=f, fill=(0, 0, 0, 235), stroke_width=9, stroke_fill=(0, 0, 0, 235))
+            d.text((px, y), a, font=f, fill=GOLD if i == akt else WEISS, stroke_width=4, stroke_fill=(15, 10, 8))
+            px += f.getlength(a + " ")
+    if x["stelle"]:
+        knopf(d, x["stelle"], x["y"] + 100, 36, (20, 14, 10, 185), (255, 226, 160), 24, 32)
+    return Image.alpha_composite(sch.filter(ImageFilter.GaussianBlur(9)), im)
 
 
-def abo():
-    im = Image.new("RGBA", (W, H))
-    d, f, t = ImageDraw.Draw(im), schrift("MR600.ttf", 50), "Abonnieren für mehr"
-    x = (W - d.textlength(t, font=f)) / 2 - 48
-    d.rounded_rectangle((x, ABO_Y, W - x, ABO_Y + 104), 52, fill=(200, 30, 30, 240))
-    d.text((W / 2, ABO_Y + 52), t, font=f, fill=(255, 255, 255), anchor="mm")
-    a = np.array(im).astype(np.float32)
-    al = a[..., 3:] / 255
-    return 1 - al, a[..., 2::-1] * al
+def knopf(d, t, y, g, grund, farbe, rand, halb):
+    f = schrift(g)
+    b = f.getlength(t) / 2 + rand
+    d.rounded_rectangle((W / 2 - b, y - halb, W / 2 + b, y + halb), halb, fill=grund)
+    d.text((W / 2, y), t, font=f, fill=farbe, anchor="mm")
 
 
-class Film:
-    """bild(t) liefert das fertige Bild zur Sekunde t."""
-
-    def __init__(self, plan, bilder, start, clip=None):
-        self.p, self.cache, self.abo, self.clip = plan, {}, abo(), []
-        self.g = [None if s["stueck"]["bild"] == "start" else laden_bild(bilder[s["stueck"]["bild"]], s["stueck"]["box"]) for s in plan["shots"]]
-        self.start = cv2.imread(str(start))
-        if clip:
-            c = cv2.VideoCapture(str(clip))
-            self.fps = c.get(cv2.CAP_PROP_FPS) or 24
-            while (r := c.read())[0]:
-                self.clip.append(r[1])
-            noetig = sum(s["bis"] - s["t"] for s in plan["shots"] if "clip" in s)
-            self.fps = min(self.fps, (len(self.clip) - 1) / noetig)      # etwas langsamer, wenn der Clip sonst zu Ende ginge und stehen bliebe
-
-    def grund(self, t):
-        i = max(j for j, s in enumerate(self.p["shots"]) if s["t"] <= t + 1e-6)
-        s = self.p["shots"][i]
-        q = (t - s["t"]) / (s["bis"] - s["t"])
-        if self.g[i] is not None:
-            return zeige_bild(self.g[i], s["a"], s["b"], q)
-        if len(self.clip) > 1:
-            x = min((s["clip"] + t - s["t"]) * self.fps, len(self.clip) - 1.001)
-            j = int(x)
-            f, z = cv2.addWeighted(self.clip[j], 1 - (x - j), self.clip[j + 1], x - j, 0), 1 + .05 * q
-        else:                                   # ohne Clip: langsame Fahrt auf dem Startgemälde
-            f, z = self.start, 1.02 + .13 * q
-        z *= max(W / f.shape[1], H / f.shape[0])
-        m = np.float32([[z, 0, W / 2 - f.shape[1] / 2 * z], [0, z, 0]])
-        m[1, 2] = np.clip(H * .45 - f.shape[0] * .45 * z, H - f.shape[0] * z, 0)
-        return scharf(cv2.warpAffine(f, m, (W, H), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE), .35)
-
-    def bild(self, t):
-        f = self.grund(t).astype(np.float32)
-        for c, x in enumerate(self.p["texte"]):
-            if x["a"] - .03 <= t < x["b"]:
-                k = max((i for i, (q, _) in enumerate(x["zeit"]) if q <= t + .03), default=0) if x["art"] != "hook" else 0
-                if (c, k) not in self.cache:
-                    self.cache[c, k] = tafel(x, k)
-                f = f * self.cache[c, k][0] + self.cache[c, k][1]
-        s = min(1, max(0, (t - self.p["lang"] + ABO_SEK) / .25))
-        if s:
-            f = f * (1 - (1 - self.abo[0]) * s) + self.abo[1] * s
-        return np.clip(f, 0, 255).astype(np.uint8)
+def lege(bild, ov, a=1.0):
+    ys = np.where(ov[..., 3].any(1))[0]
+    u, v = ys[0], ys[-1] + 1
+    al = ov[u:v, :, 3:].astype(np.float32) / 255 * a
+    bild[u:v] = (bild[u:v] * (1 - al) + ov[u:v, :, :3] * al).astype(np.uint8)
 
 
-def rendere(film, stimmen, ziel):
-    lang = film.p["lang"]
-    roh = Path(f"{ziel}.f32")
-    ton(film.p, stimmen).tofile(roh)
+def clip_bilder(p, ab, dauer):
+    r = subprocess.run(["ffmpeg", "-v", "error", "-ss", f"{ab:.3f}", "-i", str(p), "-t", f"{dauer + .1:.3f}", "-an", "-vf",
+                        f"fps={FPS},scale={W}:{H}:force_original_aspect_ratio=increase:flags=lanczos,crop={W}:{H},unsharp=5:5:0.5", "-pix_fmt", "rgb24", "-f", "rawvideo", "-"], capture_output=True, check=True).stdout
+    b = np.frombuffer(r, np.uint8).reshape(-1, H, W, 3)
+    if len(b) < (dauer - .4) * FPS:
+        raise ValueError(f"Clip {Path(p).stem} ist zu kurz: {len(b) / FPS:.1f} s, nötig {dauer:.1f} s. «ab» der Szene kleiner setzen")
+    return b
+
+
+def rendere(plan, clips, stimmen, ziel):
+    """clips: Szene -> Pfad. Schreibt das mp4 und gibt je Szene ein Bild fürs Kontrollblatt zurück."""
+    lang, sz, roh = plan["lang"], plan["szenen"], Path(f"{ziel}.f32")
+    ton(plan, stimmen).tofile(roh)
+    rate = int(min(5000, MB * 8000 / lang - 192))
+    bogen, tafeln, im = [], {}, Image.new("RGBA", (W, H))
+    knopf(ImageDraw.Draw(im), "Abonnieren für mehr", 410, 58, (200, 30, 30, 240), WEISS, 48, 60)
+    abo, erstes, alt, neu, k = np.asarray(im), clip_bilder(clips[sz[0]["k"]], sz[0]["ab"], .3)[0], None, None, -1
+    p = subprocess.Popen(["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-f", "f32le", "-ar", str(SR), "-ac", "1", "-i", str(roh),
+                          "-c:v", "libx264", "-preset", "medium", "-crf", "20", "-maxrate", f"{rate}k", "-bufsize", f"{2 * rate}k", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-ac", "2", "-t", f"{lang:.4f}", "-movflags", "+faststart", str(ziel)], stdin=subprocess.PIPE)
     try:
-        p = subprocess.Popen(["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-f", "f32le", "-ar", str(SR), "-ac", "1", "-i", str(roh),
-                              "-af", "volume=4.5dB,alimiter=limit=0.84:level=false", "-c:v", "libx264", "-preset", "medium", "-crf", "21", "-maxrate", "4500k", "-bufsize", "9M", "-pix_fmt", "yuv420p",
-                              "-c:a", "aac", "-b:a", "192k", "-ac", "2", "-t", f"{lang:.4f}", "-movflags", "+faststart", str(ziel)], stdin=subprocess.PIPE)
-        for i in range(round(lang * FPS)):
-            p.stdin.write(film.bild(i / FPS).tobytes())
+        for fr in range(round(lang * FPS)):
+            t = fr / FPS
+            if k + 1 < len(sz) and t >= sz[k + 1]["t"] - 1e-6:
+                k += 1
+                alt, neu = neu, clip_bilder(clips[sz[k]["k"]], sz[k]["ab"], sz[k]["laenge"])
+                mitte = fr + round((sz[k]["bis"] - t) * FPS * .6)
+            s = sz[k]
+            bild = neu[min(round((t - s["t"]) * FPS), len(neu) - 1)].copy()
+            if t - s["t"] < s["blende"]:
+                a = (t - s["t"]) / s["blende"]
+                bild = (alt[min(round((t - sz[k - 1]["t"]) * FPS), len(alt) - 1)] * (1 - a) + bild * a).astype(np.uint8)
+            for c, x in enumerate(plan["texte"]):
+                if x["a"] <= t < x["b"]:
+                    akt = max((i for i, q in enumerate(x["zeit"]) if q <= t + .02), default=0)
+                    if (c, akt) not in tafeln:
+                        tafeln[c, akt] = np.asarray(tafel(x, akt))
+                    lege(bild, tafeln[c, akt])
+            if t > lang - ABO:
+                lege(bild, abo, min(1, (t - lang + ABO) / .4, max(0, (lang - UEBER - t) / .2)))
+            if t > lang - UEBER:
+                a = min(1, (t - lang + UEBER) / (UEBER - 2 / FPS))
+                bild = (bild * (1 - a) + erstes * a).astype(np.uint8)
+            if fr == mitte:
+                bogen.append(bild.copy())
+            p.stdin.write(bild.tobytes())
         p.stdin.close()
         if p.wait():
             raise RuntimeError("ffmpeg konnte den Short nicht schreiben")
     finally:
         roh.unlink(missing_ok=True)
+        if p.poll() is None:
+            p.kill()
+    return bogen
 
 
-def kacheln(bilder, ziel, breit=5):
-    """Kontrollbild: 360x640 je Bild, von links nach rechts, oben links nummeriert."""
-    k = [cv2.resize(b, (360, 640), interpolation=cv2.INTER_AREA) for b in bilder]
-    for i, b in enumerate(k, 1):
-        cv2.rectangle(b, (0, 0), (52, 40), (0, 0, 0), -1)
-        cv2.putText(b, str(i), (8, 30), cv2.FONT_HERSHEY_SIMPLEX, .9, (255, 255, 255), 2)
-    k += [np.zeros((640, 360, 3), np.uint8)] * (-len(k) % breit)
-    cv2.imwrite(str(ziel), np.vstack([np.hstack(k[i:i + breit]) for i in range(0, len(k), breit)]), [cv2.IMWRITE_JPEG_QUALITY, 88])
-
-
-def kontrolle(d, bilder, ziel):
-    """Vor dem Kauf: jedes Bild der Folge so, wie es auf dem Handy steht, ohne Text (für den Blindtest)."""
-    out = []
-    for p in d["teile"]:
-        for s in p["stuecke"]:
-            if s["bild"] != "start":
-                a, b, _ = rahmen(s["box"], zeilenzahl(p, s), s.get("nah"))
-                out.append(zeige_bild(laden_bild(bilder[s["bild"]], s["box"]), a, b, .3))
-    kacheln(out, ziel)
-    return len(out)
+def kacheln(bilder, ziel, breit=7):
+    """Kontrollblatt: Bilder (Arrays oder Pfade), 270x480 je Bild, oben links nummeriert."""
+    k = []
+    for i, b in enumerate(bilder, 1):
+        b = (Image.open(b) if isinstance(b, (str, Path)) else Image.fromarray(b)).convert("RGB").resize((270, 480))
+        d = ImageDraw.Draw(b)
+        d.rectangle((0, 0, 44, 32), fill=(0, 0, 0))
+        d.text((22, 16), str(i), font=schrift(22), fill=WEISS, anchor="mm")
+        k.append(b)
+    blatt = Image.new("RGB", (270 * min(breit, len(k)), 480 * -(-len(k) // breit)))
+    for i, b in enumerate(k):
+        blatt.paste(b, (270 * (i % breit), 480 * (i // breit)))
+    blatt.save(ziel, quality=88)

@@ -32,7 +32,7 @@ BUDGET = {"folge": 9000, "reserve": 10000}        # Besitzer 22.12.2026; 0 = aus
 MAX_HIGH = 4                                    # mehr als so viele high-Bilder pro Folge: Warnung
 CR_CLIP = {"720p": 50, "1080p": 100}             # OpenArt Vivix W1, 10 s. Besitzer 29.12.2026: 720p ist Standard, 1080p nur für komplexe Szenen
 CLIP_BUDGET, MAX_1080 = 1350, 3                 # OpenArt-Credits pro Folge samt Wiederholungen (besprochen: 15'600 bis 18'000 für 13 bis 15 Folgen)
-SHORT_BUDGET = 450                              # ElevenLabs-Credits pro Short samt Wiederholungen (Besitzer 30.12.2026: rund 315 pro Short)
+SHORT_BUDGET = 700                              # ElevenLabs-Credits pro Short samt Wiederholungen (Besitzer 30.12.2026)
 CLIP_MIN = 9.0                                  # so viele Sekunden muss das gemalte Bild zu sehen sein, sonst lohnt sich kein Clip
 CLIP_REGELN = ("A classical oil painting comes gently alive, keeping its visible brushstrokes, canvas texture and warm colours the whole time. Static locked camera, no zoom, no cut. "
                "Every person keeps the same size and place and stays fully in frame; faces stay the same, mouths stay closed. Buildings, mountains and rocks stay perfectly still. Nothing new appears, no text. Quiet, reverent mood.")
@@ -962,61 +962,224 @@ def short_paket(folge):
     (o / "shortpaket.json").write_text(json.dumps(d, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
 
-HOOK_STIL = STIL.replace("wide 16:9 landscape composition.", "tall vertical 9:16 composition: the main figures large and clearly recognisable in the middle of the picture, heads below the upper third, calm sky or plain background in the upper third.")
-
-
-HOOK_REGELN = ("A classical oil painting comes alive, keeping its visible brushstrokes, canvas texture and warm colours the whole time. Static locked camera, no zoom, no cut. "
-               "Every person keeps the same size and place and stays fully in frame; faces stay the same, mouths do not move. The ground and mountains stay perfectly still. Nothing new appears, no text.")
+SHORT_OPENART = 800                             # OpenArt-Credits pro Short samt Wiederholungen (Besitzer 30.12.2026; Kain: 594)
+SHORT_BILD, SHORT_BLATT, SHORT_SEK = 16, 10, 5  # Szenenbild mit Vorlage, Figurenblatt, Clip pro Sekunde (Vivix W1, 720p)
 
 
 def hook_gen(o):
-    return lies(o / "hook_gen.json") if (o / "hook_gen.json").exists() else {"flow": None, "jobs": {}, "clip": {}}
+    g = lies(o / "hook_gen.json") if (o / "hook_gen.json").exists() else {"flow": None, "jobs": {}}
+    g.setdefault("openart", {})
+    return g
 
 
 def hook_jobs(d):
     for i, p in enumerate(d["teile"], 1):
-        yield str(i), "creative_generate_speech", dict(prompt=" ".join(s["text"].strip() for s in p["stuecke"]), model_id="eleven_v4", voice_id=STIMMEN[p["voice"]])
-    yield "bild", "creative_generate_image", dict(prompt=f"{d['startbild'].rstrip('. ')}. {HOOK_STIL}", model_id="gpt-image-2.5-sunburst", model_parameters={"quality": "medium", "aspect_ratio": "9:16", "resolution": "1K"})
+        yield str(i), dict(prompt=" ".join(s["text"].strip() for s in p["stuecke"]), model_id="eleven_v4", voice_id=p["stimme"] if p["voice"] == "figur" else STIMMEN[p["voice"]])
 
 
 def hook_lesen(o):
-    """hook.json prüfen: Aufbau, Bibeltext wortgleich, jedes Motiv erkennbar. Gibt (Daten, Bilder, Warnungen)."""
+    """hook.json prüfen: Aufbau und Bibeltext wortgleich. Gibt (Daten, Warnungen)."""
     import hook as hk
     d = lies(o / "hook.json")
-    bilder = {k: datei(o, "bild", k) for k, _ in szenen(o) if datei(o, "bild", k).exists()}
-    fehler, warn = hk.pruefe(d, bilder)
+    fehler, warn = hk.pruefe(d)
     for i, p in enumerate(d.get("teile") or [], 1):
         text = " ".join(ohne_tags(s.get("text") or "") for s in p.get("stuecke") or [])
         zitate = re.findall(r"«([^»]*)»", text)
-        if p.get("voice") == "vers":
+        if p.get("voice") in ("vers", "figur"):
             if not p.get("stelle") or not zitate or woerter(re.sub(r"«[^»]*»", " ", text)):
-                fehler.append(f"Teil {i}: Vers braucht «stelle», und der ganze Text steht in « »")
+                fehler.append(f"Teil {i}: Vers und Figur brauchen «stelle», und der ganze Text steht in « »")
                 continue
             q = quelle(p["stelle"], o.name)
             fehler += [f"Teil {i}: nicht wortgleich in {p['stelle']}: «{c[:70]}»" for c in zitate if not enthaelt(q, woerter(c))]
         elif zitate:
-            fehler.append(f"Teil {i}: Bibelworte liest Hans, eigener Teil mit voice «vers»")
+            fehler.append(f"Teil {i}: Bibelworte liest Hans (voice «vers») oder spricht die Figur (voice «figur»), eigener Teil")
     if fehler:
         raise Fehler("hook.json: " + "; ".join(fehler))
-    return d, bilder, warn
+    return d, warn
+
+
+def hook_plan(d, h):
+    """Zeitplan aus den bezahlten Aufnahmen."""
+    import hook as hk
+    ms = importlib.util.spec_from_file_location("make_scene", Path(__file__).resolve().parent / "longform/make_scene.py")
+    mk = importlib.util.module_from_spec(ms)
+    ms.loader.exec_module(mk)
+    pl = hk.zeitplan(d, [mk.strip_tags(mk.read_words(h / f"{i}.json")) for i in range(1, len(d["teile"]) + 1)])
+    if not hk.KURZ <= pl["lang"] <= hk.LANG:
+        raise Fehler(f"{pl['lang']:.0f} Sekunden, erlaubt sind {hk.KURZ} bis {hk.LANG}. Zu lang: wende einen Teil später setzen (gratis, mehr Teile laufen schneller) oder die langsamste Stimme einmal neu (--neu ID)")
+    return pl
+
+
+def hook_auftraege(d, pl, oa):
+    """Alle OpenArt-Aufträge: FIG (Figurenblatt), B01 … (Szenenbilder), V01 … (Clips). Kennung -> (Werkzeug, Auftrag, Credits)."""
+    import hook as hk
+    out = {"FIG": ("image", dict(model="gpt-image-2-5-sunburst", mode="text2image", params=dict(prompt=hk.FIGUR.format(d["figuren"].strip()), aspectRatio="16:9", resolutionTier="2k", quality="medium", imageCount=1)), SHORT_BLATT)}
+    vorlage = lambda k: {"type": "image", "id": f"resource:{oa.get(k, {}).get('res')}", "label": "Image 1"}
+    clips = {}
+    for (k, s), z in zip(hk.szenen(d), pl["szenen"]):
+        ruhig, sek = z["t"] >= pl["wende"], hk.clip_dauer(z)
+        out[f"B{k}"] = ("image", dict(model="gpt-image-2-5-sunburst", mode="image2image", params=dict(prompt=hk.BILD.format(s["bild"].strip().rstrip(".") + (". Quiet, calm, tender mood, soft light." if ruhig else ". Dramatic colours, tense mood.")),
+                        visualReferences=[vorlage("FIG")], aspectRatio="9:16", resolutionTier="2k", quality="medium", imageCount=1)), SHORT_BILD)
+        clips[f"V{k}"] = ("video", dict(model="vivix-w1", mode="image2video", params=dict(prompt=hk.CLIP.format(("Very calm, slow, gentle motion: " if ruhig else "Immediate motion from the first frame: ") + s["bewegung"].strip()),
+                          startFrame=vorlage(f"B{k}"), duration=sek, resolution="720p", aspectRatio="9:16", videoCount=1)), SHORT_SEK * sek)
+    return {**out, **clips}
+
+
+def hook_teilung(d):
+    """Welche Worte zu welcher Szene gehören; nach dem Bildkauf fest."""
+    out = []
+    for i, p in enumerate(d["teile"], 1):
+        for s in p["stuecke"]:
+            out += [[]] if "bild" in s else []
+            out[-1].append(f"{i} {ohne_tags(s['text'])}")
+    return out
+
+
+def hook_blatt(o, d, art):
+    """Kontrollblatt der Szenenbilder (B) oder Clips (V: je drei Bilder, Anfang, Mitte, Ende)."""
+    import hook as hk
+    ks = [k for k, _ in hk.szenen(d)]
+    if art == "B":
+        hk.kacheln([o / f"clip/B{k}.jpg" for k in ks], o / "hook_bilder.jpg")
+        return "hook_bilder.jpg"
+    stills = []
+    for k in ks:
+        p = o / f"clip/V{k}.mp4"
+        for i, t in enumerate((0, .5, .92)):
+            stills.append(o / f"clip/still_{k}_{i}.jpg")
+            lauf(["ffmpeg", "-y", "-v", "error", "-ss", f"{dauer(p) * t:.2f}", "-i", p, "-frames:v", "1", "-update", "1", stills[-1]])
+    hk.kacheln(stills, o / "hook_clips.jpg", 9)
+    for p in stills:
+        p.unlink(missing_ok=True)
+    return "hook_clips.jpg (je Clip drei Bilder: Anfang, Mitte, Ende; drei Clips pro Zeile)"
+
+
+def hook_datei(o, k, v):
+    """Bild oder Clip von OpenArt, bei Bedarf neu geladen (liegt nicht im Repo)."""
+    p = o / f"clip/{k}.{'mp4' if k[0] == 'V' else 'jpg'}"
+    if p.exists():
+        return p
+    if k[0] == "V":
+        return clip_laden(v["url"], p)
+    roh = clip_laden(v["url"], o / f"clip/{k}.roh")
+    if roh:
+        lauf(["ffmpeg", "-y", "-v", "error", "-i", roh, "-vf", "scale=1080:-2", "-q:v", "3", "-frames:v", "1", "-update", "1", p])
+        roh.unlink()
+    return p if p.exists() else None
+
+
+def hook_openart(a, o, d, g, pl, merke):
+    """Nächste OpenArt-Aufträge ausgeben: Figurenblatt, dann alle Bilder, dann Clips in Gruppen zu 8. Jeder Auftrag höchstens einmal, dazu je eine Wiederholung."""
+    import hook as hk
+    oa = g["openart"]
+    lang = [s["k"] for s in pl["szenen"] if s["laenge"] + s["ab"] + .1 > 15]
+    if lang and not a.fehlt and not a.da and not a.geladen:
+        raise Fehler(f"Szene {' '.join(lang)}: ein Clip dauert höchstens 15 s. Szene teilen (eigenes Bild für ein weiteres Stück).")
+    teilung = hook_teilung(d)
+    if any(k[0] == "B" for k in oa) and g.get("szenen") != teilung:
+        raise Fehler("Einteilung der Szenen nach dem Bildkauf geändert: die gekauften Bilder gehören dann zu anderen Sätzen. Alte Einteilung wiederherstellen.")
+    alle = hook_auftraege(d, pl, oa)
+    if a.fehlt:
+        for k in a.fehlt:
+            if k not in oa or oa[k].get("url"):
+                raise Fehler(f"{k}: kein offener Auftrag")
+            if g.setdefault("fehlt", {}).get(k, 0) >= 3:
+                raise Fehler(f"{k}: schon dreimal nicht angekommen. Keinen Short machen, melden.")
+            g["fehlt"][k] = g["fehlt"].get(k, 0) + 1
+            alt = oa.pop(k)
+            if alt.get("vorher"):               # auch die Wiederholung kam nicht an: das alte Bild ist verworfen, ein Versuch bleibt
+                g.setdefault("offen", {})[k] = {n: alt[n] for n in ("vorher", "alt", "ersatz")}
+        merke()
+        print("Vergessen (von OpenArt abgelehnt, nicht belastet): " + " ".join(a.fehlt) + ". Jetzt nochmals --openart <Rest>")
+        return 0
+    if a.da or a.geladen:
+        treffer = {}
+        for x in a.geladen or []:
+            s = lies(x)
+            s = json.loads(s[0]["text"]) if isinstance(s, list) else s
+            for it in sorted(s["items"], key=lambda i: i["createdAt"]):
+                for k, v in oa.items():
+                    if not v.get("url") and it.get("url") and it["id"] != v.get("alt") and hashlib.sha256(it["prompt"].encode()).hexdigest()[:16] == v["prompt"]:
+                        treffer[k] = (it["id"], it["url"])
+        for x in a.da or []:
+            m = re.fullmatch(r"(FIG|[BV]\d\d)=(?:resource:)?(\w{10,40}),(\S+)", x)
+            if not m or m[1] not in oa:
+                raise Fehler(f"Erwartet KENNUNG=resourceId,url eines ausgegebenen Auftrags: {x[:60]}")
+            if m[2] == oa[m[1]].get("alt"):
+                raise Fehler(f"{m[1]}: das ist das verworfene Ergebnis, das neuere nehmen")
+            treffer[m[1]] = (m[2], m[3])
+        for k, (res, u) in treffer.items():
+            if not re.fullmatch(r"https://cdn\.openart\.ai/[\w./-]+\.(mp4|png|jpe?g|webp)", u):
+                raise Fehler(f"{k}: unbekannter Link")
+            if oa[k].get("url") and oa[k]["url"] != u:
+                raise Fehler(f"{k}: schon geladen")
+            if not hook_datei(o, k, {"url": u}):
+                raise Fehler(f"{k}: Download gescheitert, Link prüfen")
+            oa[k].update(res=res, url=u)
+            merke()
+        offen = [k for k, v in oa.items() if not v.get("url")]
+        fertig = lambda art: all(oa.get(k, {}).get("url") and hook_datei(o, k, oa[k]) for k in alle if k[0] == art)
+        blatt = hook_blatt(o, d, "V") if fertig("V") else hook_blatt(o, d, "B") if fertig("B") and not any(k[0] == "V" for k in oa) else "clip/FIG.jpg" if "FIG" in treffer else None
+        print(f"Geladen: {' '.join(treffer) or 'nichts'}." + (f" Es fehlen noch: {' '.join(offen)}." if offen else "") + (f" Ansehen: {blatt}." if blatt else ""))
+        print("Sollen zeigen: " + "; ".join(f"{k} {s['zeigt']}" for k, s in hk.szenen(d)) if blatt and blatt != "clip/FIG.jpg" else "")
+        return bool(offen)
+    if offen := [k for k, v in oa.items() if not v.get("url")]:
+        seit = min((oa[k].get("zeit") or "2026-12-30T00:00:00Z") for k in offen)
+        raise Fehler(f"Noch unterwegs: {' '.join(offen)}. NICHT neu aufrufen. Zuerst laden: openart_creation_list (limit 50, startDateAt {seit}, bei hasMore mit cursor weiter), dann --geladen <datei> oder --da KENNUNG=resourceId,url. --fehlt KENNUNG nur, wenn OpenArt den Auftrag ausdrücklich abgelehnt hat oder er auf failed steht; steht er bloss nicht in der Liste, aufhören und melden.")
+    if a.neu:
+        k = a.neu
+        if k not in oa or oa[k].get("ersatz"):
+            raise Fehler("Nur für einen geladenen Auftrag, und je höchstens einmal.")
+        if k == "FIG" and any(x[0] == "B" for x in oa) or f"V{k[1:]}" in oa and k[0] == "B":
+            raise Fehler("Zu spät: darauf bauen schon bezahlte Bilder oder Clips auf.")
+        neue = [k]
+    else:
+        stufe = next((s for s in ("F", "B", "V") if any(k[0] == s and k not in oa for k in alle)), None)
+        if not stufe:
+            print("Alles beauftragt und geladen. Weiter: --bauen")
+            return 0
+        neue = [k for k in alle if k[0] == stufe and k not in oa][:8 if stufe == "V" else 16]
+    preis = sum(alle[k][2] for k in neue)
+    bisher = sum(v["credits"] + v.get("vorher", 0) for v in oa.values()) + sum(v["vorher"] for v in g.get("offen", {}).values())
+    ganz = (preis if a.neu else 0) + sum(x[2] for k, x in alle.items() if k not in oa)      # nie anfangen, was nicht fertig werden kann
+    if bisher + ganz > SHORT_OPENART:
+        raise Fehler(f"Grenze pro Short: {bisher} OpenArt-Credits bisher, {ganz} dazu, erlaubt {SHORT_OPENART}. " + ("Mit dem Vorhandenen fertig machen." if oa else "Weniger Szenen."))
+    if a.openart - ganz < (0 if oa else CLIP_BUDGET):
+        raise Fehler(f"OpenArt: {a.openart} übrig, {ganz} nötig, {CLIP_BUDGET} bleiben für die nächste Folge. Keinen Short machen, in der Meldung sagen.")
+    for k in neue:
+        alt = oa.get(k)
+        rest = g.get("offen", {}).pop(k, {})
+        oa[k] = {"zeit": f"{dt.datetime.now(dt.timezone.utc):%Y-%m-%dT%H:%M:%SZ}", "credits": alle[k][2], "prompt": hashlib.sha256(alle[k][1]["params"]["prompt"].encode()).hexdigest()[:16], **rest, **({"vorher": alt["credits"], "alt": alt["res"], "ersatz": True} if alt else {})}
+        if alt:
+            (o / f"clip/{k}.{'mp4' if k[0] == 'V' else 'jpg'}").unlink(missing_ok=True)
+    g["szenen"] = teilung
+    merke()                                     # zuerst merken, dann ausgeben: nie doppelt bezahlen
+    w = alle[neue[0]][0]
+    if len(neue) > 1:
+        zeige(ids=neue, credits=preis, tool=f"openart_generate_{w}_batch", args={"requests": [alle[k][1] for k in neue]})
+    else:
+        zeige(ids=neue, credits=preis, tool=f"openart_generate_{w}", args=alle[neue[0]][1])
+    print(f'{bisher + preis} von höchstens {SHORT_OPENART} OpenArt-Credits. Vor dem Aufruf merken: nl repo "{a.folge}: Short-Aufträge" --folge {a.folge} --teil. Danach laden: openart_creation_list mit limit 50 und mediaType {w}, Antwort als Datei: --geladen <datei>, oder je Ergebnis --da KENNUNG=resourceId,url')
+    return 0
 
 
 def hook(a):
-    """Short mit starkem Anfang (Besitzer 30.12.2026). Ohne Schalter: hook.json gratis prüfen und Kontrollbild bauen."""
+    """Short als 2D-Zeichentrick (Besitzer 30.12.2026). Ohne Schalter: hook.json gratis prüfen."""
     import hook as hk
     o = LONG / a.folge
     if not (o / f"{a.folge}.mp4").exists():
         raise Fehler(f"{a.folge}: fertiges Video fehlt")
-    d, bilder, warn = hook_lesen(o)
+    d, warn = hook_lesen(o)
     g, h = hook_gen(o), o / "hook"
     merke = lambda: schreib(o / "hook_gen.json", g)
-    alle = {k: (w, x) for k, w, x in hook_jobs(d)}
-    text = {k: hashlib.sha256(x["prompt"].encode()).hexdigest()[:16] for k, (_, x) in alle.items() if k != "bild"}
+    alle = dict(hook_jobs(d))
+    text = {k: hashlib.sha256((x["prompt"] + x["voice_id"]).encode()).hexdigest()[:16] for k, x in alle.items()}
     if g["jobs"] and g.get("text") != text:
-        raise Fehler("Sprechtext nach dem Kauf geändert. Ändern darf man nur noch startbild, bewegung, bild, zeigt, box, nah und die Einteilung in Stücke.")
-    da = lambda k: g["jobs"].get(k, {}).get("da") and all((h / f).exists() for f in (["bild.jpg"] if k == "bild" else [f"{k}.mp3", f"{k}.json"]))
-    kosten = lambda: f"Short bisher: {verbraucht(g):.0f} ElevenLabs-Credits, {g['clip'].get('credits', 0) + g['clip'].get('vorher', 0)} OpenArt-Credits"
-    if a.kaufen or a.neu and a.neu != "clip":
+        raise Fehler("Sprechtext nach dem Kauf geändert. Ändern darf man nur noch bild, bewegung, zeigt, y, ab, blende, wende und, vor dem Bildkauf, die Einteilung in Stücke.")
+    da = lambda k: g["jobs"].get(k, {}).get("da") and all((h / f"{k}.{x}").exists() for x in ("mp3", "json"))
+    kosten = lambda: f"Short bisher: {verbraucht(g):.0f} ElevenLabs-Credits, {sum(v['credits'] + v.get('vorher', 0) for v in g['openart'].values())} OpenArt-Credits"
+    schaetzung = lambda k: len(woerter(ohne_tags(alle[k]["prompt"]))) / WOERTER_SEK * CR_SEK * 1.1 * (2.5 if d["teile"][int(k) - 1]["voice"] == "figur" else 1)     # Stimmen aus der Bibliothek kosten bis 2,4-mal so viel
+    if a.kaufen or a.neu and a.neu.isdigit():
         if a.rest is None:
             raise Fehler("--rest <ElevenLabs-Credits laut account_get_usage> angeben")
         if not g["flow"]:
@@ -1025,29 +1188,30 @@ def hook(a):
             alt = g["jobs"].get(a.neu)
             if not alt or alt.get("ersatz"):
                 raise Fehler("Nur für einen schon ausgegebenen Auftrag, und je höchstens einmal.")
+            if g["openart"]:
+                raise Fehler("Zu spät: die Clips sind schon auf diese Aufnahme abgestimmt.")
             neue = [a.neu]
         else:
             neue = [k for k in alle if k not in g["jobs"]]
-        preis = sum(CR_QUAL["medium"] if k == "bild" else len(woerter(ohne_tags(alle[k][1]["prompt"]))) / WOERTER_SEK * CR_SEK for k in neue)
+        preis = sum(map(schaetzung, neue))
         reserve = einstellungen()["budget"].get("reserve", 0)
         if neue and a.rest - preis < reserve:
             raise Fehler(f"Zu wenig Credits: {a.rest} übrig, rund {preis:.0f} nötig, Reserve {reserve}. Nichts kaufen, keinen Short machen, in der Meldung sagen.")
-        schaetzung = lambda k: CR_QUAL["medium"] if k == "bild" else len(woerter(ohne_tags(alle[k][1]["prompt"]))) / WOERTER_SEK * CR_SEK
         bisher = sum(v.get("vorher", 0) + (v.get("credits") or schaetzung(k)) for k, v in g["jobs"].items())
         if neue and bisher + preis > SHORT_BUDGET:
-            raise Fehler(f"Grenze pro Short erreicht: {bisher:.0f} Credits bisher, {preis:.0f} dazu, erlaubt {SHORT_BUDGET}. " + ("Nichts neu kaufen, mit dem Vorhandenen fertig machen oder ohne Short melden." if g["jobs"] else "Text kürzen."))
+            raise Fehler(f"Grenze pro Short erreicht: {bisher:.0f} Credits bisher, {preis:.0f} dazu, erlaubt {SHORT_BUDGET}. " + ("Nichts neu kaufen, mit dem Vorhandenen fertig machen oder ohne Short melden." if g["jobs"] else "Text kürzen, vor allem die Worte der Figuren."))
         for k in neue:
             if a.neu:
                 alt = g["jobs"][k]
-                g["jobs"][k] = {"session": None, "ersatz": True, "alt": alt["session"], "vorher": alt.get("credits", 0)}
-                for x in (["bild.jpg"] if k == "bild" else [f"{k}.mp3", f"{k}.json"]):      # Verworfenes darf nie in den Short kommen
-                    (h / x).unlink(missing_ok=True)
+                g["jobs"][k] = {"session": None, "ersatz": True, "alt": alt["session"], "vorher": alt.get("credits") or (schaetzung(k) if alt["session"] else 0)}
+                for x in ("mp3", "json"):       # Verworfenes darf nie in den Short kommen
+                    (h / f"{k}.{x}").unlink(missing_ok=True)
             else:
                 g["jobs"][k] = {"session": None}
         g["text"] = text
         merke()                                 # zuerst merken, dann ausgeben: nie doppelt bezahlen
         for k in neue:
-            zeige(id=k, tool=alle[k][0], args={"flow_id": g["flow"], "generations_count": 1, **alle[k][1]})
+            zeige(id=k, tool="creative_generate_speech", args={"flow_id": g["flow"], "generations_count": 1, **alle[k]})
         if neue:
             print(f'Geschätzt {preis:.0f} Credits. Vor dem ersten Aufruf merken: nl repo "{a.folge}: Short-Aufträge" --folge {a.folge} --teil')
         if unklar := [k for k, v in g["jobs"].items() if not v["session"] and k not in neue]:
@@ -1076,98 +1240,38 @@ def hook(a):
                 if not k:
                     print(f"übersprungen (gehört nicht zum Short): {gid}")
                     continue
-                if k == "bild":
-                    hole(li, h / "bild.png")
-                    lauf(["ffmpeg", "-y", "-v", "error", "-i", h / "bild.png", "-q:v", "2", "-frames:v", "1", "-update", "1", h / "bild.jpg"])
-                    (h / "bild.png").unlink()
-                else:
-                    hole(li, h / f"{k}.mp3")
-                    schreib(h / f"{k}.json", {"media": [m for m in s.get("media", []) if m["generation_id"] == gid]})
+                hole(li, h / f"{k}.mp3")
+                schreib(h / f"{k}.json", {"media": [m for m in s.get("media", []) if m["generation_id"] == gid]})
                 g["jobs"][k].update(da=True, credits=round(preis.get(gid, 0), 1))
         merke()
         fehlt = [k for k in alle if not da(k)]
-        print(kosten() + (f", es fehlen: {' '.join(fehlt)}" if fehlt else f". Startbild ansehen: {h / 'bild.jpg'}"))
+        print(kosten() + (f", es fehlen: {' '.join(fehlt)}" if fehlt else f". Länge {hook_plan(d, h)['lang']:.1f} s. Jetzt speichern, dann --openart <Rest>"))
         return bool(fehlt)
-    c = g["clip"]
-    if a.clip or a.neu == "clip":
-        if a.openart is None:
-            raise Fehler("--openart <OpenArt-Credits laut openart_account_get> angeben")
-        if not da("bild"):
-            raise Fehler("Zuerst das Startbild laden.")
-        if a.neu:
-            if not c.get("url") or c.get("vorher"):
-                raise Fehler("Nur für einen geladenen Clip, und höchstens einmal. Sonst: --ohne-clip")
-        elif c and c.get("bild") == g["jobs"]["bild"]["session"]:
-            raise Fehler("Clip schon ausgegeben. NICHT neu aufrufen, die historyId mit --clip-id nachtragen; ist sie verloren: --ohne-clip")
-        if a.openart < CR_CLIP["720p"]:
-            raise Fehler("OpenArt-Credits reichen nicht. Weiter mit --ohne-clip (langsame Fahrt auf dem Startbild).")
-        g["clip"] = {"credits": CR_CLIP["720p"], "bild": g["jobs"]["bild"]["session"], **({"vorher": c.get("credits", 0) + c.get("vorher", 0)} if c else {})}
-        merke()
-        (o / "clip/hook.mp4").unlink(missing_ok=True)
-        zeige(id="clip", credits=CR_CLIP["720p"], sign=dict(mediaType="image", contentType="image/jpeg", size=(h / "bild.jpg").stat().st_size, filename="short.jpg", purpose="create-video"), datei=str(h / "bild.jpg"),
-              video=dict(model="vivix-w1", mode="image2video", params={"duration": 10, "resolution": "720p", "aspectRatio": "9:16", "videoCount": 1, "startFrame": "<visualReference>", "prompt": f"Motion begins immediately in the very first moment: {d['bewegung'].strip()} {HOOK_REGELN}"}))
-        print(f'Vor dem Video-Aufruf merken: nl repo "{a.folge}: Short-Clip" --folge {a.folge} --teil')
+    if not (a.bauen or a.openart is not None or a.da or a.geladen or a.fehlt or a.neu):
+        print("Szenen: " + "; ".join(f"{k} {s['zeigt']}" for k, s in hk.szenen(d)))
+        zeige(ok=True, warnungen=warn, woerter=sum(len(hk.woerter(s["text"])) for p in d["teile"] for s in p["stuecke"]), elevenlabs_rund=round(sum(map(schaetzung, alle))), openart_rund=SHORT_BLATT + len(hk.szenen(d)) * (SHORT_BILD + SHORT_SEK * 5.5))
         return 0
-    if a.clip_id or a.clip_url or a.ohne_clip:
-        if a.ohne_clip:
-            g["clip"]["weg"] = True
-        elif not c:
-            raise Fehler("Es gibt noch keinen Clip-Auftrag.")
-        elif a.clip_id:
-            if not re.fullmatch(r"[\w-]{8,60}", a.clip_id):
-                raise Fehler("Unbekannte historyId")
-            c["id"] = a.clip_id
-        else:
-            if not re.fullmatch(r"https://cdn\.openart\.ai/[\w./-]+\.mp4", a.clip_url):
-                raise Fehler("Unbekannter Link")
-            c["url"] = a.clip_url
-        merke()
-        if a.clip_url:
-            p = hook_clip(o, g)
-            if not p:
-                raise Fehler("Clip liess sich nicht laden.")
-            stills = []
-            for i, t in enumerate((0, 2.5, 5, 7.5, 9.8)):
-                q = o / f"clip/still_hook_{i}.jpg"
-                lauf(["ffmpeg", "-y", "-v", "error", "-ss", t, "-i", p, "-frames:v", "1", "-update", "1", q])
-                stills.append(q)
-            import cv2
-            hk.kacheln([cv2.imread(str(q)) for q in stills if q.exists()], o / "hook_clip.jpg")
-            for q in stills:
-                q.unlink(missing_ok=True)
-            print("Ansehen: hook_clip.jpg (0 / 2.5 / 5 / 7.5 / 9.8 s)")
-        print(kosten() + (f'. Jetzt speichern: nl repo "{a.folge}: Short-Clip" --folge {a.folge} --teil' if a.clip_id or a.clip_url else ""))
-        return 0
-    if not a.bauen:
-        n = hk.kontrolle(d, bilder, o / "hook_kontrolle.jpg")
-        reihe = [s for p in d["teile"] for s in p["stuecke"] if s["bild"] != "start"]
-        print(f"hook_kontrolle.jpg, {n} Bilder, so wie sie auf dem Handy stehen. Sollen zeigen: " + "; ".join(f"{i} {s['zeigt']}" for i, s in enumerate(reihe, 1)))
-        zeige(ok=True, warnungen=warn, woerter=sum(len(hk.woerter(s["text"])) for p in d["teile"] for s in p["stuecke"]))
-        return 0
-    n = len(d["teile"])
     if fehlt := [k for k in alle if not da(k)]:
-        raise Fehler("Es fehlt: " + " ".join(fehlt))
-    if not c:
-        raise Fehler("Zuerst der Clip (--clip) oder ausdrücklich --ohne-clip.")
-    ms = importlib.util.spec_from_file_location("make_scene", Path(__file__).resolve().parent / "longform/make_scene.py")
-    mk = importlib.util.module_from_spec(ms)
-    ms.loader.exec_module(mk)
-    pl = hk.zeitplan(d, [mk.strip_tags(mk.read_words(h / f"{i}.json")) for i in range(1, n + 1)])
-    if not hk.KURZ <= pl["lang"] <= hk.LANG:
-        raise Fehler(f"{pl['lang']:.0f} Sekunden, erlaubt sind {hk.KURZ} bis {hk.LANG}")
-    clip = hook_clip(o, g)
-    if not clip and not c.get("weg"):
-        raise Fehler("Der bezahlte Clip fehlt (nicht geladen, Download gescheitert oder Startbild ersetzt). --clip-url, --clip oder ausdrücklich --ohne-clip")
-    film = hk.Film(pl, bilder, h / "bild.jpg", clip)
-    hk.rendere(film, [h / f"{i}.mp3" for i in range(1, n + 1)], o / "short.mp4")
-    hk.kacheln([film.bild(min(s["t"] + .6 * (s["bis"] - s["t"]), pl["lang"] - .05)) for s in pl["shots"]], o / "hook_bogen.jpg")
+        raise Fehler("Zuerst die Stimmen, es fehlt: " + " ".join(fehlt))
+    pl = hook_plan(d, h)
+    if not a.bauen:
+        if a.neu and a.openart is None:
+            raise Fehler("--openart <OpenArt-Credits laut openart_account_get> angeben")
+        return hook_openart(a, o, d, g, pl, merke)
+    if g.get("szenen") != hook_teilung(d):
+        raise Fehler("Einteilung der Szenen nach dem Bildkauf geändert. Alte Einteilung wiederherstellen.")
+    clips = {s["k"]: g["openart"].get(f"V{s['k']}", {}) for s in pl["szenen"]}
+    if fehlt := [k for k, v in clips.items() if not v.get("url") or not hook_datei(o, f"V{k}", v)]:
+        raise Fehler("Es fehlen Clips: " + " ".join(fehlt))
+    bogen = hk.rendere(pl, {k: o / f"clip/V{k}.mp4" for k in clips}, [h / f"{i}.mp3" for i in range(1, len(alle) + 1)], o / "short.mp4")
+    hk.kacheln(bogen, o / "hook_bogen.jpg")
     schreib(o / "short.json", {"folge": a.folge, "art": "hook", "von": 0, "bis": len(pl["saetze"]) - 1, "titel": d["titel"], "dauer": round(pl["lang"], 2), "genau": True, "saetze": pl["saetze"]})
     fehler = pruefe_mp4(o / "short.mp4", pl["lang"])
     if fehler:
         raise Fehler("Short: " + "; ".join(fehler))
     short_paket(a.folge)
-    lange = [f"Bild {i} {s['bis'] - s['t']:.1f} s" for i, s in enumerate(pl["shots"], 1) if s["bis"] - s["t"] > 6]
-    print(f"Short: {pl['lang']:.1f} s, {(o / 'short.mp4').stat().st_size / 1e6:.1f} MB, {'mit Clip' if clip else 'OHNE Clip'}. {kosten()}. Ansehen: hook_bogen.jpg" + (f". Lange Einstellungen: {', '.join(lange)}" if lange else ""))
+    lange = [f"Szene {s['k']} {s['laenge']:.1f} s" for s in pl["szenen"] if s["laenge"] > (4.5 if s["t"] < pl["wende"] else 7)]
+    print(f"Short: {pl['lang']:.1f} s, {(o / 'short.mp4').stat().st_size / 1e6:.1f} MB. {kosten()}. Ansehen: hook_bogen.jpg" + (f". Lange Einstellungen: {', '.join(lange)}" if lange else ""))
     pfade = [f"northloom/longform/{a.folge}/{x}" for x in ("short.mp4", "short.json")]
     zeige(danach=[f'nl repo "{a.folge}: Short" --folge {a.folge} --teil {" ".join(pfade)}', *SHORT_SCHRITTE(a.folge)])
 
@@ -1177,14 +1281,6 @@ def hook_flow(o):
     if not f:
         raise Fehler("--flow <id> angeben (creative_create_flow)")
     return f
-
-
-def hook_clip(o, g):
-    """Clip zum Startbild, bei Bedarf neu geladen; None: ohne Clip oder das Startbild wurde ersetzt."""
-    c = g["clip"]
-    if c.get("weg") or not c.get("url") or c.get("bild") != g["jobs"].get("bild", {}).get("session"):
-        return None
-    return clip_laden(c["url"], o / "clip/hook.mp4")
 
 
 def pruefe_mp4(p, soll):
@@ -1853,14 +1949,13 @@ def main():
     x.add_argument("--kaufen", action="store_true", help="ElevenLabs-Aufträge ausgeben, jeden genau einmal")
     x.add_argument("--rest", type=int, help="ElevenLabs-Credits laut account_get_usage")
     x.add_argument("--flow", help="nur nötig, wenn die Folge keinen Flow hat")
-    x.add_argument("--neu", metavar="ID", help="misslungener oder nie angekommener Auftrag, einmal neu: 1, 2 …, bild oder clip")
+    x.add_argument("--neu", metavar="ID", help="misslungener Auftrag, einmal neu: Stimme 1, 2 …, Figurenblatt FIG, Bild B01 …, Clip V01 …")
     x.add_argument("--session", nargs="+", metavar="ID=session")
     x.add_argument("--laden", nargs="+", metavar="status.json")
-    x.add_argument("--clip", action="store_true", help="OpenArt-Auftrag für das Startbild ausgeben")
-    x.add_argument("--openart", type=int, help="OpenArt-Credits laut openart_account_get")
-    x.add_argument("--clip-id", metavar="historyId")
-    x.add_argument("--clip-url", metavar="url")
-    x.add_argument("--ohne-clip", action="store_true")
+    x.add_argument("--openart", type=int, help="OpenArt-Credits laut openart_account_get; gibt die nächsten OpenArt-Aufträge aus")
+    x.add_argument("--geladen", nargs="+", metavar="liste.json", help="Antwort von openart_creation_list")
+    x.add_argument("--da", nargs="+", metavar="KENNUNG=resourceId,url")
+    x.add_argument("--fehlt", nargs="+", metavar="KENNUNG", help="von OpenArt abgelehnt und nicht belastet")
     x.add_argument("--bauen", action="store_true", help="short.mp4 rendern, 0 Credits")
     x = s.add_parser("material", help="Bilder und Ton pro Szene behalten")
     x.set_defaults(f=lambda a: material_speichern(a.folge))

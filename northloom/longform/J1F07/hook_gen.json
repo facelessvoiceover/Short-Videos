@@ -1,45 +1,267 @@
 {
  "flow": null,
+ "hinweis": "Vorlage von Hand gebaut (Probe vom 30.12.2026), deshalb ohne Sessions. 542 ElevenLabs-Credits für Fassung 3. short.mp4 ist die abgenommene Fassung (44,6 s); nl hook J1F07 --bauen gäbe eine fast gleiche mit 43,6 s, darum nicht neu bauen",
  "jobs": {
   "1": {
    "session": "probe-1",
    "da": true,
-   "credits": 252
+   "credits": 542
   },
   "2": {
    "session": "probe-2",
-   "da": true
+   "da": true,
+   "credits": 0
   },
   "3": {
    "session": "probe-3",
-   "da": true
+   "da": true,
+   "credits": 0
   },
   "4": {
    "session": "probe-4",
-   "da": true
+   "da": true,
+   "credits": 0
   },
   "5": {
    "session": "probe-5",
-   "da": true
-  },
-  "bild": {
-   "session": "probe-bild",
    "da": true,
-   "credits": 63
+   "credits": 0
+  },
+  "6": {
+   "session": "probe-6",
+   "da": true,
+   "credits": 0
+  },
+  "7": {
+   "session": "probe-7",
+   "da": true,
+   "credits": 0
+  },
+  "8": {
+   "session": "probe-8",
+   "da": true,
+   "credits": 0
+  },
+  "9": {
+   "session": "probe-9",
+   "da": true,
+   "credits": 0
+  },
+  "10": {
+   "session": "probe-10",
+   "da": true,
+   "credits": 0
+  },
+  "11": {
+   "session": "probe-11",
+   "da": true,
+   "credits": 0
   }
  },
- "clip": {
-  "credits": 50,
-  "bild": "probe-bild",
-  "url": "https://cdn.openart.ai/openart-ai/production/2026-12/create-video/ckIc32VcmBD0ZSPS0DaJ/job_2e1691ad0f638229554c08b40d270c42_1798642536804_c6f7ad83.mp4",
-  "id": "AmA11ktWuuA2nNjK0KLK"
- },
  "text": {
-  "1": "f1db0a9a0aeabc8a",
-  "2": "0f92e0d2dc4eb85b",
-  "3": "c07d66dc2922f22b",
-  "4": "68b85058ea72cbfe",
-  "5": "0b72c3effe657c90"
+  "1": "ca5d0f578792a0a0",
+  "2": "cf1b623aa8dee25d",
+  "3": "f284f56b5b4b807c",
+  "4": "3d0bbc377a25d1ed",
+  "5": "afe8d2dc3b64cf7a",
+  "6": "6c053aa3ee5a7ff2",
+  "7": "4339c17cd0855f35",
+  "8": "ec5772bb12e97741",
+  "9": "4c300af749b307e4",
+  "10": "90f3fa28086e30db",
+  "11": "c5abd002dd086792"
  },
- "hinweis": "Probe vom 30.12.2026, vor nl.py hook erstellt: Stimmen 1 bis 5 zusammen 252 Credits. startbild und die Aufteilung der Prompts sind nachträglich festgehalten."
+ "openart": {
+  "FIG": {
+   "credits": 10,
+   "res": "3Xs47zPJ6pnTQI9y7sLe",
+   "url": "https://cdn.openart.ai/openart-ai/production/2026-12/create-image/ckIc32VcmBD0ZSPS0DaJ/gpt-image-2.5-sunburst-1_1798646660481_5bc897a8.png"
+  },
+  "B01": {
+   "credits": 16,
+   "res": "I47j6QtYv29Mzg3xPHwG",
+   "url": "https://cdn.openart.ai/openart-ai/production/2026-12/create-image/ckIc32VcmBD0ZSPS0DaJ/gpt-image-2.5-sunburst-edit-1_1798646792668_1d58e17b.png"
+  },
+  "B02": {
+   "credits": 16,
+   "res": "7r9Oi2Hl7oRSx1t6910N",
+   "url": "https://cdn.openart.ai/openart-ai/production/2026-12/create-image/ckIc32VcmBD0ZSPS0DaJ/gpt-image-2.5-sunburst-edit-1_1798646798827_074287db.png"
+  },
+  "B03": {
+   "credits": 16,
+   "res": "sIOS9bK6A5ndPw4kI0Nm",
+   "url": "https://cdn.openart.ai/openart-ai/production/2026-12/create-image/ckIc32VcmBD0ZSPS0DaJ/gpt-image-2.5-sunburst-edit-1_1798646797544_426e4d18.png"
+  },
+  "B04": {
+   "credits": 16,
+   "res": "LdparxJDUBx8Kdf9WkMh",
+   "url": "https://cdn.openart.ai/openart-ai/production/2026-12/create-image/ckIc32VcmBD0ZSPS0DaJ/gpt-image-2.5-sunburst-edit-1_1798646799588_3ebec17f.png"
+  },
+  "B05": {
+   "credits": 16,
+   "res": "BEIUxq44MaOK11oDhVZo",
+   "url": "https://cdn.openart.ai/openart-ai/production/2026-12/create-image/ckIc32VcmBD0ZSPS0DaJ/gpt-image-2.5-sunburst-edit-1_1798646799689_19b08235.png"
+  },
+  "B06": {
+   "credits": 16,
+   "res": "n7KKIt74vIwCjWN6YQ1P",
+   "url": "https://cdn.openart.ai/openart-ai/production/2026-12/create-image/ckIc32VcmBD0ZSPS0DaJ/gpt-image-2.5-sunburst-edit-1_1798646811931_06013d85.png"
+  },
+  "B07": {
+   "credits": 16,
+   "res": "9DM9bI0dHGouAzGWb8Yi",
+   "url": "https://cdn.openart.ai/openart-ai/production/2026-12/create-image/ckIc32VcmBD0ZSPS0DaJ/gpt-image-2.5-sunburst-edit-1_1798646806171_e8636d79.png"
+  },
+  "B08": {
+   "credits": 16,
+   "res": "t9sQcyXfPGXqiaUekMc6",
+   "url": "https://cdn.openart.ai/openart-ai/production/2026-12/create-image/ckIc32VcmBD0ZSPS0DaJ/gpt-image-2.5-sunburst-edit-1_1798646808070_4226851c.png"
+  },
+  "B09": {
+   "credits": 16,
+   "res": "RIg18hTnrzgfSGLoOGOQ",
+   "url": "https://cdn.openart.ai/openart-ai/production/2026-12/create-image/ckIc32VcmBD0ZSPS0DaJ/gpt-image-2.5-sunburst-edit-1_1798646808136_bf95a3cf.png"
+  },
+  "B10": {
+   "credits": 16,
+   "res": "4fjNyEosfRtk068Bv2kG",
+   "url": "https://cdn.openart.ai/openart-ai/production/2026-12/create-image/ckIc32VcmBD0ZSPS0DaJ/gpt-image-2.5-sunburst-edit-1_1798646813698_bbf9359d.png"
+  },
+  "B11": {
+   "credits": 16,
+   "res": "F6q84KnLCOHZAND0NOTQ",
+   "url": "https://cdn.openart.ai/openart-ai/production/2026-12/create-image/ckIc32VcmBD0ZSPS0DaJ/gpt-image-2.5-sunburst-edit-1_1798646813187_202bfd32.png"
+  },
+  "B12": {
+   "credits": 16,
+   "res": "USW4NtlWpM1befDz6tls",
+   "url": "https://cdn.openart.ai/openart-ai/production/2026-12/create-image/ckIc32VcmBD0ZSPS0DaJ/gpt-image-2.5-sunburst-edit-1_1798646812198_e306f954.png"
+  },
+  "B13": {
+   "credits": 16,
+   "res": "tRKGuHG6t497LdFBQDGl",
+   "url": "https://cdn.openart.ai/openart-ai/production/2026-12/create-image/ckIc32VcmBD0ZSPS0DaJ/gpt-image-2.5-sunburst-edit-1_1798646817114_80bb51c0.png"
+  },
+  "B14": {
+   "credits": 16,
+   "res": "8VxqON4WaTqY3JVUroeu",
+   "url": "https://cdn.openart.ai/openart-ai/production/2026-12/create-image/ckIc32VcmBD0ZSPS0DaJ/gpt-image-2.5-sunburst-edit-1_1798646819584_6bca1629.png"
+  },
+  "V01": {
+   "credits": 25,
+   "res": "n2auFhEnFMNluO8e3cEf",
+   "url": "https://cdn.openart.ai/openart-ai/production/2026-12/create-video/ckIc32VcmBD0ZSPS0DaJ/job_e45c67594dd5ff3b865072be6d8a486e_1798646933100_5a989300.mp4"
+  },
+  "V02": {
+   "credits": 25,
+   "res": "kazWScdb0YOohiizagjY",
+   "url": "https://cdn.openart.ai/openart-ai/production/2026-12/create-video/ckIc32VcmBD0ZSPS0DaJ/job_ab124e5fcafab3e37ed0d784b11042b0_1798646934337_67fa9092.mp4"
+  },
+  "V03": {
+   "credits": 25,
+   "res": "2zgsfdRIR5o7pHtPBvSy",
+   "url": "https://cdn.openart.ai/openart-ai/production/2026-12/create-video/ckIc32VcmBD0ZSPS0DaJ/job_c745e77d147036ce9d611bf76616c647_1798646935029_b1d8b606.mp4"
+  },
+  "V04": {
+   "credits": 25,
+   "res": "7ExSk8o7U7jjwuuaEM8x",
+   "url": "https://cdn.openart.ai/openart-ai/production/2026-12/create-video/ckIc32VcmBD0ZSPS0DaJ/job_b93c789055cf030ed5daaa8d693b1e63_1798646937635_2195c7ad.mp4"
+  },
+  "V05": {
+   "credits": 25,
+   "res": "fA1fpoobYBL3v7Gu5S1N",
+   "url": "https://cdn.openart.ai/openart-ai/production/2026-12/create-video/ckIc32VcmBD0ZSPS0DaJ/job_e3da1cf1bf591e2be7167450ac9ae876_1798646944685_f4a23f02.mp4"
+  },
+  "V06": {
+   "credits": 25,
+   "res": "OZTXK0Pp5vUgjjZhEpVj",
+   "url": "https://cdn.openart.ai/openart-ai/production/2026-12/create-video/ckIc32VcmBD0ZSPS0DaJ/job_570db6740cfe42408528f8870e293e2f_1798646940456_323f7440.mp4"
+  },
+  "V07": {
+   "credits": 25,
+   "res": "wfYzrgU19yEZr07P5sfZ",
+   "url": "https://cdn.openart.ai/openart-ai/production/2026-12/create-video/ckIc32VcmBD0ZSPS0DaJ/job_3b5e7328fe41e1f22c0ae4ca27cba913_1798646947987_95b02ce9.mp4"
+  },
+  "V08": {
+   "credits": 25,
+   "res": "6w7HYmMuIDMzbPdFQB3f",
+   "url": "https://cdn.openart.ai/openart-ai/production/2026-12/create-video/ckIc32VcmBD0ZSPS0DaJ/job_ec206275cf366d9c366899edb5b96469_1798646945497_5acc844b.mp4"
+  },
+  "V09": {
+   "credits": 25,
+   "res": "7guQN6obfw0JAb0ddqmK",
+   "url": "https://cdn.openart.ai/openart-ai/production/2026-12/create-video/ckIc32VcmBD0ZSPS0DaJ/job_66d5fb0337b0604e4f540dd9abbb6b27_1798647086895_4c05be1e.mp4"
+  },
+  "V10": {
+   "credits": 25,
+   "res": "DgpPAv57P9adVm8rWSBY",
+   "url": "https://cdn.openart.ai/openart-ai/production/2026-12/create-video/ckIc32VcmBD0ZSPS0DaJ/job_8a5165292889459301d5c5c453bc8a05_1798647088361_e87b0cbc.mp4"
+  },
+  "V11": {
+   "credits": 25,
+   "res": "whoBCNTugEWerxa5zrns",
+   "url": "https://cdn.openart.ai/openart-ai/production/2026-12/create-video/ckIc32VcmBD0ZSPS0DaJ/job_4cf4cc93d535ef8e5df30b46b7f3be70_1798647091065_199bcd3f.mp4"
+  },
+  "V12": {
+   "credits": 25,
+   "res": "NyiFOslVDFGEYS3l0LEn",
+   "url": "https://cdn.openart.ai/openart-ai/production/2026-12/create-video/ckIc32VcmBD0ZSPS0DaJ/job_fcb51a501e077d905d9a7bafeb3dd9e9_1798647093407_5b8eb527.mp4"
+  },
+  "V13": {
+   "credits": 30,
+   "res": "X0h67ftiE27UdCNAPuwe",
+   "url": "https://cdn.openart.ai/openart-ai/production/2026-12/create-video/ckIc32VcmBD0ZSPS0DaJ/job_6e1310d236cd52182b34ea7ecf841092_1798647100223_572b5c47.mp4"
+  },
+  "V14": {
+   "credits": 30,
+   "res": "Xnf1DATTWaENNKuv0tOY",
+   "url": "https://cdn.openart.ai/openart-ai/production/2026-12/create-video/ckIc32VcmBD0ZSPS0DaJ/job_5f681e645450e91524a9dd219f69975d_1798647101681_aeded314.mp4"
+  }
+ },
+ "szenen": [
+  [
+   "1   Hat ein Mörder Gnade verdient?"
+  ],
+  [
+   "1 Kain hat gerade seinen Bruder erschlagen!"
+  ],
+  [
+   "1 Das Blut klebt noch an seinen Händen."
+  ],
+  [
+   "1 Da fragt Gott:",
+   "2 «Wo ist dein Bruder Abel?»"
+  ],
+  [
+   "3   «Ich weiss nicht; soll ich meines Bruders Hüter sein?»"
+  ],
+  [
+   "4   Er lügt! Und Gott weiss es."
+  ],
+  [
+   "5 «Die Stimme des Bluts deines Bruders schreit zu mir von der Erde.»"
+  ],
+  [
+   "6   Kain muss fort. Immer auf der Flucht! Und plötzlich hat er Angst:"
+  ],
+  [
+   "7   «So wird mir's gehen, dass mich totschlage, wer mich findet!»"
+  ],
+  [
+   "8   Genau das, was er seinem Bruder angetan hat!"
+  ],
+  [
+   "9   Und Gott?",
+   "10 «Und der HERR machte ein Zeichen an Kain,"
+  ],
+  [
+   "10 dass ihn niemand erschlüge, wer ihn fände.»"
+  ],
+  [
+   "11   Gott bestraft Kain. Und trotzdem schützt er sein Leben."
+  ],
+  [
+   "11 Verdient hat er das nicht. Genau darum heisst es Gnade."
+  ]
+ ]
 }
