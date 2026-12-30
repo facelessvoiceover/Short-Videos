@@ -1,0 +1,68 @@
+{
+ "jobs": {
+  "01_bild": {
+   "session": null
+  },
+  "02_bild": {
+   "session": null
+  },
+  "03_bild": {
+   "session": null
+  },
+  "04_bild": {
+   "session": null
+  },
+  "05_bild": {
+   "session": null
+  },
+  "05v_bild": {
+   "session": null
+  },
+  "06_bild": {
+   "session": null
+  },
+  "07_bild": {
+   "session": null
+  },
+  "07v_bild": {
+   "session": null
+  },
+  "08_bild": {
+   "session": null
+  },
+  "09_bild": {
+   "session": null
+  },
+  "09v_bild": {
+   "session": null
+  },
+  "10_bild": {
+   "session": null
+  },
+  "10v_bild": {
+   "session": null
+  },
+  "11_bild": {
+   "session": null
+  },
+  "11v_bild": {
+   "session": null
+  },
+  "12_bild": {
+   "session": null
+  },
+  "13_bild": {
+   "session": null
+  },
+  "14_bild": {
+   "session": null
+  },
+  "15_bild": {
+   "session": null
+  }
+ },
+ "skript": "1f30420190f7bc7298a9a4f340a31b820bac139c7f5178fc741af30c9da2e92f",
+ "plan": 7000,
+ "geschaetzt": 5694,
+ "flow": "YYbpcDbSMlMlZgTcCjYS"
+}
