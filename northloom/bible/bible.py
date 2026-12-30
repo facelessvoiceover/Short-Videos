@@ -3,15 +3,17 @@
   python3 bible.py "1. Mose 1,1-5"      python3 bible.py "Johannes 3,16"      python3 bible.py "Psalm 23"
   python3 bible.py --find "Es werde Licht"      (Suche)
   python3 bible.py --luther "1. Mose 4,9"       (Lutherbibel 1912: Folgen 1 bis 8, Spezialfolge 1, Wort des Tages im Büro)
+  python3 bible.py --bsb "1. Mose 6"            (Berean Standard Bible, englische Folgen; nur 1. Mose, seit 30.4.2023 gemeinfrei: berean.bible/terms.htm)
 
 menge1939.json: Quelle scrollmapper/bible_databases (GerMenge), 1. Mose und Lukas Wort für Wort mit einer zweiten Ausgabe
 (renehamburger/Menge-Bibel) verglichen. Deutsche Verszählung. Für die Stimme angepasst, der Wortlaut bleibt: Anführungszeichen im
 Vers und Klammerzeichen um kurze Ergänzungen weggelassen, Fussnoten in Klammern entfernt, Ziffern und Abkürzungen ausgeschrieben.
+bsb.json: gleiche Quelle (BSB), gleich angepasst.
 """
 import json, os, re, sys
 
-LUTHER = '--luther' in sys.argv
-D = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'luther1912.json' if LUTHER else 'menge1939.json'), encoding='utf-8'))
+LUTHER, BSB = '--luther' in sys.argv, '--bsb' in sys.argv
+D = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'bsb.json' if BSB else 'luther1912.json' if LUTHER else 'menge1939.json'), encoding='utf-8'))
 T = D['text']
 ALIAS = {}
 for num, name in D['books'].items():
@@ -38,6 +40,7 @@ def ref(s):
     book = ALIAS.get(m.group(1).lower().replace(' ', '').replace('.', '.').replace('..', '.'))
     if book is None: book = ALIAS.get(m.group(1).lower().replace(' ', '').replace('.', ''))
     if book is None: raise SystemExit(f'Unbekanntes Buch: {m.group(1)}')
+    if book not in T: raise SystemExit(f'{D["books"][book]} fehlt in {D["translation"]}')
     ch = T[book][m.group(2)]
     warn(book, m.group(2))
     a = int(m.group(3) or 1); b = int(m.group(4) or (m.group(3) or max(map(int, ch))))
@@ -45,7 +48,7 @@ def ref(s):
 
 
 if __name__ == '__main__':
-    args = [x for x in sys.argv[1:] if x != '--luther']
+    args = [x for x in sys.argv[1:] if x not in ('--luther', '--bsb')]
     if args[0] == '--find':
         q = args[1].lower()
         for b, chs in T.items():

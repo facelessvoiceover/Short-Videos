@@ -57,6 +57,17 @@ else:
         self.assertEqual(r.returncode, code, r.stdout + r.stderr)
         return r.stdout
 
+    def test_englische_folge(self):
+        m = {"sprache": "en", "titel_en": "Adam and Eve", "naechste_en": "The Fall", "stimmen": {"narr": "N1", "vers": "V1"}, "kurztext": "k", "kapitel": {"01": "a", "02": "b", "03": "c"}, "thumb_szene": "01"}
+        (self.o / "meta.json").write_text(json.dumps(m))
+        code = "import sys,json; sys.path.insert(0, sys.argv[1]); import nl; z=nl.zeile('J1F05'); sz=nl.szenen(nl.LONG/'J1F05'); m=nl.meta_von('J1F05'); print(json.dumps([nl.karten(z), nl.yt_text(z, m, sz, [9.0*i for i in range(1, 9)]), nl.thumb_args(z, 'X', True), [j[2] for j in nl.alle_jobs(sz, 'J1F05')][:2], nl.karten(nl.zeile('J1F06'))[0]['l1']]))"
+        r = subprocess.run([sys.executable, "-c", code, str(NL.parent)], env=self.env, capture_output=True, text=True); self.assertEqual(r.returncode, 0, r.stderr)
+        k, y, t, j, de = json.loads(r.stdout)
+        self.assertEqual(k[0]["l3"], "Episode 5  ·  Genesis 2:18–25"); self.assertEqual(k[1]["l2"], "The Fall"); self.assertEqual(de, "Die Geschichte von Jesus")
+        self.assertIn("Adam and Eve – Genesis 2:18–25 explained | The Story of Jesus, Episode 5", y); self.assertIn("Next episode: The Fall", y); self.assertIn("(in German): https", y); self.assertIn("Berean", y)
+        self.assertEqual(t, ["Episode 5", "X", "Genesis 2:18–25 – simply explained", "mirror", "--serie=THE STORY OF JESUS"])
+        self.assertEqual([x["voice_id"] for x in j], ["V1", "N1"]); self.assertIn("“", j[0]["prompt"]); self.assertNotIn("«", j[0]["prompt"])
+
     def test_plan_und_credits(self):
         h = json.loads(self.nl("heute"))
         self.assertEqual((h["folge"], h["mindest_credits"], h["naechste"][0], h["vorher"][0]), ("J1F05", 7000, "T1", "Folge 4"))

@@ -5,7 +5,8 @@ Usage: python3 make_thumb.py <scene image> <out.jpg> "Folge 3" "<title>" "<sub l
 import os, sys
 from PIL import Image, ImageDraw, ImageFont
 img, out, label, title, sub = sys.argv[1:6]
-mirror = len(sys.argv) > 6 and sys.argv[6] == 'mirror'
+mirror = 'mirror' in sys.argv[6:]
+serie = next((x[8:] for x in sys.argv[6:] if x.startswith('--serie=')), 'DIE GESCHICHTE VON JESUS')
 F = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'fonts') + '/'
 W, H = 1280, 720
 bg = Image.open(img).convert('RGB').resize((W, H), Image.LANCZOS)
@@ -36,6 +37,6 @@ y0 = 250 - (len(lines) - 2) * lh // 2 if len(lines) > 2 else 250
 d.text((X, y0 - 100), label, font=ImageFont.truetype(F + 'CG500i.ttf', 56), fill=GOLD)
 for i, l in enumerate(lines): d.text((X, y0 + i * lh - 12), l, font=ft, fill=DARK)
 d.text((X, y0 + len(lines) * lh + 14), sub, font=ImageFont.truetype(F + 'CG500i.ttf', 38), fill=(60, 55, 60))
-d.text((X, 650), 'DIE GESCHICHTE VON JESUS', font=ImageFont.truetype(F + 'MR600.ttf', 26), fill=GOLD)
+d.text((X, 650), serie, font=ImageFont.truetype(F + 'MR600.ttf', 26), fill=GOLD)
 bg.save(out, quality=92)
 print('ok', out, size, len(lines))

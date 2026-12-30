@@ -15,7 +15,7 @@ import json, subprocess, sys
 
 GAP = 0.35          # silence between two voice parts (s)
 MAXCH = 70          # max characters per subtitle cue (renderer wraps to 2 lines)
-ENDS = ('.', '!', '?', ':', ';', '»', '«')
+ENDS = ('.', '!', '?', ':', ';', '»', '«', '”')
 
 
 def dur(f):

@@ -280,7 +280,7 @@ def rendere(plan, clips, stimmen, ziel):
     ton(plan, stimmen).tofile(roh)
     rate = int(min(5000, MB * 8000 / lang - 192))
     bogen, tafeln, im = [], {}, Image.new("RGBA", (W, H))
-    knopf(ImageDraw.Draw(im), "Abonnieren für mehr", 410, 58, (200, 30, 30, 240), WEISS, 48, 60)
+    knopf(ImageDraw.Draw(im), plan.get("abo", "Abonnieren für mehr"), 410, 58, (200, 30, 30, 240), WEISS, 48, 60)
     abo, erstes, alt, neu, k = np.asarray(im), clip_bilder(clips[sz[0]["k"]], sz[0]["ab"], .3)[0], None, None, -1
     p = subprocess.Popen(["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-f", "f32le", "-ar", str(SR), "-ac", "1", "-i", str(roh),
                           "-c:v", "libx264", "-preset", "medium", "-crf", "20", "-maxrate", f"{rate}k", "-bufsize", f"{2 * rate}k", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-ac", "2", "-t", f"{lang:.4f}", "-movflags", "+faststart", str(ziel)], stdin=subprocess.PIPE)
