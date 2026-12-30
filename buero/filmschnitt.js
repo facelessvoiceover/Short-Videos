@@ -81,7 +81,8 @@ export function erstelleFilmschnitt(wurzel, ctx) {
       const st = aktiv(z.t, 'stimme'); laut.gain.value = x.stumm ? 0 : st.length ? st[0].leiser ?? 0.2 : 1;
       for (const [u, q] of stimmen) if (!st.includes(u) || gestartet) { try { q.stop(); } catch { /* fertig */ } stimmen.delete(u); }
       if (!gestartet) for (const u of st) if (!stimmen.has(u)) { const q = k.createBufferSource(), in_ = z.t - u.ab; q.buffer = A.finde(u.q).puffer; q.connect(k.destination); q.start(0, (u.von || 0) + in_, Math.max(0.01, u.dauer - in_)); stimmen.set(u, q); }
-      const laeuft = new Set(); for (const [u, in_] of [...(x.art === 'clip' ? [[x, z.t - s[i]]] : []), ...aktiv(z.t, 'clip').map(u => [u, z.t - u.ab])]) { const v = clips.get(zerlege(u.q)[0]); if (!v) continue; laeuft.add(v); const soll = clipZeit(u, in_); if (Math.abs(v.currentTime - soll) > 0.35) v.currentTime = soll; if (v.paused) v.play().catch(() => {}); } for (const v of clips.values()) if (!laeuft.has(v)) v.pause();
+      const laeuft = new Map(); for (const [u, in_] of [...(x.art === 'clip' ? [[x, z.t - s[i]]] : []), ...aktiv(z.t, 'clip').map(u => [u, z.t - u.ab])]) { const v = clips.get(zerlege(u.q)[0]); if (v) laeuft.set(v, clipZeit(u, in_)); }
+      for (const [v, soll] of laeuft) { if (Math.abs(v.currentTime - soll) > 0.35) v.currentTime = soll; if (v.paused) v.play().catch(() => {}); } for (const v of clips.values()) if (!laeuft.has(v)) v.pause();
       male(); anzeige(); takt = requestAnimationFrame(lauf);
     }; takt = requestAnimationFrame(lauf);
   }

@@ -217,72 +217,100 @@
  "hv01": [
   "clip",
   5.05,
-  "Short, Bild 1"
+  "Short, Bild 1",
+  true,
+  0.0
  ],
  "hv02": [
   "clip",
   5.05,
-  "Short, Bild 2"
+  "Short, Bild 2",
+  true,
+  5.083
  ],
  "hv03": [
   "clip",
   5.05,
-  "Short, Bild 3"
+  "Short, Bild 3",
+  true,
+  10.167
  ],
  "hv04": [
   "clip",
   5.05,
-  "Short, Bild 4"
+  "Short, Bild 4",
+  true,
+  15.25
  ],
  "hv05": [
   "clip",
   5.05,
-  "Short, Bild 5"
+  "Short, Bild 5",
+  true,
+  20.333
  ],
  "hv06": [
   "clip",
   5.05,
-  "Short, Bild 6"
+  "Short, Bild 6",
+  true,
+  25.417
  ],
  "hv07": [
   "clip",
   5.05,
-  "Short, Bild 7"
+  "Short, Bild 7",
+  true,
+  30.5
  ],
  "hv08": [
   "clip",
   5.05,
-  "Short, Bild 8"
+  "Short, Bild 8",
+  true,
+  35.583
  ],
  "hv09": [
   "clip",
   5.05,
-  "Short, Bild 9"
+  "Short, Bild 9",
+  true,
+  40.667
  ],
  "hv10": [
   "clip",
   5.05,
-  "Short, Bild 10"
+  "Short, Bild 10",
+  true,
+  45.75
  ],
  "hv11": [
   "clip",
   5.05,
-  "Short, Bild 11"
+  "Short, Bild 11",
+  true,
+  50.833
  ],
  "hv12": [
   "clip",
   5.05,
-  "Short, Bild 12"
+  "Short, Bild 12",
+  true,
+  55.917
  ],
  "hv13": [
   "clip",
   6.54,
-  "Short, Bild 13"
+  "Short, Bild 13",
+  true,
+  61.0
  ],
  "hv14": [
   "clip",
   6.54,
-  "Short, Bild 14"
+  "Short, Bild 14",
+  true,
+  67.542
  ],
  "hs01": [
   "stimme",

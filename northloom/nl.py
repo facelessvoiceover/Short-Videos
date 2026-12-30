@@ -1822,9 +1822,17 @@ def ablage(a):
         aus_dem_video(a.folge)
     (o / "ablage").mkdir(exist_ok=True)
     teile, index, clips_, ab_, fehlt = [], {}, [], 0.0, []
+    alt = lies(o / "ablage/stoff.json") if (o / "ablage/stoff.json").exists() else {}
+    quellen = ablage_dateien(a.folge)
+    # die Clip-Datei bleibt nur, wenn kein Clip dazukam; sonst entsteht sie ganz neu
+    behalte = a.nur_stoff and all(len(alt.get(k, [])) == 5 for k, v in quellen.items() if v[0] == "clip")
     with tempfile.TemporaryDirectory() as t:
         t = Path(t)
-        for k, (art, name, hol) in ablage_dateien(a.folge).items():
+        for k, (art, name, hol) in quellen.items():
+            if behalte and art == "clip":
+                teile.append({"id": k, "art": art, "name": name, "sek": alt[k][1], "hoch": alt[k][3], "ab": alt[k][4]})
+                index[k] = alt[k]
+                continue
             p = hol()
             if not p:
                 fehlt.append(k)
@@ -1845,7 +1853,9 @@ def ablage(a):
                 clips_.append(f"file '{n}.mp4'\n")
                 ab_ += bilder / 24
             teile.append(d)
-            index[k] = [art, d.get("sek"), name]
+            index[k] = [art, d.get("sek"), name, *([d["hoch"], d["ab"]] if art == "clip" else [])]
+        if weg := [k for k in fehlt if k in alt]:
+            raise Fehler(f"{a.folge}: gerade nicht ladbar ({' '.join(weg)}). Nichts geändert, später nochmals.")
         if clips_:
             (t / "l.txt").write_text("".join(clips_))
             lauf(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-i", t / "l.txt", "-c", "copy", "-movflags", "+faststart", o / "ablage_clips.mp4"])
@@ -1893,6 +1903,8 @@ def film_pruefen(li):
     orig = film_ort(q)[2]
     if not orig.exists():
         raise Fehler(f"Schnitt: {q} ist nicht gespeichert")
+    if any(not isinstance(li.get(k, []), list) for k in ("teile", "ueber")):
+        raise Fehler("Schnitt: unbekanntes Format")
     folgen = {str(x.get("q")).split("/")[0] for x in [*(li.get("teile") or []), *(li.get("ueber") or [])] if isinstance(x, dict) and x.get("q")}
     stoff = {}
     for f in folgen:

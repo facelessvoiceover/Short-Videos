@@ -100,10 +100,15 @@ def lauf(*b):
 
 
 def daten(p):
-    d = json.loads(lauf("ffprobe", "-v", "error", "-show_entries", "stream=codec_type,width,height,r_frame_rate:format=duration", "-of", "json", p))
+    d = json.loads(lauf("ffprobe", "-v", "error", "-show_entries", "stream=codec_type,width,height,r_frame_rate,channels:format=duration", "-of", "json", p))
     v = next((s for s in d["streams"] if s["codec_type"] == "video"), {})
     z, n = (v.get("r_frame_rate") or "30/1").split("/")
-    return dict(b=v.get("width"), h=v.get("height"), fps=round(int(z) / int(n)) or 30, sek=float(d["format"].get("duration") or 0), ton=any(s["codec_type"] == "audio" for s in d["streams"]))
+    return dict(b=v.get("width"), h=v.get("height"), fps=round(int(z) / int(n)) or 30, sek=float(d["format"].get("duration") or 0), ton=any(s["codec_type"] == "audio" for s in d["streams"]), mono=any(s.get("channels") == 1 for s in d["streams"]))
+
+
+def stereo(m):
+    """Mono gleich laut auf beide Seiten; aformat allein machte es 3 dB leiser als die Vorschau."""
+    return "pan=stereo|c0=c0|c1=c0" if m["mono"] else "aformat=channel_layouts=stereo"
 
 
 def textbild(t, lage, b, h, ziel):
@@ -153,7 +158,7 @@ def rendere(li, film, datei, ziel):
                 lauf("ffmpeg", "-y", "-v", "error", "-ss", x["von"], "-i", film if x["art"] == "film" else pfade[x["q"]], "-vf", f"fps={FPS},{voll},tpad=stop_mode=clone:stop_duration=1", *raus)
             if x["art"] == "film" and not x.get("stumm") and m["ton"]:
                 blende = min(0.012, s / 4)      # kein Knacken an der Schnittstelle
-                lauf("ffmpeg", "-y", "-v", "error", "-ss", x["von"], "-t", s, "-i", film, "-vn", "-af", f"aresample=48000,aformat=channel_layouts=stereo,apad,atrim=0:{s:.6f},afade=t=in:d={blende},afade=t=out:st={s - blende:.4f}:d={blende}", a)
+                lauf("ffmpeg", "-y", "-v", "error", "-ss", x["von"], "-t", s, "-i", film, "-vn", "-af", f"aresample=48000,{stereo(m)},apad,atrim=0:{s:.6f},afade=t=in:d={blende},afade=t=out:st={s - blende:.4f}:d={blende}", a)
             else:
                 lauf("ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo", "-t", f"{s:.6f}", a)
             stueck.append(i)
@@ -180,7 +185,7 @@ def rendere(li, film, datei, ziel):
         grund = "[1:a]" + "".join(f"volume={x.get('leiser', 0.2)}:enable='between(t,{x['ab']},{x['ab'] + x['dauer']})'," for x in st) + "anull[g]"
         for i, x in enumerate(st):
             ein += ["-ss", x.get("von", 0), "-t", x["dauer"], "-i", pfade[x["q"]]]
-            ton.append(f"[{n + i}:a]aresample=48000,aformat=channel_layouts=stereo,adelay={round(x['ab'] * 1000)}:all=1[s{i}]")
+            ton.append(f"[{n + i}:a]aresample=48000,{stereo(daten(pfade[x['q']]))},adelay={round(x['ab'] * 1000)}:all=1[s{i}]")
         misch = f"[g]{''.join(f'[s{i}]' for i in range(len(st)))}amix=inputs={len(st) + 1}:duration=first:normalize=0,alimiter=limit=0.68:level=0[a]"
         rate = min(12000, int(MAX_MB * 8000 / sek * 0.93) - 200)       # GitHub nimmt höchstens 100 MB
         teil = Path(f"{ziel}.teil.mp4")

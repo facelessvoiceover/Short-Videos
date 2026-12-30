@@ -177,71 +177,99 @@
  "v01": [
   "clip",
   10.04,
-  "Szene 1, Der Name ohne Ende"
+  "Szene 1, Der Name ohne Ende",
+  false,
+  0.0
  ],
  "v02": [
   "clip",
   10.04,
-  "Szene 2, Rückblick und das Buch der Menschen"
+  "Szene 2, Rückblick und das Buch der Menschen",
+  false,
+  10.042
  ],
  "v03": [
   "clip",
   10.04,
-  "Szene 3, Adam und Seth"
+  "Szene 3, Adam und Seth",
+  false,
+  20.083
  ],
  "v04": [
   "clip",
   10.04,
-  "Szene 4, Seth und Enos"
+  "Szene 4, Seth und Enos",
+  false,
+  30.125
  ],
  "v05": [
   "clip",
   10.04,
-  "Szene 5, Die hohen Lebensjahre"
+  "Szene 5, Die hohen Lebensjahre",
+  false,
+  40.167
  ],
  "v06": [
   "clip",
   10.04,
-  "Szene 6, Und starb"
+  "Szene 6, Und starb",
+  false,
+  50.208
  ],
  "v07": [
   "clip",
   10.04,
-  "Szene 7, Henoch: Gott nahm ihn hinweg"
+  "Szene 7, Henoch: Gott nahm ihn hinweg",
+  false,
+  60.25
  ],
  "v08": [
   "clip",
   10.04,
-  "Szene 8, Mit Gott gehen"
+  "Szene 8, Mit Gott gehen",
+  false,
+  70.292
  ],
  "v09": [
   "clip",
   10.04,
-  "Szene 9, Methusalah"
+  "Szene 9, Methusalah",
+  false,
+  80.333
  ],
  "v10": [
   "clip",
   10.04,
-  "Szene 10, Noah, der Trost"
+  "Szene 10, Noah, der Trost",
+  false,
+  90.375
  ],
  "v11": [
   "clip",
   10.04,
-  "Szene 11, Warum Stammbäume wichtig sind"
+  "Szene 11, Warum Stammbäume wichtig sind",
+  false,
+  100.417
  ],
  "v12": [
   "clip",
   10.04,
-  "Szene 12, Die Schachtel mit den Fotos"
+  "Szene 12, Die Schachtel mit den Fotos",
+  false,
+  110.458
  ],
  "v13": [
   "clip",
   10.04,
-  "Szene 13, Drei Dinge zum Mitnehmen"
+  "Szene 13, Drei Dinge zum Mitnehmen",
+  false,
+  120.5
  ],
  "v14": [
   "clip",
   10.04,
-  "Szene 14, Gebet, Segen und Ausblick"
+  "Szene 14, Gebet, Segen und Ausblick",
+  false,
+  130.542
  ]
 }

@@ -4,6 +4,7 @@ const jetzt = Date.parse('2027-01-01T12:00:00+01:00'), sha = 'a'.repeat(40), f =
 test('Nächster Upload: ein Upload pro Tag, Produktionstage gehören der Folge', () => {
   assert.equal(naechsterUpload([], {}, [], jetzt).wann, 'jetzt'); const voll = { x: { zustand: 'da', video_id: 'AAAAAAAAAAA', zeit: '2027-01-01T10:00:00Z' } }, r = naechsterUpload([f('J1F09', '2027-01-02')], voll, [], jetzt);
   assert.equal(r.wann, '2027-01-03'); assert.equal(r.folge.label, 'J1F09');
+  assert.equal(naechsterUpload([f('J1F08', '2027-01-01', { video: 'v' })], {}, [], jetzt).wann, '2027-01-02');
 });
 test('Geänderte Fassungen warten, bis genau diese Fassung oben ist', () => { const F = { J1F07: { sha }, J1F08: { sha: 'kaputt' } }; assert.deepEqual(wartende(F, {}).map(x => x[0]), ['J1F07']); assert.deepEqual(wartende(F, { [uploadId('J1F07', F.J1F07)]: { sha, zustand: 'da', video_id: 'x' } }), []); assert.equal(wartende(F, { a: { sha, zustand: 'frei', video_id: 'x' } }).length, 1); });
 test('Tipps von Claude: unvollständige fallen weg, Zeichen werden sauber', () => { const r = pruefeTipps([{ titel: 'Gross<b>', warum: 'w', tun: 'x'.repeat(900), messwert: 'erfunden' }, { titel: 'ohne' }, null], 'folge', 10); assert.equal(r.length, 1); assert.equal(r[0].titel, 'Grossb'); assert.equal(r[0].tun.length, TUN_MAX); assert.equal(r[0].messwert, 'prozent'); assert.equal(r[0].sicher, false); assert.deepEqual(pruefeTipps('nein', 'folge', 1), []); });

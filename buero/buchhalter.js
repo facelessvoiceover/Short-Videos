@@ -13,7 +13,7 @@ export function erstelleBuchhalter(wurzel, ctx) {
   async function lade() {
     if (z.laedt || !ctx.mcp()) return; z.laedt = true; z.m = '';
     try { const p = (await ctx.mcp().callTool('OpenArt', 'openart_account_get', {}, { cache: false })).payload, c = Number(p?.credits); if (!Number.isFinite(c) || p?.credits == null) throw new Error('Unerwartete Antwort von OpenArt'); z.oa = { rest: c, plan: String(p.plan || ''), zeit: Date.now() }; }
-    catch (e) { z.m = ctx.fehlertext(e, 'OpenArt'); } finally { z.laedt = false; zeichne(); }
+    catch (e) { z.m = ctx.fehlertext(e, 'OpenArt'); } finally { z.laedt = false; if (!z.budget) zeichne(); }
   }
   function reichweite() {
     const k = ctx.konto(), teile = [neu('h2', 'So weit reichen die Credits')]; if (!k) return [...teile, neu('p', 'Der aktuelle Stand ist gerade nicht lesbar.', 'leise')];
@@ -54,7 +54,7 @@ export function erstelleBuchhalter(wurzel, ctx) {
     else if (z.laedt) box.append(neu('p', 'Guthaben wird geladen …', 'leise')); if (z.m) { const m = neu('p', z.m, 'rot'); m.setAttribute('role', 'status'); box.append(m, reihe(knopf('Nochmals laden', () => { lade(); zeichne(); }))); } else if (!ctx.mcp() && !o) box.append(neu('p', 'Guthaben hier nicht verfügbar.', 'leise'));
     const l = k.filter(x => x.summe).reverse(), max = OPENART.clips + OPENART.short, ul = neu('ul', null, 'balken'); for (const x of l) { const li = neu('li'), kopf = neu('p'), spur = neu('div', null, 'spur'), b = neu('i'); b.style.width = `${Math.min(100, 100 * x.summe / max)}%`; spur.append(b); spur.setAttribute('aria-hidden', 'true'); kopf.append(neu('strong', x.label), neu('span', tausend(x.summe))); li.append(kopf, spur, neu('p', [x.clips && `Clips der Folge ${tausend(x.clips)}`, x.short && `Short ${tausend(x.short)}`].filter(Boolean).join(', '), 'leise')); ul.append(li); }
     box.append(...(l.length ? [ul] : [neu('p', 'Noch keine Kosten abgerechnet.', 'leise')]), neu('p', `Grenzen: höchstens ${tausend(OPENART.clips)} pro Folge für Clips und ${tausend(OPENART.short)} pro Short.`, 'leise'));
-    if (!z.laedt && !z.m && ctx.mcp() && (!o || Date.now() - o.zeit > 6e5)) queueMicrotask(() => { lade(); if (!z.oa) zeichne(); }); return box;
+    if (!z.laedt && !z.m && ctx.mcp() && (!o || Date.now() - o.zeit > 6e5)) queueMicrotask(() => { lade(); if (!z.oa && !z.budget) zeichne(); }); return box;
   }
   function zeichne() { wurzel.replaceChildren(...gestoppt(), ...reichweite(), ...proFolge(), budget(), openart()); }
   return { zeige: zeichne, ruhig: () => !z.budget };

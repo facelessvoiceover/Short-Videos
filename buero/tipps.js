@@ -27,8 +27,8 @@ export function erstelleTipps(ctx, zeichne) {
   });
   async function starte(t, f, l) {
     const vorher = schnitt(l, t.messwert, t.art); if (vorher == null) { z.m = 'Für diesen Tipp fehlt ein Vergleichswert.'; return zeichne(); } const wunsch = { ...f.wunsch, [FELD[t.art]]: t.tun.slice(0, 400) };
-    const nr = await ctx.sende({ aenderungen: [{ id: f.id, wunsch }] }, 'Echten Test starten?', `${t.art === 'short' ? `Der Short zu ${f.label}` : f.label} («${f.titel}») wird mit diesem Tipp geschrieben:\n${t.tun}\nDanach vergleicht der Analyst: bisher ${Math.round(vorher)}${t.messwert === 'aufrufe' ? '' : ' %'} ${MESSWERT[t.messwert](t.art)}. Kostet nichts zusätzlich.`);
-    if (nr) await ctx.db()?.doc(`tests/${nr}`).set({ nr, art: t.art, titel: t.titel, tun: t.tun, folge: f.id, messwert: t.messwert, vorher, zeit: new Date().toISOString() }).catch(() => { z.m = 'Der Test läuft, das Büro konnte ihn sich aber nicht merken.'; }); zeichne();
+    const { zustand, nr } = await ctx.sendeGenau({ aenderungen: [{ id: f.id, wunsch }] }, 'Echten Test starten?', `${t.art === 'short' ? `Der Short zu ${f.label}` : f.label} («${f.titel}») wird mit diesem Tipp geschrieben:\n${t.tun}\nDanach vergleicht der Analyst: bisher ${Math.round(vorher)}${t.messwert === 'aufrufe' ? '' : ' %'} ${MESSWERT[t.messwert](t.art)}. Kostet nichts zusätzlich.`);
+    if (nr && zustand !== 'nicht') await ctx.db()?.doc(`tests/${nr}`).set({ nr, art: t.art, titel: t.titel, tun: t.tun, folge: f.id, messwert: t.messwert, vorher, zeit: new Date().toISOString() }).catch(() => { z.m = 'Der Test läuft, das Büro konnte ihn sich aber nicht merken.'; }); zeichne();
   }
   function karte(t, l) {
     const box = neu('div', null, 'kasten'), f = testFolge(ctx.plan(), t.art, tag(new Date())), v = f && z.vor[`${t.art}-${t.id}-${f.id}`], w = !f ? 'Keine freie Folge im Plan' : ctx.warum(), an = z.laeuft === `vor-${t.art}-${t.id}`; box.append(neu('h3', t.titel), neu('p', t.warum), neu('p', `So geht es: ${t.tun}`), neu('p', t.sicher ? `Gestützt auf ${t.n} Aufrufe.` : `Erst ${t.n} Aufrufe insgesamt. Das ist ein Hinweis, kein Beweis.`, 'leise'));

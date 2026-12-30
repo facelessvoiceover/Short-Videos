@@ -9,7 +9,7 @@ const link = r => { const u = (r?.generation_links || []).map(l => l.download_ur
 
 /** ctx: mcp(), db(), pakete, frage(), sende(), warum(), rest(), stopp(), fehlertext(), kaeufe() */
 export function erstelleStudio(wurzel, ctx) {
-  const z = { folge: '', d: null, k: '', laedt: false, m: '', tut: false }; let klang = null;
+  const z = { folge: '', d: null, k: '', laedt: false, m: '', tut: false }; let klang = null, zug = 0;
   const ruf = async (t, i) => (await ctx.mcp().callTool(E, t, i, { cache: false })).payload;
   const speichere = (id, w) => ctx.db().doc(`kaeufe/${id}`).set(w);
   async function oeffne(f) { Object.assign(z, { folge: f, d: null, k: '', m: '', laedt: true }); zeichne(); try { const d = await ctx.pakete.hole(f); if (z.folge === f) z.d = d; } catch (x) { z.m = `Folge nicht lesbar: ${String(x?.message || x).slice(0, 160)}`; } finally { if (z.folge === f) { z.laedt = false; zeichne(); } } }
@@ -52,7 +52,8 @@ export function erstelleStudio(wurzel, ctx) {
     const flow = neu('a', 'In ElevenLabs nachsehen'); flow.href = `https://elevenlabs.io/app/flows/${encodeURIComponent(x.flow)}`; flow.target = '_blank'; flow.rel = 'noopener'; const voll = x.zustand === 'laeuft';
     box.append(neu('p', voll ? 'Wird noch erzeugt.' : 'Unklar, ob dieser Kauf ausgeführt wurde. Er wird nicht automatisch wiederholt.', voll ? 'leise' : 'rot'), flow, reihe(voll ? knopf('Stand prüfen', () => { const { id, ...w } = x; schaue(id, w); }) : knopf('Geprüft, Sperre aufheben', async () => { const { id, ...w } = x; if (await ctx.frage({ titel: 'Sperre aufheben?', text: 'Nur wenn du in ElevenLabs gesehen hast, dass nichts erzeugt wurde. Sonst zahlst du doppelt.', ja: 'Aufheben' })) speichere(id, { ...w, zustand: 'fehler' }).catch(() => {}); }))); return box;
   }
-  async function hoere(s) { if (klang) { try { klang.stop(); } catch { /* fertig */ } klang = null; return; } const k = ctx.pakete.kontext(); await k.resume(); klang = k.createBufferSource(); klang.buffer = await ctx.pakete.puffer(s); klang.connect(k.destination); klang.onended = () => { klang = null; }; klang.start(); }
+  function still() { zug++; if (klang) try { klang.stop(); } catch { /* fertig */ } klang = null; }
+  async function hoere(s) { const lief = klang; still(); if (lief) return; const nr = zug, k = ctx.pakete.kontext(); await k.resume(); const q = k.createBufferSource(); q.buffer = await ctx.pakete.puffer(s); if (nr !== zug) return; klang = q; q.connect(k.destination); q.onended = () => { if (klang === q) klang = null; }; q.start(); }
   function szene() {
     const k = z.k, s = z.d.szenen[k], box = neu('div', null, 'kasten'), b = Object.assign(neu('img', null, 'sbild'), { src: s.bild, alt: `Szene ${+k}` }), w = !ctx.mcp() || !ctx.db() ? 'Hier nicht verfügbar' : !z.d.flow ? 'Der ElevenLabs-Ablauf dieser Folge fehlt' : !ctx.gelesen('kaeufe') ? 'Deine früheren Käufe sind noch nicht gelesen.' : z.tut ? 'Läuft gerade' : '';
     const text = eingabe('textarea', z.text ?? '', { rows: 4, maxLength: 600, placeholder: 'Zum Beispiel: Adam steht bei Sonnenaufgang im Garten, neben ihm ein Reh.' }); text.oninput = () => { z.text = text.value; }; const q = neu('select'); for (const [v, t] of [['medium', 'Normal, rund 63 Credits'], ['high', 'Sehr detailliert, rund 190 Credits']]) q.append(Object.assign(neu('option', t), { value: v })); q.value = z.qual || 'medium'; q.onchange = () => { z.qual = q.value; };
@@ -71,5 +72,5 @@ export function erstelleStudio(wurzel, ctx) {
     if (z.m) { const m = neu('p', z.m); m.setAttribute('role', 'status'); teile.push(m); }
     teile.push(...(l.length && z.d ? [ctx.weiter(z.folge, 'bilder')].filter(Boolean) : []), ctx.stopp('bilder')); unten.replaceChildren(...teile);
   }
-  return { frei: () => (z.tut ? 'Im Studio läuft gerade etwas.' : ''), async vorbereiten(t) { if (z.folge !== t.folge || !z.d) await oeffne(t.folge); z.k = t.szene; z.m = ''; if (t.bild) z.text = t.bild; zeichne(); }, zeige: zeichne, halte: ablage.still, ruhig: () => !z.tut && ablage.ruhig() && !(document.activeElement?.matches('input,textarea,select') && wurzel.contains(document.activeElement)) };
+  return { frei: () => (z.tut ? 'Im Studio läuft gerade etwas.' : ''), async vorbereiten(t) { if (z.folge !== t.folge || !z.d) await oeffne(t.folge); z.k = t.szene; z.m = ''; if (t.bild) z.text = t.bild; zeichne(); }, zeige: zeichne, halte: () => { still(); ablage.still(); }, ruhig: () => !z.tut && ablage.ruhig() && !(document.activeElement?.matches('input,textarea,select') && wurzel.contains(document.activeElement)) };
 }

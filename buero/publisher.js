@@ -34,12 +34,13 @@ export function erstellePublisher(wurzel, ctx) {
   const folgeVon = v => ctx.plan().find(x => z.termine[v.video]?.folge === x.id) || ctx.plan().find(x => videoVon(x, [v]));
   /** Bekannter Termin: zuerst was hier gesetzt wurde, sonst laut Plan. */
   function termin(v) {
+    if (z.termine[v.video]?.ohne) return { iso: null };         // auf privat gestellt: erscheint nicht von selbst
     const hier = z.termine[v.video]?.publish_at; if (hier) return { iso: hier, quelle: 'im Büro gesetzt' };
     const f = folgeVon(v); if (!f || ctx.wartet(f.label)) return { iso: null };
     const iso = zuerich(f.datum, zeitVon(f)); return iso && Date.parse(iso) > Date.now() ? { iso, quelle: 'laut Plan' } : { iso: null };
   }
   const wartet = v => v.privacy_status === 'private' && !z.termine[v.video]?.publish_at && ctx.wartet(folgeVon(v)?.label);
-  const lage = v => { if (v.privacy_status !== 'private') return v.privacy_status === 'public' ? 'Öffentlich' : 'Nicht gelistet'; if (wartet(v)) return 'Wartet auf dein OK'; const t = termin(v); return t.iso ? (Date.parse(t.iso) < Date.now() ? `War geplant für ${lang(t.iso)}. Stand neu laden.` : `Geplant: ${lang(t.iso)} (${t.quelle})`) : 'Privat. Termin hier nicht bekannt, in YouTube Studio prüfen.'; };
+  const lage = v => { if (v.privacy_status !== 'private') return v.privacy_status === 'public' ? 'Öffentlich' : 'Nicht gelistet'; if (wartet(v)) return 'Wartet auf dein OK'; const t = termin(v); return t.iso ? (Date.parse(t.iso) < Date.now() ? `War geplant für ${lang(t.iso)}. Stand neu laden.` : `Geplant: ${lang(t.iso)} (${t.quelle})`) : z.termine[v.video]?.ohne ? 'Privat, ohne Termin' : 'Privat. Termin hier nicht bekannt, in YouTube Studio prüfen.'; };
 
   function liste(l) {
     const ul = neu('ul', null, 'videos');
@@ -61,7 +62,7 @@ export function erstellePublisher(wurzel, ctx) {
       const jetzt = (await hole()).find(x => x.video === v.video); if (!jetzt) throw Object.assign(new Error('Das Video ist auf YouTube nicht zu finden.'), { klar: true }); v.privacy_status = jetzt.privacy_status;
       if (jetzt.privacy_status === neuerStand) z.meldung = an ? 'Ist schon öffentlich.' : 'Ist schon privat.';
       else {
-        await sende({ video_id: v.video, privacy_status: neuerStand }); v.privacy_status = neuerStand; z.meldung = an ? 'Ist veröffentlicht.' : 'Ist jetzt privat.'; const d = { ...z.termine[v.video], ...(f && { folge: f.id }), gesetzt: new Date().toISOString() }; delete d.id; if (an) d.publish_at = new Date().toISOString(); else delete d.publish_at; z.termine[v.video] = d; ctx.db()?.doc(`videos/${v.video}`).set(d).catch(() => {});
+        await sende({ video_id: v.video, privacy_status: neuerStand }); v.privacy_status = neuerStand; z.meldung = an ? 'Ist veröffentlicht.' : 'Ist jetzt privat.'; const d = { ...z.termine[v.video], ...(f && { folge: f.id }), gesetzt: new Date().toISOString() }; delete d.id; delete d.ohne; if (an) d.publish_at = new Date().toISOString(); else { delete d.publish_at; d.ohne = true; } z.termine[v.video] = d; ctx.db()?.doc(`videos/${v.video}`).set(d).catch(() => {});
         if (link) { const t = vorher.video_description.replace(LINK, `Nächste Folge: https://www.youtube.com/watch?v=${v.video}`); if (t !== vorher.video_description) try { await sende({ video_id: vorher.video, description: t }); vorher.video_description = t; } catch { z.meldung += ' Der Link in der vorherigen Folge fehlt noch.'; } }
       }
     } catch (x) { z.meldung = x?.klar ? x.message : x?.code ? `Nicht geändert. ${ctx.fehlertext(x, WINDSOR)}` : `Nicht bestätigt. Bitte in YouTube Studio nachsehen. (${String(x?.message || x).slice(0, 160)})`; }
@@ -124,7 +125,7 @@ export function erstellePublisher(wurzel, ctx) {
   }
   function zeichne() {
     if (z.sendet) return; const v = z.videos?.find(x => x.video === z.offen), m = neu('p', z.meldung, 'leise'); m.setAttribute('role', 'status');
-    wurzel.replaceChildren(neu('h2', v ? v.video_title.split(' | ')[0] : 'Videos auf YouTube'), ...(z.meldung ? [m] : []), ...(v ? [] : [naechste(ctx, (z.videos || []).filter(x => x.privacy_status === 'private').map(x => ({ iso: termin(x).iso, name: x.video_title.split(' | ')[0] })).filter(x => x.iso)), ...ctx.bereit(), ...geaenderte({ ...ctx, videos: () => z.videos, meldung: t => { z.meldung = t; }, neuZeichnen: () => { zeichne(); ctx.geaendert?.(); } })]),
+    wurzel.replaceChildren(neu('h2', v ? v.video_title.split(' | ')[0] : 'Videos auf YouTube'), ...(z.meldung ? [m] : []), ...(v ? [] : [naechste(ctx, [...(z.videos || []).filter(x => x.privacy_status === 'private').map(x => ({ iso: termin(x).iso, name: x.video_title.split(' | ')[0] })), ...Object.entries(z.termine).filter(([k]) => z.videos && !z.videos.some(x => x.video === k)).map(([k, x]) => ({ iso: x.publish_at, name: (Object.values(ctx.uploads()).find(u => u.video_id === k)?.titel || 'Neues Video').split(' | ')[0] }))].filter(x => x.iso)), ...ctx.bereit(), ...geaenderte({ ...ctx, videos: () => z.videos, meldung: t => { z.meldung = t; }, neuZeichnen: () => { zeichne(); ctx.geaendert?.(); } })]),
       ...(v ? formular(v) : z.videos ? [...unveroeffentlicht(), neu('h3', 'Veröffentlicht'), z.videos.some(x => x.privacy_status !== 'private') ? liste(z.videos.filter(x => x.privacy_status !== 'private')) : neu('p', 'Keine Videos gefunden'), reihe(knopf(z.laedt ? 'Lädt …' : 'Neu laden', lade, { warum: z.laedt ? 'Lädt gerade' : '' })), neu('p', `Stand ${uhr(z.gelesen)}`, 'leise'), ctx.schalter()]
         : [neu('p', z.laedt ? 'Videos werden geladen …' : ctx.mcp() ? 'Noch nicht geladen' : 'Hier nicht verfügbar', 'leise'), ...(z.laedt || !ctx.mcp() ? [] : [reihe(knopf('Videos laden', lade))])]));
   }

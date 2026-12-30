@@ -7,11 +7,11 @@ export const standbild = (teile, t) => t.bild || teile.find(x => x.id === t.id.r
 
 /** ctx: gemeinsam plus ablage, gehe(id), REGELN; kauf: { tut(), kaufe(art, jobs, titel, bild, ziel), stand(k, art, ziel) } */
 export function erstelleBibliothek(wurzel, ctx, kauf) {
-  const z = { folge: '', art: 'bild', wahl: '', d: null, m: '', laedt: false, text: '', format: '16:9', stimme: 'narr', neu: '' }, A = ctx.ablage; let klang = null, laeuft = '';
+  const z = { folge: '', art: 'bild', wahl: '', d: null, m: '', laedt: false, text: '', format: '16:9', stimme: 'narr', neu: '' }, A = ctx.ablage; let ruf = 0, klang = null, laeuft = '';
   const name = f => { const x = ctx.plan().find(p => p.id === f); return x ? `${x.label}: ${x.titel}` : f; };
-  function still() { if (klang) try { klang.stop(); } catch { /* fertig */ } klang = null; laeuft = ''; }
+  function still() { ruf++; if (klang) try { klang.stop(); } catch { /* fertig */ } klang = null; laeuft = ''; }
   async function oeffne(f) { still(); Object.assign(z, { folge: f, d: null, wahl: '', m: '', laedt: true, neu: '', asset: A.doc(f)?.stoff }); zeichne(); try { const d = await A.stoff(f); if (z.folge === f) { z.d = d; if (!d.teile.some(t => t.art === z.art)) z.art = 'bild'; } } catch (e) { if (z.folge === f) z.m = String(e?.message || e).slice(0, 160); } finally { if (z.folge === f) { z.laedt = false; zeichne(); } } }
-  async function hoere(t) { const war = laeuft; still(); if (war === t.id) return zeichne(); const k = ctx.pakete.kontext(); await k.resume(); const q = k.createBufferSource(); q.buffer = await ctx.pakete.puffer(t); q.connect(k.destination); q.onended = () => { if (klang === q) { still(); zeichne(); } }; klang = q; laeuft = t.id; q.start(); zeichne(); }
+  async function hoere(t) { const war = laeuft; still(); if (war === t.id) return zeichne(); const nr = ruf; const k = ctx.pakete.kontext(); await k.resume(); const q = k.createBufferSource(); q.buffer = await ctx.pakete.puffer(t); if (nr !== ruf) return; q.connect(k.destination); q.onended = () => { if (klang === q) { still(); zeichne(); } }; klang = q; laeuft = t.id; q.start(); zeichne(); }
   function clip(t) {
     const v = neu('video', null, t.hoch ? 'hoch' : 'sbild'); Object.assign(v, { muted: true, playsInline: true, loop: false, poster: standbild(z.d.teile, t) }); v.setAttribute('aria-label', t.name); v.style.objectFit = 'cover';
     const los = () => { v.currentTime = t.ab + 0.02; v.play().catch(() => {}); }; v.ontimeupdate = () => { if (v.currentTime >= t.ab + t.sek - 0.06 || v.currentTime < t.ab - 0.2) v.pause(); };

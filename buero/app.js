@@ -246,7 +246,7 @@ const offen = () => z.auftraege.find(a => !z.ergebnisse[a.id] && Date.now() - Da
 const ausfuehrer = () => z.aufgaben?.find(istAusfuehrer);
 const warum = () => !z.db ? 'Der Speicher des Büros ist hier nicht verfügbar.' : !kann('fire_trigger') ? 'Dein Konto erlaubt das hier nicht.' : !ausfuehrer() ? 'Senden ist noch gesperrt: Der Büro-Ausführer ist noch nicht eingerichtet.' : offen() ? 'Ein Auftrag läuft noch. Bitte auf die Rückmeldung warten.' : '';
 /** bestaetigt: Die Karte im Chat hat Alt und Neu schon gezeigt, der Klick darauf ist die Zusage. */
-const sendeAuftrag = async (...a) => (await sendeGenau(...a)).nr || false;
+const sendeAuftrag = async (...a) => { const r = await sendeGenau(...a); return r.zustand === 'da' && r.nr; };
 /** Ergebnis {zustand: 'da', nr}, 'nicht' (sicher nichts gestartet) oder 'unklar'. */
 async function sendeGenau(inhalt, titel, text, bestaetigt = false) {
   const nicht = grund => ({ zustand: 'nicht', grund }); if (warum() || !bestaetigt && !await frage({ titel, text, ja: 'Übernehmen' }) || warum()) return nicht(warum());
@@ -255,7 +255,7 @@ async function sendeGenau(inhalt, titel, text, bestaetigt = false) {
   const frei = await allein(z.db, 'auftrag', async () => { const g = await vorher(); if (!g) await z.db.doc(`auftraege/${nr}`).set({ inhalt, sha: a.sha, zeit: jetzt.toISOString() }); return g; }, { zurueck: () => z.db.doc(`auftraege/${nr}`).delete() }); if (!frei.ok) { melde(`Nicht gesendet: ${frei.grund}`); return nicht(frei.grund); }
   setTimeout(arbeitNeu, 30 * 6e4 + 1000);
   try { await z.mcp.callTool(S, 'fire_trigger', { trigger_id: ausfuehrer().id, text: a.text }, { cache: false }); return { zustand: 'da', nr }; }
-  catch (e) { if (!KEINSTART.includes(e?.code)) return { zustand: 'unklar', grund: 'Der Start ist nicht bestätigt. Sieh im Chefzimmer nach, ob der Auftrag läuft.' }; z.db.doc(`ergebnisse/${nr}`).set({ ok: false, grund: `Start nicht möglich. ${fehlertext(e)}`, zeit: new Date().toISOString() }).catch(() => {}); return nicht(fehlertext(e)); }
+  catch (e) { if (!KEINSTART.includes(e?.code)) return { zustand: 'unklar', nr, grund: 'Der Start ist nicht bestätigt. Sieh im Chefzimmer nach, ob der Auftrag läuft.' }; z.db.doc(`ergebnisse/${nr}`).set({ ok: false, grund: `Start nicht möglich. ${fehlertext(e)}`, zeit: new Date().toISOString() }).catch(() => {}); return nicht(fehlertext(e)); }
 }
 function schalter() {
   const box = neu('div', null, 'kasten'), warten = freigabe() === 'warten', w = warum();
@@ -295,7 +295,7 @@ function weiter(folge, schritt) {
   box.append(neu('h3', steht ? 'Geprüft, nochmals starten?' : schritt === 'budget' ? 'Trotzdem produzieren?' : 'Alles gut?'), reihe(taste(schritt === 'budget' ? 'Diese Folge erlauben' : 'Weiter produzieren', () => weitermachen(folge, {}, 'Weiter produzieren?', schritt !== 'bilder' ? `Jetzt entstehen Bilder und Stimme. Das kostet laut Plan rund ${tausend(f?.credits || 7000)} ElevenLabs-Credits${z.rest == null ? '' : `, übrig sind ${tausend(z.rest)}`}.` : 'Jetzt entsteht das Video. Das kostet keine weiteren Credits.'), { haupt: true, warum: w })), ...(w ? [neu('p', w, 'leise')] : [])); return box;
 }
 const NICHTS = ['server_not_connected', 'needs_reauth', 'consent_required', 'approval_required', 'blocked_by_policy'], KEINSTART = [...NICHTS, 'tool_error'];
-const gemeinsam = { gelesen: n => z.da.has(n), mcp: () => z.mcp, db: () => z.db, pakete, plan, frage, fehlertext, sende: sendeAuftrag, warum, stopp, weiter, weiterWarum, rest: () => z.rest, ergebnis, sicherNichts: e => NICHTS.includes(e?.code) };
+const gemeinsam = { gelesen: n => z.da.has(n), mcp: () => z.mcp, db: () => z.db, pakete, plan, frage, fehlertext, sende: sendeAuftrag, sendeGenau, warum, stopp, weiter, weiterWarum, rest: () => z.rest, ergebnis, sicherNichts: e => NICHTS.includes(e?.code) };
 const budget = (folge, preis) => { const f = kosten(plan(), z.berichte, z.kaeufe, nr => ergebnis(nr) === 'ok').find(x => x.id === folge); return budgetGrund({ gesamt: (f?.summe || 0) + preis, offen: preis, rest: z.rest }, grenze()); };
 const ablage = erstelleAblage(() => z.ablage);
 const schneide = q => { waehle('schnitt'); cutter.oeffne(q); $('arbeit').scrollIntoView({ block: 'start', behavior: ruhig ? 'auto' : 'smooth' }); };
@@ -353,7 +353,7 @@ const chat = erstelleChat($('chat'), { sample: () => z.sample, db: () => z.db, t
 const laufend = erstelleLaufend($('laufend'), { liste: () => laufende, name: id => TEAM.find(r => r.id === id)?.name || id, gehe: id => waehle(id) });
 let arbeitWahl = '';
 function zeigeArbeit() {
-  const w = PLATZ[z.wahl] ? z.wahl : ''; if (w === arbeitWahl) return; if (arbeitWahl === 'schnitt') cutter.halte(); if (arbeitWahl === 'studio') studio.halte(); arbeitWahl = w;
+  const w = PLATZ[z.wahl] ? z.wahl : ''; if (w === arbeitWahl) return; if (arbeitWahl === 'schnitt') cutter.halte(); if (arbeitWahl === 'studio') studio.halte(); for (const v of $('arbeit').querySelectorAll('video')) v.pause(); arbeitWahl = w;
   $('arbeit').hidden = !w; for (const [id, [el, p]] of Object.entries(PLATZ)) { $(el).hidden = id !== w; if (id === w) p.zeige(); }
   if (w === 'shorts' && z.mcp && !publisher.videos()) publisher.hole().then(() => { if (arbeitWahl === 'shorts') arbeitNeu(); });   // Uploads ausserhalb des Büros zählen beim Tageslimit mit
 }

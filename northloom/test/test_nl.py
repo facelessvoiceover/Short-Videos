@@ -309,11 +309,21 @@ case "$*" in *merge*) cd {t} && rm -rf w && git clone -q o.git w && cd w && git 
         d = json.loads((o / "ablage_stoff.json").read_text()); self.assertEqual({t["id"][0]: t["art"] for t in d["teile"]}, {"b": "bild", "s": "stimme"}); bild, ton = (f"J1F04/{t['id']}" for t in d["teile"])
         t = json.loads(self.nl("skripttext", "J1F04"))["args"]["data"]; self.assertEqual(json.loads(t["szenen"]), [["01", "", [["narr", "Was ist Odem? Odem ist Atem."], ["vers", "«Es werde Licht.»"]]]])
         li = {"quelle": "J1F04", "teile": [{"art": "film", "von": 0, "bis": 3}, {"art": "bild", "q": bild, "dauer": 2}, {"art": "film", "von": 6, "bis": 9}], "ueber": [{"art": "stimme", "q": ton, "ab": 1, "von": 0, "dauer": 2, "leiser": 0.2}, {"art": "text", "text": "Hallo", "ab": 0, "dauer": 2, "lage": "unten"}]}
-        for x in ({**li, "quelle": "../x"}, {**li, "quelle": "J1F06"}, {**li, "teile": []}, {**li, "ueber": [{"art": "bild", "q": "J1F04/b99", "ab": 0, "dauer": 1}]}, "x"): self.auftrag(code=1, film=x)
+        for x in ({**li, "quelle": "../x"}, {**li, "quelle": "J1F06"}, {**li, "teile": []}, {**li, "teile": 7}, {**li, "ueber": [{"art": "bild", "q": "J1F04/b99", "ab": 0, "dauer": 1}]}, "x"): self.auftrag(code=1, film=x)
         self.auftrag(code=1, film=li, freigabe="auto")
         self.assertTrue(json.loads(self.auftrag(film=li))["danach"][0].startswith("nl film J1F04"))
         vorher = (o / "J1F04.mp4").read_bytes(); self.assertIn("collection", self.nl("film", "J1F04")); self.assertEqual((o / "J1F04.mp4").read_bytes(), vorher)
         lang = float(subprocess.run(f"ffprobe -v error -show_entries format=duration -of csv=p=0 {o}/neu.mp4", shell=True, capture_output=True, text=True).stdout); self.assertAlmostEqual(lang, 8, delta=0.2)
+        laut = lambda f: float(__import__("re").search(r"mean_volume: (-?[\d.]+)", subprocess.run(f"ffmpeg -hide_banner -t 0.9 -i {f} -vn -af volumedetect -f null -", shell=True, capture_output=True, text=True).stderr)[1])
+        self.assertAlmostEqual(laut(o / "J1F04.mp4"), laut(o / "neu.mp4"), delta=0.5)      # Mono bleibt gleich laut
+        # Clips fallen nicht aus der Ablage, wenn OpenArt gerade nicht antwortet
+        q = o / "ablage/stoff.json"; q.write_text(json.dumps({**json.loads(q.read_text()), "v01": ["clip", 10.0, "Szene 1", False, 0.0]})); (o / "clips.json").write_text('{"01":{"bewegung":"x"}}')
+        (o / "clips_stand.json").write_text('{"01":{"url":"http://127.0.0.1:9/x.mp4","aufloesung":"720p"}}'); vorher = q.read_text()
+        self.nl("ablage", "J1F04", code=1); self.assertEqual(q.read_text(), vorher)
+        self.assertIn("1 Clips", self.nl("ablage", "J1F04", "--nur-stoff")); self.assertEqual(json.loads(q.read_text())["v01"], ["clip", 10.0, "Szene 1", False, 0.0])
+        # Kommt ein Clip dazu, wird alles neu gebaut; ist ein alter dabei nicht ladbar, bleibt die Ablage
+        st = json.loads((o / "clips_stand.json").read_text()); st["02"] = st["01"]; (o / "clips_stand.json").write_text(json.dumps(st)); (o / "clips.json").write_text('{"01":{"bewegung":"x"},"02":{"bewegung":"x"}}')
+        vorher = q.read_text(); self.nl("ablage", "J1F04", "--nur-stoff", code=1); self.assertEqual(q.read_text(), vorher)
 
     def test_pruefen_findet_fehler(self):
         self.test_bauen_bis_upload()
