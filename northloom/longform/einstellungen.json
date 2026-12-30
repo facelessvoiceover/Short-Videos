@@ -1,12 +1,19 @@
 {
  "freigabe": "auto",
  "stopp": [],
- "folgen": {},
+ "folgen": {
+  "J1F09": {
+   "wunsch": {
+    "test": "Die Folge beginnt mit der spannendsten Frage oder dem stärksten Moment der Bibelstelle, ohne Begrüssung und ohne Ankündigung. Spätestens nach 20 Sekunden beginnt die Erzählung. Der Rückblick auf die letzte Folge hat höchstens einen Satz."
+   }
+  }
+ },
  "auftraege": [
   "202612231013-159def",
   "202612231014-3439a5",
   "202612251242-d37f2b",
-  "202612281221-897fcb"
+  "202612281221-897fcb",
+  "202612302016-29f87a"
  ],
  "budget": {
   "folge": 9000,
