@@ -108,7 +108,9 @@ Spezialfolgen: Weihnachten 24.12.2026, Karfreitag 26.03., Ostern 28.03., Auffahr
 
 **Stand der Folgen:** `python3 northloom/stand.py` (liest `plan_year1.json`, dort trägt die Serie jede Folge selbst ein). Am 23.12.2026 waren Folge 1 bis 5 öffentlich.
 
-**Shorts mit starkem Anfang** (Besitzer 30.12.2026, nach Interview und Probe «Kain»: «Ansonsten so einbauen»), ab Folge 9 automatisch nach jeder Folge, Folge 7 schon neu:
+**Shorts PAUSIERT** (Besitzer 30.12.2026, 16:35: «der short ist nicht wie ich es mir forgestellt habe»): Die Art unten ist abgelehnt. Neu: Frage am Anfang, Antwort erst am Schluss, Bilder passend zum Text (geprüft wird, ob alle Bilder über OpenArt entstehen). Zuerst Skript mit Stimme, neuer Short erst nach seinem Okay.
+
+**Bisherige Art, Shorts mit starkem Anfang** (Besitzer 30.12.2026, nach Interview und Probe «Kain»: «Ansonsten so einbauen»), ab Folge 9 automatisch nach jeder Folge, Folge 7 schon neu:
 - Ziel ist das Abo. Erster Satz = überraschende Tatsache genau nach dem Bibeltext, im Short erklärt. Toni spricht neu, Verse Hans, rund 30 s.
 - Bild füllt den Schirm: eigenes 9:16-Gemälde, bewegt ab Sekunde 0 (OpenArt), danach Bilder der Folge. **In jedem Bild muss man das Motiv erkennen** (der Hirtenstab in der Probe war es nicht): `box` und `zeigt` in `hook.json`, Blindtest durch einen zweiten Agenten.
 - Schluss: «Abonnieren für mehr» nur im Bild, Schleife ohne Naht, keine gesprochene Aufforderung. YouTube-Titel = Hook. Der Besitzer lädt selbst hoch.

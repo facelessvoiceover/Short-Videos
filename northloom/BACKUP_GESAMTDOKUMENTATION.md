@@ -1,6 +1,6 @@
 # Northloom – BACKUP Gesamtdokumentation
 
-Stand: 30.12.2026 16:26 (Europe/Zurich). Automatisch erzeugt aus dem Repo `facelessvoiceover/Short-Videos` (`northloom/make_backup.py`).
+Stand: 30.12.2026 16:38 (Europe/Zurich). Automatisch erzeugt aus dem Repo `facelessvoiceover/Short-Videos` (`northloom/make_backup.py`).
 Dieses Dokument ist die Sicherung: geht etwas verloren (Chat, Aufgaben, Repo), lässt sich damit alles neu aufbauen.
 
 ## So baust du alles neu auf (Kurzanleitung)
@@ -140,7 +140,9 @@ Spezialfolgen: Weihnachten 24.12.2026, Karfreitag 26.03., Ostern 28.03., Auffahr
 
 **Stand der Folgen:** `python3 northloom/stand.py` (liest `plan_year1.json`, dort trägt die Serie jede Folge selbst ein). Am 23.12.2026 waren Folge 1 bis 5 öffentlich.
 
-**Shorts mit starkem Anfang** (Besitzer 30.12.2026, nach Interview und Probe «Kain»: «Ansonsten so einbauen»), ab Folge 9 automatisch nach jeder Folge, Folge 7 schon neu:
+**Shorts PAUSIERT** (Besitzer 30.12.2026, 16:35: «der short ist nicht wie ich es mir forgestellt habe»): Die Art unten ist abgelehnt. Neu: Frage am Anfang, Antwort erst am Schluss, Bilder passend zum Text (geprüft wird, ob alle Bilder über OpenArt entstehen). Zuerst Skript mit Stimme, neuer Short erst nach seinem Okay.
+
+**Bisherige Art, Shorts mit starkem Anfang** (Besitzer 30.12.2026, nach Interview und Probe «Kain»: «Ansonsten so einbauen»), ab Folge 9 automatisch nach jeder Folge, Folge 7 schon neu:
 - Ziel ist das Abo. Erster Satz = überraschende Tatsache genau nach dem Bibeltext, im Short erklärt. Toni spricht neu, Verse Hans, rund 30 s.
 - Bild füllt den Schirm: eigenes 9:16-Gemälde, bewegt ab Sekunde 0 (OpenArt), danach Bilder der Folge. **In jedem Bild muss man das Motiv erkennen** (der Hirtenstab in der Probe war es nicht): `box` und `zeigt` in `hook.json`, Blindtest durch einen zweiten Agenten.
 - Schluss: «Abonnieren für mehr» nur im Bild, Schleife ohne Naht, keine gesprochene Aufforderung. YouTube-Titel = Hook. Der Besitzer lädt selbst hoch.
@@ -406,7 +408,7 @@ COMMIT (steps 5 and 7): in /home/claude/short-videos run git fetch origin, git c
 
 > **Etappe 4 (seit 23.12.2026 in der laufenden Aufgabe):** am Ende der Büro-Meldung steht: «Verlangt ABLAUF_KURZ.md einen Bericht (`nl.py bericht`), das gezeigte JSON genau so mit einem Aufruf ArtifactData in collection «berichte», doc_id «<J>» schreiben; auch dafür höchstens ein Versuch.»
 
-> **Short seit 30.12.2026** (Besitzer: «so einbauen»): Der Prompt gibt die Credits für den neuen Short frei (Schritt 11b in ABLAUF_KURZ.md).
+> **Short seit 30.12.2026** (Besitzer: «so einbauen»): Der Prompt gibt die Credits für den neuen Short frei (Schritt 11b in ABLAUF_KURZ.md). **Pausiert seit 30.12.2026, 16:35:** Schritt 11b wird übersprungen, bis der Besitzer die neue Art abnimmt.
 
 > **Büro-Meldung seit 22.12.2026** (Auftrag Besitzer): Der letzte Absatz im Prompt meldet jeden Schritt ans private 3D-Büro (`buero/`). Beim Neuanlegen die Adresse aus der Artefaktliste des Besitzers einsetzen («Northloom Büro»).
 
@@ -982,6 +984,8 @@ Gelöscht am 21.12.2026 (Besitzer: nur die YouTube-Serie bleibt): Producer (Werb
 
 **24.12.2026 (Besitzer: «integrier das in zukünftigen folgen»)** – Gratis-Bewegung in den Ölbildern ab Folge 6 (0 Credits). `leben.py`: der Agent nennt pro Bild Punkte (`bewegung.json`), der Code schneidet aus (Segment Anything, Depth Anything), prüft, dass sich ausserhalb der erlaubten Flächen nichts bewegt, und rendert Clips, die `episode2.py` in das fertig gemalte Bild einsetzt. Masken liegen in `material/bew*.{json,npz}`, darum bleibt die Bewegung auch nach einem Schnitt im Büro. Wird ein Bild getauscht, gelten seine Masken nicht mehr (Bild bleibt still, bis `leben masken J NN` lief). Schritt 6b in `ABLAUF_KURZ.md`. Test: `python3 northloom/test/test_leben.py`.
 
+**30.12.2026, 16:35 (Besitzer 30.12.2026, 16:35: «der short ist nicht wie ich es mir forgestellt habe»)** – automatische Shorts pausiert (Schritt 11b). Wunsch: Frage am Anfang, Antwort erst am Schluss, passende Bilder; zuerst nur Skript mit Stimme.
+
 **30.12.2026 (Besitzer: «Darauf achten das man die Bilder erkennt … Ansonsten so einbauen»)** – neue Shorts ab Folge 9 (`nl.py hook`, `northloom/hook.py`, Ablauf `ABLAUF_KURZ.md` «Short»). Befund an den alten: Gemälde nach rund 3 s weg, danach fast leeres Papier; mehr als die Hälfte der Zuschauer geht zwischen Sekunde 4 und 9; schwache erste Sätze. Probe «Kain» 32 s, 315 ElevenLabs- und 50 OpenArt-Credits, Render rund 1 Min, 14 MB.
 
 **29.12.2026 (Besitzer: «einbauen. Videos so animieren wie soeben besprochen», davor «Standart 720p nur bei komplexe szenen 1080p»)** – ab Folge 8. Verse zum Mitlesen (`vers.py`): verblasstes Gemälde, Text in der Mitte, gesprochenes Wort farbig, Stelle darunter; lange Verse auf mehreren Seiten. Während ein Vers läuft, steht die Uhr des gemalten Bildes still, die Länge der Szene bleibt gleich (Kapitel, Schnittplatz, Shorts unverändert). Erklärung: gezeichnet, ausgemalt, dann 10 s Vivix-Clip (`nl.py clips`, Ablauf in `ABLAUF_KURZ.md` «Animation»). `schaerfe.py` überträgt die Feinheiten des Gemäldes auf den Clip, Bild 0 ist genau das Gemälde. Clips liegen bei OpenArt, im Repo nur Adresse und Beleg (`clips_stand.json`), Sperre gegen doppelten Kauf wie bei ElevenLabs. Wird ein Bild ersetzt, gilt sein Clip nicht mehr. Probe mit dem Testvideo-Material (0 Credits): 135 s Video in 3,6 Minuten gebaut, eigener Schnitt mitten im Vers und Short geprüft; Folgen ohne Wortzeiten (bis Folge 7) rendern Bild für Bild wie vorher.
@@ -1099,7 +1103,7 @@ Nur bei einem Problem in `YOUTUBE_AUTOMATION.md` nachschlagen (mit grep, nicht g
 11. `account_get_usage` erneut; `nl nachher J --video-id <id>` (Credits kommen aus den ElevenLabs-Preisen) → gezeigte Aufrufe ausführen. `get_data` liest die Beschreibung der vorherigen Folge: Antwort als Datei speichern, dann der gezeigte Befehl `nl link …` und dessen Aufruf einmal (bei Vorproduktion oder Freigabe fällt das weg). Zuletzt den gezeigten `nl repo`-Befehl.
    Meldet `nl nachher` einen Konflikt im Plan: `git checkout -- northloom/longform/plan_year1.json`, `git pull --ff-only`, `nl nachher` nochmals; schon ausgeführte Aufrufe nicht wiederholen.
    Zuletzt `nl bericht J` → den gezeigten ArtifactData-Aufruf einmal ausführen (Adresse aus der Aufgabe einsetzen, `data` genau so). Fehler dabei ignorieren.
-   **11b. Short** (Besitzer 30.12.2026: «so einbauen»; freigegeben rund 320 ElevenLabs-Credits, samt Wiederholungen höchstens 450, und höchstens 100 OpenArt-Credits pro Folge; der Code begrenzt beides): Abschnitt «Short» unten. Der Besitzer lädt ihn selbst hoch. Ein Fehler hier wird nur gemeldet, die Folge ist fertig.
+   **11b. Short: PAUSIERT, diesen Schritt überspringen** (Besitzer 30.12.2026, 16:35: «der short ist nicht wie ich es mir forgestellt habe»). Kein `nl hook`, kein `nl short`, keine Credits dafür, auch wenn der Prompt welche freigibt; in der Schlussmeldung «Short pausiert». Gilt, bis der Besitzer die neue Art abnimmt. Bisheriger Text: (Besitzer 30.12.2026: «so einbauen»; freigegeben rund 320 ElevenLabs-Credits, samt Wiederholungen höchstens 450, und höchstens 100 OpenArt-Credits pro Folge; der Code begrenzt beides): Abschnitt «Short» unten. Der Besitzer lädt ihn selbst hoch. Ein Fehler hier wird nur gemeldet, die Folge ist fertig.
    Stand in Schritt 1 `short_offen`: jener Short ist bezahlt, aber nicht gebaut (Lauf brach ab). Jetzt fertig machen: `hook_gen.json` lesen und dort weitermachen, wo es aufhört (Sessions im Flow, Clip mit `openart_creation_list` suchen), nichts neu kaufen.
 12. Meldung: Titel, Link, Termin aus Schritt 10 (Standard 16:00), Thumbnail, Playlist, ElevenLabs-Credits verbraucht/übrig, OpenArt-Credits verbraucht/übrig (`openart_account_get`), Folgen möglich, Zahl der animierten Szenen, Short (Titel, Länge, Credits), Probleme.
 
@@ -1128,6 +1132,7 @@ Regeln des Besitzers, im Zweifel bleibt es still:
 - **Menschen** höchstens atmen (`personen`), Gesichter nie, Jesus nie. Fliegende Vögel nur klein und weit weg (`gleitet`).
 
 ### Short (Schritt 11b, `nl hook J`, rund 30 s, Hochformat)
+**PAUSIERT, Art abgelehnt** (Besitzer 30.12.2026, 16:35: «der short ist nicht wie ich es mir forgestellt habe»). Neu gewünscht: beginnt mit einer Frage, die Antwort kommt erst ganz am Schluss; Bilder passend zum Text; zuerst nur Skript mit Stimme, Bilder erst nach seinem Okay. Der Rest dieses Abschnitts beschreibt die alte Art.
 Ziel: Wer nicht wegwischt, abonniert. Muster zum Abschauen: `J1F07/hook.json` (Kain, vom Besitzer abgenommen).
 1. `leben raster J` ansehen (Raster hat 1280x720: Koordinaten mal 1.5 = 1920x1080), dann `hook.json` schreiben (Regeln unten). `nl hook J` bis `ok:true` (gratis) → `hook_kontrolle.jpg`.
 2. **Blindtest:** ein zweiter Agent (frischer Kontext) bekommt nur `hook_kontrolle.jpg` und schreibt je Nummer, was er sieht und wie sicher. Erkennt er etwas nicht oder anderes als `zeigt`: `box` enger, `"nah":true` oder anderes Bild, dann nochmals. Vorher nichts kaufen.
@@ -1349,7 +1354,7 @@ Dieses Repo gehört zum christlichen Shop **Northloom** (Besitzer Sandro Dias Br
 | 3D-Büro ändern | `buero/README.md`, dann `README_NEUE_SESSION.md` Abschnitt 6 (Seite aktualisieren) |
 | Shop ändern | `README_NEUE_SESSION.md` Abschnitt 9, zuerst den Shopify-Skill laden und den Stand live lesen |
 | Geplante Aufgabe ändern | `northloom/TASKS.md`, nur `update_trigger`, Text dort nachführen |
-| Shorts | `northloom/longform/ABLAUF_KURZ.md`, Abschnitt «Short» (`nl.py hook <J>`, rund 315 ElevenLabs- und 50 OpenArt-Credits, in der Serie freigegeben); hochladen im Büro, Zimmer Shorts-Macher |
+| Shorts | **pausiert bis zum Okay des Besitzers** (neue Art: Frage am Anfang, Antwort am Schluss). Bisher: `northloom/longform/ABLAUF_KURZ.md`, Abschnitt «Short» (`nl.py hook <J>`, rund 315 ElevenLabs- und 50 OpenArt-Credits, Freigabe ruht); hochladen im Büro, Zimmer Shorts-Macher |
 | Werbung, Instagram, Facebook, TikTok | eingestellt (21.12.2026), nur auf ausdrücklichen Wunsch, Archiv in Abschnitt 13 |
 
 
@@ -1398,5 +1403,5 @@ Private Claude-Seite: zeigt die Agenten in einer Villa mit eigenen Zimmern, den 
 Publisher ändert Termin und Texte auf YouTube erst nach Klick. Planer schickt Aufträge, `nl.py plan` prüft sie und schreibt `plan_year1.json` und `longform/einstellungen.json` (Freigabe auto/warten, Uhrzeit, Vorproduktion).
 Buchhalter zeigt Kosten und Reichweite (`nl.py` stoppt über 9'000 Credits pro Folge oder unter 10'000 Reserve), Prüfer die Checkliste (`nl.py bericht`), das Archiv im Salon jede Folge mit Ablauf.
 Shop-Betreuer, Community, Analyst und Shorts-Macher arbeiten auf Klick: Shop führen (mit Rückgängig), Kommentare beantworten, Zahlen lesen, Shorts hochladen.
-Shorts seit 30.12.2026: `nl.py hook <J>` (`northloom/hook.py`): überraschender erster Satz, eigenes bewegtes Hochformat-Gemälde, neu gesprochen, Schleife, «Abonnieren für mehr» im Bild; rund 315 ElevenLabs- und 50 OpenArt-Credits. In jedem Bild muss das Motiv erkennbar sein (`rahmen()` erzwingt es). Alte Art `nl.py short` (0 Credits) nur noch für alte Folgen.
+Shorts pausiert seit 30.12.2026, 16:35 (Besitzer lehnt die Art ab; neu: Frage am Anfang, Antwort erst am Schluss, erst nach seinem Okay). Bisherige Art: `nl.py hook <J>` (`northloom/hook.py`): überraschender erster Satz, eigenes bewegtes Hochformat-Gemälde, neu gesprochen, Schleife, «Abonnieren für mehr» im Bild; rund 315 ElevenLabs- und 50 OpenArt-Credits. In jedem Bild muss das Motiv erkennbar sein (`rahmen()` erzwingt es). Alte Art `nl.py short` (0 Credits) nur noch für alte Folgen.
 Chat mit jedem Agenten und im Chefzimmer (`buero/chat.js`, Regeln `buero/chatregeln.js`): Claude schlägt vor, der Code prüft und zeigt eine Karte, ausgeführt wird nur nach Klick. Abends rechnet `nl.py abend` (`northloom/abend.py`) höchstens eine Push-Nachricht.
