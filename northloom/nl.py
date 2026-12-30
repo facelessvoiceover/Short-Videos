@@ -32,6 +32,7 @@ BUDGET = {"folge": 9000, "reserve": 10000}        # Besitzer 22.12.2026; 0 = aus
 MAX_HIGH = 4                                    # mehr als so viele high-Bilder pro Folge: Warnung
 CR_CLIP = {"720p": 50, "1080p": 100}             # OpenArt Vivix W1, 10 s. Besitzer 29.12.2026: 720p ist Standard, 1080p nur für komplexe Szenen
 CLIP_BUDGET, MAX_1080 = 1350, 3                 # OpenArt-Credits pro Folge samt Wiederholungen (besprochen: 15'600 bis 18'000 für 13 bis 15 Folgen)
+SHORT_BUDGET = 450                              # ElevenLabs-Credits pro Short samt Wiederholungen (Besitzer 30.12.2026: rund 315 pro Short)
 CLIP_MIN = 9.0                                  # so viele Sekunden muss das gemalte Bild zu sehen sein, sonst lohnt sich kein Clip
 CLIP_REGELN = ("A classical oil painting comes gently alive, keeping its visible brushstrokes, canvas texture and warm colours the whole time. Static locked camera, no zoom, no cut. "
                "Every person keeps the same size and place and stays fully in frame; faces stay the same, mouths stay closed. Buildings, mountains and rocks stay perfectly still. Nothing new appears, no text. Quiet, reverent mood.")
@@ -150,6 +151,12 @@ def haengt_ab(seit):
     return seit + dt.timedelta(minutes=230 if tageswechsel(seit) - seit < dt.timedelta(minutes=230) else 110)
 
 
+def short_offen(ausser):
+    """Folgen, deren neuer Short bezahlt, aber nie fertig gebaut wurde (Lauf abgebrochen)."""
+    art = lambda o: lies(o / "short.json").get("art") if (o / "short.json").exists() else None
+    return [p.parent.name for p in sorted(LONG.glob("J1*/hook_gen.json")) if p.parent.name != ausser and lies(p).get("jobs") and art(p.parent) != "hook"]
+
+
 def heute(a):
     tag = jetzt().date().isoformat()
     offen = [z for z in plan() if z[STATUS] == "geplant"]
@@ -185,6 +192,7 @@ def heute(a):
           **({"angefangen": "Aufträge stehen schon im Repo: new_scenes.json und meta.json nicht ändern, weiter mit Schritt 5"} if not (fertig or lief) and begonnen.exists() and lies(begonnen).get("jobs") else {}),
           **({"upload_lief_schon": f"Nichts neu erzeugen. {frage} Nein: Schritt 9, dann Schritt 10 mit --fehlt"} if lief else {"video_liegt_schon_im_repo": f"Nichts neu erzeugen. {frage} Nein: weiter mit `nl pruefen` (Schritt 7)" + (", Schritt 8 ist schon gemacht" if gesehen else "")} if fertig else {}),
           **({"wunsch": e["folgen"][kennung(z)]["wunsch"]} if e["folgen"].get(kennung(z), {}).get("wunsch") else {}),
+          **({"short_offen": k} if (k := short_offen(kennung(z))) else {}),
           **({"weiter_ab": stand(a.weiter)["weiter_ab"]} if a.weiter and not lief else {}))
 
 
@@ -759,10 +767,13 @@ def clip_datei(o, k, v):
     """Clip aus dem Ordner, sonst neu geladen (die Dateien liegen bei OpenArt, nicht im Repo). None: Bild bleibt ohne Clip."""
     if v.get("weg") or not v.get("url") or v.get("bild") != bild_id(o, k):
         return None
-    p = o / f"clip/{k}.mp4"
+    return clip_laden(v["url"], o / f"clip/{k}.mp4")
+
+
+def clip_laden(url, p):
     if not p.exists():
         p.parent.mkdir(exist_ok=True)
-        for u in (v["url"], v["url"].replace("https://cdn.openart.ai/", "https://storage.googleapis.com/cdn.openart.ai/")):
+        for u in (url, url.replace("https://cdn.openart.ai/", "https://storage.googleapis.com/cdn.openart.ai/")):
             if subprocess.run(["curl", "-sfL", "--retry", "2", "-m", "300", "-o", f"{p}.teil", u]).returncode == 0 and Path(f"{p}.teil").stat().st_size > 50000:
                 Path(f"{p}.teil").replace(p)
                 break
@@ -910,6 +921,8 @@ def short(a):
         raise Fehler(f"{a.folge}: fertiges Video fehlt")
     s, genau = short_saetze(a.folge)
     alt = lies(o / "short.json") if (o / "short.json").exists() else {}
+    if alt.get("art") == "hook":
+        raise Fehler("Zu dieser Folge gibt es schon einen neuen Short. Ändern: hook.json, dann nl hook J --bauen")
     i, j = (a.von, a.bis) if a.von is not None and a.bis is not None else (alt["von"], alt["bis"]) if alt else sh.vorschlag(s) or (None, None)
     if i is None:
         raise Fehler(f"{a.folge}: kein passender Ausschnitt gefunden, --von und --bis angeben")
@@ -935,6 +948,231 @@ def short_paket(folge):
     d["saetze"] = [dict(k=k, a=x, b=y, t=t) for k, x, y, t in d["saetze"]]
     d["mp4"] = base64.b64encode((o / "short.mp4").read_bytes()).decode()
     (o / "shortpaket.json").write_text(json.dumps(d, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+
+
+HOOK_STIL = STIL.replace("wide 16:9 landscape composition.", "tall vertical 9:16 composition: the main figures large and clearly recognisable in the middle of the picture, heads below the upper third, calm sky or plain background in the upper third.")
+
+
+HOOK_REGELN = ("A classical oil painting comes alive, keeping its visible brushstrokes, canvas texture and warm colours the whole time. Static locked camera, no zoom, no cut. "
+               "Every person keeps the same size and place and stays fully in frame; faces stay the same, mouths do not move. The ground and mountains stay perfectly still. Nothing new appears, no text.")
+
+
+def hook_gen(o):
+    return lies(o / "hook_gen.json") if (o / "hook_gen.json").exists() else {"flow": None, "jobs": {}, "clip": {}}
+
+
+def hook_jobs(d):
+    for i, p in enumerate(d["teile"], 1):
+        yield str(i), "creative_generate_speech", dict(prompt=" ".join(s["text"].strip() for s in p["stuecke"]), model_id="eleven_v4", voice_id=STIMMEN[p["voice"]])
+    yield "bild", "creative_generate_image", dict(prompt=f"{d['startbild'].rstrip('. ')}. {HOOK_STIL}", model_id="gpt-image-2.5-sunburst", model_parameters={"quality": "medium", "aspect_ratio": "9:16", "resolution": "1K"})
+
+
+def hook_lesen(o):
+    """hook.json prüfen: Aufbau, Bibeltext wortgleich, jedes Motiv erkennbar. Gibt (Daten, Bilder, Warnungen)."""
+    import hook as hk
+    d = lies(o / "hook.json")
+    bilder = {k: datei(o, "bild", k) for k, _ in szenen(o) if datei(o, "bild", k).exists()}
+    fehler, warn = hk.pruefe(d, bilder)
+    for i, p in enumerate(d.get("teile") or [], 1):
+        text = " ".join(ohne_tags(s.get("text") or "") for s in p.get("stuecke") or [])
+        zitate = re.findall(r"«([^»]*)»", text)
+        if p.get("voice") == "vers":
+            if not p.get("stelle") or not zitate or woerter(re.sub(r"«[^»]*»", " ", text)):
+                fehler.append(f"Teil {i}: Vers braucht «stelle», und der ganze Text steht in « »")
+                continue
+            q = quelle(p["stelle"])
+            fehler += [f"Teil {i}: nicht wortgleich in {p['stelle']}: «{c[:70]}»" for c in zitate if not enthaelt(q, woerter(c))]
+        elif zitate:
+            fehler.append(f"Teil {i}: Bibelworte liest Hans, eigener Teil mit voice «vers»")
+    if fehler:
+        raise Fehler("hook.json: " + "; ".join(fehler))
+    return d, bilder, warn
+
+
+def hook(a):
+    """Short mit starkem Anfang (Besitzer 30.12.2026). Ohne Schalter: hook.json gratis prüfen und Kontrollbild bauen."""
+    import hook as hk
+    o = LONG / a.folge
+    if not (o / f"{a.folge}.mp4").exists():
+        raise Fehler(f"{a.folge}: fertiges Video fehlt")
+    d, bilder, warn = hook_lesen(o)
+    g, h = hook_gen(o), o / "hook"
+    merke = lambda: schreib(o / "hook_gen.json", g)
+    alle = {k: (w, x) for k, w, x in hook_jobs(d)}
+    text = {k: hashlib.sha256(x["prompt"].encode()).hexdigest()[:16] for k, (_, x) in alle.items() if k != "bild"}
+    if g["jobs"] and g.get("text") != text:
+        raise Fehler("Sprechtext nach dem Kauf geändert. Ändern darf man nur noch startbild, bewegung, bild, zeigt, box, nah und die Einteilung in Stücke.")
+    da = lambda k: g["jobs"].get(k, {}).get("da") and all((h / f).exists() for f in (["bild.jpg"] if k == "bild" else [f"{k}.mp3", f"{k}.json"]))
+    kosten = lambda: f"Short bisher: {verbraucht(g):.0f} ElevenLabs-Credits, {g['clip'].get('credits', 0) + g['clip'].get('vorher', 0)} OpenArt-Credits"
+    if a.kaufen or a.neu and a.neu != "clip":
+        if a.rest is None:
+            raise Fehler("--rest <ElevenLabs-Credits laut account_get_usage> angeben")
+        if not g["flow"]:
+            g["flow"] = a.flow or hook_flow(o)
+        if a.neu:
+            alt = g["jobs"].get(a.neu)
+            if not alt or alt.get("ersatz"):
+                raise Fehler("Nur für einen schon ausgegebenen Auftrag, und je höchstens einmal.")
+            neue = [a.neu]
+        else:
+            neue = [k for k in alle if k not in g["jobs"]]
+        preis = sum(CR_QUAL["medium"] if k == "bild" else len(woerter(ohne_tags(alle[k][1]["prompt"]))) / WOERTER_SEK * CR_SEK for k in neue)
+        reserve = einstellungen()["budget"].get("reserve", 0)
+        if neue and a.rest - preis < reserve:
+            raise Fehler(f"Zu wenig Credits: {a.rest} übrig, rund {preis:.0f} nötig, Reserve {reserve}. Nichts kaufen, keinen Short machen, in der Meldung sagen.")
+        schaetzung = lambda k: CR_QUAL["medium"] if k == "bild" else len(woerter(ohne_tags(alle[k][1]["prompt"]))) / WOERTER_SEK * CR_SEK
+        bisher = sum(v.get("vorher", 0) + (v.get("credits") or schaetzung(k)) for k, v in g["jobs"].items())
+        if neue and bisher + preis > SHORT_BUDGET:
+            raise Fehler(f"Grenze pro Short erreicht: {bisher:.0f} Credits bisher, {preis:.0f} dazu, erlaubt {SHORT_BUDGET}. " + ("Nichts neu kaufen, mit dem Vorhandenen fertig machen oder ohne Short melden." if g["jobs"] else "Text kürzen."))
+        for k in neue:
+            if a.neu:
+                alt = g["jobs"][k]
+                g["jobs"][k] = {"session": None, "ersatz": True, "alt": alt["session"], "vorher": alt.get("credits", 0)}
+                for x in (["bild.jpg"] if k == "bild" else [f"{k}.mp3", f"{k}.json"]):      # Verworfenes darf nie in den Short kommen
+                    (h / x).unlink(missing_ok=True)
+            else:
+                g["jobs"][k] = {"session": None}
+        g["text"] = text
+        merke()                                 # zuerst merken, dann ausgeben: nie doppelt bezahlen
+        for k in neue:
+            zeige(id=k, tool=alle[k][0], args={"flow_id": g["flow"], "generations_count": 1, **alle[k][1]})
+        if neue:
+            print(f'Geschätzt {preis:.0f} Credits. Vor dem ersten Aufruf merken: nl repo "{a.folge}: Short-Aufträge" --folge {a.folge} --teil')
+        if unklar := [k for k, v in g["jobs"].items() if not v["session"] and k not in neue]:
+            print("UNKLAR (schon ausgegeben, keine Session gemeldet; im Flow nachsehen, NICHT neu aufrufen; nur was dort sicher fehlt oder misslang: --neu ID, je einmal): " + " ".join(unklar))
+        return 0
+    if a.session:
+        for p in a.session:
+            k, _, s = p.partition("=")
+            if k not in g["jobs"] or not s:
+                raise Fehler(f"Unbekannter Auftrag: {p}")
+            g["jobs"][k]["session"] = s
+        merke()
+        ids = [v["session"] for v in g["jobs"].values() if v["session"] and not v.get("da")]
+        zeige(status=dict(tool="creative_get_flow_run_status", args=dict(flow_id=g["flow"], session_ids=ids)), danach=f'Zuerst nl repo "{a.folge}: Short-Sessions" --folge {a.folge} --teil. Antwort als Datei speichern (z. B. status_short.json), dann nl hook {a.folge} --laden <datei>')
+        return 0
+    if a.laden:
+        h.mkdir(exist_ok=True)
+        wer = {v["session"]: k for k, v in g["jobs"].items() if v["session"]}
+        for x in a.laden:
+            s = lies(x)
+            s = s if "generation_links" in s else json.loads(s[0]["text"]) if isinstance(s, list) else s
+            preis = {y["id"]: (y.get("price") or {}).get("credits", 0) for y in s.get("generations", [])}
+            for li in s.get("generation_links", []):
+                gid = li["generation_id"]
+                k = next((v for t, v in wer.items() if f"/{t}/" in (li.get("download_url") or "") + (li.get("fallback_download_url") or "")), None)
+                if not k:
+                    print(f"übersprungen (gehört nicht zum Short): {gid}")
+                    continue
+                if k == "bild":
+                    hole(li, h / "bild.png")
+                    lauf(["ffmpeg", "-y", "-v", "error", "-i", h / "bild.png", "-q:v", "2", "-frames:v", "1", "-update", "1", h / "bild.jpg"])
+                    (h / "bild.png").unlink()
+                else:
+                    hole(li, h / f"{k}.mp3")
+                    schreib(h / f"{k}.json", {"media": [m for m in s.get("media", []) if m["generation_id"] == gid]})
+                g["jobs"][k].update(da=True, credits=round(preis.get(gid, 0), 1))
+        merke()
+        fehlt = [k for k in alle if not da(k)]
+        print(kosten() + (f", es fehlen: {' '.join(fehlt)}" if fehlt else f". Startbild ansehen: {h / 'bild.jpg'}"))
+        return bool(fehlt)
+    c = g["clip"]
+    if a.clip or a.neu == "clip":
+        if a.openart is None:
+            raise Fehler("--openart <OpenArt-Credits laut openart_account_get> angeben")
+        if not da("bild"):
+            raise Fehler("Zuerst das Startbild laden.")
+        if a.neu:
+            if not c.get("url") or c.get("vorher"):
+                raise Fehler("Nur für einen geladenen Clip, und höchstens einmal. Sonst: --ohne-clip")
+        elif c and c.get("bild") == g["jobs"]["bild"]["session"]:
+            raise Fehler("Clip schon ausgegeben. NICHT neu aufrufen, die historyId mit --clip-id nachtragen; ist sie verloren: --ohne-clip")
+        if a.openart < CR_CLIP["720p"]:
+            raise Fehler("OpenArt-Credits reichen nicht. Weiter mit --ohne-clip (langsame Fahrt auf dem Startbild).")
+        g["clip"] = {"credits": CR_CLIP["720p"], "bild": g["jobs"]["bild"]["session"], **({"vorher": c.get("credits", 0) + c.get("vorher", 0)} if c else {})}
+        merke()
+        (o / "clip/hook.mp4").unlink(missing_ok=True)
+        zeige(id="clip", credits=CR_CLIP["720p"], sign=dict(mediaType="image", contentType="image/jpeg", size=(h / "bild.jpg").stat().st_size, filename="short.jpg", purpose="create-video"), datei=str(h / "bild.jpg"),
+              video=dict(model="vivix-w1", mode="image2video", params={"duration": 10, "resolution": "720p", "aspectRatio": "9:16", "videoCount": 1, "startFrame": "<visualReference>", "prompt": f"Motion begins immediately in the very first moment: {d['bewegung'].strip()} {HOOK_REGELN}"}))
+        print(f'Vor dem Video-Aufruf merken: nl repo "{a.folge}: Short-Clip" --folge {a.folge} --teil')
+        return 0
+    if a.clip_id or a.clip_url or a.ohne_clip:
+        if a.ohne_clip:
+            g["clip"]["weg"] = True
+        elif not c:
+            raise Fehler("Es gibt noch keinen Clip-Auftrag.")
+        elif a.clip_id:
+            if not re.fullmatch(r"[\w-]{8,60}", a.clip_id):
+                raise Fehler("Unbekannte historyId")
+            c["id"] = a.clip_id
+        else:
+            if not re.fullmatch(r"https://cdn\.openart\.ai/[\w./-]+\.mp4", a.clip_url):
+                raise Fehler("Unbekannter Link")
+            c["url"] = a.clip_url
+        merke()
+        if a.clip_url:
+            p = hook_clip(o, g)
+            if not p:
+                raise Fehler("Clip liess sich nicht laden.")
+            stills = []
+            for i, t in enumerate((0, 2.5, 5, 7.5, 9.8)):
+                q = o / f"clip/still_hook_{i}.jpg"
+                lauf(["ffmpeg", "-y", "-v", "error", "-ss", t, "-i", p, "-frames:v", "1", "-update", "1", q])
+                stills.append(q)
+            import cv2
+            hk.kacheln([cv2.imread(str(q)) for q in stills if q.exists()], o / "hook_clip.jpg")
+            for q in stills:
+                q.unlink(missing_ok=True)
+            print("Ansehen: hook_clip.jpg (0 / 2.5 / 5 / 7.5 / 9.8 s)")
+        print(kosten() + (f'. Jetzt speichern: nl repo "{a.folge}: Short-Clip" --folge {a.folge} --teil' if a.clip_id or a.clip_url else ""))
+        return 0
+    if not a.bauen:
+        n = hk.kontrolle(d, bilder, o / "hook_kontrolle.jpg")
+        reihe = [s for p in d["teile"] for s in p["stuecke"] if s["bild"] != "start"]
+        print(f"hook_kontrolle.jpg, {n} Bilder, so wie sie auf dem Handy stehen. Sollen zeigen: " + "; ".join(f"{i} {s['zeigt']}" for i, s in enumerate(reihe, 1)))
+        zeige(ok=True, warnungen=warn, woerter=sum(len(hk.woerter(s["text"])) for p in d["teile"] for s in p["stuecke"]))
+        return 0
+    n = len(d["teile"])
+    if fehlt := [k for k in alle if not da(k)]:
+        raise Fehler("Es fehlt: " + " ".join(fehlt))
+    if not c:
+        raise Fehler("Zuerst der Clip (--clip) oder ausdrücklich --ohne-clip.")
+    ms = importlib.util.spec_from_file_location("make_scene", Path(__file__).resolve().parent / "longform/make_scene.py")
+    mk = importlib.util.module_from_spec(ms)
+    ms.loader.exec_module(mk)
+    pl = hk.zeitplan(d, [mk.strip_tags(mk.read_words(h / f"{i}.json")) for i in range(1, n + 1)])
+    if not hk.KURZ <= pl["lang"] <= hk.LANG:
+        raise Fehler(f"{pl['lang']:.0f} Sekunden, erlaubt sind {hk.KURZ} bis {hk.LANG}")
+    clip = hook_clip(o, g)
+    if not clip and not c.get("weg"):
+        raise Fehler("Der bezahlte Clip fehlt (nicht geladen, Download gescheitert oder Startbild ersetzt). --clip-url, --clip oder ausdrücklich --ohne-clip")
+    film = hk.Film(pl, bilder, h / "bild.jpg", clip)
+    hk.rendere(film, [h / f"{i}.mp3" for i in range(1, n + 1)], o / "short.mp4")
+    hk.kacheln([film.bild(min(s["t"] + .6 * (s["bis"] - s["t"]), pl["lang"] - .05)) for s in pl["shots"]], o / "hook_bogen.jpg")
+    schreib(o / "short.json", {"folge": a.folge, "art": "hook", "von": 0, "bis": len(pl["saetze"]) - 1, "titel": d["titel"], "dauer": round(pl["lang"], 2), "genau": True, "saetze": pl["saetze"]})
+    fehler = pruefe_mp4(o / "short.mp4", pl["lang"])
+    if fehler:
+        raise Fehler("Short: " + "; ".join(fehler))
+    short_paket(a.folge)
+    lange = [f"Bild {i} {s['bis'] - s['t']:.1f} s" for i, s in enumerate(pl["shots"], 1) if s["bis"] - s["t"] > 6]
+    print(f"Short: {pl['lang']:.1f} s, {(o / 'short.mp4').stat().st_size / 1e6:.1f} MB, {'mit Clip' if clip else 'OHNE Clip'}. {kosten()}. Ansehen: hook_bogen.jpg" + (f". Lange Einstellungen: {', '.join(lange)}" if lange else ""))
+    pfade = [f"northloom/longform/{a.folge}/{x}" for x in ("short.mp4", "short.json")]
+    zeige(danach=[f'nl repo "{a.folge}: Short" --folge {a.folge} --teil {" ".join(pfade)}', *SHORT_SCHRITTE(a.folge)])
+
+
+def hook_flow(o):
+    f = lies(o / "gen.json").get("flow") if (o / "gen.json").exists() else None
+    if not f:
+        raise Fehler("--flow <id> angeben (creative_create_flow)")
+    return f
+
+
+def hook_clip(o, g):
+    """Clip zum Startbild, bei Bedarf neu geladen; None: ohne Clip oder das Startbild wurde ersetzt."""
+    c = g["clip"]
+    if c.get("weg") or not c.get("url") or c.get("bild") != g["jobs"].get("bild", {}).get("session"):
+        return None
+    return clip_laden(c["url"], o / "clip/hook.mp4")
 
 
 def pruefe_mp4(p, soll):
@@ -1249,9 +1487,9 @@ def repo(a):
         raise Fehler("Im Git-Index liegt schon etwas. Zuerst klären.")
     if a.folge:
         namen = [f"{a.folge}.mp4", "thumb.jpg", "youtube.txt", "episode.json", "new_scenes.json", "meta.json", "gen.json", "bewegung.json",
-                 *(f"{d}/{p.name}" for d in ("szenen", "material") for p in sorted((LONG / a.folge / d).glob("*.*")))]
+                 *(f"{d}/{p.name}" for d in ("szenen", "material", "hook") for p in sorted((LONG / a.folge / d).glob("*.*")))]
         namen = [n for n in namen if n != "bewegung.json" or (LONG / a.folge / n).exists()]
-        namen += [n for n in ("stand.json", "schnitt.json", "pruefung.json", "sicht.json", "upload.json", "clips.json", "clips_stand.json") if (LONG / a.folge / n).exists()]
+        namen += [n for n in ("stand.json", "schnitt.json", "pruefung.json", "sicht.json", "upload.json", "clips.json", "clips_stand.json", "hook.json", "hook_gen.json") if (LONG / a.folge / n).exists()]
         if a.teil:
             namen = [n for n in namen if (LONG / a.folge / n).exists() and not n.endswith(".mp4")]
         pfade = [f"northloom/longform/{a.folge}/{n}" for n in namen]
@@ -1534,6 +1772,8 @@ def plan_auftrag(a):
         f = str(x.get("folge")) if isinstance(x, dict) else ""
         if not re.fullmatch(r"J1[FS]\d\d+", f) or not (LONG / f / f"{f}.mp4").exists():
             raise Fehler("Short: Folge nicht gefunden")
+        if (LONG / f / "short.json").exists() and lies(LONG / f / "short.json").get("art") == "hook":
+            raise Fehler("Short: Diese neue Art hat keinen Ausschnitt zum Verschieben")
         fehler = pruefe_short(short_saetze(f)[0], x.get("von"), x.get("bis"), x.get("titel"))
         if fehler:
             raise Fehler("Short: " + "; ".join(fehler))
@@ -1596,6 +1836,19 @@ def main():
     x.add_argument("--von", type=int)
     x.add_argument("--bis", type=int)
     x.add_argument("--titel")
+    x = b(hook, "Short mit starkem Anfang: prüfen, Aufträge (je einmal), laden, bauen")
+    x.add_argument("--kaufen", action="store_true", help="ElevenLabs-Aufträge ausgeben, jeden genau einmal")
+    x.add_argument("--rest", type=int, help="ElevenLabs-Credits laut account_get_usage")
+    x.add_argument("--flow", help="nur nötig, wenn die Folge keinen Flow hat")
+    x.add_argument("--neu", metavar="ID", help="misslungener oder nie angekommener Auftrag, einmal neu: 1, 2 …, bild oder clip")
+    x.add_argument("--session", nargs="+", metavar="ID=session")
+    x.add_argument("--laden", nargs="+", metavar="status.json")
+    x.add_argument("--clip", action="store_true", help="OpenArt-Auftrag für das Startbild ausgeben")
+    x.add_argument("--openart", type=int, help="OpenArt-Credits laut openart_account_get")
+    x.add_argument("--clip-id", metavar="historyId")
+    x.add_argument("--clip-url", metavar="url")
+    x.add_argument("--ohne-clip", action="store_true")
+    x.add_argument("--bauen", action="store_true", help="short.mp4 rendern, 0 Credits")
     x = s.add_parser("material", help="Bilder und Ton pro Szene behalten")
     x.set_defaults(f=lambda a: material_speichern(a.folge))
     x.add_argument("folge")
