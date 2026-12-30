@@ -1,0 +1,142 @@
+{
+ "b01": [
+  "bild",
+  null,
+  "Szene 1, Was fehlt im Paradies?"
+ ],
+ "s01": [
+  "stimme",
+  20.23,
+  "Szene 1, Was fehlt im Paradies?"
+ ],
+ "b02": [
+  "bild",
+  null,
+  "Szene 2, Rückblick"
+ ],
+ "s02": [
+  "stimme",
+  17.01,
+  "Szene 2, Rückblick"
+ ],
+ "b03": [
+  "bild",
+  null,
+  "Szene 3, Es ist nicht gut, allein zu sein"
+ ],
+ "s03": [
+  "stimme",
+  34.17,
+  "Szene 3, Es ist nicht gut, allein zu sein"
+ ],
+ "b04": [
+  "bild",
+  null,
+  "Szene 4, Was «Gehilfin» wirklich heisst"
+ ],
+ "s04": [
+  "stimme",
+  31.17,
+  "Szene 4, Was «Gehilfin» wirklich heisst"
+ ],
+ "b05": [
+  "bild",
+  null,
+  "Szene 5, Der Mensch gibt den Tieren Namen"
+ ],
+ "s05": [
+  "stimme",
+  28.17,
+  "Szene 5, Der Mensch gibt den Tieren Namen"
+ ],
+ "b06": [
+  "bild",
+  null,
+  "Szene 6, Warum Namen wichtig sind"
+ ],
+ "s06": [
+  "stimme",
+  31.58,
+  "Szene 6, Warum Namen wichtig sind"
+ ],
+ "b07": [
+  "bild",
+  null,
+  "Szene 7, Der tiefe Schlaf"
+ ],
+ "s07": [
+  "stimme",
+  18.98,
+  "Szene 7, Der tiefe Schlaf"
+ ],
+ "b08": [
+  "bild",
+  null,
+  "Szene 8, Von der Seite genommen"
+ ],
+ "s08": [
+  "stimme",
+  37.05,
+  "Szene 8, Von der Seite genommen"
+ ],
+ "b09": [
+  "bild",
+  null,
+  "Szene 9, Bein von meinem Bein"
+ ],
+ "s09": [
+  "stimme",
+  42.33,
+  "Szene 9, Bein von meinem Bein"
+ ],
+ "b10": [
+  "bild",
+  null,
+  "Szene 10, Ein Fleisch"
+ ],
+ "s10": [
+  "stimme",
+  31.7,
+  "Szene 10, Ein Fleisch"
+ ],
+ "b11": [
+  "bild",
+  null,
+  "Szene 11, Ohne Scham und ohne Maske"
+ ],
+ "s11": [
+  "stimme",
+  25.36,
+  "Szene 11, Ohne Scham und ohne Maske"
+ ],
+ "b12": [
+  "bild",
+  null,
+  "Szene 12, Gemeinschaft im Alltag"
+ ],
+ "s12": [
+  "stimme",
+  43.05,
+  "Szene 12, Gemeinschaft im Alltag"
+ ],
+ "b13": [
+  "bild",
+  null,
+  "Szene 13, Drei Dinge zum Mitnehmen"
+ ],
+ "s13": [
+  "stimme",
+  19.27,
+  "Szene 13, Drei Dinge zum Mitnehmen"
+ ],
+ "b14": [
+  "bild",
+  null,
+  "Szene 14, Gebet, Segen und Ausblick"
+ ],
+ "s14": [
+  "stimme",
+  37.77,
+  "Szene 14, Gebet, Segen und Ausblick"
+ ]
+}

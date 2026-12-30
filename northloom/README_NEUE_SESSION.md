@@ -1,6 +1,6 @@
 # Northloom – Übergabe für eine neue Claude-Session
 
-Stand: **Donnerstag, 24. Dezember 2026, 17:15 (Europe/Zurich)**, Punkt C6 nachgeführt am 28. Dezember 2026. Backup: `northloom/BACKUP_GESAMTDOKUMENTATION.md`.
+Stand: **Donnerstag, 24. Dezember 2026, 17:15 (Europe/Zurich)**, Punkt C6 nachgeführt am 28. Dezember 2026, Büro-Umbau am 30. Dezember 2026. Backup: `northloom/BACKUP_GESAMTDOKUMENTATION.md`.
 
 > **An die neue Session:** Der Besitzer sagt nur, was er will. Dieses Dokument ersetzt alle älteren Notizen. Was sich täglich ändert, liest du live (Abschnitt 1).
 > Für die YouTube-Serie ist **`northloom/longform/YOUTUBE_AUTOMATION.md` die Hauptanleitung** (geht `SERIES.md` vor), nur mit grep nachschlagen.
@@ -156,7 +156,9 @@ Die Serie nie zum Testen starten (kostet Credits). Verbindungen einer Aufgabe tr
 - **Tempo, 29.12.2026** («Ladezeit zu lange, Kamerabewegung stockt, flüssig auch auf dem Handy, nichts entfernen oder umgestalten»): Nur optimiert, 0 Credits. Bibliothek 2,1 auf 0,7 MB, Grafikprogramme entstehen gleichzeitig statt nacheinander, Eckpunkte halbiert, von weitem ein Drittel weniger Dreiecke und halb so viele Zeichenaufrufe, kein Neubau der Programme mehr beim Herunterstufen. Aussehen mit Bildern vorher und nachher verglichen. Auf keinem echten Handy geprüft. Technik: `buero/README.md`, Test `buero/tempo.test.mjs`.
 - **Bewegung, 29.12.2026** (Rückfrage des Besitzers «sollten sie sich so bewegen?»): Beim Gehen ist das Standbein gestreckt, die Arme pendeln locker um die Schulter, Tempo 1.22 m/s. Wer die Richtung wechselt, dreht sich zuerst. Geprüft in `buero/figuren.test.mjs`, Code in `gangfuss` und `pose` (`buero/figuren.js`).
 - **Echte Vorbilder, 29.12.2026** (Auftrag: «Überprüfe die Vila, nimm aus dem Internet echte referenzen und passe sie so an»): Villa mit Fotos der Villa Gamberaia (Florenz) und eines mediterranen Landhauses in Texas verglichen und angepasst: Himmel, Landschaft, Laub, Ockerputz, Terrakotta, Sandstein, Laternen, dunkles Fensterglas, Nachtlicht, Perserteppiche, Eichenparkett, Balken, Küche. 0 Credits, alles gerechnet, die Fotos liegen nicht im Repo. Technik: `buero/README.md`, Punkt «Echte Vorbilder». Offen: Möbelstoffe, mehr Möbel in grossen Zimmern, Rasenhalme aus der Nähe.
-- Schneidbar sind Folgen ab Folge 6 (ab dann bleiben Bilder und Ton pro Szene in `<J>/material/`).
+- **Umbau vom 30.12.2026** (Auftrag des Besitzers, 0 Credits): Credits, geplante Folgen und «Letzte Aufträge» aus der Übersicht entfernt. Küche, Salon und freie Zimmer sind Räume ohne Knopf. Studio mit Ablage aller Bilder, Clips und Stimmen. **Eigener Editor im Cutter** für fertige Folgen und Shorts. Publisher zeigt Unveröffentlichtes, nächste Veröffentlichung und nächsten freien Upload. Buchhalter mit OpenArt, ohne YouTube-Zahlen. Autor: Ideen nur für ungeplante Videos, **sie warten auf ein Sonntagsvideo mit Interview**, dazu Skripte zum Lesen. Analyst: alle Folgen und Shorts im Überblick, Tipps mit **Vorschau und echtem Test**. Shorts: an den Cutter senden, herunterladen. Planer, Community und Shop-Betreuer: «perfekt», nicht ändern. Technik: `buero/README.md`.
+- Neue Fassung = neues YouTube-Video (eigener Link, 0 Aufrufe), weil YouTube kein Video austauscht.
+- «Wartende Folge» szenenweise schneiden geht ab Folge 6 (Material in `<J>/material/`), der neue Editor bei jedem fertigen Video.
 
 ---
 
@@ -251,6 +253,8 @@ Repo-Änderungen: **kurzer Branch → Pull Request per `gh api` (REST) → sofor
 | C3 | Credits beobachten, nichts Zusätzliches ausgeben | bis 14.01.2027 |
 | C7 | **Geschlossen (Besitzer, 29.12.2026):** neue Art der Folgen (Vers auf verblasstem, passendem Gemälde mit Überschrift; Erklärung gezeichnet, ausgemalt, an der Kernstelle animiert). Probe Folge 7 als «perfekt» abgenommen, am 29.12.2026 um 23:38 **eingebaut** (Abschnitt 4, «Animation und Verse zum Mitlesen») | erledigt |
 | C8 | Animation: OpenArt ist in der Aufgabe «Northloom Serie» eingetragen (Besitzer, 29.12.2026). Noch zu tun: die erste Folge mit Clips ansehen: Bildqualität, Dateigrösse (Grenze 100 MB), Laufzeit | offen |
+| C9 | Speicher der Büro-Seite: rund 75 MB pro Folge, 1 GB Grenze, reicht für rund 9 Folgen ab 30.12.2026. Vorher aufräumen (`buero/README.md`, Punkt «Aufräumen»): alte `film`- und `clips`-Assets löschen, `nl.py ablage <J>` baut sie neu | Ende Januar 2027 |
+| C10 | Editor im Cutter, Analyst-Test und «Neue Fassung» mit einem echten Auftrag noch nicht erprobt (nur nachgestellt). Beim ersten Klick des Besitzers Ergebnis prüfen | offen |
 | C4 | Staffel 4 planen (Vorschlag Johannes) | vor Ende Staffel 3 (Dez. 2027) |
 | C5 | Repo-Speicher: **vertagt** (Besitzer, 28.12.2026), nichts umbauen. Gemessen 748 MB, rund 110 MB pro Folge. GitHub empfiehlt unter 1 GB, dringend unter 5 GB (keine Sperre). Releases kann Claude in der Cloud nicht erstellen (403); Ausweg wäre ein zweites öffentliches Repo nur für Videos | wieder ansehen bei rund 5 GB (geschätzt Ende März 2027) |
 

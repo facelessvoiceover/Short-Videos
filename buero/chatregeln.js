@@ -15,7 +15,7 @@ export const AKTIONEN = {
     akt('folge_aendern', 'Termin oder Titel einer künftigen Folge ändern, sie streichen oder wieder aufnehmen.', { folge: FOLGE, datum: txt(TAG), uhrzeit: txt('HH:MM, Zürich'), titel: txt('Neuer Titel'), streichen: { type: 'boolean', description: 'true = streichen, false = wieder aufnehmen' } }, ['folge']),
     akt('pause_planen', 'Zeitraum ohne reguläre Folgen. Spätere Folgen rücken nach.', { von: txt(TAG), bis: txt(TAG) }, ['von', 'bis']),
   ],
-  skript: [akt('thema_aendern', 'Titel, Bibelstelle oder Wünsche einer künftigen Folge ändern.', { folge: FOLGE, titel: txt('Neuer Titel'), stelle: txt('Bibelstelle'), ton: { type: 'string', enum: TON }, laenge: { type: 'string', enum: LANG }, gedanke: txt('Gedanke, der vorkommen soll, höchstens 400 Zeichen') }, ['folge'])],
+  skript: [akt('idee_merken', 'Idee für ein Video, das nicht im Plan steht, ins Formular eintragen. Gespeichert wird erst dort. Geplante Folgen ändert der Autor nicht.', { titel: txt('Thema'), stelle: txt('Bibelstelle'), ton: { type: 'string', enum: TON }, laenge: { type: 'string', enum: LANG }, gedanke: txt('Gedanke, der vorkommen soll, höchstens 400 Zeichen') }, [])],
   credits: [akt('budget_aendern', 'Budgetgrenze ändern. 0 schaltet einen Wert aus.', { folge: zahl('Höchstens Credits pro Folge'), reserve: zahl('Credits, die immer übrig bleiben') })],
   studio: [akt('szene_oeffnen', 'Szene einer wartenden Folge im Studio öffnen, auf Wunsch mit Bildbeschreibung. Gekauft wird erst im Studio.', { folge: FOLGE, szene: txt('Nummer der Szene, z. B. 03'), bild: txt('Was auf dem neuen Bild zu sehen sein soll') }, ['folge', 'szene'])],
   schnitt: [akt('schnitt_oeffnen', 'Schnittplatz an einer Szene öffnen.', { folge: FOLGE, szene: txt('Nummer der Szene, z. B. 03') }, ['folge', 'szene'])],
@@ -34,7 +34,7 @@ export const AKTIONEN = {
   pruefung: [], analyse: [],
 };
 /** Welche Karten der Klick direkt ausführt. Alles andere öffnet das ausgefüllte Formular. */
-export const DIREKT = ['folge_aendern', 'pause_planen', 'thema_aendern', 'budget_aendern', 'ausschnitt_aendern', 'preis_aendern', 'text_aendern', 'rabatt_anlegen', 'auftrag_geben'];
+export const DIREKT = ['folge_aendern', 'pause_planen', 'budget_aendern', 'ausschnitt_aendern', 'preis_aendern', 'text_aendern', 'rabatt_anlegen', 'auftrag_geben'];
 
 const datum = d => new Intl.DateTimeFormat('de-CH', { timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'numeric', year: 'numeric' }).format(new Date(d));
 const termin = (d, z) => `${datum(d)}, ${z}`, str = x => (typeof x === 'string' ? x.trim() : ''), z2 = x => String(x ?? '').trim().replace(/^\D+/, '').padStart(2, '0');
@@ -58,13 +58,10 @@ const PRUEFE = {
     const z = l.slice(0, 4).map(a => { const f = folgeVon(a.id, w); return { was: f.label, alt: datum(f.datum), neu: datum(a.datum) }; });
     return { titel: `Pause vom ${datum(von)} bis ${datum(bis)}`, zeilen: z, hinweise: [...(l.length > 4 ? [`Dazu rücken ${l.length - 4} weitere Folgen nach.`] : []), 'Spezialfolgen behalten ihr Datum.', ...p.warnungen], tat: { aenderungen: l } };
   },
-  thema_aendern(x, w) {
-    const f = folgeVon(x.folge, w); if (!f) return nein('Diese Folge steht nicht im Plan.'); const a = { id: f.id }, z = [], alt = f.wunsch || {}, neu = { ...alt }, t = str(x.titel), s = str(x.stelle);
-    if (scharf(t + s + str(x.gedanke))) return nein('Bitte «ss» statt «ß».'); if (t.length > 80 || s.length > 60 || str(x.gedanke).length > 400) return nein('Zu lang: Titel höchstens 80, Stelle 60, Gedanke 400 Zeichen.');
-    if (t && t !== f.titel) { a.titel = t; z.push({ was: 'Titel', alt: f.titel, neu: t }); } if (s && s !== (f.stelle || '')) { a.stelle = s; z.push({ was: 'Bibelstelle', alt: f.stelle || 'keine', neu: s }); }
-    for (const [k, n, l] of [['ton', 'Ton', TON], ['laenge', 'Länge', LANG]]) if (str(x[k])) { if (!l.includes(str(x[k]))) return nein(`${n}: nur ${l.join(', ')}.`); const v = str(x[k]) === l[0] ? '' : str(x[k]); if (v !== (alt[k] || '')) { if (v) neu[k] = v; else delete neu[k]; z.push({ was: n, alt: alt[k] || l[0], neu: v || l[0] }); } }
-    if (str(x.gedanke) && str(x.gedanke) !== (alt.gedanke || '')) { neu.gedanke = str(x.gedanke); z.push({ was: 'Gedanke', alt: alt.gedanke || 'keiner', neu: neu.gedanke }); }
-    if (JSON.stringify(neu) !== JSON.stringify(alt)) a.wunsch = neu; const r = planaenderung(a, w, z, `${f.label}: ${f.titel}`); if (r.hinweise && a.stelle && !istSpezial(f)) r.hinweise = [...r.hinweise, 'Prüfe, ob die Stelle zur Reihenfolge passt.']; return r;
+  idee_merken(x) {
+    const d = Object.fromEntries(['titel', 'stelle', 'ton', 'laenge', 'gedanke'].map(k => [k, str(x[k])]).filter(y => y[1])); if (!d.titel && !d.stelle) return nein('Es braucht ein Thema oder eine Bibelstelle.'); if (/[ß@<>]/.test(Object.values(d).join(' '))) return nein('Bitte «ss» statt «ß» und ohne @, < und >.');
+    if ((d.titel || '').length > 80 || (d.stelle || '').length > 60 || (d.gedanke || '').length > 400) return nein('Zu lang: Thema höchstens 80, Stelle 60, Gedanke 400 Zeichen.'); for (const [k, n, l] of [['ton', 'Ton', TON], ['laenge', 'Länge', LANG]]) if (d[k]) { if (!l.includes(d[k])) return nein(`${n}: nur ${l.join(', ')}.`); if (d[k] === l[0]) delete d[k]; }
+    const N = { titel: 'Thema', stelle: 'Bibelstelle', ton: 'Ton', laenge: 'Länge', gedanke: 'Gedanke' }; return { titel: 'Idee für ein neues Video', zeilen: Object.entries(d).map(([k, v]) => ({ was: N[k], alt: '', neu: v })), hinweise: ['Gespeichert wird erst im Formular. Daraus wird ein Video, wenn du Claude an einem Sonntag schreibst.'], tat: d };
   },
   budget_aendern(x, w) {
     const g = w.grenze, n = { folge: x.folge ?? g.folge, reserve: x.reserve ?? g.reserve }, gut = v => Number.isInteger(v) && (v === 0 || v >= 1000 && v <= 200000), wort = v => (v ? `${tausend(v)} Credits` : 'aus'); if (!gut(n.folge) || !gut(n.reserve)) return nein('Nur 0 oder eine ganze Zahl von 1000 bis 200000.');

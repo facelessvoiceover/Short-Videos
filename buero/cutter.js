@@ -5,7 +5,7 @@ import * as S from './schnitt.js';
 const uhr = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 const auswahl = (werte, wert) => { const s = neu('select'); for (const [w, t] of werte) s.append(Object.assign(neu('option', t), { value: w })); s.value = wert; return s; };
 
-/** ctx: pakete, db(), frage(), sende(), warum(), stopp(schritt), stand(), meldung */
+/** ctx: pakete, db(), frage(), sende(), warum(), stopp(schritt), meldung */
 export function erstelleCutter(wurzel, ctx) {
   const z = { folge: '', d: null, l: null, i: 0, t: 0, spielt: false, zurueck: [], fehler: '', laedt: false }; let quellen = [], start = 0, takt = 0, sicher = 0, el = null;
   const M = () => z.d.szenen, bilder = new Map();
@@ -78,7 +78,7 @@ export function erstelleCutter(wurzel, ctx) {
   }
   function zeichne() {
     const l = ctx.pakete.liste().filter(p => ['bilder', 'schnitt'].includes(p.stand)), teile = [neu('h2', 'Schnittplatz')]; el = null;
-    if (!l.length) teile.push(neu('p', 'Hier liegt noch keine Folge. Stelle unten «Auf mich warten» ein, dann landet die nächste Folge vor dem Hochladen hier.'), neu('p', 'Folgen 1 bis 4 lassen sich nicht schneiden, ihre einzelnen Bilder und Tonspuren sind nicht gespeichert.', 'leise'));
+    if (!l.length) teile.push(neu('p', 'Hier liegt noch keine Folge. Stelle unten «Auf mich warten» ein, dann landet die nächste Folge vor dem Hochladen hier.'), neu('p', 'Folgen und Shorts, die schon fertig sind, schneidest du oben unter «Fertiges Video».', 'leise'));
     else {
       if (!l.some(p => p.id === z.folge)) { oeffne(l.at(-1).id); return; }
       if (l.length > 1) { const s = auswahl(l.map(p => [p.id, p.id]), z.folge); s.onchange = () => oeffne(s.value); teile.push(feld('Folge', s)); }
@@ -95,7 +95,7 @@ export function erstelleCutter(wurzel, ctx) {
           neu('p', gleich && fertig ? 'Dieses Video ist fertig. Hochladen kannst du es beim Publisher.' : w || 'Hochgeladen wird erst, wenn du es beim Publisher freigibst.', 'leise'));
       }
     }
-    teile.push(ctx.stopp('schnitt'), ...ctx.stand()); wurzel.replaceChildren(...teile); if (el) { male(); zeit(); document.fonts?.ready.then(male); wurzel.querySelector('.streifen [aria-pressed=true]')?.scrollIntoView({ block: 'nearest', inline: 'center' }); }
+    teile.push(ctx.stopp('schnitt')); wurzel.replaceChildren(...teile); if (el) { male(); zeit(); document.fonts?.ready.then(male); wurzel.querySelector('.streifen [aria-pressed=true]')?.scrollIntoView({ block: 'nearest', inline: 'center' }); }
   }
   return { async vorbereiten(t) { if (z.folge !== t.folge || !z.d) await oeffne(t.folge); const i = z.l?.clips.findIndex(c => c.szene === t.szene) ?? -1; if (i < 0) return; const c = S.zeiten(z.l).clips[i]; halte(); z.i = i; z.t = c.start + (c.weiter ? 0 : 1.6); zeichne(); }, zeige: zeichne, halte, ruhig: () => !z.spielt && !(document.activeElement?.matches('input,textarea,select') && wurzel.contains(document.activeElement)) };
 }

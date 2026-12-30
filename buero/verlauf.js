@@ -5,11 +5,11 @@ import { kosten, tausend } from './konto.js';
 import { ROLLEN, tag, uhr } from './logik.js';
 
 const datum = d => new Intl.DateTimeFormat('de-CH', { timeZone: 'Europe/Zurich', weekday: 'short', day: 'numeric', month: 'numeric', year: 'numeric' }).format(new Date(d)), wann = t => `${new Intl.DateTimeFormat('de-CH', { timeZone: 'Europe/Zurich', day: 'numeric', month: 'numeric' }).format(new Date(t))} ${uhr(new Date(t))}`;
-const betrifft = (a, id) => (a.inhalt?.aenderungen || []).some(x => (x.neu?.id || x.id) === id) || ['schnitt', 'ersatz', 'hochgeladen', 'thumb'].some(k => a.inhalt?.[k]?.folge === id);
+const betrifft = (a, id) => (a.inhalt?.aenderungen || []).some(x => (x.neu?.id || x.id) === id) || ['schnitt', 'ersatz', 'hochgeladen', 'thumb', 'stoff'].some(k => a.inhalt?.[k]?.folge === id) || a.inhalt?.film?.quelle?.replace('-short', '') === id;
 /** Alles, was der Besitzer zu dieser Folge angeklickt hat, der Reihe nach: [Zeit, Text, schlecht]. */
 export function klicks(id, { auftraege = [], ergebnisse = {}, kaeufe = [], uploads = {} }) {
-  const l = auftraege.filter(a => betrifft(a, id)).map(a => { const r = ergebnisse[a.id], i = a.inhalt; return [a.zeit, `${i.schnitt ? 'Video neu erstellt' : i.ersatz ? 'Bild oder Stimme übernommen' : i.hochgeladen ? 'Upload eingetragen' : i.thumb ? 'Thumbnail geändert' : 'Plan geändert'}: ${r ? r.ok ? 'erledigt' : `abgelehnt. ${r.grund || ''}` : 'ohne Rückmeldung'}`, !!r && !r.ok]; });
-  for (const k of kaeufe.filter(k => k.folge === id)) l.push([k.zeit, `${k.art === 'bild' ? 'Bild' : 'Stimme'} für Szene ${+k.szene} gekauft, ${tausend(k.preis || 0)} Credits${{ fehler: ': nicht ausgeführt', unklar: ': unklar', verworfen: ': verworfen' }[k.zustand] || ''}`, ['fehler', 'unklar'].includes(k.zustand)]);
+  const l = auftraege.filter(a => betrifft(a, id)).map(a => { const r = ergebnisse[a.id], i = a.inhalt; return [a.zeit, `${i.schnitt || i.film ? 'Video neu erstellt' : i.stoff ? 'In die Ablage gelegt' : i.ersatz ? 'Bild oder Stimme übernommen' : i.hochgeladen ? 'Upload eingetragen' : i.thumb ? 'Thumbnail geändert' : 'Plan geändert'}: ${r ? r.ok ? 'erledigt' : `abgelehnt. ${r.grund || ''}` : 'ohne Rückmeldung'}`, !!r && !r.ok]; });
+  for (const k of kaeufe.filter(k => k.folge === id)) l.push([k.zeit, `${k.art === 'bild' ? 'Bild' : 'Stimme'} für ${k.ablage ? 'die Ablage' : `Szene ${+k.szene}`} gekauft, ${tausend(k.preis || 0)} Credits${{ fehler: ': nicht ausgeführt', unklar: ': unklar', verworfen: ': verworfen' }[k.zustand] || ''}`, ['fehler', 'unklar'].includes(k.zustand)]);
   const u = uploads[id]; if (u && u.zustand !== 'frei' && u.zeit) l.push([u.zeit, `Aus dem Büro hochgeladen${u.video_id ? '' : ': unklar'}`, !u.video_id]);
   return l.sort((a, b) => (a[0] < b[0] ? -1 : 1));
 }

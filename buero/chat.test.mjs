@@ -19,8 +19,8 @@ test('Planer: Karte mit altem und neuem Termin, Regeln wie im Formular', () => {
   const pause = p('plan', 'pause_planen', { von: '2026-12-26', bis: '2027-01-03' }); assert.ok(pause.zeilen.length <= 4 && pause.tat.aenderungen.length > 4); assert.match(pause.hinweise[0], /weitere/); assert.match(p('plan', 'pause_planen', { von: '2026-12-01', bis: '2026-12-30' }).fehler, /ab morgen/);
 });
 test('Autor behält andere Wünsche, Buchhalter prüft Grenzen', () => {
-  const pl = plan.map(f => (f.id === 'J1F08' ? { ...f, wunsch: { gedanke: 'Trost' } } : f)), k = p('skript', 'thema_aendern', { folge: 'J1F08', ton: 'Tröstlich' }, { plan: pl }); assert.deepEqual(k.tat.aenderungen[0].wunsch, { gedanke: 'Trost', ton: 'Tröstlich' });
-  assert.ok(p('skript', 'thema_aendern', { folge: 'J1F08', titel: 'Strasse ß' }).fehler); assert.ok(p('skript', 'thema_aendern', { folge: 'J1F08', ton: 'Gruselig' }).fehler);
+  assert.deepEqual(p('skript', 'idee_merken', { titel: 'Der verlorene Sohn', ton: 'Tröstlich', laenge: 'Wie immer, 8 bis 12 Minuten' }).tat, { titel: 'Der verlorene Sohn', ton: 'Tröstlich' });
+  assert.ok(p('skript', 'idee_merken', { titel: 'Straße' }).fehler); assert.ok(p('skript', 'idee_merken', { titel: 'A', ton: 'Gruselig' }).fehler); assert.ok(p('skript', 'idee_merken', { ton: 'Tröstlich' }).fehler);
   const b = p('credits', 'budget_aendern', { folge: 7000 }); assert.deepEqual(b.tat.budget, { folge: 7000, reserve: 10000 }); assert.equal(b.zeilen.length, 1); assert.ok(p('credits', 'budget_aendern', { folge: 500 }).fehler); assert.match(p('credits', 'budget_aendern', { reserve: 200000 }).hinweise.join(), /Jede Folge würde anhalten/);
 });
 test('Shop: Preis nie unter Einkauf, Text erst nach dem Lesen', () => {

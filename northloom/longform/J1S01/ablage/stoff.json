@@ -1,0 +1,142 @@
+{
+ "b01": [
+  "bild",
+  null,
+  "Szene 1, Was ist Weihnachten ohne alles?"
+ ],
+ "s01": [
+  "stimme",
+  15.69,
+  "Szene 1, Was ist Weihnachten ohne alles?"
+ ],
+ "b02": [
+  "bild",
+  null,
+  "Szene 2, Rückblick"
+ ],
+ "s02": [
+  "stimme",
+  18.79,
+  "Szene 2, Rückblick"
+ ],
+ "b03": [
+  "bild",
+  null,
+  "Szene 3, Der Weg nach Bethlehem"
+ ],
+ "s03": [
+  "stimme",
+  55.0,
+  "Szene 3, Der Weg nach Bethlehem"
+ ],
+ "b04": [
+  "bild",
+  null,
+  "Szene 4, Kein Raum in der Herberge"
+ ],
+ "s04": [
+  "stimme",
+  43.22,
+  "Szene 4, Kein Raum in der Herberge"
+ ],
+ "b05": [
+  "bild",
+  null,
+  "Szene 5, Hirten in der Nacht"
+ ],
+ "s05": [
+  "stimme",
+  39.4,
+  "Szene 5, Hirten in der Nacht"
+ ],
+ "b06": [
+  "bild",
+  null,
+  "Szene 6, Fürchtet euch nicht"
+ ],
+ "s06": [
+  "stimme",
+  58.56,
+  "Szene 6, Fürchtet euch nicht"
+ ],
+ "b07": [
+  "bild",
+  null,
+  "Szene 7, Friede auf Erden"
+ ],
+ "s07": [
+  "stimme",
+  34.1,
+  "Szene 7, Friede auf Erden"
+ ],
+ "b08": [
+  "bild",
+  null,
+  "Szene 8, Eilen und still werden"
+ ],
+ "s08": [
+  "stimme",
+  31.96,
+  "Szene 8, Eilen und still werden"
+ ],
+ "b09": [
+  "bild",
+  null,
+  "Szene 9, Warum der 25. Dezember?"
+ ],
+ "s09": [
+  "stimme",
+  41.44,
+  "Szene 9, Warum der 25. Dezember?"
+ ],
+ "b10": [
+  "bild",
+  null,
+  "Szene 10, Krippe, Baum und Adventskranz"
+ ],
+ "s10": [
+  "stimme",
+  43.36,
+  "Szene 10, Krippe, Baum und Adventskranz"
+ ],
+ "b11": [
+  "bild",
+  null,
+  "Szene 11, Vom Familienfest zum Einkaufsfest"
+ ],
+ "s11": [
+  "stimme",
+  22.39,
+  "Szene 11, Vom Familienfest zum Einkaufsfest"
+ ],
+ "b12": [
+  "bild",
+  null,
+  "Szene 12, Weihnachten heute"
+ ],
+ "s12": [
+  "stimme",
+  33.93,
+  "Szene 12, Weihnachten heute"
+ ],
+ "b13": [
+  "bild",
+  null,
+  "Szene 13, Drei Dinge zum Mitnehmen"
+ ],
+ "s13": [
+  "stimme",
+  36.4,
+  "Szene 13, Drei Dinge zum Mitnehmen"
+ ],
+ "b14": [
+  "bild",
+  null,
+  "Szene 14, Gebet, Segen und Ausblick"
+ ],
+ "s14": [
+  "stimme",
+  43.46,
+  "Szene 14, Gebet, Segen und Ausblick"
+ ]
+}

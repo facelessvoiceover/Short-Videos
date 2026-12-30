@@ -1,0 +1,152 @@
+{
+ "b01": [
+  "bild",
+  null,
+  "Szene 1, Wo bist du?"
+ ],
+ "s01": [
+  "stimme",
+  18.45,
+  "Szene 1, Wo bist du?"
+ ],
+ "b02": [
+  "bild",
+  null,
+  "Szene 2, Rückblick"
+ ],
+ "s02": [
+  "stimme",
+  15.26,
+  "Szene 2, Rückblick"
+ ],
+ "b03": [
+  "bild",
+  null,
+  "Szene 3, Die Frage der Schlange"
+ ],
+ "s03": [
+  "stimme",
+  28.65,
+  "Szene 3, Die Frage der Schlange"
+ ],
+ "b04": [
+  "bild",
+  null,
+  "Szene 4, Wie Misstrauen beginnt"
+ ],
+ "s04": [
+  "stimme",
+  23.25,
+  "Szene 4, Wie Misstrauen beginnt"
+ ],
+ "b05": [
+  "bild",
+  null,
+  "Szene 5, Ihr werdet sein wie Gott"
+ ],
+ "s05": [
+  "stimme",
+  57.33,
+  "Szene 5, Ihr werdet sein wie Gott"
+ ],
+ "b06": [
+  "bild",
+  null,
+  "Szene 6, Feigenblätter"
+ ],
+ "s06": [
+  "stimme",
+  32.08,
+  "Szene 6, Feigenblätter"
+ ],
+ "b07": [
+  "bild",
+  null,
+  "Szene 7, Gott sucht den Menschen"
+ ],
+ "s07": [
+  "stimme",
+  39.16,
+  "Szene 7, Gott sucht den Menschen"
+ ],
+ "b08": [
+  "bild",
+  null,
+  "Szene 8, Die Schuld der anderen"
+ ],
+ "s08": [
+  "stimme",
+  58.1,
+  "Szene 8, Die Schuld der anderen"
+ ],
+ "b09": [
+  "bild",
+  null,
+  "Szene 9, Ein erster Hoffnungsschimmer"
+ ],
+ "s09": [
+  "stimme",
+  43.8,
+  "Szene 9, Ein erster Hoffnungsschimmer"
+ ],
+ "b10": [
+  "bild",
+  null,
+  "Szene 10, Dornen und Disteln"
+ ],
+ "s10": [
+  "stimme",
+  71.18,
+  "Szene 10, Dornen und Disteln"
+ ],
+ "b11": [
+  "bild",
+  null,
+  "Szene 11, Gott kleidet sie"
+ ],
+ "s11": [
+  "stimme",
+  37.17,
+  "Szene 11, Gott kleidet sie"
+ ],
+ "b12": [
+  "bild",
+  null,
+  "Szene 12, Der Weg aus dem Garten"
+ ],
+ "s12": [
+  "stimme",
+  60.04,
+  "Szene 12, Der Weg aus dem Garten"
+ ],
+ "b13": [
+  "bild",
+  null,
+  "Szene 13, Verstecken im Alltag"
+ ],
+ "s13": [
+  "stimme",
+  27.26,
+  "Szene 13, Verstecken im Alltag"
+ ],
+ "b14": [
+  "bild",
+  null,
+  "Szene 14, Drei Dinge zum Mitnehmen"
+ ],
+ "s14": [
+  "stimme",
+  21.19,
+  "Szene 14, Drei Dinge zum Mitnehmen"
+ ],
+ "b15": [
+  "bild",
+  null,
+  "Szene 15, Gebet, Segen und Ausblick"
+ ],
+ "s15": [
+  "stimme",
+  36.16,
+  "Szene 15, Gebet, Segen und Ausblick"
+ ]
+}

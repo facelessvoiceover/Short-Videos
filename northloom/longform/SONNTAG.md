@@ -8,6 +8,7 @@ In öffentlichen Texten (Shop, YouTube, Instagram, TikTok) steht nur «Mittwoch 
 - `nl vers "<Stelle>"` lesen: Wörter zählen, Sinnabschnitte finden, Kontext davor und danach ansehen.
 - `account_get_usage` und `openart_account_get`: Rest und wie viele Videos das noch erlaubt. Bis zur Erneuerung geplante Folgen abziehen (`stand.py`), 10'000 Reserve bleibt.
 - `grep -n "<Buch Kapitel>" -B5 northloom/longform/plan_year1.json`: War oder ist die Stelle schon eine Folge? Dann sagen.
+- Ideen des Besitzers aus dem Büro lesen: ArtifactData `list`, Sammlung `ideen` ({titel, stelle, ton, laenge, gedanke}). Passt eine zu seinem Wunsch oder nennt er keinen: im Interview anbieten, ihre Angaben nicht nochmals fragen. Nach dem Eintragen (Abschnitt 3) diese Idee löschen.
 - Bekanntes nicht fragen (Stil, Stimmen, Übersetzung, Regeln stehen in `ABLAUF_KURZ.md`).
 
 ## 2. Interview (einzeln, zum Anklicken, je mit Empfehlung und Fakt)

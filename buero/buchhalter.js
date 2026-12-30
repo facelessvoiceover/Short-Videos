@@ -1,26 +1,19 @@
-// Arbeitsplatz Buchhalter: Reichweite der Credits, Kosten pro Folge, Budgetgrenze, YouTube-Zahlen. Rechnet nur, gibt nie Credits aus.
+// Arbeitsplatz Buchhalter: Reichweite der Credits, Kosten pro Folge, Budgetgrenze, OpenArt. Rechnet nur, gibt nie Credits aus.
 import { neu, knopf, feld, eingabe, reihe } from './dom.js';
-import { kosten, vorschau, tausend } from './konto.js';
-import { WINDSOR, videoVon } from './publisher.js';
-import { tag, uhr, datenAb } from './logik.js';
+import { kosten, vorschau, tausend, OPENART, openartKosten, openartReicht } from './konto.js';
+import { tag } from './logik.js';
 
-const STUNDE = 36e5, SERIE_AB = '2026-12-14';
 const datum = d => new Intl.DateTimeFormat('de-CH', { timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'numeric' }).format(new Date(d));
-const FELDER = ['video', 'video_title', 'views', 'estimated_minutes_watched', 'average_view_percentage', 'likes', 'comments', 'subscribers_gained'];
 const folgen = n => `${n} ${n === 1 ? 'Folge' : 'Folgen'}`;
 
-/** ctx: gemeinsam plus konto() {rest, limit, reset} | null, berichte(), kaeufe(), grenze(), zahlen() */
+/** ctx: gemeinsam plus konto() {rest, limit, reset} | null, berichte(), kaeufe(), grenze() */
 export function erstelleBuchhalter(wurzel, ctx) {
-  const z = { laedt: false, m: '', budget: false };
+  const z = { laedt: false, m: '', budget: false, oa: null };
+  /** Guthaben bei OpenArt lesen, höchstens alle zehn Minuten. */
   async function lade() {
-    if (z.laedt || !ctx.mcp()) return; z.laedt = true; z.m = ''; zeichne();
-    try {
-      const args = { connector: 'youtube', fields: FELDER, date_from: datenAb(Date.now(), SERIE_AB), date_to: tag(new Date()) }; let r;
-      for (let i = 0; i < 6; i++) { r = (await ctx.mcp().callTool(WINDSOR, 'get_data', args, { cache: false })).payload; if (r?.status !== 'pending') break; }
-      if (!Array.isArray(r?.data)) throw new Error(r?.status === 'pending' ? 'Windsor braucht länger. Später nochmals laden.' : 'Unerwartete Antwort von Windsor');
-      const w = { zeit: new Date().toISOString(), zeilen: r.data.filter(v => v.video && v.video_title).map(v => Object.fromEntries(FELDER.map(f => [f, v[f] ?? null]))) };
-      ctx.setzeZahlen(w); ctx.db()?.doc('zahlen/youtube').set(w).catch(() => {});
-    } catch (e) { z.m = ctx.fehlertext(e, WINDSOR); } finally { z.laedt = false; zeichne(); }
+    if (z.laedt || !ctx.mcp()) return; z.laedt = true; z.m = '';
+    try { const p = (await ctx.mcp().callTool('OpenArt', 'openart_account_get', {}, { cache: false })).payload, c = Number(p?.credits); if (!Number.isFinite(c) || p?.credits == null) throw new Error('Unerwartete Antwort von OpenArt'); z.oa = { rest: c, plan: String(p.plan || ''), zeit: Date.now() }; }
+    catch (e) { z.m = ctx.fehlertext(e, 'OpenArt'); } finally { z.laedt = false; zeichne(); }
   }
   function reichweite() {
     const k = ctx.konto(), teile = [neu('h2', 'So weit reichen die Credits')]; if (!k) return [...teile, neu('p', 'Der aktuelle Stand ist gerade nicht lesbar.', 'leise')];
@@ -55,14 +48,14 @@ export function erstelleBuchhalter(wurzel, ctx) {
     };
     box.append(reihe(feld('Pro Folge (0 = aus)', f), feld('Reserve (0 = aus)', r)), m, reihe(ja, knopf('Abbrechen', () => { z.budget = false; zeichne(); })), ...(w ? [neu('p', w, 'leise')] : [])); return box;
   }
-  function youtube() {
-    const y = ctx.zahlen(), alt = !y || Date.now() - Date.parse(y.zeit) >= STUNDE, box = neu('div', null, 'kasten'); box.append(neu('h3', 'YouTube-Zahlen'));
-    if (y) {
-      const heute = tag(new Date()), ul = neu('ul', null, 'zahlen'); for (const f of ctx.plan().filter(f => !f.gestrichen && f.datum < heute || videoVon(f, y.zeilen)).reverse()) { const v = videoVon(f, y.zeilen), li = neu('li'); li.append(neu('strong', f.label)); if (v) li.append(neu('span', `${tausend(v.views || 0)} ${v.views === 1 ? 'Aufruf' : 'Aufrufe'}, ${Math.round(v.average_view_percentage || 0)} % angesehen`), neu('span', `${tausend(v.estimated_minutes_watched || 0)} Minuten, ${v.likes || 0} Likes, ${v.comments || 0} Kommentare, Abos +${v.subscribers_gained || 0}`, 'leise')); else li.append(neu('span', f.datum < datenAb(heute) ? 'Keine Aufrufe in den letzten 30 Tagen' : 'Noch keine Zahlen', 'leise')); ul.append(li); }
-      box.append(ul, neu('p', `Stand ${datum(tag(new Date(y.zeit)))} ${uhr(new Date(y.zeit))}. Gezählt werden die letzten 30 Tage. YouTube liefert neue Zahlen ein bis zwei Tage verspätet.`, 'leise'));
-    }
-    if (z.m) { const m = neu('p', z.m, 'rot'); m.setAttribute('role', 'status'); box.append(m, reihe(knopf('Nochmals laden', lade))); } else if (z.laedt) box.append(neu('p', 'Wird geladen …', 'leise')); else if (alt && ctx.mcp()) queueMicrotask(lade); else if (!y) box.append(neu('p', 'Hier nicht verfügbar.', 'leise')); return box;
+  function openart() {
+    const box = neu('div', null, 'kasten'), k = openartKosten(ctx.plan(), ctx.berichte()), o = z.oa; box.append(neu('h3', 'OpenArt'));
+    if (o) { const r = openartReicht(o.rest, k); box.append(neu('p', `${tausend(o.rest)} Credits übrig`, 'gross'), neu('p', `Reicht für rund ${folgen(r.folgen)} mit Clips und Short, gerechnet mit ${tausend(r.je)} Credits pro Folge${r.gemessen ? '' : ' (Schätzung)'}.${o.plan ? ` Abo: ${o.plan}.` : ''}`)); }
+    else if (z.laedt) box.append(neu('p', 'Guthaben wird geladen …', 'leise')); if (z.m) { const m = neu('p', z.m, 'rot'); m.setAttribute('role', 'status'); box.append(m, reihe(knopf('Nochmals laden', () => { lade(); zeichne(); }))); } else if (!ctx.mcp() && !o) box.append(neu('p', 'Guthaben hier nicht verfügbar.', 'leise'));
+    const l = k.filter(x => x.summe).reverse(), max = OPENART.clips + OPENART.short, ul = neu('ul', null, 'balken'); for (const x of l) { const li = neu('li'), kopf = neu('p'), spur = neu('div', null, 'spur'), b = neu('i'); b.style.width = `${Math.min(100, 100 * x.summe / max)}%`; spur.append(b); spur.setAttribute('aria-hidden', 'true'); kopf.append(neu('strong', x.label), neu('span', tausend(x.summe))); li.append(kopf, spur, neu('p', [x.clips && `Clips der Folge ${tausend(x.clips)}`, x.short && `Short ${tausend(x.short)}`].filter(Boolean).join(', '), 'leise')); ul.append(li); }
+    box.append(...(l.length ? [ul] : [neu('p', 'Noch keine Kosten abgerechnet.', 'leise')]), neu('p', `Grenzen: höchstens ${tausend(OPENART.clips)} pro Folge für Clips und ${tausend(OPENART.short)} pro Short.`, 'leise'));
+    if (!z.laedt && !z.m && ctx.mcp() && (!o || Date.now() - o.zeit > 6e5)) queueMicrotask(() => { lade(); if (!z.oa) zeichne(); }); return box;
   }
-  function zeichne() { wurzel.replaceChildren(...gestoppt(), ...reichweite(), ...proFolge(), budget(), youtube(), ...ctx.stand()); }
+  function zeichne() { wurzel.replaceChildren(...gestoppt(), ...reichweite(), ...proFolge(), budget(), openart()); }
   return { zeige: zeichne, ruhig: () => !z.budget };
 }

@@ -1,14 +1,14 @@
-// Arbeitsplatz Autor: Thema, Stelle und Wünsche vor der Produktion; Skript neu schreiben lassen, solange nichts bezahlt ist.
+// Arbeitsplatz Autor: Ideen für ungeplante Videos sammeln, Skripte der Folgen lesen, ein wartendes Skript neu schreiben lassen.
 import { neu, knopf, feld, eingabe, reihe } from './dom.js';
-import { pruefePlan, produktion, istSpezial } from './plan.js';
+import { produktion } from './plan.js';
 import { tag } from './logik.js';
 
 const TON = ['Wie immer: ruhig und andächtig', 'Tröstlich', 'Ermutigend', 'Nachdenklich', 'Erzählend, wie eine Geschichte'], LANG = ['Wie immer, 8 bis 12 Minuten', 'Eher kurz, rund 8 Minuten', 'Eher lang, rund 12 Minuten'];
 const wahl = (l, w) => { const s = neu('select'); l.forEach((t, i) => s.append(Object.assign(neu('option', t), { value: i ? t : '' }))); s.value = l.includes(w) ? w : ''; return s; };
 
-/** ctx: plan(), pakete, sende(), warum(), weiter(), stopp(), stand() */
+/** ctx: gemeinsam plus ideen(), texte() {J1F08: {titel, stelle, szenen, woerter}} */
 export function erstelleAutor(wurzel, ctx) {
-  const z = { id: '', m: '', p: {} };
+  const z = { m: '', p: {}, ansicht: 'ideen', offen: '', vor: {} };
   function skripte() {
     return ctx.pakete.liste().filter(p => p.stand === 'skript').map(p => {
       const box = neu('div', null, 'kasten'), d = z.p[p.asset]; box.append(neu('h3', `${p.id}: Skript wartet auf dich`));
@@ -21,22 +21,28 @@ export function erstelleAutor(wurzel, ctx) {
     });
   }
   wurzel.addEventListener('input', () => { z.schmutz = true; });      // Eingaben nie durch eine Meldung überschreiben
-  function zeige() {
-    z.schmutz = false;
-    const heute = tag(new Date()), l = ctx.plan().filter(f => !f.gestrichen && produktion(f) > heute).slice(0, 12), f = l.find(x => x.id === z.id) || l[0], teile = [neu('h2', 'Themen und Wünsche'), ...skripte()];
-    if (f) {
-      const form = neu('form', null, 'kasten'), s = neu('select'); form.append(neu('h3', 'Kommende Folgen')); for (const x of l) s.append(Object.assign(neu('option', `${x.label}, ${x.datum.slice(8)}.${x.datum.slice(5, 7)}.: ${x.titel}`), { value: x.id })); s.value = f.id; s.onchange = () => { z.id = s.value; z.m = ''; zeige(); };
-      const titel = eingabe('text', f.titel, { maxLength: 80 }), stelle = eingabe('text', f.stelle || '', { maxLength: 60 }), ton = wahl(TON, f.wunsch?.ton), lang = wahl(LANG, f.wunsch?.laenge), ged = eingabe('textarea', f.wunsch?.gedanke || '', { rows: 3, maxLength: 400, placeholder: 'Zum Beispiel: Gott lässt niemanden allein' });
-      form.onsubmit = async e => {
-        e.preventDefault(); const a = { id: f.id }, wunsch = Object.fromEntries([['ton', ton.value], ['laenge', lang.value], ['gedanke', ged.value.trim()]].filter(x => x[1]));
-        if (titel.value.trim() !== f.titel) a.titel = titel.value.trim(); if (stelle.value.trim() !== (f.stelle || '')) a.stelle = stelle.value.trim(); if (JSON.stringify(wunsch) !== JSON.stringify(f.wunsch || {})) a.wunsch = wunsch;
-        const fehler = Object.keys(a).length < 2 ? 'Nichts geändert.' : 'titel' in a && !a.titel ? 'Der Titel fehlt.' : !stelle.value.trim() && !istSpezial(f) ? 'Die Bibelstelle fehlt.' : /[ß@<>]/.test(titel.value + stelle.value) ? 'Titel und Stelle bitte ohne ß, @, < und >.' : pruefePlan(ctx.plan(), [a], heute).fehler.join('. '); if (fehler) { z.m = fehler; m.textContent = fehler; return; }
-        const text = [a.titel && `Titel: ${a.titel}`, a.stelle && `Stelle: ${a.stelle}. Prüfe, ob sie zur Reihenfolge passt.`, a.wunsch && `Wünsche: ${Object.values(wunsch).join('; ') || 'keine mehr'}`].filter(Boolean).join('\n'); if (await ctx.sende({ aenderungen: [a] }, `${f.label} ändern?`, text)) { z.m = ''; zeige(); }
-      };
-      const ja = neu('button', 'Übernehmen', 'haupt'), w = ctx.warum(); ja.disabled = !!w; const m = neu('p', z.m, 'rot'); m.setAttribute('role', 'status');
-      form.append(feld('Folge', s), feld('Titel', titel), feld('Bibelstelle', stelle), reihe(feld('Ton', ton), feld('Länge', lang)), feld('Gedanke, der vorkommen soll', ged), m, reihe(ja), ...(w ? [neu('p', w, 'leise')] : [])); teile.push(form);
-    }
-    teile.push(ctx.stopp('skript'), ...ctx.stand()); wurzel.replaceChildren(...teile);
+  /** Ideen warten, bis der Besitzer sich an einem Sonntag meldet (Entscheid 30.12.2026). Nichts wird von selbst eingeplant. */
+  function ideen() {
+    const l = [...ctx.ideen()].sort((a, b) => (a.zeit < b.zeit ? 1 : -1)), form = neu('form', null, 'kasten'), v = z.vor, t = eingabe('text', v.titel || '', { maxLength: 80, placeholder: 'Zum Beispiel: Der verlorene Sohn' }), s = eingabe('text', v.stelle || '', { maxLength: 60, placeholder: 'Zum Beispiel: Lukas 15,11–32' }), ton = wahl(TON, v.ton), lang = wahl(LANG, v.laenge), g = eingabe('textarea', v.gedanke || '', { rows: 3, maxLength: 400, placeholder: 'Zum Beispiel: Gott lässt niemanden allein' }), m = neu('p', z.m, 'rot'), ja = neu('button', 'Idee speichern', 'haupt'); m.setAttribute('role', 'status'); ja.disabled = !ctx.db();
+    form.oninput = () => { z.vor = { titel: t.value, stelle: s.value, ton: ton.value, laenge: lang.value, gedanke: g.value }; };
+    form.onsubmit = async e => {
+      e.preventDefault(); const d = Object.fromEntries([['titel', t.value.trim()], ['stelle', s.value.trim()], ['ton', ton.value], ['laenge', lang.value], ['gedanke', g.value.trim()]].filter(x => x[1])); if (!d.titel && !d.stelle) { m.textContent = 'Bitte ein Thema oder eine Bibelstelle angeben.'; return; } if (/[ß@<>]/.test(Object.values(d).join(' '))) { m.textContent = 'Bitte ohne ß, @, < und >.'; return; }
+      ja.disabled = true; try { await ctx.db().doc(`ideen/${Date.now()}`).set({ ...d, zeit: new Date().toISOString() }); z.vor = {}; z.m = ''; zeige(); } catch { m.textContent = 'Nicht gespeichert. Bitte nochmals.'; ja.disabled = false; }
+    };
+    form.append(neu('h3', 'Neue Idee'), feld('Thema', t), feld('Bibelstelle', s), reihe(feld('Ton', ton), feld('Länge', lang)), feld('Gedanke, der vorkommen soll', g), m, reihe(ja), neu('p', 'Die Idee bleibt hier liegen. Schreib Claude an einem Sonntag, dann entsteht daraus nach einem kurzen Interview ein Video.', 'leise'));
+    const ul = neu('ul', null, 'zahlen'); for (const x of l) { const li = neu('li'), dazu = [x.titel && x.stelle, x.ton, x.laenge, x.gedanke].filter(Boolean).join('. '); li.append(neu('strong', x.titel || x.stelle), ...(dazu ? [neu('span', dazu, 'leise')] : []), reihe(knopf('Löschen', async () => { if (await ctx.frage({ titel: 'Idee löschen?', text: `«${x.titel || x.stelle}» wird endgültig gelöscht.`, ja: 'Löschen' })) ctx.db().doc(`ideen/${x.id}`).delete().catch(() => { z.m = 'Nicht gelöscht. Bitte nochmals.'; zeige(); }); }))); ul.append(li); }
+    return [neu('p', 'Für Videos, die nicht im Plan stehen. Die geplanten Folgen schreibt der Autor von selbst.', 'leise'), form, neu('h3', 'Gesammelte Ideen'), l.length ? ul : neu('p', 'Noch keine.', 'leise')];
   }
-  return { zeige, ruhig: () => !z.schmutz && !(document.activeElement?.matches('input,textarea,select') && wurzel.contains(document.activeElement)) };
+  function lesen() {
+    const heute = tag(new Date()), T = ctx.texte(), p = ctx.plan().filter(f => !f.gestrichen), kommt = p.filter(f => f.datum >= heute).slice(0, 10), war = p.filter(f => f.datum < heute && T[f.id]).reverse(), ds = d => `${+d.slice(8)}.${+d.slice(5, 7)}.`;
+    const zeile = f => {
+      const li = neu('li'), d = T[f.id], b = knopf('', () => { z.offen = z.offen === f.id ? '' : f.id; zeige(); }); b.append(neu('strong', `${f.label}: ${f.titel}`), neu('span', d ? `${ds(f.datum)}, ${d.stelle || f.stelle || ''}. ${d.woerter} Wörter` : `${ds(f.datum)}, ${f.stelle || ''}. Skript entsteht am ${ds(produktion(f))}`, 'leise')); b.disabled = !d; if (d) b.setAttribute('aria-expanded', z.offen === f.id); li.append(b);
+      if (d && z.offen === f.id) { const box = neu('div', null, 'skript'); let sz = []; try { sz = JSON.parse(d.szenen); } catch { box.append(neu('p', 'Skript nicht lesbar.', 'rot')); } for (const [k, n, teile] of sz) { box.append(neu('h3', `${+k}. ${n || 'Szene'}`)); for (const [wer, text] of teile) box.append(neu('p', text, wer === 'vers' ? 'zitat' : '')); } li.append(box); } return li;
+    };
+    const liste = l => { const ul = neu('ul', null, 'videos'); ul.append(...l.map(zeile)); return ul; }; return [neu('h3', 'Geplante Folgen'), kommt.length ? liste(kommt) : neu('p', 'Keine geplant.', 'leise'), ...(war.length ? [neu('h3', 'Erschienene Folgen'), liste(war)] : [])];
+  }
+  function zeige() {
+    z.schmutz = false; const w = skripte(); wurzel.replaceChildren(neu('h2', 'Themen und Skripte'), ...w, reihe(...[['ideen', 'Themen und Wünsche'], ['lesen', 'Skripte']].map(([k, n]) => { const b = knopf(n, () => { z.ansicht = k; zeige(); }); b.setAttribute('aria-pressed', z.ansicht === k); return b; })), ...(z.ansicht === 'ideen' ? ideen() : lesen()), ctx.stopp('skript'));
+  }
+  return { zeige, vorbereiten(t) { z.ansicht = 'ideen'; z.vor = { ...t }; z.m = ''; zeige(); }, ruhig: () => !z.schmutz && !(document.activeElement?.matches('input,textarea,select') && wurzel.contains(document.activeElement)) };
 }

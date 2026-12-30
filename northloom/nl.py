@@ -5,7 +5,7 @@ Claude schreibt nur noch das Skript, ruft ElevenLabs/Windsor auf und schaut Bild
 Ablauf und Befehle: northloom/longform/ABLAUF_KURZ.md. Nur Standardbibliothek + ffmpeg, git, gh.
 Exit-Code 0 = gut, 1 = Fehler (Text sagt was), 3 = heute keine Folge.
 """
-import argparse, base64, datetime as dt, hashlib, importlib.util, json, math, os, re, shutil, subprocess, sys, time
+import argparse, base64, datetime as dt, hashlib, importlib.util, json, math, os, re, shutil, subprocess, sys, tempfile, time
 from difflib import SequenceMatcher
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -1499,6 +1499,8 @@ def bericht(a):
     d = {"folge": a.folge, "zeit": jetzt().isoformat(timespec="seconds"), "plan": g.get("plan") or int(z[CREDITS]), "gemessen": a.gemessen, "szenen": [], "fehlt": 0,
          "punkte": p.get("punkte", []), "alt": bool(p) and p.get("mp4") != mp4, "nachtraeglich": bool(p.get("nachtraeglich")), "minuten": p.get("minuten"),
          "sicht": [[SICHT[k], *v] for k, v in s.get("punkte", {}).items()], "sicht_alt": bool(s) and s.get("mp4") != mp4}
+    oa = lambda l: sum(v.get("credits", 0) + v.get("vorher", 0) for v in l)
+    d["openart"] = {"clips": oa(clip_stand(o).values()), "short": oa(lade("hook_gen.json").get("openart", {}).values())}
     if g.get("jobs"):
         summe = {}
         for k, v in g["jobs"].items():
@@ -1751,6 +1753,212 @@ def link(a):
     zeige(tool="youtube_update_video_details", args=dict(account=KONTO, video_id=vid[0], description=t))
 
 
+# ---------------------------------------------------------------- Ablage im Studio und Schnitt fertiger Videos
+
+BILDAUFTRAG = dict(model_id="gpt-image-2.5-sunburst", model_parameters={"quality": "medium", "aspect_ratio": "16:9", "resolution": "1K"})
+
+
+def aus_dem_video(folge):
+    """Folge 1 bis 4 (und jede ohne gespeichertes Material): Standbild und Ton jeder Szene aus dem fertigen Video holen, einmal."""
+    o, ziel = LONG / folge, LONG / folge / "ablage"
+    s, _ = short_saetze(folge)
+    ziel.mkdir(exist_ok=True)
+    for k in dict.fromkeys(x["szene"] for x in s):
+        a, b = min(x["a"] for x in s if x["szene"] == k), max(x["b"] for x in s if x["szene"] == k)
+        if not (ziel / f"{k}.jpg").exists():
+            lauf(["ffmpeg", "-y", "-v", "error", "-ss", (a + b) / 2, "-i", o / f"{folge}.mp4", "-frames:v", "1", "-q:v", "3", ziel / f"{k}.jpg"])
+        if not (ziel / f"{k}.mp3").exists():
+            lauf(["ffmpeg", "-y", "-v", "error", "-ss", max(0, a - 0.1), "-t", b - a + 0.3, "-i", o / f"{folge}.mp4", "-vn", "-ac", "1", "-b:a", "128k", ziel / f"{k}.mp3"])
+
+
+def ablage_dateien(folge):
+    """Alles, was zu einer Folge erzeugt wurde: {Kennung: (Art, Name, Funktion -> Datei in voller Qualität)}. Kennungen siehe film.py."""
+    o, aus = LONG / folge, {}
+    kap = lies(o / "meta.json").get("kapitel", {}) if (o / "meta.json").exists() else {}
+    wo = lambda n: next((p for p in (o / "material" / n, o / "ablage" / n) if p.exists()), None)
+    ks = sorted({p.name[:2] for d in ("material", "ablage") for p in (o / d).glob("[0-9][0-9].jpg")})
+    nenne = lambda k: f"Szene {int(k)}" + (f", {kap[k]}" if kap.get(k) else "")
+    for k in ks:
+        for q, n, art, zusatz in ((f"b{k}", f"{k}.jpg", "bild", ""), (f"b{k}v", f"{k}v.jpg", "bild", " (Vers)"), (f"s{k}", f"{k}.mp3", "stimme", "")):
+            if wo(n):
+                aus[q] = (art, nenne(k) + zusatz, lambda p=wo(n): p)
+    st = clip_stand(o)
+    for k in sorted(st):
+        if st[k].get("url") and not st[k].get("weg"):
+            aus[f"v{k}"] = ("clip", nenne(k), lambda k=k: clip_laden(st[k]["url"], o / f"clip/{k}.mp4"))
+    if (o / "hook_gen.json").exists():
+        for k, v in sorted(hook_gen(o)["openart"].items()):
+            if v.get("url"):
+                q, art = {"F": ("hf", "bild"), "B": ("hb", "bild"), "V": ("hv", "clip")}[k[0]]
+                aus[q + (k[1:] if k[0] != "F" else "01")] = (art, "Short, Figuren" if k[0] == "F" else f"Short, Bild {int(k[1:])}", lambda k=k, v=v: hook_datei(o, k, v))
+        teile = lies(o / "hook.json")["teile"]
+        for i, t in enumerate(teile, 1):
+            if (o / f"hook/{i}.mp3").exists():
+                aus[f"hs{i:02d}"] = ("stimme", "Short: " + ohne_tags(" ".join(x["text"] for x in t["stuecke"])).strip()[:70], lambda i=i: o / f"hook/{i}.mp3")
+    for k, v in ablage_liste(o).items():
+        if v.get("datei") and (o / "ablage" / v["datei"]).exists():
+            aus[k] = (v["art"], v["name"], lambda v=v: o / "ablage" / v["datei"])
+    return aus
+
+
+def ablage_liste(o):
+    """Im Studio neu erzeugte Fassungen: {x01: {art, name, flow, session, datei}}."""
+    return lies(o / "ablage/liste.json") if (o / "ablage/liste.json").exists() else {}
+
+
+def stoff_index(folge):
+    """{J1F08/b03: [Art, Sekunden]} aus dem gespeicherten Verzeichnis; ohne Ablage leer."""
+    p = LONG / folge / "ablage/stoff.json"
+    return {f"{folge}/{k}": v[:2] for k, v in lies(p).items()} if p.exists() else {}
+
+
+def ablage(a):
+    """Bilder, Clips, Stimmen und eine kleine Fassung des fertigen Videos fürs Studio und den Cutter im Büro. 0 Credits."""
+    import film as fi
+    o, z = LONG / a.folge, zeile(a.folge)
+    if not (o / f"{a.folge}.mp4").exists():
+        raise Fehler(f"{a.folge}: fertiges Video fehlt")
+    if not any(True for d in ("material", "ablage") for _ in (o / d).glob("[0-9][0-9].jpg")):
+        aus_dem_video(a.folge)
+    (o / "ablage").mkdir(exist_ok=True)
+    teile, index, clips_, ab_, fehlt = [], {}, [], 0.0, []
+    with tempfile.TemporaryDirectory() as t:
+        t = Path(t)
+        for k, (art, name, hol) in ablage_dateien(a.folge).items():
+            p = hol()
+            if not p:
+                fehlt.append(k)
+                continue
+            d = {"id": k, "art": art, "name": name}
+            if art == "bild":
+                d["jpg"] = base64.b64encode(subprocess.run(["ffmpeg", "-v", "error", "-i", str(p), "-vf", "scale='if(gt(iw,ih),960,540)':-2", "-q:v", "5", "-frames:v", "1", "-f", "mjpeg", "-"], capture_output=True, check=True).stdout).decode()
+            else:
+                d["sek"] = math.floor(dauer(p) * 100) / 100
+            if art == "stimme":
+                d["mp3"] = base64.b64encode(subprocess.run(["ffmpeg", "-v", "error", "-i", str(p), "-ac", "1", "-b:a", "64k", "-f", "mp3", "-"], capture_output=True, check=True).stdout).decode()
+            if art == "clip":                   # alle Clips hintereinander in einer Datei, hoch und quer im selben Rahmen
+                m, n = fi.daten(p), len(clips_)
+                d.update(hoch=m["h"] > m["b"], ab=round(ab_, 3))
+                bilder = math.ceil(d["sek"] * 24)
+                lauf(["ffmpeg", "-y", "-v", "error", "-i", p, "-an", "-vf", "fps=24,scale=640:640:force_original_aspect_ratio=decrease,pad=640:640:(ow-iw)/2:(oh-ih)/2,setsar=1,tpad=stop_mode=clone:stop_duration=1", "-frames:v", bilder,
+                      "-c:v", "libx264", "-preset", "veryfast", "-crf", "28", "-g", "12", "-pix_fmt", "yuv420p", t / f"{n}.mp4"])
+                clips_.append(f"file '{n}.mp4'\n")
+                ab_ += bilder / 24
+            teile.append(d)
+            index[k] = [art, d.get("sek"), name]
+        if clips_:
+            (t / "l.txt").write_text("".join(clips_))
+            lauf(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-i", t / "l.txt", "-c", "copy", "-movflags", "+faststart", o / "ablage_clips.mp4"])
+    if not a.nur_stoff:
+        fi.klein(o / f"{a.folge}.mp4", o / "ablage_film.mp4")
+    schreib(o / "ablage/stoff.json", index)
+    g = lies(o / "gen.json") if (o / "gen.json").exists() else {}
+    d = {"folge": a.folge, "label": label(z), "titel": titel(z), "flow": g.get("flow"), "stil": STIL, "bildauftrag": BILDAUFTRAG, "stimmen": {k: STIMMEN[k] for k in ("narr", "vers")}, "teile": teile}
+    (o / "ablage_stoff.json").write_text(json.dumps(d, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    n = {x: sum(t["art"] == x for t in teile) for x in ("bild", "clip", "stimme")}
+    print(f"Ablage {a.folge}: {n['bild']} Bilder, {n['clip']} Clips, {n['stimme']} Stimmen" + (f"; nicht mehr abrufbar: {' '.join(fehlt)}" if fehlt else ""))
+    dateien = [("stoff", "ablage_stoff.json"), *([("clips", "ablage_clips.mp4")] if clips_ else []), *([] if a.nur_stoff else [("film", "ablage_film.mp4")])]
+    if gross := [n for _, n in dateien if (o / n).stat().st_size > 31e6]:
+        raise Fehler(f"Zu gross fürs Büro (höchstens 32 MB): {' '.join(gross)}")
+    film_ = {} if a.nur_stoff else {"film": "<Asset-ID film>", "dauer": round(dauer(o / f"{a.folge}.mp4"), 2)}
+    zeige(danach=[f'nl repo "{a.folge}: Ablage" {EINST.relative_to(ROOT)} northloom/longform/{a.folge}/ablage' if EINST.exists() else f'nl repo "{a.folge}: Ablage" northloom/longform/{a.folge}/ablage',
+                  *(f"Werkzeug Artifact, genau ein Aufruf: action \"publish\", asset true, file_path = voller Pfad von northloom/longform/{a.folge}/{n}, url = Adresse des Büros → Asset-ID {k}" for k, n in dateien),
+                  f'ArtifactData {"update" if a.nur_stoff else "set"} collection "ablage" doc_id "{a.folge}": ' + json.dumps({**{k: f"<Asset-ID {k}>" for k, _ in dateien if k != "film"}, **film_, "zeit": "<UTC>"}, ensure_ascii=False)])
+
+
+def skripttext(a):
+    """Skript einer Folge zum Lesen fürs Büro (Autor), ohne Regie-Hinweise. Kostet nichts."""
+    o, z = LONG / a.folge, zeile(a.folge)
+    if not (o / "new_scenes.json").exists():
+        raise Fehler(f"{a.folge}: noch kein Skript")
+    kap = lies(o / "meta.json").get("kapitel", {}) if (o / "meta.json").exists() else {}
+    satz = lambda t: re.sub(r"\s+([.,;:!?])", r"\1", " ".join(ohne_tags(t).split()))
+    sz = [[k, kap.get(k, ""), [[p.get("voice", "narr"), satz(p["vo"])] for p in s.get("parts") or [{"vo": s.get("vo", "")}]]] for k, s in sorted(lies(o / "new_scenes.json").items()) if isinstance(s, dict)]
+    zeige(tool="ArtifactData", args={"action": "set", "url": "<Adresse des Büros aus der Aufgabe>", "collection": "skripte", "doc_id": a.folge,
+                                     "data": {"titel": titel(z), "stelle": stelle(z), "szenen": json.dumps(sz, ensure_ascii=False, separators=(",", ":")), "woerter": sum(len(woerter(t)) for _, _, p in sz for _, t in p), "zeit": jetzt().isoformat(timespec="seconds")}})
+
+
+def film_ort(quelle):
+    f, kurz = quelle[:-6] if quelle.endswith("-short") else quelle, quelle.endswith("-short")
+    o = LONG / f
+    return f, kurz, o / ("short.mp4" if kurz else f"{f}.mp4"), o / ("film_short.json" if kurz else "film.json"), o / ("short_neu.mp4" if kurz else "neu.mp4")
+
+
+def film_pruefen(li):
+    """Schnittliste aus dem Büro prüfen; Fehler statt halber Videos."""
+    import film as fi
+    q = str(li.get("quelle")) if isinstance(li, dict) else ""
+    if not fi.QUELLE.fullmatch(q):
+        raise Fehler("Schnitt: Video ungültig")
+    orig = film_ort(q)[2]
+    if not orig.exists():
+        raise Fehler(f"Schnitt: {q} ist nicht gespeichert")
+    folgen = {str(x.get("q")).split("/")[0] for x in [*(li.get("teile") or []), *(li.get("ueber") or [])] if isinstance(x, dict) and x.get("q")}
+    stoff = {}
+    for f in folgen:
+        if not re.fullmatch(r"J1[FS]\d\d+", f):
+            raise Fehler("Schnitt: Material ungültig")
+        stoff.update(stoff_index(f))
+    if fehler := fi.pruefe(li, dauer(orig), stoff):
+        raise Fehler("Schnitt: " + "; ".join(fehler))
+
+
+def film(a):
+    """Geändertes Video aus film.json rendern (Liste aus dem Cutter). Das Original bleibt. 0 Credits."""
+    import film as fi
+    f, kurz, orig, liste, ziel = film_ort(a.folge + ("-short" if a.short else ""))
+    li = lies(liste)
+    film_pruefen(li)
+
+    def hol(q):
+        g, k = q.split("/")
+        p = ablage_dateien(g)[k][2]()
+        if not p:
+            raise Fehler(f"{q} ist bei OpenArt nicht mehr abrufbar. Bitte im Cutter ersetzen.")
+        return p
+    sek = fi.rendere(li, orig, hol, ziel)
+    m = fi.daten(ziel)
+    laut = re.search(r"max_volume: (-?[\d.]+)", lauf(["ffmpeg", "-hide_banner", "-i", ziel, "-vn", "-af", "volumedetect", "-f", "null", "-"]).stderr)
+    soll = fi.daten(orig)
+    fehler = [t for ok, t in ((m["b"] == soll["b"] and m["h"] == soll["h"], "falsche Bildgrösse"), (m["ton"], "ohne Ton"), (abs(m["sek"] - sek) < 0.5, f"Länge {m['sek']:.1f} statt {sek}"),
+                              (ziel.stat().st_size < 98e6, "über 98 MB"), (not laut or float(laut[1]) <= -1, "zu laut")) if not ok]
+    if fehler:
+        raise Fehler("Geändertes Video: " + "; ".join(fehler))
+    klein_ = LONG / f / "ablage_neu.mp4"
+    fi.klein(ziel, klein_, kurz)
+    print(f"{ziel.name}: {sek} s, {ziel.stat().st_size / 1e6:.0f} MB")
+    zeige(danach=[f'nl repo "{f}: im Büro zugeschnitten" {EINST.relative_to(ROOT)} {liste.relative_to(ROOT)} {ziel.relative_to(ROOT)}',
+                  f"Werkzeug Artifact, genau ein Aufruf: action \"publish\", asset true, file_path = voller Pfad von {klein_.relative_to(ROOT)}, url = Adresse des Büros → Asset-ID",
+                  f'ArtifactData set collection "filme" doc_id "{a.folge}{"-short" if kurz else ""}": ' + json.dumps({"asset": "<Asset-ID>", "sha": "<sha aus nl repo>", "datei": ziel.name, "dauer": sek, "zeit": "<UTC>"}, ensure_ascii=False)])
+
+
+def stoff(a):
+    """Im Studio erzeugte Fassung laden: mit --laden die Status-Antwort von ElevenLabs. Kostet nichts."""
+    o = LONG / a.folge
+    li = ablage_liste(o)
+    offen = {v["session"]: k for k, v in li.items() if not v.get("datei")}
+    for datei_ in a.laden or []:
+        d = lies(datei_)
+        d = d if "generation_links" in d else json.loads(d[0]["text"]) if isinstance(d, list) else d
+        for l in d.get("generation_links", []):
+            k = next((v for s, v in offen.items() if f"/{s}/" in (l.get("download_url") or "") + (l.get("fallback_download_url") or "")), None)
+            if not k:
+                continue
+            if li[k]["art"] == "stimme":
+                hole(l, o / f"ablage/{k}.mp3")
+                li[k]["datei"] = f"{k}.mp3"
+            else:
+                hole(l, o / f"ablage/{k}.png")
+                lauf(["ffmpeg", "-y", "-v", "error", "-i", o / f"ablage/{k}.png", "-vf", "scale='if(gt(iw,ih),1920,1080)':-2:flags=lanczos", "-q:v", "3", "-frames:v", "1", o / f"ablage/{k}.jpg"])
+                (o / f"ablage/{k}.png").unlink()
+                li[k]["datei"] = f"{k}.jpg"
+    schreib(o / "ablage/liste.json", li)
+    if fehlt := [k for k, v in li.items() if not v.get("datei")]:
+        raise Fehler("Noch nicht geladen: " + " ".join(fehlt))
+    a.nur_stoff = True
+    ablage(a)
+
+
 # ---------------------------------------------------------------- Aufträge aus dem 3D-Büro
 
 def wende_an(zeilen, e, aenderungen, heute, sofort=False):
@@ -1788,7 +1996,7 @@ def wende_an(zeilen, e, aenderungen, heute, sofort=False):
                 gibt = None
             if not gibt:
                 raise Fehler(f"{k}: Bibelstelle «{z[STELLE]}» nicht gefunden (Beispiel: 1. Mose 3,1–7)")
-        if "wunsch" in a and (not isinstance(a["wunsch"], dict) or set(a["wunsch"]) - {"ton", "laenge", "gedanke"} or any(not isinstance(v, str) or len(v) > 400 for v in a["wunsch"].values())):
+        if "wunsch" in a and (not isinstance(a["wunsch"], dict) or set(a["wunsch"]) - {"ton", "laenge", "gedanke", "test", "test_short"} or any(not isinstance(v, str) or len(v) > 400 for v in a["wunsch"].values())):
             raise Fehler(f"{k}: Wunsch ungültig")
         x = {**e["folgen"].get(k, {}), **{n: a[n] for n in ("uhrzeit", "vorlauf", "wunsch") if n in a}}
         if x:
@@ -1827,12 +2035,12 @@ def plan_auftrag(a):
     if hashlib.sha256(roh.encode()).hexdigest() != a.sha256:
         raise Fehler("Prüfsumme stimmt nicht: Auftrag nicht genau übernommen. Nichts geändert.")
     auf, e, daten = json.loads(roh), einstellungen(), lies(PLAN)
-    if not re.fullmatch(r"[\w-]{6,40}", str(auf.get("nr"))) or set(auf) - {"nr", "aenderungen", "freigabe", "thumb", "stopp", "schnitt", "ersatz", "hochgeladen", "budget", "short"}:
+    if not re.fullmatch(r"[\w-]{6,40}", str(auf.get("nr"))) or set(auf) - {"nr", "aenderungen", "freigabe", "thumb", "stopp", "schnitt", "ersatz", "hochgeladen", "budget", "short", "film", "stoff"}:
         raise Fehler("Auftrag hat ein unbekanntes Format. Nichts geändert.")
     if auf["nr"] in e["auftraege"]:
         raise Fehler(f"Auftrag {auf['nr']} ist schon ausgeführt. Nichts geändert.")
-    if set(auf) & {"schnitt", "ersatz", "hochgeladen", "short"} and len(auf) != 2:
-        raise Fehler("Schnitt, Ersatz, Hochgeladen und Short immer einzeln. Nichts geändert.")
+    if set(auf) & {"schnitt", "ersatz", "hochgeladen", "short", "film", "stoff"} and len(auf) != 2:
+        raise Fehler("Schnitt, Ersatz, Hochgeladen, Short, Film und Stoff immer einzeln. Nichts geändert.")
     pfade, danach = [EINST], []
     if "stopp" in auf:
         if not isinstance(auf["stopp"], list) or set(auf["stopp"]) - set(SCHRITTE):
@@ -1888,6 +2096,25 @@ def plan_auftrag(a):
             raise Fehler("Short: " + "; ".join(fehler))
         schreib(LONG / f / "short.json", {"folge": f, "von": x["von"], "bis": x["bis"], "titel": x["titel"].strip()})
         danach = [f"nl short {f}", "die dort unter danach gezeigten Schritte"]
+    if "film" in auf:                           # fertiges Video oder Short, im Cutter zugeschnitten
+        film_pruefen(auf["film"])
+        f, kurz, _, liste, _ = film_ort(auf["film"]["quelle"])
+        schreib(liste, auf["film"])
+        danach = [f"nl film {f}{' --short' if kurz else ''} (im Hintergrund, bis 15 Min)", "die dort unter danach gezeigten Schritte"]
+    if "stoff" in auf:                          # im Studio gekauftes Bild oder gekaufte Stimme in die Ablage
+        x = auf["stoff"]
+        f = str(x.get("folge")) if isinstance(x, dict) else ""
+        if not re.fullmatch(r"J1[FS]\d\d+", f) or not (LONG / f / "ablage/stoff.json").exists():
+            raise Fehler("Ablage: Folge nicht gefunden")
+        if x.get("art") not in ("bild", "stimme") or any(not re.fullmatch(r"[\w-]{4,80}", str(x.get(k))) for k in ("flow", "session")) or not isinstance(x.get("name"), str) or not 3 <= len(x["name"]) <= 80:
+            raise Fehler("Ablage: Auftrag ungültig")
+        li = ablage_liste(LONG / f)
+        if any(v["session"] == x["session"] for v in li.values()):
+            raise Fehler("Liegt schon in der Ablage. Nichts geändert.")
+        li[f"x{len(li) + 1:02d}"] = {k: x[k] for k in ("art", "name", "flow", "session")}
+        schreib(LONG / f / "ablage/liste.json", li)
+        zeige(tool="creative_get_flow_run_status", args=dict(flow_id=x["flow"], session_ids=[x["session"]]), hinweis="gratis; nur lesen; Antwort als status1.json in den Folgenordner")
+        danach = ["den oben gezeigten Status-Aufruf ausführen und speichern", f"nl stoff {f} --laden northloom/longform/{f}/status1.json", "die dort unter danach gezeigten Schritte"]
     if auf.get("aenderungen"):
         zeilen = [z for z in daten if isinstance(z, list) and len(z) > STATUS and re.fullmatch(r"\d{4}-\d\d-\d\d", str(z[DATUM]))]
         kopf = [z for z in daten if not any(z is x for x in zeilen)]
@@ -1957,6 +2184,11 @@ def main():
     x.add_argument("--da", nargs="+", metavar="KENNUNG=resourceId,url")
     x.add_argument("--fehlt", nargs="+", metavar="KENNUNG", help="von OpenArt abgelehnt und nicht belastet")
     x.add_argument("--bauen", action="store_true", help="short.mp4 rendern, 0 Credits")
+    b(ablage, "Bilder, Clips, Stimmen und kleines Video fürs Studio im Büro, 0 Credits").add_argument("--nur-stoff", action="store_true", help="ohne das Video")
+    x = b(film, "im Cutter geändertes Video rendern, 0 Credits")
+    x.add_argument("--short", action="store_true")
+    b(stoff, "im Studio erzeugte Fassung in die Ablage laden").add_argument("--laden", nargs="+", metavar="status.json")
+    b(skripttext, "Skript zum Lesen fürs Büro (Autor)")
     x = s.add_parser("material", help="Bilder und Ton pro Szene behalten")
     x.set_defaults(f=lambda a: material_speichern(a.folge))
     x.add_argument("folge")

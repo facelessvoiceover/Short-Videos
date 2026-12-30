@@ -58,7 +58,7 @@ export function erstelleKalender(wurzel, ctx) {
     if (z.meldung) teile.push(neu('p', z.meldung, 'rot'));
     if (l.length) { const ul = neu('ul', null, 'entwurf'); for (const a of l.slice(0, 8)) ul.append(neu('li', zeile(a))); if (l.length > 8) ul.append(neu('li', `und ${l.length - 8} weitere`, 'leise'));
       teile.push(neu('h3', `Vorgemerkt (${l.length})`), ul, reihe(knopf('Plan übernehmen', async () => { const p = pruefeJetzt(z.entwurf); if (p.fehler.length) { z.meldung = p.fehler.join('. '); return zeichne(); } if (await ctx.sende({ aenderungen: z.entwurf }, 'Plan übernehmen?', [...z.entwurf.slice(0, 8).map(zeile), ...(l.length > 8 ? [`und ${l.length - 8} weitere`] : []), ...p.warnungen].join('\n'))) { z.entwurf = []; z.meldung = ''; } zeichne(); }, { haupt: true, warum: w }), knopf('Verwerfen', () => { z.entwurf = []; z.meldung = ''; zeichne(); }))); if (w) teile.push(neu('p', w, 'leise')); }
-    teile.push(...ctx.stand()); wurzel.replaceChildren(...teile);
+    wurzel.replaceChildren(...teile);
   }
   return { zeige: zeichne, ruhig: () => !z.art };
 }

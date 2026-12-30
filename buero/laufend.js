@@ -1,4 +1,4 @@
-// Zeigt laufende Aufträge mit ihren Schritten: beim gewählten Agenten seine, im Chefzimmer alle, sonst nur, was gerade läuft.
+// Zeigt nur, was gerade läuft oder auf den Besitzer wartet: beim gewählten Agenten seine Aufträge, im Chefzimmer alle. Erledigtes erscheint nicht (Besitzer 30.12.2026).
 import { neu, extern } from './dom.js';
 import { fuer, gerade, gedanke, dauer } from './auftraege.js';
 import { uhr } from './logik.js';
@@ -17,8 +17,8 @@ export function erstelleLaufend(wurzel, ctx) {
   }
   setInterval(() => uhren.forEach(f => f()), 1000);
   return { zeige(wahl) {
-    const alle = ctx.liste(), l = wahl ? fuer(alle, wahl).slice(0, wahl === 'chef' ? 8 : 5) : alle.filter(a => a.zustand === 'laeuft'), neuBild = JSON.stringify([wahl, l]); if (neuBild === bild) return; bild = neuBild; uhren = [];
+    const alle = ctx.liste(), l = (wahl ? fuer(alle, wahl) : alle).filter(a => a.zustand === 'laeuft' || wahl && a.zustand === 'wartet'), neuBild = JSON.stringify([wahl, l]); if (neuBild === bild) return; bild = neuBild; uhren = [];
     const da = wurzel.contains(document.activeElement); wurzel.hidden = !l.length; const laufen = l.filter(a => a.zustand === 'laeuft').length;
-    wurzel.replaceChildren(neu('h2', laufen ? (laufen === 1 ? 'Läuft gerade' : `Es laufen ${laufen} Aufträge`) : 'Letzte Aufträge'), ...l.map((a, i) => karte(a, a.zustand === 'laeuft' && (!!wahl || i === 0), !wahl || wahl === 'chef'))); if (da) wurzel.querySelector('summary')?.focus({ preventScroll: true });
+    wurzel.replaceChildren(neu('h2', laufen ? (laufen === 1 ? 'Läuft gerade' : `Es laufen ${laufen} Aufträge`) : 'Wartet auf dich'), ...l.map((a, i) => karte(a, a.zustand === 'laeuft' && (!!wahl || i === 0), !wahl || wahl === 'chef'))); if (da) wurzel.querySelector('summary')?.focus({ preventScroll: true });
   } };
 }

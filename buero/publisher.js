@@ -4,6 +4,7 @@ import { zuerich, pruefeTermin, pruefeTexte } from './termin.js';
 import { zeitVon } from './plan.js';
 import { tag, uhr, datenAb } from './logik.js';
 import { antwortFehler } from './sperre.js';
+import { naechste, geaenderte } from './neufassung.js';
 
 export const WINDSOR = 'Windsor.ai for Social Media';
 const REPO = 'facelessvoiceover/Short-Videos', THUMB_AB = '2026-12-24';          // ab hier speichert nl.py die Szenenbilder
@@ -40,10 +41,31 @@ export function erstellePublisher(wurzel, ctx) {
   const wartet = v => v.privacy_status === 'private' && !z.termine[v.video]?.publish_at && ctx.wartet(folgeVon(v)?.label);
   const lage = v => { if (v.privacy_status !== 'private') return v.privacy_status === 'public' ? 'Öffentlich' : 'Nicht gelistet'; if (wartet(v)) return 'Wartet auf dein OK'; const t = termin(v); return t.iso ? (Date.parse(t.iso) < Date.now() ? `War geplant für ${lang(t.iso)}. Stand neu laden.` : `Geplant: ${lang(t.iso)} (${t.quelle})`) : 'Privat. Termin hier nicht bekannt, in YouTube Studio prüfen.'; };
 
-  function liste() {
+  function liste(l) {
     const ul = neu('ul', null, 'videos');
-    for (const v of z.videos) { const li = neu('li'), b = knopf('', () => { z.offen = v.video; z.meldung = ''; zeichne(); }); b.append(neu('strong', v.video_title.split(' | ')[0]), neu('span', lage(v), wartet(v) ? 'rot' : 'leise')); li.append(b); ul.append(li); }
+    for (const v of l) { const li = neu('li'), b = knopf('', () => { z.offen = v.video; z.meldung = ''; zeichne(); }); b.append(neu('strong', v.video_title.split(' | ')[0]), neu('span', lage(v), wartet(v) ? 'rot' : 'leise')); li.append(b); ul.append(li); }
     return ul;
+  }
+  /** Was noch niemand sieht: private Videos auf YouTube und Shorts, die noch nicht hochgeladen sind. */
+  function unveroeffentlicht() {
+    const l = z.videos.filter(v => v.privacy_status === 'private'), s = ctx.shorts().filter(x => x.asset && !(ctx.uploads()[`${x.id}-short`]?.zustand && ctx.uploads()[`${x.id}-short`].zustand !== 'frei')), t = [neu('h3', 'Noch nicht veröffentlicht')];
+    if (l.length) t.push(liste(l)); if (s.length) { const ul = neu('ul', null, 'videos'); for (const x of [...s].sort((a, b) => (a.id < b.id ? 1 : -1))) { const f = ctx.plan().find(p => p.id === x.id), li = neu('li'), b = knopf('', () => ctx.zumShort(x.id)); b.append(neu('strong', `Short: ${f ? f.titel : x.id}`), neu('span', 'Fertig, noch nicht auf YouTube. Hochladen beim Shorts-Macher.', 'leise')); li.append(b); ul.append(li); } t.push(ul); }
+    if (!l.length && !s.length) t.push(neu('p', 'Nichts. Alles, was fertig ist, ist veröffentlicht.', 'leise')); return t;
+  }
+  /** Sofort öffentlich oder wieder privat. Vorher frisch lesen, danach merken. */
+  async function sichtbar(v, neuerStand) {
+    const an = neuerStand === 'public', f = folgeVon(v), p = ctx.plan(), i = p.findIndex(x => x.id === f?.id), vorher = an && i > 0 ? videoVon(p[i - 1], z.videos) : null, link = vorher && vorher.video !== v.video && LINK.test(vorher.video_description || '');
+    if (z.sendet || !await ctx.frage(an ? { titel: 'Jetzt veröffentlichen?', text: `«${v.video_title}»\nAlle können es sofort sehen. Der bisherige Termin entfällt.${link ? `\nDazu kommt der Link in «${vorher.video_title.split(' | ')[0]}».` : ''}`, ja: 'Jetzt veröffentlichen' } : { titel: 'Auf privat stellen?', text: `«${v.video_title}»\nNiemand ausser dir sieht es danach noch. Aufrufe und Kommentare bleiben gespeichert.`, ja: 'Auf privat stellen' }) || z.sendet) return;
+    z.sendet = true; z.meldung = '';
+    try {
+      const jetzt = (await hole()).find(x => x.video === v.video); if (!jetzt) throw Object.assign(new Error('Das Video ist auf YouTube nicht zu finden.'), { klar: true }); v.privacy_status = jetzt.privacy_status;
+      if (jetzt.privacy_status === neuerStand) z.meldung = an ? 'Ist schon öffentlich.' : 'Ist schon privat.';
+      else {
+        await sende({ video_id: v.video, privacy_status: neuerStand }); v.privacy_status = neuerStand; z.meldung = an ? 'Ist veröffentlicht.' : 'Ist jetzt privat.'; const d = { ...z.termine[v.video], ...(f && { folge: f.id }), gesetzt: new Date().toISOString() }; delete d.id; if (an) d.publish_at = new Date().toISOString(); else delete d.publish_at; z.termine[v.video] = d; ctx.db()?.doc(`videos/${v.video}`).set(d).catch(() => {});
+        if (link) { const t = vorher.video_description.replace(LINK, `Nächste Folge: https://www.youtube.com/watch?v=${v.video}`); if (t !== vorher.video_description) try { await sende({ video_id: vorher.video, description: t }); vorher.video_description = t; } catch { z.meldung += ' Der Link in der vorherigen Folge fehlt noch.'; } }
+      }
+    } catch (x) { z.meldung = x?.klar ? x.message : x?.code ? `Nicht geändert. ${ctx.fehlertext(x, WINDSOR)}` : `Nicht bestätigt. Bitte in YouTube Studio nachsehen. (${String(x?.message || x).slice(0, 160)})`; }
+    z.sendet = false; z.offen = z.vor = null; zeichne(); ctx.geaendert?.();
   }
   function formular(v) {
     const t = termin(v), privat = v.privacy_status === 'private', alt = { titel: v.video_title, beschreibung: v.video_description || '', tags: (v.video_tags || '').split(',').map(x => x.trim()).filter(Boolean) };
@@ -88,7 +110,7 @@ export function erstellePublisher(wurzel, ctx) {
     const an = neu('a', 'Auf YouTube ansehen'); an.href = `https://www.youtube.com/watch?v=${encodeURIComponent(v.video)}`; an.target = '_blank'; an.rel = 'noopener';
     const st = neu('a', 'YouTube Studio'); st.href = `https://studio.youtube.com/video/${encodeURIComponent(v.video)}/edit`; st.target = '_blank'; st.rel = 'noopener';
     const fo = folgeVon(v);
-    f.append(neu('p', lage(v), 'leise'), reihe(feld('Datum', datum), feld('Uhrzeit (Zürich)', zeit)), feld('Titel', titel, zt), feld('Beschreibung', text, zb), feld('Schlagwörter, mit Komma getrennt', tags), fehler, reihe(ja, knopf('Zurück zur Liste', () => { z.offen = z.vor = null; zeichne(); })), reihe(an, st));
+    f.append(neu('p', lage(v), 'leise'), reihe(feld('Datum', datum), feld('Uhrzeit (Zürich)', zeit)), feld('Titel', titel, zt), feld('Beschreibung', text, zb), feld('Schlagwörter, mit Komma getrennt', tags), fehler, reihe(ja, ...(privat ? [knopf('Jetzt veröffentlichen', () => sichtbar(v, 'public'))] : v.privacy_status === 'public' ? [knopf('Auf privat stellen', () => sichtbar(v, 'private'))] : []), knopf('Zurück zur Liste', () => { z.offen = z.vor = null; zeichne(); })), reihe(an, st));
     pruefe(); return [f, ...(fo && fo.datum >= THUMB_AB ? [thumbnail(v, fo)] : [])];
   }
   /** Thumbnail in zwei Schritten: der Ausführer baut es aus einer gespeicherten Szene, der zweite Klick setzt es auf YouTube ein. */
@@ -102,8 +124,8 @@ export function erstellePublisher(wurzel, ctx) {
   }
   function zeichne() {
     if (z.sendet) return; const v = z.videos?.find(x => x.video === z.offen), m = neu('p', z.meldung, 'leise'); m.setAttribute('role', 'status');
-    wurzel.replaceChildren(neu('h2', v ? v.video_title.split(' | ')[0] : 'Videos auf YouTube'), ...(z.meldung ? [m] : []), ...(v ? [] : ctx.bereit()),
-      ...(v ? formular(v) : z.videos ? [z.videos.length ? liste() : neu('p', 'Keine Videos gefunden'), reihe(knopf(z.laedt ? 'Lädt …' : 'Neu laden', lade, { warum: z.laedt ? 'Lädt gerade' : '' })), neu('p', `Stand ${uhr(z.gelesen)}`, 'leise'), ctx.schalter()]
+    wurzel.replaceChildren(neu('h2', v ? v.video_title.split(' | ')[0] : 'Videos auf YouTube'), ...(z.meldung ? [m] : []), ...(v ? [] : [naechste(ctx, (z.videos || []).filter(x => x.privacy_status === 'private').map(x => ({ iso: termin(x).iso, name: x.video_title.split(' | ')[0] })).filter(x => x.iso)), ...ctx.bereit(), ...geaenderte({ ...ctx, videos: () => z.videos, meldung: t => { z.meldung = t; }, neuZeichnen: () => { zeichne(); ctx.geaendert?.(); } })]),
+      ...(v ? formular(v) : z.videos ? [...unveroeffentlicht(), neu('h3', 'Veröffentlicht'), z.videos.some(x => x.privacy_status !== 'private') ? liste(z.videos.filter(x => x.privacy_status !== 'private')) : neu('p', 'Keine Videos gefunden'), reihe(knopf(z.laedt ? 'Lädt …' : 'Neu laden', lade, { warum: z.laedt ? 'Lädt gerade' : '' })), neu('p', `Stand ${uhr(z.gelesen)}`, 'leise'), ctx.schalter()]
         : [neu('p', z.laedt ? 'Videos werden geladen …' : ctx.mcp() ? 'Noch nicht geladen' : 'Hier nicht verfügbar', 'leise'), ...(z.laedt || !ctx.mcp() ? [] : [reihe(knopf('Videos laden', lade))])]));
   }
   return { ruhig: () => !(document.activeElement?.matches('input,textarea,select') && wurzel.contains(document.activeElement)), zeige() { if (!z.videos && !z.meldung) lade(); if (!z.offen) zeichne(); }, termine(t) { z.termine = t; if (!z.offen) zeichne(); }, videos: () => z.videos, hole: async () => { if (!z.videos) await lade(); }, frei: () => (z.sendet ? 'Der Publisher sendet gerade.' : ''),

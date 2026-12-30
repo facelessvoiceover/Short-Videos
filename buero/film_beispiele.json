@@ -1,0 +1,572 @@
+{
+ "sek": 100.0,
+ "stoff": {
+  "J1F08/b03": [
+   "bild",
+   null
+  ],
+  "J1F08/v03": [
+   "clip",
+   10.0
+  ],
+  "J1F08/s03": [
+   "stimme",
+   30.0
+  ],
+  "J1F07/s01": [
+   "stimme",
+   12.0
+  ]
+ },
+ "beispiele": [
+  {
+   "name": "Original",
+   "liste": {
+    "quelle": "J1F05",
+    "teile": [
+     {
+      "art": "film",
+      "von": 0,
+      "bis": 60
+     }
+    ],
+    "ueber": []
+   },
+   "fehler": 0
+  },
+  {
+   "name": "mit allem",
+   "liste": {
+    "quelle": "J1F05",
+    "teile": [
+     {
+      "art": "film",
+      "von": 0,
+      "bis": 20
+     },
+     {
+      "art": "bild",
+      "q": "J1F08/b03",
+      "dauer": 5,
+      "zoom": "rein"
+     },
+     {
+      "art": "clip",
+      "q": "J1F08/v03",
+      "von": 1,
+      "bis": 9
+     },
+     {
+      "art": "film",
+      "von": 20,
+      "bis": 60,
+      "stumm": true
+     }
+    ],
+    "ueber": [
+     {
+      "art": "bild",
+      "q": "J1F08/b03",
+      "ab": 2,
+      "dauer": 4
+     },
+     {
+      "art": "clip",
+      "q": "J1F08/v03",
+      "ab": 30,
+      "dauer": 5,
+      "von": 2
+     },
+     {
+      "art": "stimme",
+      "q": "J1F08/s03",
+      "ab": 3,
+      "von": 0,
+      "dauer": 20,
+      "leiser": 0.2
+     },
+     {
+      "art": "stimme",
+      "q": "J1F07/s01",
+      "ab": 23,
+      "von": 0,
+      "dauer": 12
+     },
+     {
+      "art": "text",
+      "text": "Fürchte dich nicht",
+      "ab": 1,
+      "dauer": 3,
+      "lage": "mitte"
+     }
+    ]
+   },
+   "fehler": 0
+  },
+  {
+   "name": "falsche Quelle",
+   "liste": {
+    "quelle": "../J1F05",
+    "teile": [
+     {
+      "art": "film",
+      "von": 0,
+      "bis": 60
+     }
+    ],
+    "ueber": []
+   },
+   "fehler": 1
+  },
+  {
+   "name": "fremder Schlüssel",
+   "liste": {
+    "quelle": "J1F05",
+    "teile": [
+     {
+      "art": "film",
+      "von": 0,
+      "bis": 60
+     }
+    ],
+    "ueber": [],
+    "ziel": "x"
+   },
+   "fehler": 1
+  },
+  {
+   "name": "keine Teile",
+   "liste": {
+    "quelle": "J1F05",
+    "teile": [],
+    "ueber": []
+   },
+   "fehler": 1
+  },
+  {
+   "name": "Ende hinter dem Film",
+   "liste": {
+    "quelle": "J1F05",
+    "teile": [
+     {
+      "art": "film",
+      "von": 0,
+      "bis": 400
+     }
+    ],
+    "ueber": []
+   },
+   "fehler": 1
+  },
+  {
+   "name": "Ende vor Anfang",
+   "liste": {
+    "quelle": "J1F05",
+    "teile": [
+     {
+      "art": "film",
+      "von": 9,
+      "bis": 2
+     }
+    ],
+    "ueber": []
+   },
+   "fehler": 1
+  },
+  {
+   "name": "Bild fehlt",
+   "liste": {
+    "quelle": "J1F05",
+    "teile": [
+     {
+      "art": "film",
+      "von": 0,
+      "bis": 60
+     },
+     {
+      "art": "bild",
+      "q": "J1F08/b99",
+      "dauer": 5
+     }
+    ],
+    "ueber": []
+   },
+   "fehler": 1
+  },
+  {
+   "name": "Stimme als Bild",
+   "liste": {
+    "quelle": "J1F05",
+    "teile": [
+     {
+      "art": "film",
+      "von": 0,
+      "bis": 60
+     },
+     {
+      "art": "bild",
+      "q": "J1F08/s03",
+      "dauer": 5
+     }
+    ],
+    "ueber": []
+   },
+   "fehler": 1
+  },
+  {
+   "name": "Zoom unbekannt",
+   "liste": {
+    "quelle": "J1F05",
+    "teile": [
+     {
+      "art": "film",
+      "von": 0,
+      "bis": 60
+     },
+     {
+      "art": "bild",
+      "q": "J1F08/b03",
+      "dauer": 5,
+      "zoom": "quer"
+     }
+    ],
+    "ueber": []
+   },
+   "fehler": 1
+  },
+  {
+   "name": "Clip zu lang",
+   "liste": {
+    "quelle": "J1F05",
+    "teile": [
+     {
+      "art": "film",
+      "von": 0,
+      "bis": 60
+     },
+     {
+      "art": "clip",
+      "q": "J1F08/v03",
+      "von": 0,
+      "bis": 12
+     }
+    ],
+    "ueber": []
+   },
+   "fehler": 1
+  },
+  {
+   "name": "Zahl als Text",
+   "liste": {
+    "quelle": "J1F05",
+    "teile": [
+     {
+      "art": "film",
+      "von": "0",
+      "bis": 60
+     }
+    ],
+    "ueber": []
+   },
+   "fehler": 1
+  },
+  {
+   "name": "wahr ist keine Zahl",
+   "liste": {
+    "quelle": "J1F05",
+    "teile": [
+     {
+      "art": "film",
+      "von": true,
+      "bis": 60
+     }
+    ],
+    "ueber": []
+   },
+   "fehler": 1
+  },
+  {
+   "name": "zu kurz",
+   "liste": {
+    "quelle": "J1F05",
+    "teile": [
+     {
+      "art": "film",
+      "von": 0,
+      "bis": 4
+     }
+    ],
+    "ueber": []
+   },
+   "fehler": 1
+  },
+  {
+   "name": "Short genau richtig",
+   "liste": {
+    "quelle": "J1F05-short",
+    "teile": [
+     {
+      "art": "film",
+      "von": 0,
+      "bis": 59
+     }
+    ],
+    "ueber": []
+   },
+   "fehler": 0
+  },
+  {
+   "name": "Short zu lang",
+   "liste": {
+    "quelle": "J1F05-short",
+    "teile": [
+     {
+      "art": "film",
+      "von": 0,
+      "bis": 60
+     }
+    ],
+    "ueber": []
+   },
+   "fehler": 1
+  },
+  {
+   "name": "Folge zu lang",
+   "liste": {
+    "quelle": "J1F05",
+    "teile": [
+     {
+      "art": "film",
+      "von": 0,
+      "bis": 100
+     },
+     {
+      "art": "film",
+      "von": 0,
+      "bis": 100
+     },
+     {
+      "art": "film",
+      "von": 0,
+      "bis": 100
+     },
+     {
+      "art": "film",
+      "von": 0,
+      "bis": 100
+     },
+     {
+      "art": "film",
+      "von": 0,
+      "bis": 100
+     },
+     {
+      "art": "film",
+      "von": 0,
+      "bis": 100
+     },
+     {
+      "art": "film",
+      "von": 0,
+      "bis": 100
+     },
+     {
+      "art": "film",
+      "von": 0,
+      "bis": 100
+     }
+    ],
+    "ueber": []
+   },
+   "fehler": 1
+  },
+  {
+   "name": "Einblendung ausserhalb",
+   "liste": {
+    "quelle": "J1F05",
+    "teile": [
+     {
+      "art": "film",
+      "von": 0,
+      "bis": 60
+     }
+    ],
+    "ueber": [
+     {
+      "art": "bild",
+      "q": "J1F08/b03",
+      "ab": 58,
+      "dauer": 5
+     }
+    ]
+   },
+   "fehler": 1
+  },
+  {
+   "name": "Stimme zu lang",
+   "liste": {
+    "quelle": "J1F05",
+    "teile": [
+     {
+      "art": "film",
+      "von": 0,
+      "bis": 60
+     }
+    ],
+    "ueber": [
+     {
+      "art": "stimme",
+      "q": "J1F07/s01",
+      "ab": 1,
+      "von": 5,
+      "dauer": 9
+     }
+    ]
+   },
+   "fehler": 1
+  },
+  {
+   "name": "Stimmen überlappen",
+   "liste": {
+    "quelle": "J1F05",
+    "teile": [
+     {
+      "art": "film",
+      "von": 0,
+      "bis": 60
+     }
+    ],
+    "ueber": [
+     {
+      "art": "stimme",
+      "q": "J1F08/s03",
+      "ab": 1,
+      "von": 0,
+      "dauer": 9
+     },
+     {
+      "art": "stimme",
+      "q": "J1F07/s01",
+      "ab": 5,
+      "von": 0,
+      "dauer": 9
+     }
+    ]
+   },
+   "fehler": 1
+  },
+  {
+   "name": "Text leer",
+   "liste": {
+    "quelle": "J1F05",
+    "teile": [
+     {
+      "art": "film",
+      "von": 0,
+      "bis": 60
+     }
+    ],
+    "ueber": [
+     {
+      "art": "text",
+      "text": "  ",
+      "ab": 1,
+      "dauer": 3
+     }
+    ]
+   },
+   "fehler": 1
+  },
+  {
+   "name": "Text mit ß",
+   "liste": {
+    "quelle": "J1F05",
+    "teile": [
+     {
+      "art": "film",
+      "von": 0,
+      "bis": 60
+     }
+    ],
+    "ueber": [
+     {
+      "art": "text",
+      "text": "Straße",
+      "ab": 1,
+      "dauer": 3
+     }
+    ]
+   },
+   "fehler": 1
+  },
+  {
+   "name": "Lage unbekannt",
+   "liste": {
+    "quelle": "J1F05",
+    "teile": [
+     {
+      "art": "film",
+      "von": 0,
+      "bis": 60
+     }
+    ],
+    "ueber": [
+     {
+      "art": "text",
+      "text": "Ja",
+      "ab": 1,
+      "dauer": 3,
+      "lage": "links"
+     }
+    ]
+   },
+   "fehler": 1
+  },
+  {
+   "name": "Lautstärke",
+   "liste": {
+    "quelle": "J1F05",
+    "teile": [
+     {
+      "art": "film",
+      "von": 0,
+      "bis": 60
+     }
+    ],
+    "ueber": [
+     {
+      "art": "stimme",
+      "q": "J1F08/s03",
+      "ab": 1,
+      "von": 0,
+      "dauer": 9,
+      "leiser": 2
+     }
+    ]
+   },
+   "fehler": 1
+  },
+  {
+   "name": "Einblendung unbekannt",
+   "liste": {
+    "quelle": "J1F05",
+    "teile": [
+     {
+      "art": "film",
+      "von": 0,
+      "bis": 60
+     }
+    ],
+    "ueber": [
+     {
+      "art": "ton",
+      "q": "J1F08/s03",
+      "ab": 1,
+      "dauer": 9
+     }
+    ]
+   },
+   "fehler": 1
+  }
+ ]
+}
