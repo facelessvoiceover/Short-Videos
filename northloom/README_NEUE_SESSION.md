@@ -117,7 +117,7 @@ Spezialfolgen: Weihnachten 24.12.2026, Karfreitag 26.03., Ostern 28.03., Auffahr
 | Name | ID | Wann | Stand 23.12.2026 |
 |---|---|---|---|
 | Northloom Serie – Folge Mi+Sa+So | trig_018zRiixGXnribNPvy1BfE8y | täglich 08:47, sonst still | läuft; Folge 5 war der erste ganze Lauf der neuen Pipeline |
-| Daily credits and performance report | trig_01UJyTA4jvrLDbYXJJQ5GKWF | täglich 05:07 | läuft, Push mit Credits |
+| Daily credits and performance report | trig_01UJyTA4jvrLDbYXJJQ5GKWF | täglich 05:07 | läuft, Push mit ElevenLabs- und OpenArt-Credits (OpenArt seit 30.12.2026) |
 | Northloom Abendmeldung | trig_01PbevWU2dkkK9giqjGAJdtK | täglich 18:08 | erster Lauf 23.12. ohne Fehler |
 | Northloom Büro-Ausführer | trig_01YKcKsjKWCNetZgyAiTh8Vv | nur per Klick im Büro | Probe 23.12. bestanden |
 | Northloom Shop-Auftrag | trig_01Epxbnm7AdqbnX6z2SLfbyi | nur per Klick im Büro | benutzt am 23.12. |
@@ -156,6 +156,7 @@ Die Serie nie zum Testen starten (kostet Credits). Verbindungen einer Aufgabe tr
 - Stand 23.12.2026 abends: **81'318 übrig**, bis zur Erneuerung 10 Folgen für 68'000 geplant, danach rund 13'300. Reserve also klein: nichts anderes ausgeben.
 - Gemessen: Folge 3 = 5'556, Folge 4 = 5'663, Folge 5 = 4'147. Sprache ≈ 7,5 Credits pro Sekunde.
 - Nach der Erneuerung rund 17 Folgen pro Monat möglich, geplant rund 13 plus Spezialfolgen.
+- OpenArt «Pro» (Animation, höchstens 1'350 pro Folge): Stand 30.12.2026 **23'300 Credits**. Immer live lesen (`openart_account_get`); der Tagesbericht nennt sie mit `nl.py credits … --openart <Credits>`.
 
 ---
 

@@ -198,8 +198,11 @@ def credits(a):
     f = lambda n: f"{n:,}".replace(",", "'")
     ende = (f"Danach blieben {f(danach)} Credits (≈ {danach // CR_FOLGE} Folgen)." if danach >= 0 else
             f"Es fehlen {f(-danach)} Credits (≈ {math.ceil(-danach / CR_FOLGE)} Folgen nicht gedeckt).")
-    print(f"ElevenLabs: {f(links)} Credits übrig = {max(links, 0) // CR_FOLGE} Folgen möglich. Bis Erneuerung "
-          f"({reset:%d.%m.%Y}) geplant: {len(offen)} Folgen ({f(kosten)} Credits). {ende}")
+    zeile = (f"ElevenLabs: {f(links)} Credits übrig = {max(links, 0) // CR_FOLGE} Folgen möglich. Bis Erneuerung "
+             f"({reset:%d.%m.%Y}) geplant: {len(offen)} Folgen ({f(kosten)} Credits). {ende}")
+    if a.openart is not None:  # OpenArt-Credits laut openart_account_get, Animation höchstens CLIP_BUDGET pro Folge
+        zeile += f" OpenArt: {f(a.openart)} Credits übrig = {max(a.openart, 0) // CLIP_BUDGET} Folgen animierbar (höchstens {f(CLIP_BUDGET)} pro Folge)."
+    print(zeile)
 
 
 # ---------------------------------------------------------------- Anhalten und weitermachen (Schalter im 3D-Büro)
@@ -1599,6 +1602,7 @@ def main():
     x = b(credits, "Credits-Bericht", False)
     for n in ("limit", "verbraucht", "reset_unix"):
         x.add_argument(n, type=int)
+    x.add_argument("--openart", type=int, help="OpenArt-Credits laut openart_account_get")
     b(vers, "Bibeltext, bereinigt", False).add_argument("stelle")
     b(skript, "Skript gratis prüfen, bevor Credits fliessen").add_argument("--rest", type=int, required=True)
     x = b(auftrag, "nächste ElevenLabs-Aufrufe")
