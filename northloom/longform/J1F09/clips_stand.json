@@ -59,42 +59,47 @@
   "credits": 50,
   "aufloesung": "720p",
   "bild": "RfBnOvu3YoomHnjP8wR2",
-  "id": "kM6GNTU1hUCnjBQa4m9M"
+  "id": "kM6GNTU1hUCnjBQa4m9M",
+  "url": "https://cdn.openart.ai/openart-ai/production/2026-12/create-video/ckIc32VcmBD0ZSPS0DaJ/job_815901fbff391d92b6d62325777e3539_1798664745949_5ef5841b.mp4"
  },
  "10": {
   "credits": 100,
   "aufloesung": "1080p",
   "bild": "QdlTXSx5mu3IS19TfRp7",
-  "id": "6Ub0XEwakOtANg4fr0xw"
+  "vorher": 100
  },
  "11": {
   "credits": 50,
   "aufloesung": "720p",
   "bild": "5dM5i1QYzJ9ZekxOCR9k",
-  "id": "43EG649vykm25zmIZD7P"
+  "id": "43EG649vykm25zmIZD7P",
+  "url": "https://cdn.openart.ai/openart-ai/production/2026-12/create-video/ckIc32VcmBD0ZSPS0DaJ/job_b774b3aaf1c1e147be6166dcbbf20e79_1798664749734_b1a9ce70.mp4"
  },
  "12": {
   "credits": 100,
   "aufloesung": "1080p",
   "bild": "TMZLUOdb5roMMKb6ZN1P",
-  "id": "bl7O48a4WZY5W2hxzahm"
+  "id": "bl7O48a4WZY5W2hxzahm",
+  "url": "https://cdn.openart.ai/openart-ai/production/2026-12/create-video/ckIc32VcmBD0ZSPS0DaJ/job_4ca69e48edc28f6a8f50d5eeb453e3d3_1798664786800_f0fc57da.mp4"
  },
  "13": {
   "credits": 50,
   "aufloesung": "720p",
   "bild": "LOaUhHKPCr8rPdF1KDVq",
-  "id": "YnNWEJ2NzILHvryBQEuL"
+  "id": "YnNWEJ2NzILHvryBQEuL",
+  "url": "https://cdn.openart.ai/openart-ai/production/2026-12/create-video/ckIc32VcmBD0ZSPS0DaJ/job_29991a1384fb90975f4f08b7b497d08b_1798664757692_cd86fd6b.mp4"
  },
  "14": {
   "credits": 100,
   "aufloesung": "1080p",
   "bild": "flmex7pAvNzqoAhmPfp9",
-  "id": "Z60i3HWd6kMMCUkD5BxI"
+  "id": "Z60i3HWd6kMMCUkD5BxI",
+  "url": "https://cdn.openart.ai/openart-ai/production/2026-12/create-video/ckIc32VcmBD0ZSPS0DaJ/job_6866e6d3486ae00167670d53088ff7af_1798664790609_4807ac86.mp4"
  },
  "15": {
   "credits": 50,
   "aufloesung": "720p",
   "bild": "gupTBnpmGKPrrjMw9lrq",
-  "id": "Ssje5FRjITHaN6vdccTL"
+  "vorher": 50
  }
 }
