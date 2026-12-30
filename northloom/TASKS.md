@@ -15,7 +15,7 @@ unten neu anlegen (gleicher Name, gleicher Zeitplan, gleiche Konnektoren, Text 1
 | Northloom Büro-Ausführer | trig_01YKcKsjKWCNetZgyAiTh8Vv | nur per Klick im Büro (Platzhalter 1.12., `27 3 1 12 *`) | ElevenLabs | 3b |
 | Northloom Shop-Auftrag | trig_01Epxbnm7AdqbnX6z2SLfbyi | nur per Klick im Büro (Platzhalter 1.12., `17 3 1 12 *`) | Shopify, Firecrawl | 3c |
 | Northloom Abendmeldung | trig_01PbevWU2dkkK9giqjGAJdtK | täglich 18:08 (`8 18 * * *`) | Shopify, Windsor, ElevenLabs | 3d |
-| Daily credits and performance report | trig_01UJyTA4jvrLDbYXJJQ5GKWF | täglich 05:07 (`7 5 * * *`) | ElevenLabs (nutzt nur diese) | 5 |
+| Daily credits and performance report | trig_01UJyTA4jvrLDbYXJJQ5GKWF | täglich 05:07 (`7 5 * * *`) | ElevenLabs und OpenArt (nur lesen; seit 30.12.2026) | 5 |
 
 **Nicht mehr vorhanden, nicht neu anlegen, ausser der Besitzer verlangt es:** Producer, Poster, Montags-Recherche (gelöscht 21.12.2026), Desktop-Ablage (am 23.12.2026 nicht mehr gefunden; Ersatz ohne Claude: `northloom/desktop_ablage.ps1`). Ihre Texte (Abschnitte 1, 2, 4, 6) sind nur Archiv.
 
@@ -145,10 +145,10 @@ You are the Northloom desktop archiver. This recurring scheduled task already ex
 7. Final message: which files were saved where, and anything skipped with the reason. If nothing was new, one short sentence.
 ```
 
-## 5. Daily credits and performance report (ab 21.12.2026 nur noch Credits)
+## 5. Daily credits and performance report (ab 21.12.2026 nur noch Credits, ab 30.12.2026 mit OpenArt)
 
 ```
-Täglicher Credits-Bericht für den Besitzer von Northloom. 1) account_get_usage laden (ToolSearch "select:mcp__ElevenLabs__account_get_usage") und aufrufen. 2) In /home/claude/short-videos (`git pull --ff-only` auf main, Fehler dabei ignorieren) `python3 northloom/nl.py credits <character_limit> <character_count> <next_character_count_reset_unix>` ausführen. 3) Die Ausgabezeile unverändert als EINE PushNotification (per ToolSearch laden) und als Schlussmeldung senden. Sonst nichts: keine anderen Dateien lesen, nichts posten, keine Tasks anlegen, keine Credits ausgeben.
+Täglicher Credits-Bericht für den Besitzer von Northloom. 1) ElevenLabs: ToolSearch "select:mcp__ElevenLabs__account_get_usage", dann aufrufen. OpenArt: ToolSearch "select:mcp__OpenArt__openart_account_get", dann aufrufen (daraus nur credits). 2) In /home/claude/short-videos (`git pull --ff-only origin main`, Fehler dabei ignorieren) `python3 northloom/nl.py credits <character_limit> <character_count> <next_character_count_reset_unix> --openart <credits>` ausführen. Fehlt das OpenArt-Werkzeug oder geht der Aufruf nicht: ohne --openart ausführen und an die Ausgabezeile « OpenArt: nicht erreichbar.» anhängen. 3) Die Ausgabezeile unverändert als EINE PushNotification (per ToolSearch laden) und als Schlussmeldung senden. Sonst nichts: keine anderen Dateien lesen, nichts posten, keine Tasks anlegen, keine Credits ausgeben.
 ```
 
 ## 6. Northloom Montags-Recherche (GELÖSCHT 21.12.2026 – nur Archiv) (Mo 17:43, vor der TikTok-Sitzung 19:30)

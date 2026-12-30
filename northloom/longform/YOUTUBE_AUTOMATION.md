@@ -310,7 +310,7 @@ Quelle: `northloom/longform/plan_year1.json` (Zeilen: Folge, Datum, Wochentag, T
 - Rechnung bis zur Erneuerung: `python3 northloom/stand.py <Credits übrig> 2027-01-14`. Stand 23.12.2026 abends: **81'318 übrig**, 10 Folgen für 68'000 geplant, danach rund 13'300. Folge 5 kostete gemessen 4'147.
 - Planwerte pro Planzeile: 5'700 / 7'000 / 8'500 je nach Bibelwörtern des Teils (Abschnitt 9). Mittel ca. **7'000 pro Folge**.
 - Nach der Erneuerung: 121'237 Credits ≈ **17 Folgen** zu 7'000. Pro Woche 3 Folgen (Mi/Sa/So) ≈ 13 Folgen pro Monat ≈ 91'000 Credits plus Spezialfolgen (6'100 pro Stück): das passt in ein Monatskontingent. Der Tagesbericht meldet die Zahlen.
-- **Tagesbericht** (Aufgabe «Daily credits and performance report», täglich 05:07): meldet **nur** Credits übrig, wie viele Folgen damit möglich sind (Credits ÷ 7'000, abgerundet), wie viele bis zur Erneuerung geplant sind (**Summe der Spalte «Credits»** der Planzeilen mit Status «geplant» und Datum bis zur Erneuerung) und wie viele Folgen danach übrig bleiben würden (negativ: fehlende Credits ÷ 7'000, aufgerundet). Eine Push-Nachricht. Geändert am 21.12.2026 abends, weil die Planzeilen nicht mehr alle gleich viel kosten.
+- **Tagesbericht** (Aufgabe «Daily credits and performance report», täglich 05:07): meldet **nur** Credits übrig, wie viele Folgen damit möglich sind (Credits ÷ 7'000, abgerundet), wie viele bis zur Erneuerung geplant sind (**Summe der Spalte «Credits»** der Planzeilen mit Status «geplant» und Datum bis zur Erneuerung) und wie viele Folgen danach übrig bleiben würden (negativ: fehlende Credits ÷ 7'000, aufgerundet). Eine Push-Nachricht. Geändert am 21.12.2026 abends, weil die Planzeilen nicht mehr alle gleich viel kosten. Seit 30.12.2026 hängt er zusätzlich die OpenArt-Credits an (`nl.py credits … --openart <Credits laut openart_account_get>`, Folgen animierbar = Credits ÷ 1'350, abgerundet); ist OpenArt nicht erreichbar, steht «OpenArt: nicht erreichbar.» dran.
 - Vor allem, was Credits kostet und nicht freigegeben ist: **fragen** (Kosten, Rest, wie viele Videos das noch erlaubt).
 
 ---------------------------------------------------------------------------------------------------
@@ -321,7 +321,7 @@ Alle fünf aktiven Aufgaben mit Text: `northloom/TASKS.md`. Für die Serie wicht
 | Aufgabe | ID | Stand |
 |---|---|---|
 | Northloom Serie – Folge Mi+Sa+So | `trig_018zRiixGXnribNPvy1BfE8y` | **eingeschaltet seit 21.12.2026 abends** (Freigabe), täglich 08:47, neuer Prompt unten, Modell Standardmodell |
-| Daily credits and performance report | `trig_01UJyTA4jvrLDbYXJJQ5GKWF` | täglich 05:07, nur Credits (Rechnung seit 21.12. abends: Summe der Plan-Credits, Mittel 7'000 pro Folge) |
+| Daily credits and performance report | `trig_01UJyTA4jvrLDbYXJJQ5GKWF` | täglich 05:07, nur Credits (Rechnung seit 21.12. abends: Summe der Plan-Credits, Mittel 7'000 pro Folge; seit 30.12. mit OpenArt) |
 | Northloom Desktop-Ablage | – | nicht mehr vorhanden (geprüft 23.12.2026). Ersatz ohne Claude: `northloom/desktop_ablage.ps1` |
 | Einmalig: Folge 4 hochladen | `trig_01C6PMdNrcxgQbraCBqLohUV` | **erledigt** Di 22.12.2026 09:15 (Zürich): Folge 4 = `pw7JOc2c7uA` |
 

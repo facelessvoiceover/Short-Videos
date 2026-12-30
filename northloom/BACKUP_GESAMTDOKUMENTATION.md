@@ -1,6 +1,6 @@
 # Northloom – BACKUP Gesamtdokumentation
 
-Stand: 30.12.2026 09:31 (Europe/Zurich). Automatisch erzeugt aus dem Repo `facelessvoiceover/Short-Videos` (`northloom/make_backup.py`).
+Stand: 30.12.2026 15:45 (Europe/Zurich). Automatisch erzeugt aus dem Repo `facelessvoiceover/Short-Videos` (`northloom/make_backup.py`).
 Dieses Dokument ist die Sicherung: geht etwas verloren (Chat, Aufgaben, Repo), lässt sich damit alles neu aufbauen.
 
 ## So baust du alles neu auf (Kurzanleitung)
@@ -149,7 +149,7 @@ Spezialfolgen: Weihnachten 24.12.2026, Karfreitag 26.03., Ostern 28.03., Auffahr
 | Name | ID | Wann | Stand 23.12.2026 |
 |---|---|---|---|
 | Northloom Serie – Folge Mi+Sa+So | trig_018zRiixGXnribNPvy1BfE8y | täglich 08:47, sonst still | läuft; Folge 5 war der erste ganze Lauf der neuen Pipeline |
-| Daily credits and performance report | trig_01UJyTA4jvrLDbYXJJQ5GKWF | täglich 05:07 | läuft, Push mit Credits |
+| Daily credits and performance report | trig_01UJyTA4jvrLDbYXJJQ5GKWF | täglich 05:07 | läuft, Push mit ElevenLabs- und OpenArt-Credits (OpenArt seit 30.12.2026) |
 | Northloom Abendmeldung | trig_01PbevWU2dkkK9giqjGAJdtK | täglich 18:08 | erster Lauf 23.12. ohne Fehler |
 | Northloom Büro-Ausführer | trig_01YKcKsjKWCNetZgyAiTh8Vv | nur per Klick im Büro | Probe 23.12. bestanden |
 | Northloom Shop-Auftrag | trig_01Epxbnm7AdqbnX6z2SLfbyi | nur per Klick im Büro | benutzt am 23.12. |
@@ -188,6 +188,7 @@ Die Serie nie zum Testen starten (kostet Credits). Verbindungen einer Aufgabe tr
 - Stand 23.12.2026 abends: **81'318 übrig**, bis zur Erneuerung 10 Folgen für 68'000 geplant, danach rund 13'300. Reserve also klein: nichts anderes ausgeben.
 - Gemessen: Folge 3 = 5'556, Folge 4 = 5'663, Folge 5 = 4'147. Sprache ≈ 7,5 Credits pro Sekunde.
 - Nach der Erneuerung rund 17 Folgen pro Monat möglich, geplant rund 13 plus Spezialfolgen.
+- OpenArt «Pro» (Animation, höchstens 1'350 pro Folge): Stand 30.12.2026 **23'300 Credits**. Immer live lesen (`openart_account_get`); der Tagesbericht nennt sie mit `nl.py credits … --openart <Credits>`.
 
 ---
 
@@ -335,7 +336,7 @@ unten neu anlegen (gleicher Name, gleicher Zeitplan, gleiche Konnektoren, Text 1
 | Northloom Büro-Ausführer | trig_01YKcKsjKWCNetZgyAiTh8Vv | nur per Klick im Büro (Platzhalter 1.12., `27 3 1 12 *`) | ElevenLabs | 3b |
 | Northloom Shop-Auftrag | trig_01Epxbnm7AdqbnX6z2SLfbyi | nur per Klick im Büro (Platzhalter 1.12., `17 3 1 12 *`) | Shopify, Firecrawl | 3c |
 | Northloom Abendmeldung | trig_01PbevWU2dkkK9giqjGAJdtK | täglich 18:08 (`8 18 * * *`) | Shopify, Windsor, ElevenLabs | 3d |
-| Daily credits and performance report | trig_01UJyTA4jvrLDbYXJJQ5GKWF | täglich 05:07 (`7 5 * * *`) | ElevenLabs (nutzt nur diese) | 5 |
+| Daily credits and performance report | trig_01UJyTA4jvrLDbYXJJQ5GKWF | täglich 05:07 (`7 5 * * *`) | ElevenLabs und OpenArt (nur lesen; seit 30.12.2026) | 5 |
 
 **Nicht mehr vorhanden, nicht neu anlegen, ausser der Besitzer verlangt es:** Producer, Poster, Montags-Recherche (gelöscht 21.12.2026), Desktop-Ablage (am 23.12.2026 nicht mehr gefunden; Ersatz ohne Claude: `northloom/desktop_ablage.ps1`). Ihre Texte (Abschnitte 1, 2, 4, 6) sind nur Archiv.
 
@@ -465,10 +466,10 @@ You are the Northloom desktop archiver. This recurring scheduled task already ex
 7. Final message: which files were saved where, and anything skipped with the reason. If nothing was new, one short sentence.
 ```
 
-### 5. Daily credits and performance report (ab 21.12.2026 nur noch Credits)
+### 5. Daily credits and performance report (ab 21.12.2026 nur noch Credits, ab 30.12.2026 mit OpenArt)
 
 ```
-Täglicher Credits-Bericht für den Besitzer von Northloom. 1) account_get_usage laden (ToolSearch "select:mcp__ElevenLabs__account_get_usage") und aufrufen. 2) In /home/claude/short-videos (`git pull --ff-only` auf main, Fehler dabei ignorieren) `python3 northloom/nl.py credits <character_limit> <character_count> <next_character_count_reset_unix>` ausführen. 3) Die Ausgabezeile unverändert als EINE PushNotification (per ToolSearch laden) und als Schlussmeldung senden. Sonst nichts: keine anderen Dateien lesen, nichts posten, keine Tasks anlegen, keine Credits ausgeben.
+Täglicher Credits-Bericht für den Besitzer von Northloom. 1) ElevenLabs: ToolSearch "select:mcp__ElevenLabs__account_get_usage", dann aufrufen. OpenArt: ToolSearch "select:mcp__OpenArt__openart_account_get", dann aufrufen (daraus nur credits). 2) In /home/claude/short-videos (`git pull --ff-only origin main`, Fehler dabei ignorieren) `python3 northloom/nl.py credits <character_limit> <character_count> <next_character_count_reset_unix> --openart <credits>` ausführen. Fehlt das OpenArt-Werkzeug oder geht der Aufruf nicht: ohne --openart ausführen und an die Ausgabezeile « OpenArt: nicht erreichbar.» anhängen. 3) Die Ausgabezeile unverändert als EINE PushNotification (per ToolSearch laden) und als Schlussmeldung senden. Sonst nichts: keine anderen Dateien lesen, nichts posten, keine Tasks anlegen, keine Credits ausgeben.
 ```
 
 ### 6. Northloom Montags-Recherche (GELÖSCHT 21.12.2026 – nur Archiv) (Mo 17:43, vor der TikTok-Sitzung 19:30)
@@ -921,7 +922,7 @@ Quelle: `northloom/longform/plan_year1.json` (Zeilen: Folge, Datum, Wochentag, T
 - Rechnung bis zur Erneuerung: `python3 northloom/stand.py <Credits übrig> 2027-01-14`. Stand 23.12.2026 abends: **81'318 übrig**, 10 Folgen für 68'000 geplant, danach rund 13'300. Folge 5 kostete gemessen 4'147.
 - Planwerte pro Planzeile: 5'700 / 7'000 / 8'500 je nach Bibelwörtern des Teils (Abschnitt 9). Mittel ca. **7'000 pro Folge**.
 - Nach der Erneuerung: 121'237 Credits ≈ **17 Folgen** zu 7'000. Pro Woche 3 Folgen (Mi/Sa/So) ≈ 13 Folgen pro Monat ≈ 91'000 Credits plus Spezialfolgen (6'100 pro Stück): das passt in ein Monatskontingent. Der Tagesbericht meldet die Zahlen.
-- **Tagesbericht** (Aufgabe «Daily credits and performance report», täglich 05:07): meldet **nur** Credits übrig, wie viele Folgen damit möglich sind (Credits ÷ 7'000, abgerundet), wie viele bis zur Erneuerung geplant sind (**Summe der Spalte «Credits»** der Planzeilen mit Status «geplant» und Datum bis zur Erneuerung) und wie viele Folgen danach übrig bleiben würden (negativ: fehlende Credits ÷ 7'000, aufgerundet). Eine Push-Nachricht. Geändert am 21.12.2026 abends, weil die Planzeilen nicht mehr alle gleich viel kosten.
+- **Tagesbericht** (Aufgabe «Daily credits and performance report», täglich 05:07): meldet **nur** Credits übrig, wie viele Folgen damit möglich sind (Credits ÷ 7'000, abgerundet), wie viele bis zur Erneuerung geplant sind (**Summe der Spalte «Credits»** der Planzeilen mit Status «geplant» und Datum bis zur Erneuerung) und wie viele Folgen danach übrig bleiben würden (negativ: fehlende Credits ÷ 7'000, aufgerundet). Eine Push-Nachricht. Geändert am 21.12.2026 abends, weil die Planzeilen nicht mehr alle gleich viel kosten. Seit 30.12.2026 hängt er zusätzlich die OpenArt-Credits an (`nl.py credits … --openart <Credits laut openart_account_get>`, Folgen animierbar = Credits ÷ 1'350, abgerundet); ist OpenArt nicht erreichbar, steht «OpenArt: nicht erreichbar.» dran.
 - Vor allem, was Credits kostet und nicht freigegeben ist: **fragen** (Kosten, Rest, wie viele Videos das noch erlaubt).
 
 ---------------------------------------------------------------------------------------------------
@@ -932,7 +933,7 @@ Alle fünf aktiven Aufgaben mit Text: `northloom/TASKS.md`. Für die Serie wicht
 | Aufgabe | ID | Stand |
 |---|---|---|
 | Northloom Serie – Folge Mi+Sa+So | `trig_018zRiixGXnribNPvy1BfE8y` | **eingeschaltet seit 21.12.2026 abends** (Freigabe), täglich 08:47, neuer Prompt unten, Modell Standardmodell |
-| Daily credits and performance report | `trig_01UJyTA4jvrLDbYXJJQ5GKWF` | täglich 05:07, nur Credits (Rechnung seit 21.12. abends: Summe der Plan-Credits, Mittel 7'000 pro Folge) |
+| Daily credits and performance report | `trig_01UJyTA4jvrLDbYXJJQ5GKWF` | täglich 05:07, nur Credits (Rechnung seit 21.12. abends: Summe der Plan-Credits, Mittel 7'000 pro Folge; seit 30.12. mit OpenArt) |
 | Northloom Desktop-Ablage | – | nicht mehr vorhanden (geprüft 23.12.2026). Ersatz ohne Claude: `northloom/desktop_ablage.ps1` |
 | Einmalig: Folge 4 hochladen | `trig_01C6PMdNrcxgQbraCBqLohUV` | **erledigt** Di 22.12.2026 09:15 (Zürich): Folge 4 = `pw7JOc2c7uA` |
 
