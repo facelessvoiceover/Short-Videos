@@ -268,12 +268,57 @@ def luther(kenn):
 
 
 def uebersetzung(kenn):
-    return "Lutherbibel 1912" if luther(kenn) else "Menge-Bibel (1939)"
+    return "Berean Standard Bible (public domain)" if englisch(kenn) else "Lutherbibel 1912" if luther(kenn) else "Menge-Bibel (1939)"
+
+
+# ---------------------------------------------------------------- Folge auf Englisch (Besitzer 30.12.2026, Folge 9)
+# meta.json: "sprache":"en", "titel_en", "naechste_en" (Titel der nächsten Folge), "stimmen":{"narr","vers"}. Im Skript bleiben « » die Zeichen für Bibelworte.
+BUCH_EN = {"1. Mose": "Genesis"}                # nur Bücher, die in bible/bsb.json stehen
+
+
+def meta_von(kenn):
+    p = LONG / (kenn or "-") / "meta.json"
+    return lies(p) if p.exists() else {}
+
+
+def englisch(kenn):
+    return meta_von(kenn).get("sprache") == "en"
+
+
+def stelle_en(t):
+    """«1. Mose 6,5–7» -> «Genesis 6:5–7»"""
+    for de, en in BUCH_EN.items():
+        t = t.replace(de, en)
+    return re.sub(r"(\d),(\d)", r"\1:\2", t)
+
+
+def anzeige(z):
+    """(Folge, Titel, Stelle), wie die Zuschauer sie sehen."""
+    k = kennung(z)
+    if not englisch(k):
+        return label(z), titel(z), stelle(z)
+    if not meta_von(k).get("titel_en"):
+        raise Fehler(f"{k}/meta.json: titel_en fehlt")
+    return f"{'Special' if spezial(z) else 'Episode'} {nummer(z)}", meta_von(k)["titel_en"], stelle_en(stelle(z))
+
+
+def stimme(kenn, wer):
+    return meta_von(kenn).get("stimmen", {}).get(wer) or STIMMEN[wer]
+
+
+def sprechtext(kenn, t):
+    return t.replace("«", "“").replace("»", "”") if englisch(kenn) else t
+
+
+def thumb_args(z, name, spiegeln):
+    la, _, st = anzeige(z)
+    en = englisch(kennung(z))
+    return [la, name, " – ".join(filter(None, [st, "simply explained" if en else "einfach erklärt"])), *(["mirror"] if spiegeln else []), *(["--serie=THE STORY OF JESUS"] if en else [])]
 
 
 def bibel(stelle, kenn=None):
     """Text in der Übersetzung der Folge «kenn»; ohne Kennung die aktuelle."""
-    out = lauf([sys.executable, ROOT / "northloom/bible/bible.py", *(["--luther"] if luther(kenn) else []), stelle]).stdout
+    out = lauf([sys.executable, ROOT / "northloom/bible/bible.py", *(["--bsb"] if englisch(kenn) else ["--luther"] if luther(kenn) else []), stelle]).stdout
     return bereinige(out).strip()
 
 
@@ -346,8 +391,8 @@ def pruefe_skript(z, sz):
     t = yt_titel(z, meta)
     if len(t) > 100 or re.search(r"[ß@<>]", t):
         fehler.append(f"YouTube-Titel {len(t)} Zeichen (höchstens 100, ohne ß, @ und spitze Klammern): in meta.json «titel» setzen")
-    if f"Folge {nummer(z)}" not in t and f"folge {nummer(z)}" not in t:
-        warn.append(f"YouTube-Titel ohne «{label(z)}»")
+    if not re.search(rf"([Ff]olge|Episode|Special) {nummer(z)}\b", t):
+        warn.append(f"YouTube-Titel ohne «{anzeige(z)[0]}»")
     wo_steht = "; ".join(wo_steht)
     alles = []
     for n, (k, s) in enumerate(sz):
@@ -451,10 +496,10 @@ def qualitaet(s):
     return s.get("qualitaet", "medium")
 
 
-def alle_jobs(sz, ersatz=False):
+def alle_jobs(sz, kenn, ersatz=False):
     for k, s in sz:
         for i, p in enumerate(s["parts"], 1):
-            yield f"{k}_{i}", "creative_generate_speech", dict(prompt=p["vo"], model_id="eleven_v4", voice_id=STIMMEN[p["voice"]])
+            yield f"{k}_{i}", "creative_generate_speech", dict(prompt=sprechtext(kenn, p["vo"]), model_id="eleven_v4", voice_id=stimme(kenn, p["voice"]))
         yield f"{k}_bild", "creative_generate_image", dict(prompt=f"{s['img'].rstrip('. ')}. {STIL}", model_id="gpt-image-2.5-sunburst", 
                                                          model_parameters={"quality": "high" if ersatz else qualitaet(s), "aspect_ratio": "16:9", "resolution": "1K"})
         if "vers_img" in s:                     # eigenes Gemälde hinter dem Vers (Besitzer 29.12.2026: das verblasste Bild muss zum Vers passen)
@@ -478,7 +523,7 @@ def auftrag(a):
         if alt.get("ersatz"):
             raise Fehler("Diese Stimme wurde schon einmal ersetzt (Regel: höchstens einmal).")
         jobs[a.stimme_neu] = {"session": None, "ersatz": True, "alt": alt["session"], "vorher": alt.get("credits", 0)}
-        neue = [j for j in alle_jobs(szenen(o)) if j[0] == a.stimme_neu]
+        neue = [j for j in alle_jobs(szenen(o), o.name) if j[0] == a.stimme_neu]
     elif a.bild_neu:
         alt = jobs.get(f"{a.bild_neu}_bild")
         if not alt or not alt["session"]:
@@ -486,15 +531,15 @@ def auftrag(a):
         if alt.get("ersatz"):
             raise Fehler("Dieses Bild wurde schon einmal ersetzt (Regel: höchstens einmal).")
         jobs[f"{a.bild_neu}_bild"] = {"session": None, "ersatz": True, "alt": alt["session"], "vorher": alt.get("credits", 0)}
-        neue = [j for j in alle_jobs(szenen(o), ersatz=True) if j[0] == f"{a.bild_neu}_bild"]     # Ersatz immer in high
+        neue = [j for j in alle_jobs(szenen(o), o.name, ersatz=True) if j[0] == f"{a.bild_neu}_bild"]     # Ersatz immer in high
     elif a.fehlt:                               # der Lauf starb zwischen Merken und Aufrufen: im Flow gibt es diese Aufträge nicht
         if schlecht := [k for k in a.fehlt if k not in jobs or jobs[k]["session"] or jobs[k].get("nochmal")]:
             raise Fehler(f"Nur für Aufträge ohne Session, und je höchstens einmal: {' '.join(schlecht)}")
         for k in a.fehlt:
             jobs[k]["nochmal"] = True
-        neue = [j for er in (False, True) for j in alle_jobs(szenen(o), ersatz=er) if j[0] in a.fehlt and bool(jobs[j[0]].get("ersatz") and j[0].endswith("_bild")) == er]
+        neue = [j for er in (False, True) for j in alle_jobs(szenen(o), o.name, ersatz=er) if j[0] in a.fehlt and bool(jobs[j[0]].get("ersatz") and j[0].endswith("_bild")) == er]
     else:
-        neue = [j for j in alle_jobs(szenen(o)) if j[0] not in jobs][:a.anzahl]
+        neue = [j for j in alle_jobs(szenen(o), o.name) if j[0] not in jobs and (not a.nur or j[0].endswith("_bild") == (a.nur == "bild"))][:a.anzahl]
         for k, *_ in neue:
             jobs[k] = {"session": None}
     schreib(o / "gen.json", g)                  # zuerst merken, dann ausgeben: nie doppelt bezahlen
@@ -505,7 +550,7 @@ def auftrag(a):
     unklar = [k for k, v in jobs.items() if not v["session"] and k not in {n[0] for n in neue}]
     if unklar:
         print("UNKLAR (schon ausgegeben, keine Session gemeldet; im Flow nachsehen, NICHT neu aufrufen; nur was dort sicher fehlt: --fehlt NN_i …): " + " ".join(unklar))
-    if not neue and not unklar:
+    if not neue and not unklar and not a.nur:
         print("ALLE AUFTRÄGE ERTEILT")
 
 
@@ -519,7 +564,7 @@ def session(a):
         g["jobs"][k]["session"] = s
     schreib(o / "gen.json", g)
     fehlt = [k for k, v in g["jobs"].items() if not v["session"]]
-    gesamt = len(list(alle_jobs(szenen(o))))
+    gesamt = len(list(alle_jobs(szenen(o), o.name)))
     print(f"{len(g['jobs']) - len(fehlt)}/{gesamt} Sessions gespeichert" + (f", offen: {' '.join(fehlt)}" if fehlt else ""))
 
 
@@ -570,7 +615,7 @@ def laden(a):
         if all(g["jobs"].get(t, {}).get("da") for t in teile) and all((o / f"p/{t}.mp3").exists() for t in teile):
             lauf([sys.executable, LONG / "make_scene.py", f"a/{k}", *(f"p/{t}.mp3:p/{t}.json" for t in teile)], cwd=o)
             fertig.append(k)
-    fehlt = [k for k, *_ in alle_jobs(sz) if not g["jobs"].get(k, {}).get("da")]
+    fehlt = [k for k, *_ in alle_jobs(sz, o.name) if not g["jobs"].get(k, {}).get("da")]
     print(f"{len(fertig)}/{len(sz)} Szenen geschnitten, bezahlt laut ElevenLabs: {verbraucht(g):.0f} Credits"
           + (f", es fehlen: {' '.join(fehlt)}" if fehlt else ""))
     return bool(fehlt)
@@ -657,7 +702,7 @@ def verse(o, z, sz):
             if t["voice"] != "vers" or not w:
                 continue
             wo, ab = versstelle(stellen, woerter(ohne_tags(t["vo"])), ab, kennung(z))
-            aus.setdefault(k, []).append({"a": w[0][1], "b": w[-1][2], "stelle": wo, "bild": str(bild.relative_to(o)), "woerter": [[bereinige(x), a, b] for x, a, b in w]})
+            aus.setdefault(k, []).append({"a": w[0][1], "b": w[-1][2], "stelle": stelle_en(wo) if englisch(kennung(z)) else wo, "bild": str(bild.relative_to(o)), "woerter": [[bereinige(x), a, b] for x, a, b in w]})
     return aus
 
 
@@ -838,14 +883,18 @@ def clips_fertig(o, sz):
 
 def karten(z):
     _, nach = nachbarn(z)
-    return ({"l1": "Die Geschichte von Jesus", "l2": titel(z), "l3": "  ·  ".join(filter(None, [label(z), stelle(z)]))},
+    la, name, wo = anzeige(z)
+    if englisch(kennung(z)):
+        return ({"l1": "The Story of Jesus", "l2": name, "l3": "  ·  ".join(filter(None, [la, wo]))},
+                {"l1": "Next episode", "l2": meta_von(kennung(z)).get("naechste_en", ""), "l3": "God bless you", "l4": "Northloom  ·  northloom-ch.com"})
+    return ({"l1": "Die Geschichte von Jesus", "l2": name, "l3": "  ·  ".join(filter(None, [la, wo]))},
             {"l1": "Nächste Folge", "l2": titel(nach) if nach else "", "l3": "Gott segne dich", "l4": "Northloom  ·  northloom-ch.com"})
 
 
 def ersatz(a):
     """Bild oder Stimme einer Szene, im Büro nach Preisanzeige gekauft, in die Folge übernehmen."""
     o, x = LONG / a["folge"], a["sessions"]
-    g, erlaubt = lies(o / "gen.json"), {k for k, *_ in alle_jobs(szenen(o))}
+    g, erlaubt = lies(o / "gen.json"), {k for k, *_ in alle_jobs(szenen(o), o.name)}
     if not x or set(x) - erlaubt or any(not re.fullmatch(r"[\w-]{4,80}", str(s)) for s in x.values()):
         raise Fehler("Ersatz: Szene oder Session ungültig")
     for k in {k[:2] for k in x if not k.endswith("_bild")}:      # eine Szene wird immer ganz neu gesprochen
@@ -873,7 +922,7 @@ def paket(a):
     o, z = LONG / a.folge, zeile(a.folge)
     sz, meta = szenen(o), lies(o / "meta.json")
     d = {"folge": a.folge, "label": label(z), "titel": titel(z), "stelle": stelle(z), "stand": stand(a.folge), "kapitel": meta.get("kapitel", {}),
-         "woerter": sum(len(woerter(ohne_tags(p["vo"]))) for _, s in sz for p in s["parts"]), "karten": karten(z), "flow": None, "stil": STIL, "szenen": {}, "jobs": [[k, t, x] for k, t, x in alle_jobs(sz)]}
+         "woerter": sum(len(woerter(ohne_tags(p["vo"]))) for _, s in sz for p in s["parts"]), "karten": karten(z), "flow": None, "stil": STIL, "szenen": {}, "jobs": [[k, t, x] for k, t, x in alle_jobs(sz, o.name)]}
     if (o / "gen.json").exists():
         d["flow"] = lies(o / "gen.json").get("flow")
     if all(datei(o, art, k).exists() for k, _ in sz for art in ("mp3", "subs", "bild")):
@@ -972,9 +1021,9 @@ def hook_gen(o):
     return g
 
 
-def hook_jobs(d):
+def hook_jobs(d, kenn):
     for i, p in enumerate(d["teile"], 1):
-        yield str(i), dict(prompt=" ".join(s["text"].strip() for s in p["stuecke"]), model_id="eleven_v4", voice_id=p["stimme"] if p["voice"] == "figur" else STIMMEN[p["voice"]])
+        yield str(i), dict(prompt=sprechtext(kenn, " ".join(s["text"].strip() for s in p["stuecke"])), model_id="eleven_v4", voice_id=p["stimme"] if p["voice"] == "figur" else stimme(kenn, p["voice"]))
 
 
 def hook_lesen(o):
@@ -1172,7 +1221,7 @@ def hook(a):
     d, warn = hook_lesen(o)
     g, h = hook_gen(o), o / "hook"
     merke = lambda: schreib(o / "hook_gen.json", g)
-    alle = dict(hook_jobs(d))
+    alle = dict(hook_jobs(d, o.name))
     text = {k: hashlib.sha256((x["prompt"] + x["voice_id"]).encode()).hexdigest()[:16] for k, x in alle.items()}
     if g["jobs"] and g.get("text") != text:
         raise Fehler("Sprechtext nach dem Kauf geändert. Ändern darf man nur noch bild, bewegung, zeigt, y, ab, blende, wende und, vor dem Bildkauf, die Einteilung in Stücke.")
@@ -1254,6 +1303,8 @@ def hook(a):
     if fehlt := [k for k in alle if not da(k)]:
         raise Fehler("Zuerst die Stimmen, es fehlt: " + " ".join(fehlt))
     pl = hook_plan(d, h)
+    if englisch(a.folge):
+        pl["abo"] = "Subscribe for more"
     if not a.bauen:
         if a.neu and a.openart is None:
             raise Fehler("--openart <OpenArt-Credits laut openart_account_get> angeben")
@@ -1312,12 +1363,18 @@ def uhr(s):
 
 
 def yt_titel(z, meta):
+    if englisch(kennung(z)):
+        la, name, wo = anzeige(z)
+        return meta.get("titel") or next((t for t in (f"{name} – {wo} explained | The Story of Jesus, {la}", f"{name} – {wo} | The Story of Jesus, {la}") if len(t) <= 100), f"{name} | The Story of Jesus, {la}")
     was, ende = f"{stelle(z)} erklärt" if stelle(z) else "einfach erklärt", f" | Die Geschichte von Jesus, {label(z)}"
     lang = [f"{titel(z)} – {was}{ende}", *([f"{titel(z)} – {stelle(z)}{ende}"] if stelle(z) else []), titel(z) + ende]      # YouTube erlaubt 100 Zeichen
     return meta.get("titel") or next((t for t in lang if len(t) <= 100), lang[-1])
 
 
 def yt_tags(z):
+    if englisch(kennung(z)):
+        _, name, wo = anzeige(z)
+        return ["Bible", "Bible explained", "Berean Standard Bible", "Christian", "The Story of Jesus", *filter(None, [re.sub(r"\s*\d+(?::.*)?$", "", wo), wo, name])]
     buch = re.sub(r"\s*\d+(?:[,:].*)?$", "", stelle(z))
     return ["Bibel", "Bibel erklärt", "Lutherbibel" if luther(kennung(z)) else "Menge-Bibel", "christlich", "Die Geschichte von Jesus", *filter(None, [buch, titel(z)])]
 
@@ -1325,6 +1382,12 @@ def yt_tags(z):
 def yt_text(z, meta, sz, st, kap=None):
     vor, nach = nachbarn(z)
     kap = [f"{uhr(t)} {n}" for t, n in kap or sn.marken((t, meta["kapitel"][k]) for (k, _), t in zip(sz, st) if k in meta["kapitel"])]
+    if englisch(kennung(z)):
+        t = [meta["kurztext"].strip(), "", "We are going through the whole Bible, chapter by chapter, painted like an old Bible storybook.", "",
+             "Chapters:", *kap, "", f"Bible text: {uebersetzung(kennung(z))}.", *([f"Previous episode{'' if englisch(kennung(vor)) else ' (in German)'}: {url(vor)}"] if vor else []),
+             f"Playlist: https://www.youtube.com/playlist?list={PLAYLIST}", *([f"Next episode: {meta['naechste_en']} ({stelle_en(stelle(nach))})."] if nach and meta.get("naechste_en") else []),
+             "", "Subscribe so you don't miss an episode. God bless you!", "🌿 northloom-ch.com"]
+        return f"TITEL:\n{yt_titel(z, meta)}\n\nBESCHREIBUNG:\n" + "\n".join(t) + "\n"
     t = [meta["kurztext"].strip(), "", "Wir gehen die ganze Bibel der Reihe nach durch – gemalt wie ein altes Bibelbuch.", "",
          "Kapitel:", *kap, "", f"Bibeltext: {uebersetzung(kennung(z))}."]
     if vor:
@@ -1388,8 +1451,7 @@ def bauen(a):
             lauf(["ffmpeg", "-y", "-v", "error", "-i", mp4, "-preset", "medium", "-crf", crf, "-c:a", "copy", "klein.mp4"], cwd=o)
         if (o / "klein.mp4").exists():
             (o / "klein.mp4").replace(o / mp4)
-    lauf([sys.executable, LONG / "make_thumb.py", rel("bild", meta["thumb_szene"]), "thumb.jpg", label(z), titel(z),
-          " – ".join(filter(None, [stelle(z), "einfach erklärt"])), *(["mirror"] if meta.get("spiegeln") else [])], cwd=o)
+    lauf([sys.executable, LONG / "make_thumb.py", rel("bild", meta["thumb_szene"]), "thumb.jpg", *thumb_args(z, anzeige(z)[1], meta.get("spiegeln"))], cwd=o)
     bogen(o, mp4, st, ende, a.nur_vorschau)
     if versz and not a.nur_vorschau:
         bilder = []
@@ -1744,8 +1806,8 @@ def link(a):
     if not text:
         print("Beschreibung nicht gefunden: Link weglassen, in der Meldung erwähnen")
         return 1
-    neu = f"Nächste Folge: {a.ziel}"
-    t, n = re.subn(r"^Nächste Folge:.*$", neu, text, count=1, flags=re.M)
+    neu = f"{'Next episode' if englisch(a.folge) else 'Nächste Folge'}: {a.ziel}"
+    t, n = re.subn(r"^(?:Nächste Folge|Next episode):.*$", neu, text, count=1, flags=re.M)
     t = t if n else f"{text}\n{neu}"
     if len(t.encode()) > 5000 or t == text:
         print("Nichts zu tun")
@@ -1863,7 +1925,7 @@ def ablage(a):
         fi.klein(o / f"{a.folge}.mp4", o / "ablage_film.mp4")
     schreib(o / "ablage/stoff.json", index)
     g = lies(o / "gen.json") if (o / "gen.json").exists() else {}
-    d = {"folge": a.folge, "label": label(z), "titel": titel(z), "flow": g.get("flow"), "stil": STIL, "bildauftrag": BILDAUFTRAG, "stimmen": {k: STIMMEN[k] for k in ("narr", "vers")}, "teile": teile}
+    d = {"folge": a.folge, "label": label(z), "titel": titel(z), "flow": g.get("flow"), "stil": STIL, "bildauftrag": BILDAUFTRAG, "stimmen": {k: stimme(a.folge, k) for k in ("narr", "vers")}, "teile": teile}
     (o / "ablage_stoff.json").write_text(json.dumps(d, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     n = {x: sum(t["art"] == x for t in teile) for x in ("bild", "clip", "stimme")}
     print(f"Ablage {a.folge}: {n['bild']} Bilder, {n['clip']} Clips, {n['stimme']} Stimmen" + (f"; nicht mehr abrufbar: {' '.join(fehlt)}" if fehlt else ""))
@@ -2215,8 +2277,7 @@ def plan_auftrag(a):
         z, o = zeile(t["folge"]), LONG / t["folge"]
         if not (o / f"szenen/{t['szene']}.jpg").exists():
             raise Fehler(f"Szene {t['szene']} von {t['folge']} ist nicht gespeichert")
-        lauf([sys.executable, LONG / "make_thumb.py", f"szenen/{t['szene']}.jpg", "thumb.jpg", label(z), t["titel"],
-              " – ".join(filter(None, [stelle(z), "einfach erklärt"])), *(["mirror"] if t.get("spiegeln") else [])], cwd=o)
+        lauf([sys.executable, LONG / "make_thumb.py", f"szenen/{t['szene']}.jpg", "thumb.jpg", *thumb_args(z, t["titel"], t.get("spiegeln"))], cwd=o)
         pfade.append(o / "thumb.jpg")
     e["auftraege"] = [*e["auftraege"], auf["nr"]][-200:]
     schreib(EINST, e)
@@ -2288,6 +2349,7 @@ def main():
     x = b(auftrag, "nächste ElevenLabs-Aufrufe")
     x.add_argument("--flow", required=True)
     x.add_argument("--anzahl", type=int, default=100)
+    x.add_argument("--nur", choices=["bild", "stimme"], help="nur Gemälde oder nur Stimmen ausgeben (z. B. solange die Stimmenwahl offen ist)")
     x.add_argument("--bild-neu", metavar="NN")
     x.add_argument("--fehlt", nargs="+", metavar="NN_i", help="im Flow nachweislich nie angekommen: diese Aufträge nochmals ausgeben, je einmal")
     x.add_argument("--stimme-neu", metavar="NN_i", help="fehlgeschlagene Stimme einmal neu, z. B. 02_2")

@@ -39,7 +39,7 @@ def seiten(woerter):
         z = zeilen(woerter, ImageFont.truetype(os.path.join(SCHRIFT, "CG600.ttf"), g))
         if len(z) <= hoch or len(woerter) < 8: return [(woerter, g, z)]
     m = len(woerter) / 2
-    i = min(range(3, len(woerter) - 3), key=lambda i: abs(i - m) - (len(woerter) / 5 if woerter[i - 1][0].rstrip("»«").endswith((",", ";", ":", ".", "!", "?")) else 0))
+    i = min(range(3, len(woerter) - 3), key=lambda i: abs(i - m) - (len(woerter) / 5 if woerter[i - 1][0].rstrip("»«”").endswith((",", ";", ":", ".", "!", "?")) else 0))
     return seiten(woerter[:i]) + seiten(woerter[i:])
 
 

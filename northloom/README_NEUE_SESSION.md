@@ -53,6 +53,7 @@ Konnektoren: **ElevenLabs**, **Windsor.ai for Social Media** (nur YouTube), **Sh
 
 **Inhalt**
 - Bibelverse **wortgetreu aus der Menge-Bibel 1939** ab Folge 9 (Besitzer 30.12.2026; Folgen 1 bis 8 und Spezialfolge 1 Luther 1912, `nl.py luther()`), Text nur aus `northloom/bible/bible.py`, ß → ss. Nie einen Vers erfinden.
+- **Folge 9 (1. Mose 6, Sa 2.1.2027) ist englisch** (Test, Besitzer 30.12.2026, ersetzt die deutsche): George erzählt, Toni liest die Verse, Berean Standard Bible. Gefällt sie nicht, kommt sie auf Deutsch mit denselben Bildern. Weg: `ABLAUF_KURZ.md`, «Folge auf Englisch». Alle anderen Folgen bleiben deutsch, bis er anders entscheidet.
 - **Wenig Wörter erklären, dafür den Sinn des Verses und die verschiedenen Auslegungen**, fair nebeneinander, ohne zu werten. Die Zuschauer entscheiden selbst (Besitzer 30.12.2026, Regeln in `ABLAUF_KURZ.md`).
 - Keine Konfession, keine Streitpolemik, Botschaft des Textes im Zentrum. Wir-Form.
 - **Jesus nie mit Gesicht** (von hinten, Silhouette, Licht); Gott nie als Person. Menschen bekleidet, keine Nacktheit.
@@ -188,7 +189,7 @@ northloom/
   nl.py                           Werkzeug für alles Mechanische der Serie (test/test_nl.py)
   desktop_ablage.ps1              PC-Ablage ohne Claude (Windows-Aufgabenplanung)
   check.py / make_backup.py       Gratis-Selbsttest / Backup bauen
-  bible/bible.py                  Menge-Bibel 1939 nachschlagen (--luther: Lutherbibel 1912)
+  bible/bible.py                  Menge-Bibel 1939 nachschlagen (--luther: Lutherbibel 1912, --bsb: Berean Standard Bible, erst 1. Mose)
   fonts/                          Schriften
   longform/
     YOUTUBE_AUTOMATION.md         HAUPTANLEITUNG Serie  ← verbindlich

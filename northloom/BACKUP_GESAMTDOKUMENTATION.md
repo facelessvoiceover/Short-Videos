@@ -1,6 +1,6 @@
 # Northloom – BACKUP Gesamtdokumentation
 
-Stand: 30.12.2026 21:30 (Europe/Zurich). Automatisch erzeugt aus dem Repo `facelessvoiceover/Short-Videos` (`northloom/make_backup.py`).
+Stand: 30.12.2026 23:07 (Europe/Zurich). Automatisch erzeugt aus dem Repo `facelessvoiceover/Short-Videos` (`northloom/make_backup.py`).
 Dieses Dokument ist die Sicherung: geht etwas verloren (Chat, Aufgaben, Repo), lässt sich damit alles neu aufbauen.
 
 ## So baust du alles neu auf (Kurzanleitung)
@@ -85,6 +85,7 @@ Konnektoren: **ElevenLabs**, **Windsor.ai for Social Media** (nur YouTube), **Sh
 
 **Inhalt**
 - Bibelverse **wortgetreu aus der Menge-Bibel 1939** ab Folge 9 (Besitzer 30.12.2026; Folgen 1 bis 8 und Spezialfolge 1 Luther 1912, `nl.py luther()`), Text nur aus `northloom/bible/bible.py`, ß → ss. Nie einen Vers erfinden.
+- **Folge 9 (1. Mose 6, Sa 2.1.2027) ist englisch** (Test, Besitzer 30.12.2026, ersetzt die deutsche): George erzählt, Toni liest die Verse, Berean Standard Bible. Gefällt sie nicht, kommt sie auf Deutsch mit denselben Bildern. Weg: `ABLAUF_KURZ.md`, «Folge auf Englisch». Alle anderen Folgen bleiben deutsch, bis er anders entscheidet.
 - **Wenig Wörter erklären, dafür den Sinn des Verses und die verschiedenen Auslegungen**, fair nebeneinander, ohne zu werten. Die Zuschauer entscheiden selbst (Besitzer 30.12.2026, Regeln in `ABLAUF_KURZ.md`).
 - Keine Konfession, keine Streitpolemik, Botschaft des Textes im Zentrum. Wir-Form.
 - **Jesus nie mit Gesicht** (von hinten, Silhouette, Licht); Gott nie als Person. Menschen bekleidet, keine Nacktheit.
@@ -220,7 +221,7 @@ northloom/
   nl.py                           Werkzeug für alles Mechanische der Serie (test/test_nl.py)
   desktop_ablage.ps1              PC-Ablage ohne Claude (Windows-Aufgabenplanung)
   check.py / make_backup.py       Gratis-Selbsttest / Backup bauen
-  bible/bible.py                  Menge-Bibel 1939 nachschlagen (--luther: Lutherbibel 1912)
+  bible/bible.py                  Menge-Bibel 1939 nachschlagen (--luther: Lutherbibel 1912, --bsb: Berean Standard Bible, erst 1. Mose)
   fonts/                          Schriften
   longform/
     YOUTUBE_AUTOMATION.md         HAUPTANLEITUNG Serie  ← verbindlich
@@ -1109,7 +1110,7 @@ Nur bei einem Problem in `YOUTUBE_AUTOMATION.md` nachschlagen (mit grep, nicht g
    **6c. Gratis-Bewegung** (0 Credits, höchstens ca. 10 Min dafür), **nur für Szenen mit Erklärung, die keinen Clip bekommen haben**. Hakt hier etwas: weglassen und weiter mit 7, die Bilder bleiben dann still. Abschnitt «Bewegung» unten.
 7. `nl bauen J` **im Hintergrund** starten (gleicht zuerst die Clips an die Gemälde an, rendert, zusammen ca. 30 Min, `timeout` 7200000) → `nl pruefen J` bis `ok:true`.
 8. Zweiter Agent (frischer Kontext) bekommt nur `kontrollbogen.jpg`, `kontrollbogen_verse.jpg`, `clips_kontrolle_*.jpg` und `new_scenes.json`. Er prüft, was Code nicht kann:
-   Verse gross, ganz und gut lesbar, Hintergrund passt zum Vers ·    Titel/Endkarte lesbar · nichts verzogen oder doppelt (Tiere, Flammen; sonst den Clip mit `nl clips J --weg NN` oder die Szene aus `bewegung.json` streichen, `leben masken J NN`, neu bauen) · Gesichter sauber · keine Schrift im Bild (auch keine winzige Signatur in den Ecken: gratis im Bild wegretuschieren und neu rendern, nie neu erzeugen) · bekleidet · Jesus nie mit Gesicht · keine Gewalt im Detail ·
+   Verse gross, ganz und gut lesbar, Hintergrund passt zum Vers ·    Titel/Endkarte lesbar · nichts verzogen oder doppelt (Tiere, Flammen; sonst den Clip mit `nl clips J --weg NN` oder die Szene aus `bewegung.json` streichen, `leben masken J NN`, neu bauen) · Gesichter sauber · keine Schrift im Bild (auch keine winzige Signatur in den Ecken: gratis im Bild wegretuschieren und neu rendern, nie neu erzeugen; hat die Szene einen Clip, dieselbe Stelle auch in `clip/NN.mkv` in jedem Bild überdecken: `python3 northloom/longform/retusche.py J NN x0,y0,x1,y1 dx,dy`) · bekleidet · Jesus nie mit Gesicht · keine Gewalt im Detail ·
    Botschaft im Zentrum, keine Konfession, Auslegungen fair nebeneinander und ohne Wertung, Hook, Gebet + Segen. Schlechtes Bild (wird in high ersetzt): einmal `nl auftrag J --flow <id> --bild-neu NN` (190 Credits), danach Schritt 6 (`nl laden`), 6c nur für NN (`leben masken J NN`; der alte Clip gilt nicht mehr und wird nicht neu gekauft), 7 und 8 nochmals. Bild hinter einem Vers: `--bild-neu NNv`.
    Urteil festhalten: `nl sicht J titel=ok gesichter=ok schrift=ok kleidung=ok jesus=ok gewalt=ok botschaft=ok konfession=ok hook=ok segen=ok` (sonst `gesichter=warnung:Bild 7` oder `=fehler:<Grund>`).
    Bleibt ein Fehler: nicht hochladen, `nl bericht J` → den gezeigten ArtifactData-Aufruf einmal ausführen, Push an den Besitzer.
@@ -1126,6 +1127,14 @@ Nur bei einem Problem in `YOUTUBE_AUTOMATION.md` nachschlagen (mit grep, nicht g
    **11c. Ablage fürs Büro** (0 Credits, ca. 3 Min, auch wenn 11b nicht klappte): `nl ablage J` im Hintergrund → Schritte unter `danach` (Studio und Cutter brauchen das). Dann `nl bericht J` nochmals, damit die OpenArt-Kosten samt Short stimmen. Ein Fehler hier wird nur gemeldet.
    **11d. Platz im Büro** (0 Credits; Besitzer 30.12.2026, 20:55: «ja plan das so ein, das der speicher nie die maximal kapatzität erreicht», das Löschen nach dieser Regel ist damit freigegeben): Werkzeug Artifact (oder `mcp__claude-artifacts__…`), `list_assets` für das Büro, `limit` 1000. `usage` unter 700 MB: nichts tun, MB nur in die Meldung. Sonst die Antwort und die Sammlungen `ablage`, `shorts`, `pakete`, `filme`, `weiter`, `uploads`, `entwuerfe` (`list`, `limit` 1000, mit `cursor` bis `nextCursor` leer ist; wo es geht mit `as_file` und die Datei per Skript zusammensetzen statt abtippen) in **eine** Datei ausserhalb des Repos schreiben, Kennungen zeichengenau: `{"assets":[{"opaque_id","size_bytes","created_at"}],"usage":{…},"ablage":{"<doc_id>":{…}},…,"anzahl":{"ablage":9,…}}` → `nl speicher <datei>` → `danach` der Reihe nach, zuerst alle Verweise, dann löschen. Nur löschen, was dort steht. Scheitert ein Verweis, dessen Datei nicht löschen. `FEHLER`: nichts löschen, Datei einmal neu schreiben. Fehlt das Löschwerkzeug, bleibt der Fehler, oder kommt `warnung` oder `ohne_verweis`: Push an den Besitzer mit den belegten MB.
 12. Meldung: Titel, Link, Termin aus Schritt 10 (Standard 16:00), Thumbnail, Playlist, ElevenLabs-Credits verbraucht/übrig, OpenArt-Credits verbraucht/übrig (`openart_account_get`), Folgen möglich, Zahl der animierten Szenen, Short (Titel, Länge, Credits), Platz im Büro (MB von 1074), Probleme.
+
+### Folge auf Englisch (Entscheid des Besitzers 30.12.2026, zuerst Folge 9)
+Nur wenn der Besitzer es für diese Folge sagt oder `meta.json` schon `"sprache":"en"` enthält; alle anderen Folgen bleiben deutsch.
+- `meta.json` zusätzlich: `"sprache":"en"`, `"titel_en"`, `"naechste_en"`, `"stimmen":{"narr":"JBFqnCBsd6RMkjVDRZzb","vers":"tmYF5Z1Yc5mCe9XaxNwf"}` (George erzählt, Toni liest die Verse, vom Besitzer gewählt). `kurztext` und `kapitel` englisch. Der Code macht Titel, Karten, Untertitel, Thumbnail und YouTube-Text dann englisch.
+- Verse wörtlich aus der Berean Standard Bible (gemeinfrei): `python3 northloom/bible/bible.py --bsb …`. In `bible/bsb.json` steht erst 1. Mose; für andere Bücher zuerst ergänzen. Im Skript bleiben « » die Anführungszeichen, der Code macht daraus “ ”.
+- Der Short (11b) ist dann auch englisch: gleiche Stimmen, Verse aus der BSB, Knopf «Subscribe for more» (setzt der Code). Figuren brauchen eine englische Stimme.
+- Wechsel zurück auf Deutsch: Bilder und Clips bleiben, nur Skript und Stimmen neu (rund 3'500 Credits).
+- Neben `nl bauen` keine Tests laufen lassen: der Speicher reicht nicht, einzelne Clips fallen dann still aus. Nach dem Bau muss bei «Animiert:» jede Szene stehen.
 
 ### Animation (Schritt 6b, OpenArt Vivix W1, 10 s pro Bild)
 Ablauf im Video: Vers = verblasstes, stilles Gemälde, Text gross in der Mitte zum Mitlesen (macht der Code von selbst). Erklärung = Bild wird gezeichnet, ausgemalt und erst danach animiert.

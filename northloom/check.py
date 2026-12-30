@@ -40,7 +40,9 @@ bibel = json.load(open(os.path.join(HERE, 'bible/luther1912.json'), encoding='ut
 check('Bibel: Leerzeichen vor Umlauten', 'aber herrsche über' in json.dumps(bibel, ensure_ascii=False))
 sys.path.insert(0, HERE)
 import nl
-check('Übersetzung je Folge', [nl.uebersetzung(k)[:5] for k in ('J1F08', 'J1S01', 'J1F09', 'J1F10', 'J1S02', None)] == ['Luthe', 'Luthe', 'Menge', 'Menge', 'Menge', 'Menge'])
+check('Übersetzung je Folge', [nl.uebersetzung(k)[:5] for k in ('J1F08', 'J1S01', 'J1F11', 'J1F10', 'J1S02', None)] == ['Luthe', 'Luthe', 'Menge', 'Menge', 'Menge', 'Menge'])
+bsb = [t for k in json.load(open(os.path.join(HERE, 'bible/bsb.json'), encoding='utf-8'))['text']['1'].values() for t in k.values()]
+check('Bibel: BSB 1. Mose vollständig, ohne Ziffern und Anführungszeichen', len(bsb) == 1533 and not any(set(t) & set('0123456789«»“”‘') for t in bsb))
 menge = [t for b in json.load(open(os.path.join(HERE, 'bible/menge1939.json'), encoding='utf-8'))['text'].values() for k in b.values() for t in k.values()]
 fuss = subprocess.run([sys.executable, os.path.join(HERE, 'bible/bible.py'), '1. Mose 26,33'], capture_output=True, text=True).stdout
 check('Bibel: Menge ohne Fussnoten im Text', 'ihn Sibea. Daher' in fuss and not any('das heisst Felsenmann' in t or '=' in t for t in menge), fuss)
