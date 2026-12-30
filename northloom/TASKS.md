@@ -79,7 +79,7 @@ COMMIT (steps 5 and 7): in /home/claude/short-videos run git fetch origin, git c
 
 > **Etappe 4 (seit 23.12.2026 in der laufenden Aufgabe):** am Ende der Büro-Meldung steht: «Verlangt ABLAUF_KURZ.md einen Bericht (`nl.py bericht`), das gezeigte JSON genau so mit einem Aufruf ArtifactData in collection «berichte», doc_id «<J>» schreiben; auch dafür höchstens ein Versuch.»
 
-> **Short seit 30.12.2026** (Besitzer: «so einbauen»): Der Prompt gibt die Credits für den neuen Short frei (Schritt 11b in ABLAUF_KURZ.md).
+> **Short seit 30.12.2026** (Besitzer: «so einbauen»): Der Prompt gibt die Credits für den neuen Short frei (Schritt 11b in ABLAUF_KURZ.md). **Pausiert seit 30.12.2026, 16:35:** Schritt 11b wird übersprungen, bis der Besitzer die neue Art abnimmt.
 
 > **Büro-Meldung seit 22.12.2026** (Auftrag Besitzer): Der letzte Absatz im Prompt meldet jeden Schritt ans private 3D-Büro (`buero/`). Beim Neuanlegen die Adresse aus der Artefaktliste des Besitzers einsetzen («Northloom Büro»).
 
