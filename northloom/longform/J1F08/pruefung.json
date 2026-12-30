@@ -1,0 +1,105 @@
+{
+ "ok": true,
+ "nachtraeglich": false,
+ "minuten": 10.6,
+ "punkte": [
+  [
+   "YouTube-Texte",
+   "Titel höchstens 100 Zeichen",
+   "ok",
+   "73 Zeichen"
+  ],
+  [
+   "YouTube-Texte",
+   "Beschreibung mit Shop-Hinweis",
+   "ok",
+   ""
+  ],
+  [
+   "YouTube-Texte",
+   "Kein ß, kein @",
+   "ok",
+   ""
+  ],
+  [
+   "YouTube-Texte",
+   "Thumbnail unter 2 MB",
+   "ok",
+   "0.2 MB"
+  ],
+  [
+   "Bild und Ton",
+   "Full HD",
+   "ok",
+   "1920x1080"
+  ],
+  [
+   "Bild und Ton",
+   "Länge",
+   "ok",
+   "10.6 Minuten"
+  ],
+  [
+   "Bild und Ton",
+   "Dateigrösse",
+   "ok",
+   "88 MB"
+  ],
+  [
+   "Bild und Ton",
+   "Lautstärke",
+   "ok",
+   "höchstens -4.3 dB"
+  ],
+  [
+   "Bild und Ton",
+   "Keine Stille über 3 Sekunden",
+   "ok",
+   ""
+  ],
+  [
+   "Bild und Ton",
+   "Untertitel wie gesprochen",
+   "ok",
+   ""
+  ],
+  [
+   "Bild und Ton",
+   "Kapitelzeiten",
+   "ok",
+   ""
+  ],
+  [
+   "Skript und Bibelverse",
+   "Bibelverse wörtlich",
+   "ok",
+   ""
+  ],
+  [
+   "Skript und Bibelverse",
+   "Kein ß, kein @ im Skript",
+   "ok",
+   ""
+  ],
+  [
+   "Skript und Bibelverse",
+   "Wir-Form",
+   "ok",
+   ""
+  ],
+  [
+   "Skript und Bibelverse",
+   "Gebet am Schluss",
+   "ok",
+   ""
+  ],
+  [
+   "Skript und Bibelverse",
+   "Aufbau der Szenen",
+   "ok",
+   "14 Szenen"
+  ]
+ ],
+ "mp4": "3d9531e2ea529f9c6aea64a4f9ba63e2377a6c49e90b15161284de910d54f168",
+ "text": "4f7da347927ad5173793885af8e50b9b20f43617864f2fe2a05919048c843714"
+}

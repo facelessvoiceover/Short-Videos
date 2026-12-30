@@ -4,7 +4,7 @@
   "parts": [
    {
     "voice": "narr",
-    "vo": "[gently, personal] Zehn Namen. Viele Hundert Jahre. Und immer wieder derselbe kurze Schluss: «und starb». [pause] Bei einem einzigen Namen fehlt er. Was ist mit diesem Mann geschehen? Heute lesen wir ein Kapitel, das viele überblättern. Und wir entdecken mitten in einer langen Liste einen Satz, der bis heute Hoffnung macht."
+    "vo": "[gently, personal] Zehn Namen. Viele Hundert Jahre. Und immer wieder derselbe kurze Schluss: «und starb». [pause] Bei einem Namen fehlt er. Was ist mit diesem Mann geschehen? Heute lesen wir ein Kapitel, das viele überblättern. Und wir entdecken mitten in einer langen Liste einen Satz, der bis heute Hoffnung macht."
    }
   ]
  },
@@ -48,7 +48,7 @@
    },
    {
     "voice": "vers",
-    "vo": "[slowly, reverent] «Enos war neunzig Jahre alt und zeugte Kenan und lebte darnach achthundertundfünfzig Jahre und zeugte Söhne und Töchter; dass sein ganzes Alter ward neunhundertundfünf Jahre, und starb.»"
+    "vo": "[slowly, reverent] «Enos war neunzig Jahre alt und zeugte Kenan und lebte darnach achthundertundfünfzehn Jahre und zeugte Söhne und Töchter; dass sein ganzes Alter ward neunhundertundfünf Jahre, und starb.»"
    },
    {
     "voice": "narr",
