@@ -2079,7 +2079,7 @@ def wende_an(zeilen, e, aenderungen, heute, sofort=False):
                 gibt = None
             if not gibt:
                 raise Fehler(f"{k}: Bibelstelle «{z[STELLE]}» nicht gefunden (Beispiel: 1. Mose 3,1–7)")
-        if "wunsch" in a and (not isinstance(a["wunsch"], dict) or set(a["wunsch"]) - {"ton", "laenge", "gedanke", "test", "test_short"} or any(not isinstance(v, str) or len(v) > 400 for v in a["wunsch"].values())):
+        if "wunsch" in a and (not isinstance(a["wunsch"], dict) or set(a["wunsch"]) - {"ton", "laenge", "gedanke", "test", "test_short"} or any(not isinstance(v, str) or len(v) > (3000 if n.startswith("test") else 400) for n, v in a["wunsch"].items())):
             raise Fehler(f"{k}: Wunsch ungültig")
         x = {**e["folgen"].get(k, {}), **{n: a[n] for n in ("uhrzeit", "vorlauf", "wunsch") if n in a}}
         if x:

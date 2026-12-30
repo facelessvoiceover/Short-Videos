@@ -4,7 +4,8 @@
  "folgen": {
   "J1F09": {
    "wunsch": {
-    "test": "Die Folge beginnt mit der spannendsten Frage oder dem stärksten Moment der Bibelstelle, ohne Begrüssung und ohne Ankündigung. Spätestens nach 20 Sekunden beginnt die Erzählung. Der Rückblick auf die letzte Folge hat höchstens einen Satz."
+    "test": "Die Folge beginnt mit der spannendsten Frage oder dem stärksten Moment der Bibelstelle, ohne Begrüssung und ohne Ankündigung. Spätestens nach 20 Sekunden beginnt die Erzählung. Der Rückblick auf die letzte Folge hat höchstens einen Satz.\nKein Kapitel dauert länger als 60 Sekunden ohne eine neue Frage, eine Wendung oder ein neues Bild. Jedes Kapitel endet mit einem Satz, der neugierig auf das nächste macht. Erklärungen kurz und mitten in der Geschichte.\nDie Folge ist eher kurz, rund 8 Minuten. Jeder Satz bringt etwas Neues, nichts wird wiederholt.",
+    "test_short": "Direkt nach der Frage kommt der überraschendste Moment der Geschichte, ohne Einleitung und ohne Titel. In den ersten 10 Sekunden wechselt das Bild alle 2 bis 3 Sekunden.\nDer Short dauert höchstens 35 Sekunden. In der Mitte steht eine zweite offene Frage, die erst der letzte Satz beantwortet."
    }
   }
  },
@@ -13,7 +14,8 @@
   "202612231014-3439a5",
   "202612251242-d37f2b",
   "202612281221-897fcb",
-  "202612302016-29f87a"
+  "202612302016-29f87a",
+  "202612302030-3350be"
  ],
  "budget": {
   "folge": 9000,
