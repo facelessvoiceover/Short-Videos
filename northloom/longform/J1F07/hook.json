@@ -1,25 +1,42 @@
 {
- "titel": "Kain erschlägt seinen Bruder. Und Gott schützt ihn.",
- "startbild": "Cain kneels on a dark ploughed field with open empty hands and looks up in fear, a single golden shaft of light breaks through black storm clouds and falls on him, his brother's shepherd's crook lies beside him on the ground",
- "bewegung": "the black storm clouds roll and churn quickly across the sky, the golden shaft of light flickers and grows brighter, strong wind whips the kneeling man's curly hair and the loose cloth of his robe, dust and small golden particles drift through the light. He breathes heavily, his chest rising, his open hands tremble slightly. The shepherd's crook lies still on the ground.",
+ "titel": "Hat ein Mörder Gnade verdient?",
+ "figuren": "Two brothers from the ancient Near East. LEFT HALF, brother one, a farmer in his late twenties: strong broad build, olive-brown skin, angular jaw, short black beard, messy shoulder-length black hair, thick heavy eyebrows, intense dark eyes; wears a knee-length rust-red rough wool tunic with a wide dark brown leather belt, a torn dark brown cloak over one shoulder, simple leather sandals. RIGHT HALF, brother two, a shepherd in his early twenties: slimmer, olive-brown skin, no beard, short curly light-brown hair, gentle round face; wears a knee-length cream-white wool tunic with a rope belt and a light blue shoulder cloth, holds a long wooden shepherd's crook.",
+ "wende": 9,
  "teile": [
   {
    "voice": "narr",
    "stuecke": [
     {
-     "text": "[serious, direct] Kain erschlägt seinen Bruder. Und Gott schützt ihn.",
-     "bild": "start"
+     "text": "[tense, fast] Hat ein Mörder Gnade verdient?",
+     "zeigt": "Kains Gesicht, erschrocken, schaut uns an",
+     "bild": "Dramatic close-up of the bearded brother in the rust-red tunic, head and shoulders filling the middle of the frame, he has just done something terrible: breathing hard, eyes wide and shocked, looking straight at the viewer, sweat on his forehead, hair blowing in the wind. Behind him a dark barley field under a stormy deep-red and violet dusk sky with racing clouds. Leave calm dark sky in the top quarter. No blood on his face",
+     "bewegung": "the man breathes fast and hard, shoulders heaving, his wide eyes dart left and right and then stare at the viewer, his hair and cloak whip in the wind, storm clouds race across the red sky, barley bends in gusts. Slow tense camera push-in on his face. His mouth stays closed or slightly open, he does not speak.",
+     "y": 1330,
+     "ab": 0
     },
     {
-     "text": "[pause] Wir erwarten das Gegenteil. Gott fragt:",
-     "bild": "01",
-     "zeigt": "Kain mit der Hacke auf der Schulter",
-     "box": [
-      1480,
-      240,
-      1790,
-      600
-     ]
+     "text": "Kain hat gerade seinen Bruder erschlagen!",
+     "zeigt": "Kain steht vor Abel, der reglos im Feld liegt",
+     "bild": "In a barley field at stormy deep-red dusk, the bearded brother in the rust-red tunic and dark cloak stands large, seen from behind at three-quarter angle, fists clenched, looking down. In front of him on the ground the young curly-haired brother in the cream tunic and light blue cloth lies motionless on his side in the flattened barley, eyes closed, as if asleep, his long shepherd's crook lying beside him, clearly visible. No wound, no blood, no weapon. Both figures easy to recognise. Racing dark clouds",
+     "bewegung": "the standing man in the red tunic takes one unsteady step back, his shoulders heave, his torn cloak whips in the wind, barley waves in strong gusts, dark red clouds race. The young man on the ground lies completely still with closed eyes and never moves, the crook stays on the ground. Slight camera push-in. No blood.",
+     "y": 1560,
+     "ab": 0.2
+    },
+    {
+     "text": "Das Blut klebt noch an seinen Händen.",
+     "zeigt": "Kain starrt auf seine befleckten Hände",
+     "bild": "The bearded brother in the rust-red tunic holds both open hands up in front of his chest and stares down at them in horror at himself. The two hands are large in the centre of the frame, anatomically correct, five fingers each, palms facing up towards him, with a few simple flat dark-red stains on palms and fingers, stylised and restrained, nothing dripping, no wounds. His shocked face is visible above the hands. Dark barley field and stormy red dusk sky behind",
+     "bewegung": "both raised hands tremble strongly, he breathes in gasps and stares at his hands, his eyes widen, he shakes his head slightly. Hair and cloak blow in the wind, red clouds race. The hands keep their shape, the stains stay as they are, nothing drips. Slight camera push-in.",
+     "y": 185,
+     "ab": 0.2
+    },
+    {
+     "text": "Da fragt Gott:",
+     "zeigt": "Kain im Feld, der Himmel reisst auf, Licht fällt auf ihn",
+     "bild": "Wide low view: the bearded brother in the rust-red tunic and dark cloak stands alone in a dark barley field in the lower third, seen from behind, startled, head raised to the sky, one arm lifted to shield his eyes. Above him huge black storm clouds tear open and one strong shaft of pale golden light falls down onto him. No person, no face and no figure in the sky, only light",
+     "bewegung": "the black clouds tear open wider, the shaft of golden light grows brighter and sweeps over the man, he flinches and staggers half a step back, his arm shielding his eyes, cloak and barley whip in the wind. He stays seen from behind.",
+     "y": 690,
+     "ab": 0.6
     }
    ]
   },
@@ -28,16 +45,22 @@
    "stelle": "1. Mose 4,9",
    "stuecke": [
     {
-     "text": "[slowly, reverent] «Wo ist dein Bruder Abel?»",
-     "bild": "06",
-     "zeigt": "Abels Hirtenstab im Gras, ohne Abel",
-     "box": [
-      285,
-      615,
-      610,
-      750
-     ],
-     "nah": true
+     "text": "«Wo ist dein Bruder Abel?»"
+    }
+   ]
+  },
+  {
+   "voice": "figur",
+   "stimme": "VatflTWtrbEh3nBzvwpy",
+   "stelle": "1. Mose 4,9",
+   "stuecke": [
+    {
+     "text": "[defiant, fast] «Ich weiss nicht; soll ich meines Bruders Hüter sein?»",
+     "zeigt": "Kain lügt und versteckt die Hände hinter dem Rücken",
+     "bild": "The bearded brother in the rust-red tunic, medium shot from the waist up, facing us, looking up past the camera with a defiant, lying expression, one eyebrow raised, mouth slightly open as he speaks, shoulders shrugging, both arms held behind his back so that he hides his hands. Pale golden light from above on his face, dark barley field and stormy dusk sky behind him",
+     "bewegung": "the man looks up and speaks quickly and defiantly the whole time, lips and jaw clearly moving, eyebrows moving, he shrugs his shoulders and shakes his head once. Both arms stay behind his back, his hands stay hidden. Wind in hair, cloak and barley, dark clouds race. Slight camera push-in.",
+     "y": 1330,
+     "ab": 0.2
     }
    ]
   },
@@ -45,49 +68,80 @@
    "voice": "narr",
    "stuecke": [
     {
-     "text": "[serious, direct] Kain weicht aus.",
-     "bild": "07",
-     "zeigt": "Kain hält die Hand vor das Gesicht",
-     "box": [
-      490,
-      200,
-      800,
-      640
-     ]
-    },
+     "text": "[tense, fast] Er lügt! Und Gott weiss es.",
+     "zeigt": "Von hinten: die versteckten Hände im Lichtstrahl",
+     "bild": "View from behind the bearded brother in the rust-red tunic and dark cloak, from head to hips: both his hands are clasped tightly behind his back, large in the lower centre of the frame, with a few flat dark-red stains, anatomically correct, five fingers each. He turns his head and looks nervously over his shoulder, sweat on his temple, caught lying. A hard beam of pale golden light from above falls exactly on the hidden hands. Dark field, stormy violet sky",
+     "bewegung": "the beam of golden light grows brighter on his clasped hands, he presses them together nervously, his eyes glance up at the light and back over his shoulder, he swallows, shoulders tense. Cloak and hair blow in the wind, violet clouds race. Hands stay clasped behind his back with the same fingers. Slow camera push-in towards the hands.",
+     "y": 1180,
+     "ab": 0.8
+    }
+   ]
+  },
+  {
+   "voice": "vers",
+   "stelle": "1. Mose 4,10",
+   "stuecke": [
     {
-     "text": "Er muss fort, heimatlos, und hat Angst:",
-     "bild": "08",
-     "zeigt": "Kain geht mit Wanderstab durch dürres Land",
-     "box": [
-      420,
-      170,
-      710,
-      590
-     ]
-    },
+     "text": "«Die Stimme des Bluts deines Bruders schreit zu mir von der Erde.»",
+     "zeigt": "Abels Hirtenstab und Tuch auf rissiger Erde, rotes Licht schreit zum Himmel",
+     "bild": "Symbolic image: the wooden shepherd's crook and the light blue shoulder cloth of the young shepherd lie abandoned on dark cracked earth in the lower half, large and clearly recognisable. From the cracks in the earth around them glowing red lines of light rise like a cry up into the stormy black and violet sky. No person, no body, no blood puddle",
+     "bewegung": "the red light in the cracks pulses strongly, glowing red lines shoot upwards from the earth into the sky, dust and small sparks rise, the earth shakes slightly, the light blue cloth flutters in the wind, storm clouds swirl. The shepherd's crook lies still. Slow camera push-in. No people.",
+     "y": 900,
+     "ab": 0.8
+    }
+   ]
+  },
+  {
+   "voice": "narr",
+   "stuecke": [
     {
-     "text": "Wer mich findet, schlägt mich tot.",
-     "bild": "08",
-     "zeigt": "Kain von hinten, ganz nah",
-     "box": [
-      480,
-      170,
-      680,
-      350
-     ],
-     "nah": true
-    },
+     "text": "[tense, fast] Kain muss fort. Immer auf der Flucht! Und plötzlich hat er Angst:",
+     "zeigt": "Kain rennt nachts durch die Wüste",
+     "bild": "The bearded brother in the rust-red tunic and torn dark cloak flees at night through a rocky desert, running from left to right in full stride, full body, large in frame, cloak flying behind him, looking back over his shoulder in panic, dust at his feet. Cold blue moonlight, jagged rocks, far behind him on the horizon his small abandoned house with a tiny warm light",
+     "bewegung": "the man runs fast to the right in a natural running cycle, arms pumping, cloak flying behind him, dust bursting at his feet, he glances back in panic. The camera tracks sideways with him so he stays the same size in the centre of the frame, rocks rush past. Two arms, two legs.",
+     "y": 1560,
+     "ab": 0.1
+    }
+   ]
+  },
+  {
+   "voice": "figur",
+   "stimme": "VatflTWtrbEh3nBzvwpy",
+   "stelle": "1. Mose 4,14",
+   "stuecke": [
     {
-     "text": "Aber Gott sagt Nein.",
-     "bild": "09",
-     "zeigt": "Kain kniet, Licht vom Himmel",
-     "box": [
-      540,
-      220,
-      800,
-      600
-     ]
+     "text": "[panicked, breathless] «So wird mir's gehen, dass mich totschlage, wer mich findet!»",
+     "zeigt": "Kain presst sich an den Fels, hinten Männer mit Fackeln",
+     "bild": "Night in a rocky desert. The bearded brother in the rust-red tunic and dark cloak presses his back against a big rock in the foreground, large, waist up, terrified, wide eyes, mouth open as he speaks, one hand gripping the rock. Behind the rock in the distance dark silhouettes of three men with burning torches and spears search for him. Cold blue moonlight on him, orange torch glow behind",
+     "bewegung": "the terrified man speaks quickly and breathlessly the whole time, lips and jaw clearly moving, eyes wide and darting towards the torches, his chest heaving, his hand clutching the rock. In the distance the three torch bearers walk slowly and their flames flicker. Slight nervous handheld camera.",
+     "y": 1400,
+     "ab": 0.6
+    }
+   ]
+  },
+  {
+   "voice": "narr",
+   "stuecke": [
+    {
+     "text": "[tense, fast] Genau das, was er seinem Bruder angetan hat!",
+     "zeigt": "Kain am Wasser, darin Abels Gesicht",
+     "bild": "Night in the desert. The bearded brother in the rust-red tunic kneels at the edge of a still, dark pool of water in the upper half of the frame and looks down into it, shaken. In the water in the lower half, instead of his own reflection, the gentle face of his young curly-haired brother with the light blue shoulder cloth looks up at him, sad and calm, large and clearly recognisable, bluish and slightly rippled. Cold blue moonlight",
+     "bewegung": "ripples run across the water and the reflected face of the young brother wavers gently and blinks once, sad and calm. The kneeling man above stares down at it, breathes heavily, his head sinks a little in shock, his hands stay on the stone edge. Moonlight glitters. Slow camera push-in.",
+     "y": 1060,
+     "ab": 0.2
+    }
+   ]
+  },
+  {
+   "voice": "narr",
+   "stuecke": [
+    {
+     "text": "[quiet, slow] Und Gott?",
+     "zeigt": "Kain kniet allein, sanftes Licht kommt herab",
+     "bild": "Wide view of a silent rocky desert at the end of the night: the bearded brother in the rust-red tunic and dark cloak kneels alone, small to medium size in the lower third, head bowed, shoulders sunk, hands open on his knees. The dark blue clouds above part gently and a soft wide warm golden light comes down and surrounds him. No person, no face and no figure in the sky, only light",
+     "bewegung": "the clouds part slowly, the warm golden light grows softly wider around the kneeling man, he breathes slowly and very slowly lifts his head towards the light. Fine golden dust drifts down. He stays kneeling. Camera almost still, very slow push-in.",
+     "y": 790,
+     "ab": 0
     }
    ]
   },
@@ -96,8 +150,15 @@
    "stelle": "1. Mose 4,15",
    "stuecke": [
     {
-     "text": "[reverent] «Und der HERR machte ein Zeichen an Kain, dass ihn niemand erschlüge, wer ihn fände.»",
-     "bild": "start"
+     "text": "«Und der HERR machte ein Zeichen an Kain,"
+    },
+    {
+     "text": "dass ihn niemand erschlüge, wer ihn fände.»",
+     "zeigt": "Kains Gesicht im warmen Licht, eine Träne",
+     "bild": "Close-up of the bearded brother in the rust-red tunic, face raised slightly, eyes closed, one tear on his cheek, his features relaxing in disbelief and relief. Soft warm golden light rests on his forehead and face, small golden dust particles float in the air. No symbol, no mark and no writing on his skin. Dark blue night behind him turning warm",
+     "bewegung": "the man breathes out slowly, his face relaxes, the tear runs slowly down his cheek, then he slowly opens his eyes and looks up into the warm light in quiet wonder. Hair moves softly, golden dust floats, the warm light on his face grows a little. He does not speak. No mark on his skin. Camera almost still.",
+     "y": 1480,
+     "ab": 0.5
     }
    ]
   },
@@ -105,37 +166,21 @@
    "voice": "narr",
    "stuecke": [
     {
-     "text": "[gently, personal] Gott nennt die Schuld beim Namen.",
-     "bild": "04",
-     "zeigt": "Kain sitzt gebeugt auf einem Stein",
-     "box": [
-      420,
-      210,
-      830,
-      680
-     ]
+     "text": "[calm, slow, warm] Gott bestraft Kain. Und trotzdem schützt er sein Leben.",
+     "zeigt": "Kain geht geschützt an den Männern mit gesenkten Speeren vorbei",
+     "bild": "First dawn. The bearded brother in the rust-red tunic and torn dark cloak walks away from us along a desert path, seen from behind, large in the centre, tired, wrapped in a soft warm golden glow of light. To the left and right of the path stand three men in simple ancient robes who had been hunting him; they lower their spears to the ground and step back to let him pass unharmed. Pale pink and golden sky",
+     "bewegung": "the man in the red tunic walks slowly away from us along the path towards the sunrise, seen from behind, the soft golden glow stays around him. The three men at the sides stay where they are, keep their spears pointing down to the ground, and bow their heads slightly. Cloak sways, light dust. Camera follows slowly.",
+     "y": 1560,
+     "ab": 0.1
     },
     {
-     "text": "Und trotzdem lässt er Kain nicht fallen.",
-     "bild": "13",
-     "zeigt": "Zwei Brüder sitzen Arm in Arm",
-     "box": [
-      300,
-      110,
-      780,
-      520
-     ]
-    },
-    {
-     "text": "So weit geht seine Gnade:",
-     "bild": "14",
-     "zeigt": "Schafe auf der Weide am Morgen",
-     "box": [
-      250,
-      640,
-      560,
-      800
-     ]
+     "text": "Verdient hat er das nicht. Genau darum heisst es Gnade.",
+     "zeigt": "Kain auf dem Hügel vor dem Sonnenaufgang",
+     "bild": "Peaceful, hopeful final image. The bearded brother in the rust-red tunic and dark cloak stands on a hilltop in the lower third, seen from behind at a slight angle, medium size, looking at a huge warm golden sunrise over wide green and golden hills, open hands at his sides, cloak moving gently in the wind. Large calm clear sky fills the upper half. No person or figure in the sky",
+     "bewegung": "the sun rises slowly and its golden light spreads over the hills and the man, he stands still seen from behind, breathes deeply, slowly raises his head and opens his hands a little. Cloak and grass sway gently, small clouds drift. Camera pulls back very slowly.",
+     "y": 690,
+     "ab": 0.3,
+     "blende": true
     }
    ]
   }

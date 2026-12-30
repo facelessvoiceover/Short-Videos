@@ -28,5 +28,5 @@ Dieses Repo gehört zum christlichen Shop **Northloom** (Besitzer Sandro Dias Br
 | 3D-Büro ändern | `buero/README.md`, dann `README_NEUE_SESSION.md` Abschnitt 6 (Seite aktualisieren) |
 | Shop ändern | `README_NEUE_SESSION.md` Abschnitt 9, zuerst den Shopify-Skill laden und den Stand live lesen |
 | Geplante Aufgabe ändern | `northloom/TASKS.md`, nur `update_trigger`, Text dort nachführen |
-| Shorts | **pausiert bis zum Okay des Besitzers** (neue Art: Frage am Anfang, Antwort am Schluss). Bisher: `northloom/longform/ABLAUF_KURZ.md`, Abschnitt «Short» (`nl.py hook <J>`, rund 315 ElevenLabs- und 50 OpenArt-Credits, Freigabe ruht); hochladen im Büro, Zimmer Shorts-Macher |
+| Shorts | 2D-Zeichentrick, automatisch nach jeder Folge ab Folge 9 (Frage am Anfang, Antwort im letzten Satz): `northloom/longform/ABLAUF_KURZ.md`, Abschnitt «Short» (`nl.py hook <J>`, rund 550 ElevenLabs- und 600 OpenArt-Credits, höchstens 700 und 800, freigegeben); hochladen im Büro, Zimmer Shorts-Macher |
 | Werbung, Instagram, Facebook, TikTok | eingestellt (21.12.2026), nur auf ausdrücklichen Wunsch, Archiv in Abschnitt 13 |

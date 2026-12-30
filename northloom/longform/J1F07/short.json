@@ -2,76 +2,106 @@
  "folge": "J1F07",
  "art": "hook",
  "von": 0,
- "bis": 10,
- "titel": "Kain erschlägt seinen Bruder. Und Gott schützt ihn.",
- "dauer": 32.03,
+ "bis": 15,
+ "titel": "Hat ein Mörder Gnade verdient?",
+ "dauer": 44.6,
  "genau": true,
  "saetze": [
   [
    "1",
-   0.08,
-   3.47,
-   "Kain erschlägt seinen Bruder. Und Gott schützt ihn."
+   0.0,
+   1.5,
+   "Hat ein Mörder Gnade verdient?"
   ],
   [
    "1",
-   4.28,
-   7.2,
-   "Wir erwarten das Gegenteil. Gott fragt:"
+   1.86,
+   3.44,
+   "Kain hat gerade seinen Bruder erschlagen!"
+  ],
+  [
+   "1",
+   3.8,
+   5.3,
+   "Das Blut klebt noch an seinen Händen."
+  ],
+  [
+   "1",
+   5.66,
+   6.24,
+   "Da fragt Gott:"
   ],
   [
    "2",
-   7.5,
-   9.9,
+   6.56,
+   7.94,
    "«Wo ist dein Bruder Abel?»"
   ],
   [
    "3",
-   10.35,
-   11.51,
-   "Kain weicht aus."
-  ],
-  [
-   "3",
-   11.71,
-   14.63,
-   "Er muss fort, heimatlos, und hat Angst:"
-  ],
-  [
-   "3",
-   14.83,
-   16.99,
-   "Wer mich findet, schlägt mich tot."
-  ],
-  [
-   "3",
-   17.23,
-   19.07,
-   "Aber Gott sagt Nein."
+   8.12,
+   10.88,
+   "«Ich weiss nicht; soll ich meines Bruders Hüter sein?»"
   ],
   [
    "4",
-   19.37,
-   24.82,
-   "«Und der HERR machte ein Zeichen an Kain, dass ihn niemand erschlüge, wer ihn fände.»"
+   11.06,
+   12.82,
+   "Er lügt! Und Gott weiss es."
   ],
   [
    "5",
-   25.27,
-   27.09,
-   "Gott nennt die Schuld beim Namen."
+   13.16,
+   16.3,
+   "«Die Stimme des Bluts deines Bruders schreit zu mir von der Erde.»"
   ],
   [
-   "5",
-   27.17,
-   29.81,
-   "Und trotzdem lässt er Kain nicht fallen."
+   "6",
+   16.5,
+   19.62,
+   "Kain muss fort. Immer auf der Flucht! Und plötzlich hat er Angst:"
   ],
   [
-   "5",
-   29.93,
-   31.81,
-   "So weit geht seine Gnade:"
+   "7",
+   19.92,
+   22.72,
+   "«So wird mir's gehen, dass mich totschlage, wer mich findet!»"
+  ],
+  [
+   "8",
+   22.9,
+   24.9,
+   "Genau das, was er seinem Bruder angetan hat!"
+  ],
+  [
+   "9",
+   25.95,
+   26.68,
+   "Und Gott?"
+  ],
+  [
+   "10",
+   27.3,
+   29.82,
+   "«Und der HERR machte ein Zeichen an Kain,"
+  ],
+  [
+   "10",
+   30.38,
+   32.9,
+   "dass ihn niemand erschlüge, wer ihn fände.»"
+  ],
+  [
+   "11",
+   33.72,
+   38.28,
+   "Gott bestraft Kain. Und trotzdem schützt er sein Leben."
+  ],
+  [
+   "11",
+   39.42,
+   44.0,
+   "Verdient hat er das nicht. Genau darum heisst es Gnade."
   ]
  ]
 }
