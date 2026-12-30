@@ -282,6 +282,7 @@ case "$*" in *merge*) cd {t} && rm -rf w && git clone -q o.git w && cd w && git 
         self.auftrag(nr="test-0006", aenderungen=[{"id": "J1F06", "titel": "Neues Thema", "stelle": "1. Mose 3,1–7", "wunsch": {"ton": "tröstlich", "gedanke": "Vergebung"}}])
         h = json.loads(self.nl("heute", NL_JETZT="2027-01-20T10:47")); self.assertEqual((h["titel"], h["wunsch"]["ton"]), ("Neues Thema", "tröstlich"))
         self.auftrag(code=1, nr="test-0007", aenderungen=[{"id": "J1F06", "wunsch": {"befehl": "x"}}])
+        self.auftrag(nr="test-0008", aenderungen=[{"id": "J1F06", "wunsch": {"ton": "tröstlich", "test": "Beginnt mit einer Frage.", "test_short": "Höchstens 35 Sekunden."}}]); self.assertEqual(json.loads(self.nl("heute", NL_JETZT="2027-01-20T10:47"))["wunsch"]["test"], "Beginnt mit einer Frage.")
 
     def test_buero_short(self):
         o = self.plan.parent / "J1F04"; (o / "material").mkdir(); (o / "new_scenes.json").write_text(json.dumps({"01": {"img": "x", "parts": [{"voice": "narr", "vo": "Was ist Odem? Odem ist Atem."}]}}))
@@ -292,6 +293,37 @@ case "$*" in *merge*) cd {t} && rm -rf w && git clone -q o.git w && cd w && git 
         d = json.loads(self.auftrag(short={"folge": "J1F04", "von": 0, "bis": 1, "titel": "Was ist Odem?"}))["danach"]
         self.assertEqual(d[0], "nl short J1F04"); self.assertIn("einstellungen.json northloom/longform/J1F04/short.mp4", self.nl("short", "J1F04")); p = json.loads((o / "shortpaket.json").read_text())
         self.assertEqual((p["von"], p["bis"], p["titel"], p["genau"], len(p["saetze"])), (0, 1, "Was ist Odem?", True, 2)); self.assertAlmostEqual(p["dauer"], 38.85, 1)
+
+    def test_film_beispiele_wie_im_buero(self):
+        import sys; sys.path.insert(0, str(NL.parent)); import film
+        d = json.loads((NL.parent.parent / "buero/film_beispiele.json").read_text())
+        for b in d["beispiele"]:
+            with self.subTest(b["name"]): self.assertEqual(len(film.pruefe(b["liste"], d["sek"], d["stoff"])), b["fehler"])
+
+    def test_buero_film_und_ablage(self):
+        o = self.plan.parent / "J1F04"; (o / "a").mkdir(); (o / "material").mkdir()
+        (o / "new_scenes.json").write_text(json.dumps({"01": {"img": "x", "parts": [{"voice": "narr", "vo": "[warm] Was ist Odem? Odem ist Atem."}, {"voice": "vers", "vo": "«Es werde Licht.»"}]}}))
+        sh(f"{FF}-f lavfi -i sine=300 -t 8 {o}/material/01.mp3"); sh(f"{FF}-f lavfi -i color=red:s=640x360 -frames:v 1 {o}/material/01.jpg")
+        sh(f"{FF}-f lavfi -i color=blue:s=1280x720:r=24 -f lavfi -i sine=300:r=44100 -t 12 -c:v libx264 -preset ultrafast -pix_fmt yuv420p -c:a aac {o}/J1F04.mp4")
+        a = self.nl("ablage", "J1F04"); self.assertIn("1 Bilder, 0 Clips, 1 Stimmen", a); self.assertIn('collection \\"ablage\\"', a)
+        d = json.loads((o / "ablage_stoff.json").read_text()); self.assertEqual({t["id"][0]: t["art"] for t in d["teile"]}, {"b": "bild", "s": "stimme"}); bild, ton = (f"J1F04/{t['id']}" for t in d["teile"])
+        t = json.loads(self.nl("skripttext", "J1F04"))["args"]["data"]; self.assertEqual(json.loads(t["szenen"]), [["01", "", [["narr", "Was ist Odem? Odem ist Atem."], ["vers", "«Es werde Licht.»"]]]])
+        li = {"quelle": "J1F04", "teile": [{"art": "film", "von": 0, "bis": 3}, {"art": "bild", "q": bild, "dauer": 2}, {"art": "film", "von": 6, "bis": 9}], "ueber": [{"art": "stimme", "q": ton, "ab": 1, "von": 0, "dauer": 2, "leiser": 0.2}, {"art": "text", "text": "Hallo", "ab": 0, "dauer": 2, "lage": "unten"}]}
+        for x in ({**li, "quelle": "../x"}, {**li, "quelle": "J1F06"}, {**li, "teile": []}, {**li, "teile": 7}, {**li, "ueber": [{"art": "bild", "q": "J1F04/b99", "ab": 0, "dauer": 1}]}, "x"): self.auftrag(code=1, film=x)
+        self.auftrag(code=1, film=li, freigabe="auto")
+        self.assertTrue(json.loads(self.auftrag(film=li))["danach"][0].startswith("nl film J1F04"))
+        vorher = (o / "J1F04.mp4").read_bytes(); self.assertIn("collection", self.nl("film", "J1F04")); self.assertEqual((o / "J1F04.mp4").read_bytes(), vorher)
+        lang = float(subprocess.run(f"ffprobe -v error -show_entries format=duration -of csv=p=0 {o}/neu.mp4", shell=True, capture_output=True, text=True).stdout); self.assertAlmostEqual(lang, 8, delta=0.2)
+        laut = lambda f: float(__import__("re").search(r"mean_volume: (-?[\d.]+)", subprocess.run(f"ffmpeg -hide_banner -t 0.9 -i {f} -vn -af volumedetect -f null -", shell=True, capture_output=True, text=True).stderr)[1])
+        self.assertAlmostEqual(laut(o / "J1F04.mp4"), laut(o / "neu.mp4"), delta=0.5)      # Mono bleibt gleich laut
+        # Clips fallen nicht aus der Ablage, wenn OpenArt gerade nicht antwortet
+        q = o / "ablage/stoff.json"; q.write_text(json.dumps({**json.loads(q.read_text()), "v01": ["clip", 10.0, "Szene 1", False, 0.0]})); (o / "clips.json").write_text('{"01":{"bewegung":"x"}}')
+        (o / "clips_stand.json").write_text('{"01":{"url":"http://127.0.0.1:9/x.mp4","aufloesung":"720p"}}'); vorher = q.read_text()
+        self.nl("ablage", "J1F04", code=1); self.assertEqual(q.read_text(), vorher)
+        self.assertIn("1 Clips", self.nl("ablage", "J1F04", "--nur-stoff")); self.assertEqual(json.loads(q.read_text())["v01"], ["clip", 10.0, "Szene 1", False, 0.0])
+        # Kommt ein Clip dazu, wird alles neu gebaut; ist ein alter dabei nicht ladbar, bleibt die Ablage
+        st = json.loads((o / "clips_stand.json").read_text()); st["02"] = st["01"]; (o / "clips_stand.json").write_text(json.dumps(st)); (o / "clips.json").write_text('{"01":{"bewegung":"x"},"02":{"bewegung":"x"}}')
+        vorher = q.read_text(); self.nl("ablage", "J1F04", "--nur-stoff", code=1); self.assertEqual(q.read_text(), vorher)
 
     def test_pruefen_findet_fehler(self):
         self.test_bauen_bis_upload()
@@ -328,7 +360,7 @@ case "$*" in *merge*) cd {t} && rm -rf w && git clone -q o.git w && cd w && git 
         self.test_bauen_bis_upload(); o = self.o
         b = lambda *x: json.loads(self.nl("bericht", "J1F05", *x))["args"]["data"]
         d = b(); self.assertEqual((d["gemessen"], d["szenen"], d["fehlt"], d["alt"], d["sicht"]), (126, [["01", 0, 126]], 0, False, []))
-        self.assertEqual({x[2] for x in d["punkte"]}, {"ok"}); self.assertEqual(len(d["punkte"]), 16); self.assertLess(len(json.dumps(d)), 4000)
+        self.assertIn("openart", d); self.assertEqual({x[2] for x in d["punkte"]}, {"ok"}); self.assertEqual(len(d["punkte"]), 16); self.assertLess(len(json.dumps(d)), 4000)
         alle = "titel gesichter schrift kleidung jesus gewalt botschaft konfession hook segen".split()
         self.nl("sicht", "J1F05", "titel=ok", code=1); self.nl("sicht", "J1F05", *[f"{k}=ok" for k in alle[:-1]], "segen=fehler", code=1)
         self.nl("sicht", "J1F05", *[f"{k}=ok" for k in alle[:-1]], "segen=fehler:Amen fehlt", code=1); self.assertEqual(b()["sicht"][-1], ["Gebet und Segen", "fehler", "Amen fehlt"])

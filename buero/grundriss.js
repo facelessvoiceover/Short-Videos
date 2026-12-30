@@ -34,7 +34,9 @@ export const mass = id => (id === 'kapelle' ? KAPELLE : RAUM[id]);
 /** Leere Zimmer für spätere Agenten: zieht jemand ein, frei streichen, Arbeitsplatz a eintragen und in zimmer.js einrichten. */
 export const FREI = Object.keys(RAUM).filter(id => RAUM[id].frei);
 export const AGENTEN = ['plan', 'credits', 'skript', 'studio', 'schnitt', 'pruefung', 'upload', 'shorts', 'analyse', 'community', 'shop'];
-export const RUNDGANG = ['skript', 'studio', 'schnitt', 'pruefung', 'shop', 'shorts', 'kueche', 'salon', 'credits', 'uhren', 'plan', 'chef', 'analyse', 'upload', 'community', 'kapelle', 'frei1', 'frei2', 'frei3', 'frei4'];
+export const RUNDGANG = ['skript', 'studio', 'schnitt', 'pruefung', 'shop', 'shorts', 'credits', 'uhren', 'plan', 'chef', 'analyse', 'upload', 'community', 'kapelle'];
+/** Räume ohne Schild und ohne Eintrag in der Zimmerliste (Besitzer 30.12.2026): Sie gehören zur Villa, benutzt werden sie im Bild und im Rundgang. */
+export const OHNE_SCHILD = ['kueche', 'salon', 'frei1', 'frei2', 'frei3', 'frei4'];
 export const hoehe = e => e ? OG : 0;
 /** Örtlich im Zimmer → Villa. */
 export function welt(id, x, z, y = 0) { const r = mass(id), c = Math.cos(r.d), s = Math.sin(r.d); return [r.x + x * c + z * s, hoehe(r.e) + (r.y || 0) + y, r.z - x * s + z * c]; }

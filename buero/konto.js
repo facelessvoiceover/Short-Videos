@@ -14,7 +14,7 @@ export function budgetGrund({ gesamt, offen, rest }, b) {
 /** Eine Zeile pro Folge mit Bericht. Nachkäufe aus dem Studio zählen dazu; sind sie übernommen, stecken sie schon im Bericht. */
 export function kosten(plan, berichte, kaeufe, uebernommen) {
   return plan.filter(f => berichte[f.id]).map(f => {
-    const b = berichte[f.id], extra = kaeufe.filter(k => k.folge === f.id && k.zustand !== 'fehler' && !(k.nr && uebernommen(k.nr))).reduce((s, k) => s + (+k.preis || 0), 0), da = Number.isFinite(b.gemessen) && b.gemessen > 0;
+    const b = berichte[f.id], extra = kaeufe.filter(k => k.folge === f.id && k.zustand !== 'fehler' && (k.ablage || !(k.nr && uebernommen(k.nr)))).reduce((s, k) => s + (+k.preis || 0), 0), da = Number.isFinite(b.gemessen) && b.gemessen > 0;
     return { id: f.id, label: f.label, titel: f.titel, plan: +b.plan || f.credits || 0, gemessen: da ? b.gemessen + extra : null, extra, fehlt: b.fehlt || 0, szenen: b.szenen || [], summe: (da ? b.gemessen : +b.plan || 0) + extra };
   });
 }
@@ -26,3 +26,9 @@ export function vorschau({ plan, bezahlt, rest, limit, reset, reserve = 0, jetzt
   let r = rest - reserve, gedeckt = 0, luecke = null; for (const f of l.filter(f => f.prod <= neu)) { if (r < (f.credits || 0)) { luecke = f; break; } r -= f.credits || 0; gedeckt++; }
   return { gedeckt, luecke, letzte: gedeckt ? l[gedeckt - 1] : null, erneuerung: reset ? { ...bis(neu), tag: neu } : null, monatsende: bis(ende) };
 }
+
+// ---- OpenArt: bewegte Clips der Folge und Zeichentrick-Short
+export const OPENART = { clips: 1350, short: 800, ueblich: 700 + 600 };      // Grenzen vom Besitzer (29. und 30.12.2026), üblich: 14 Clips und ein Short
+export const openartKosten = (plan, berichte) => plan.filter(f => berichte[f.id]).map(f => { const o = berichte[f.id].openart || {}, clips = +o.clips || 0, short = +o.short || 0; return { id: f.id, label: f.label, clips, short, summe: clips + short }; });
+/** Für wie viele Folgen reicht das Guthaben? Gemessen wird nur an Folgen, die beides haben. */
+export function openartReicht(rest, k) { const voll = k.filter(x => x.clips && x.short), je = voll.length ? voll.reduce((s, x) => s + x.summe, 0) / voll.length : OPENART.ueblich; return { je, folgen: Math.max(0, Math.floor(rest / je)), gemessen: voll.length > 0 }; }

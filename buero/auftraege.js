@@ -10,6 +10,9 @@ export function wasIst(i = {}) {
   if (i.stopp) return { agent: 'plan', was: 'OK-Schalter', titel: 'Haltepunkte der Produktion ändern' };
   if (i.schnitt) return { agent: 'schnitt', was: 'Video erstellen', titel: `Video neu schneiden${i.schnitt.folge ? `: ${i.schnitt.folge}` : ''}`, bau: 'Video rendern und prüfen' };
   if (i.ersatz) return { agent: 'studio', was: 'Bild oder Stimme', titel: `Bild oder Stimme ersetzen${i.ersatz.folge ? `: ${i.ersatz.folge}` : ''}`, bau: 'Neues Bild oder neue Stimme einbauen' };
+  if (i.film) return { agent: 'schnitt', was: 'Video erstellen', titel: `Video zuschneiden${i.film.quelle ? `: ${i.film.quelle.replace('-short', ', Short')}` : ''}`, bau: 'Video rendern und prüfen' };
+  if (i.stoff) return { agent: 'studio', was: 'Ablage', titel: `Neues ${i.stoff.art === 'stimme' ? 'Gesprochenes' : 'Bild'} in die Ablage legen${i.stoff.folge ? `: ${i.stoff.folge}` : ''}`, bau: 'Laden und Ablage neu bauen' };
+  if (i.short) return { agent: 'shorts', was: 'Short', titel: `Short neu erstellen${i.short.folge ? `: ${i.short.folge}` : ''}`, bau: 'Short rendern und prüfen' };
   if (i.hochgeladen) return { agent: 'upload', was: 'Planeintrag', titel: `${i.hochgeladen.folge || 'Folge'} als hochgeladen eintragen` };
   if (i.budget) return { agent: 'credits', was: 'Budgetgrenze', titel: 'Budgetgrenze ändern' };
   const l = Array.isArray(i.aenderungen) ? i.aenderungen : [], ids = [...new Set(l.map(a => a?.id).filter(Boolean))];

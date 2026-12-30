@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { RAUM, AGENTEN, RUNDGANG, MAUERN, PAUSE, ORT, NETZ, OG, welt, raumBei, route, wegAb } from './grundriss.js';
+import { RAUM, AGENTEN, RUNDGANG, OHNE_SCHILD, MAUERN, PAUSE, ORT, NETZ, OG, welt, raumBei, route, wegAb } from './grundriss.js';
 import { erstelleLeben, partner } from './leben.js';
 import { fahrt } from './kamera.js';
 import { stimmung } from './wetter.js';
@@ -21,7 +21,7 @@ test('Wege: kein Stück geht durch eine Mauer, nur durch Türen', () => {
 test('Jeder Platz ist von jedem Zimmer aus erreichbar', () => { for (const id of Object.keys(RAUM)) for (const n of Object.keys(ORT)) assert.ok(route(`i:${id}`, n).laenge < 110, `${id} → ${n}`); });
 test('Jeder Agent arbeitet in seinem eigenen Zimmer, der Rundgang zeigt alle', () => {
   for (const id of AGENTEN) { const p = ORT[`a:${id}`]; assert.equal(raumBei(p[0], p[2], RAUM[id].e), id); }
-  assert.deepEqual([...RUNDGANG].sort(), [...Object.keys(RAUM), 'kapelle'].sort());
+  assert.deepEqual([...RUNDGANG].sort(), [...Object.keys(RAUM), 'kapelle'].filter(id => !OHNE_SCHILD.includes(id)).sort());
   const blick = new Set(AGENTEN.map(id => Math.round((RAUM[id].d + RAUM[id].a[2]) * 10))); assert.ok(blick.size >= 4, 'Agenten schauen in verschiedene Richtungen');
 });
 test('Pausenplätze: keiner doppelt, drinnen Platz für alle elf', () => {

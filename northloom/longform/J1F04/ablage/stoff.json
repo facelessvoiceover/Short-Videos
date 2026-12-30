@@ -1,0 +1,142 @@
+{
+ "b01": [
+  "bild",
+  null,
+  "Szene 1"
+ ],
+ "s01": [
+  "stimme",
+  29.25,
+  "Szene 1"
+ ],
+ "b02": [
+  "bild",
+  null,
+  "Szene 2"
+ ],
+ "s02": [
+  "stimme",
+  27.91,
+  "Szene 2"
+ ],
+ "b03": [
+  "bild",
+  null,
+  "Szene 3"
+ ],
+ "s03": [
+  "stimme",
+  26.71,
+  "Szene 3"
+ ],
+ "b04": [
+  "bild",
+  null,
+  "Szene 4"
+ ],
+ "s04": [
+  "stimme",
+  31.48,
+  "Szene 4"
+ ],
+ "b05": [
+  "bild",
+  null,
+  "Szene 5"
+ ],
+ "s05": [
+  "stimme",
+  24.57,
+  "Szene 5"
+ ],
+ "b06": [
+  "bild",
+  null,
+  "Szene 6"
+ ],
+ "s06": [
+  "stimme",
+  28.89,
+  "Szene 6"
+ ],
+ "b07": [
+  "bild",
+  null,
+  "Szene 7"
+ ],
+ "s07": [
+  "stimme",
+  28.2,
+  "Szene 7"
+ ],
+ "b08": [
+  "bild",
+  null,
+  "Szene 8"
+ ],
+ "s08": [
+  "stimme",
+  26.18,
+  "Szene 8"
+ ],
+ "b09": [
+  "bild",
+  null,
+  "Szene 9"
+ ],
+ "s09": [
+  "stimme",
+  29.54,
+  "Szene 9"
+ ],
+ "b10": [
+  "bild",
+  null,
+  "Szene 10"
+ ],
+ "s10": [
+  "stimme",
+  22.1,
+  "Szene 10"
+ ],
+ "b11": [
+  "bild",
+  null,
+  "Szene 11"
+ ],
+ "s11": [
+  "stimme",
+  31.29,
+  "Szene 11"
+ ],
+ "b12": [
+  "bild",
+  null,
+  "Szene 12"
+ ],
+ "s12": [
+  "stimme",
+  30.72,
+  "Szene 12"
+ ],
+ "b13": [
+  "bild",
+  null,
+  "Szene 13"
+ ],
+ "s13": [
+  "stimme",
+  34.05,
+  "Szene 13"
+ ],
+ "b14": [
+  "bild",
+  null,
+  "Szene 14"
+ ],
+ "s14": [
+  "stimme",
+  36.93,
+  "Szene 14"
+ ]
+}

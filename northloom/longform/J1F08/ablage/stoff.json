@@ -1,0 +1,275 @@
+{
+ "b01": [
+  "bild",
+  null,
+  "Szene 1, Der Name ohne Ende"
+ ],
+ "s01": [
+  "stimme",
+  20.8,
+  "Szene 1, Der Name ohne Ende"
+ ],
+ "b02": [
+  "bild",
+  null,
+  "Szene 2, Rückblick und das Buch der Menschen"
+ ],
+ "b02v": [
+  "bild",
+  null,
+  "Szene 2, Rückblick und das Buch der Menschen (Vers)"
+ ],
+ "s02": [
+  "stimme",
+  50.76,
+  "Szene 2, Rückblick und das Buch der Menschen"
+ ],
+ "b03": [
+  "bild",
+  null,
+  "Szene 3, Adam und Seth"
+ ],
+ "s03": [
+  "stimme",
+  41.13,
+  "Szene 3, Adam und Seth"
+ ],
+ "b04": [
+  "bild",
+  null,
+  "Szene 4, Seth und Enos"
+ ],
+ "b04v": [
+  "bild",
+  null,
+  "Szene 4, Seth und Enos (Vers)"
+ ],
+ "s04": [
+  "stimme",
+  52.48,
+  "Szene 4, Seth und Enos"
+ ],
+ "b05": [
+  "bild",
+  null,
+  "Szene 5, Die hohen Lebensjahre"
+ ],
+ "b05v": [
+  "bild",
+  null,
+  "Szene 5, Die hohen Lebensjahre (Vers)"
+ ],
+ "s05": [
+  "stimme",
+  57.16,
+  "Szene 5, Die hohen Lebensjahre"
+ ],
+ "b06": [
+  "bild",
+  null,
+  "Szene 6, Und starb"
+ ],
+ "b06v": [
+  "bild",
+  null,
+  "Szene 6, Und starb (Vers)"
+ ],
+ "s06": [
+  "stimme",
+  38.8,
+  "Szene 6, Und starb"
+ ],
+ "b07": [
+  "bild",
+  null,
+  "Szene 7, Henoch: Gott nahm ihn hinweg"
+ ],
+ "b07v": [
+  "bild",
+  null,
+  "Szene 7, Henoch: Gott nahm ihn hinweg (Vers)"
+ ],
+ "s07": [
+  "stimme",
+  45.81,
+  "Szene 7, Henoch: Gott nahm ihn hinweg"
+ ],
+ "b08": [
+  "bild",
+  null,
+  "Szene 8, Mit Gott gehen"
+ ],
+ "s08": [
+  "stimme",
+  41.66,
+  "Szene 8, Mit Gott gehen"
+ ],
+ "b09": [
+  "bild",
+  null,
+  "Szene 9, Methusalah"
+ ],
+ "s09": [
+  "stimme",
+  35.3,
+  "Szene 9, Methusalah"
+ ],
+ "b10": [
+  "bild",
+  null,
+  "Szene 10, Noah, der Trost"
+ ],
+ "b10v": [
+  "bild",
+  null,
+  "Szene 10, Noah, der Trost (Vers)"
+ ],
+ "s10": [
+  "stimme",
+  49.24,
+  "Szene 10, Noah, der Trost"
+ ],
+ "b11": [
+  "bild",
+  null,
+  "Szene 11, Warum Stammbäume wichtig sind"
+ ],
+ "b11v": [
+  "bild",
+  null,
+  "Szene 11, Warum Stammbäume wichtig sind (Vers)"
+ ],
+ "s11": [
+  "stimme",
+  40.41,
+  "Szene 11, Warum Stammbäume wichtig sind"
+ ],
+ "b12": [
+  "bild",
+  null,
+  "Szene 12, Die Schachtel mit den Fotos"
+ ],
+ "s12": [
+  "stimme",
+  35.35,
+  "Szene 12, Die Schachtel mit den Fotos"
+ ],
+ "b13": [
+  "bild",
+  null,
+  "Szene 13, Drei Dinge zum Mitnehmen"
+ ],
+ "s13": [
+  "stimme",
+  24.21,
+  "Szene 13, Drei Dinge zum Mitnehmen"
+ ],
+ "b14": [
+  "bild",
+  null,
+  "Szene 14, Gebet, Segen und Ausblick"
+ ],
+ "s14": [
+  "stimme",
+  35.78,
+  "Szene 14, Gebet, Segen und Ausblick"
+ ],
+ "v01": [
+  "clip",
+  10.04,
+  "Szene 1, Der Name ohne Ende",
+  false,
+  0.0
+ ],
+ "v02": [
+  "clip",
+  10.04,
+  "Szene 2, Rückblick und das Buch der Menschen",
+  false,
+  10.042
+ ],
+ "v03": [
+  "clip",
+  10.04,
+  "Szene 3, Adam und Seth",
+  false,
+  20.083
+ ],
+ "v04": [
+  "clip",
+  10.04,
+  "Szene 4, Seth und Enos",
+  false,
+  30.125
+ ],
+ "v05": [
+  "clip",
+  10.04,
+  "Szene 5, Die hohen Lebensjahre",
+  false,
+  40.167
+ ],
+ "v06": [
+  "clip",
+  10.04,
+  "Szene 6, Und starb",
+  false,
+  50.208
+ ],
+ "v07": [
+  "clip",
+  10.04,
+  "Szene 7, Henoch: Gott nahm ihn hinweg",
+  false,
+  60.25
+ ],
+ "v08": [
+  "clip",
+  10.04,
+  "Szene 8, Mit Gott gehen",
+  false,
+  70.292
+ ],
+ "v09": [
+  "clip",
+  10.04,
+  "Szene 9, Methusalah",
+  false,
+  80.333
+ ],
+ "v10": [
+  "clip",
+  10.04,
+  "Szene 10, Noah, der Trost",
+  false,
+  90.375
+ ],
+ "v11": [
+  "clip",
+  10.04,
+  "Szene 11, Warum Stammbäume wichtig sind",
+  false,
+  100.417
+ ],
+ "v12": [
+  "clip",
+  10.04,
+  "Szene 12, Die Schachtel mit den Fotos",
+  false,
+  110.458
+ ],
+ "v13": [
+  "clip",
+  10.04,
+  "Szene 13, Drei Dinge zum Mitnehmen",
+  false,
+  120.5
+ ],
+ "v14": [
+  "clip",
+  10.04,
+  "Szene 14, Gebet, Segen und Ausblick",
+  false,
+  130.542
+ ]
+}

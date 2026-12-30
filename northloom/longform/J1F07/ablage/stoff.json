@@ -1,0 +1,370 @@
+{
+ "b01": [
+  "bild",
+  null,
+  "Szene 1, Wo ist dein Bruder?"
+ ],
+ "s01": [
+  "stimme",
+  21.74,
+  "Szene 1, Wo ist dein Bruder?"
+ ],
+ "b02": [
+  "bild",
+  null,
+  "Szene 2, Rückblick"
+ ],
+ "s02": [
+  "stimme",
+  45.67,
+  "Szene 2, Rückblick"
+ ],
+ "b03": [
+  "bild",
+  null,
+  "Szene 3, Zwei Opfer"
+ ],
+ "s03": [
+  "stimme",
+  55.51,
+  "Szene 3, Zwei Opfer"
+ ],
+ "b04": [
+  "bild",
+  null,
+  "Szene 4, Die Sünde vor der Tür"
+ ],
+ "s04": [
+  "stimme",
+  34.92,
+  "Szene 4, Die Sünde vor der Tür"
+ ],
+ "b05": [
+  "bild",
+  null,
+  "Szene 5, Du aber herrsche über sie"
+ ],
+ "s05": [
+  "stimme",
+  39.21,
+  "Szene 5, Du aber herrsche über sie"
+ ],
+ "b06": [
+  "bild",
+  null,
+  "Szene 6, Auf dem Feld"
+ ],
+ "s06": [
+  "stimme",
+  28.0,
+  "Szene 6, Auf dem Feld"
+ ],
+ "b07": [
+  "bild",
+  null,
+  "Szene 7, Bin ich der Hüter?"
+ ],
+ "s07": [
+  "stimme",
+  42.28,
+  "Szene 7, Bin ich der Hüter?"
+ ],
+ "b08": [
+  "bild",
+  null,
+  "Szene 8, Unstet und flüchtig"
+ ],
+ "s08": [
+  "stimme",
+  59.23,
+  "Szene 8, Unstet und flüchtig"
+ ],
+ "b09": [
+  "bild",
+  null,
+  "Szene 9, Das Zeichen des Schutzes"
+ ],
+ "s09": [
+  "stimme",
+  45.64,
+  "Szene 9, Das Zeichen des Schutzes"
+ ],
+ "b10": [
+  "bild",
+  null,
+  "Szene 10, Eine Stadt und ein Lied der Rache"
+ ],
+ "s10": [
+  "stimme",
+  46.15,
+  "Szene 10, Eine Stadt und ein Lied der Rache"
+ ],
+ "b11": [
+  "bild",
+  null,
+  "Szene 11, Ein neuer Anfang"
+ ],
+ "s11": [
+  "stimme",
+  40.84,
+  "Szene 11, Ein neuer Anfang"
+ ],
+ "b12": [
+  "bild",
+  null,
+  "Szene 12, Der Raum vor der Tür"
+ ],
+ "s12": [
+  "stimme",
+  27.33,
+  "Szene 12, Der Raum vor der Tür"
+ ],
+ "b13": [
+  "bild",
+  null,
+  "Szene 13, Drei Dinge zum Mitnehmen"
+ ],
+ "s13": [
+  "stimme",
+  22.05,
+  "Szene 13, Drei Dinge zum Mitnehmen"
+ ],
+ "b14": [
+  "bild",
+  null,
+  "Szene 14, Gebet, Segen und Ausblick"
+ ],
+ "s14": [
+  "stimme",
+  37.84,
+  "Szene 14, Gebet, Segen und Ausblick"
+ ],
+ "hb01": [
+  "bild",
+  null,
+  "Short, Bild 1"
+ ],
+ "hb02": [
+  "bild",
+  null,
+  "Short, Bild 2"
+ ],
+ "hb03": [
+  "bild",
+  null,
+  "Short, Bild 3"
+ ],
+ "hb04": [
+  "bild",
+  null,
+  "Short, Bild 4"
+ ],
+ "hb05": [
+  "bild",
+  null,
+  "Short, Bild 5"
+ ],
+ "hb06": [
+  "bild",
+  null,
+  "Short, Bild 6"
+ ],
+ "hb07": [
+  "bild",
+  null,
+  "Short, Bild 7"
+ ],
+ "hb08": [
+  "bild",
+  null,
+  "Short, Bild 8"
+ ],
+ "hb09": [
+  "bild",
+  null,
+  "Short, Bild 9"
+ ],
+ "hb10": [
+  "bild",
+  null,
+  "Short, Bild 10"
+ ],
+ "hb11": [
+  "bild",
+  null,
+  "Short, Bild 11"
+ ],
+ "hb12": [
+  "bild",
+  null,
+  "Short, Bild 12"
+ ],
+ "hb13": [
+  "bild",
+  null,
+  "Short, Bild 13"
+ ],
+ "hb14": [
+  "bild",
+  null,
+  "Short, Bild 14"
+ ],
+ "hf01": [
+  "bild",
+  null,
+  "Short, Figuren"
+ ],
+ "hv01": [
+  "clip",
+  5.05,
+  "Short, Bild 1",
+  true,
+  0.0
+ ],
+ "hv02": [
+  "clip",
+  5.05,
+  "Short, Bild 2",
+  true,
+  5.083
+ ],
+ "hv03": [
+  "clip",
+  5.05,
+  "Short, Bild 3",
+  true,
+  10.167
+ ],
+ "hv04": [
+  "clip",
+  5.05,
+  "Short, Bild 4",
+  true,
+  15.25
+ ],
+ "hv05": [
+  "clip",
+  5.05,
+  "Short, Bild 5",
+  true,
+  20.333
+ ],
+ "hv06": [
+  "clip",
+  5.05,
+  "Short, Bild 6",
+  true,
+  25.417
+ ],
+ "hv07": [
+  "clip",
+  5.05,
+  "Short, Bild 7",
+  true,
+  30.5
+ ],
+ "hv08": [
+  "clip",
+  5.05,
+  "Short, Bild 8",
+  true,
+  35.583
+ ],
+ "hv09": [
+  "clip",
+  5.05,
+  "Short, Bild 9",
+  true,
+  40.667
+ ],
+ "hv10": [
+  "clip",
+  5.05,
+  "Short, Bild 10",
+  true,
+  45.75
+ ],
+ "hv11": [
+  "clip",
+  5.05,
+  "Short, Bild 11",
+  true,
+  50.833
+ ],
+ "hv12": [
+  "clip",
+  5.05,
+  "Short, Bild 12",
+  true,
+  55.917
+ ],
+ "hv13": [
+  "clip",
+  6.54,
+  "Short, Bild 13",
+  true,
+  61.0
+ ],
+ "hv14": [
+  "clip",
+  6.54,
+  "Short, Bild 14",
+  true,
+  67.542
+ ],
+ "hs01": [
+  "stimme",
+  7.41,
+  "Short: Hat ein Mörder Gnade verdient? Kain hat gerade seinen Bruder erschlage"
+ ],
+ "hs02": [
+  "stimme",
+  1.67,
+  "Short: «Wo ist dein Bruder Abel?»"
+ ],
+ "hs03": [
+  "stimme",
+  3.39,
+  "Short: «Ich weiss nicht; soll ich meines Bruders Hüter sein?»"
+ ],
+ "hs04": [
+  "stimme",
+  2.14,
+  "Short: Er lügt! Und Gott weiss es."
+ ],
+ "hs05": [
+  "stimme",
+  3.78,
+  "Short: «Die Stimme des Bluts deines Bruders schreit zu mir von der Erde.»"
+ ],
+ "hs06": [
+  "stimme",
+  3.81,
+  "Short: Kain muss fort. Immer auf der Flucht! Und plötzlich hat er Angst:"
+ ],
+ "hs07": [
+  "stimme",
+  3.42,
+  "Short: «So wird mir's gehen, dass mich totschlage, wer mich findet!»"
+ ],
+ "hs08": [
+  "stimme",
+  2.37,
+  "Short: Genau das, was er seinem Bruder angetan hat!"
+ ],
+ "hs09": [
+  "stimme",
+  0.94,
+  "Short: Und Gott?"
+ ],
+ "hs10": [
+  "stimme",
+  5.59,
+  "Short: «Und der HERR machte ein Zeichen an Kain, dass ihn niemand erschlüge, "
+ ],
+ "hs11": [
+  "stimme",
+  10.44,
+  "Short: Gott bestraft Kain. Und trotzdem schützt er sein Leben. Verdient hat e"
+ ]
+}
