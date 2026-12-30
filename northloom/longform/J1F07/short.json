@@ -1,706 +1,77 @@
 {
  "folge": "J1F07",
- "von": 25,
- "bis": 31,
- "titel": "«Da sprach der HERR zu Kain: Warum ergrimmst du?",
- "dauer": 35.89,
+ "art": "hook",
+ "von": 0,
+ "bis": 10,
+ "titel": "Kain erschlägt seinen Bruder. Und Gott schützt ihn.",
+ "dauer": 32.03,
  "genau": true,
  "saetze": [
   [
-   "01",
-   9.98,
-   12.11,
-   "«Soll ich meines Bruders Hüter sein?»"
+   "1",
+   0.08,
+   3.47,
+   "Kain erschlägt seinen Bruder. Und Gott schützt ihn."
   ],
   [
-   "01",
-   12.42,
-   18.19,
-   "Diese Frage ist einige tausend Jahre alt, und sie klingt, als wäre sie von heute."
+   "1",
+   4.28,
+   7.2,
+   "Wir erwarten das Gegenteil. Gott fragt:"
   ],
   [
-   "01",
-   18.34,
-   22.58,
-   "Zwei Brüder, ein Opfer, ein verletzter Stolz."
+   "2",
+   7.5,
+   9.9,
+   "«Wo ist dein Bruder Abel?»"
   ],
   [
-   "01",
-   22.58,
-   26.27,
-   "Heute hören wir, wie aus einem Gefühl eine Tat wird."
+   "3",
+   10.35,
+   11.51,
+   "Kain weicht aus."
   ],
   [
-   "01",
-   26.34,
-   31.31,
-   "Und wir hören, was Gott vorher sagt, als es noch nicht zu spät ist."
+   "3",
+   11.71,
+   14.63,
+   "Er muss fort, heimatlos, und hat Angst:"
   ],
   [
-   "02",
-   34.92,
-   38.76,
-   "In der letzten Folge haben Adam und Eva den Garten verlassen."
+   "3",
+   14.83,
+   16.99,
+   "Wer mich findet, schlägt mich tot."
   ],
   [
-   "02",
-   38.76,
-   40.96,
-   "Gott hat sie gesucht und gekleidet."
+   "3",
+   17.23,
+   19.07,
+   "Aber Gott sagt Nein."
   ],
   [
-   "02",
-   40.96,
-   45.33,
-   "Nun beginnt das Leben draussen, und es beginnt mit einem Kind."
+   "4",
+   19.37,
+   24.82,
+   "«Und der HERR machte ein Zeichen an Kain, dass ihn niemand erschlüge, wer ihn fände.»"
   ],
   [
-   "02",
-   45.46,
-   52.07,
-   "«Und Adam erkannte sein Weib Eva, und sie ward schwanger und gebar den Kain und sprach:"
+   "5",
+   25.27,
+   27.09,
+   "Gott nennt die Schuld beim Namen."
   ],
   [
-   "02",
-   52.26,
-   55.07,
-   "Ich habe einen Mann gewonnen mit dem HERRN.»"
+   "5",
+   27.17,
+   29.81,
+   "Und trotzdem lässt er Kain nicht fallen."
   ],
   [
-   "02",
-   55.29,
-   59.42,
-   "«Und sie fuhr fort und gebar Abel, seinen Bruder."
-  ],
-  [
-   "02",
-   59.53,
-   68.35,
-   "Und Abel ward ein Schäfer; Kain aber ward ein Ackermann.» «Erkennen» meint hier die innige Nähe von Mann und Frau."
-  ],
-  [
-   "02",
-   68.35,
-   72.11,
-   "Der Name Kain klingt im Hebräischen wie «gewonnen»."
-  ],
-  [
-   "02",
-   72.11,
-   77.63,
-   "Abel heisst «Hével», das bedeutet: Hauch, etwas, das schnell vergeht."
-  ],
-  [
-   "02",
-   77.63,
-   80.51,
-   "Schon im Namen liegt eine leise Ahnung."
-  ],
-  [
-   "03",
-   83.99,
-   96.31,
-   "«Es begab sich nach etlicher Zeit, dass Kain dem HERRN Opfer brachte von den Früchten des Feldes;» «und Abel brachte auch von den Erstlingen seiner Herde und von ihrem Fett."
-  ],
-  [
-   "03",
-   96.46,
-   103.94,
-   "Und der HERR sah gnädig an Abel und sein Opfer;» «aber Kain und sein Opfer sah er nicht gnädig an."
-  ],
-  [
-   "03",
-   104.05,
-   108.62,
-   "Da ergrimmte Kain sehr, und seine Gebärde verstellte sich.»"
-  ],
-  [
-   "03",
-   108.75,
-   119.44,
-   "«Etliche Zeit» heisst: einige Zeit. Die «Erstlinge» sind die zuerst geborenen Tiere, und das Fett galt im alten Orient als das beste Stück."
-  ],
-  [
-   "03",
-   119.44,
-   121.44,
-   "Abel gibt also das Beste."
-  ],
-  [
-   "03",
-   121.44,
-   124.45,
-   "Von Kain heisst es nur, dass er etwas bringt."
-  ],
-  [
-   "03",
-   125.36,
-   131.04,
-   "Warum Gott das eine Opfer ansieht und das andere nicht, erklärt der Text nicht ausdrücklich."
-  ],
-  [
-   "03",
-   131.04,
-   133.76,
-   "Viele Ausleger achten auf die Reihenfolge:"
-  ],
-  [
-   "03",
-   133.76,
-   137.44,
-   "Zuerst sieht Gott den Menschen an, dann seine Gabe."
-  ],
-  [
-   "03",
-   137.44,
-   139.42,
-   "Ihm geht es um das Herz."
-  ],
-  [
-   "04",
-   142.9,
-   147.22,
-   "«Da sprach der HERR zu Kain: Warum ergrimmst du?"
-  ],
-  [
-   "04",
-   147.22,
-   152.06,
-   "und warum verstellt sich deine Gebärde?» «Ist's nicht also?"
-  ],
-  [
-   "04",
-   152.25,
-   166.31,
-   "Wenn du fromm bist, so bist du angenehm; bist du aber nicht fromm, so ruht die Sünde vor der Tür, und nach dir hat sie Verlangen; du aber herrsche über sie.» «Ergrimmen» heisst: zornig werden."
-  ],
-  [
-   "04",
-   166.31,
-   169.03,
-   "Und die «Gebärde» ist hier das Gesicht."
-  ],
-  [
-   "04",
-   169.03,
-   172.2,
-   "Es verfinstert sich, Kain schaut zu Boden."
-  ],
-  [
-   "04",
-   172.31,
-   174.31,
-   "Gott lässt ihn damit nicht allein."
-  ],
-  [
-   "04",
-   174.31,
-   177.74,
-   "Er fragt nach, wie einer, der sich Sorgen macht."
-  ],
-  [
-   "05",
-   181.29,
-   183.38,
-   "Gott braucht ein starkes Bild:"
-  ],
-  [
-   "05",
-   183.38,
-   186.74,
-   "Die Sünde liegt vor der Tür wie ein lauerndes Tier."
-  ],
-  [
-   "05",
-   186.74,
-   191.46,
-   "Sie ist nahe, und sie will hinein. Aber sie ist noch draussen."
-  ],
-  [
-   "05",
-   191.46,
-   193.19,
-   "Die Tür ist noch zu."
-  ],
-  [
-   "05",
-   193.98,
-   196.75,
-   "Dann kommt der Satz, der diese Folge trägt:"
-  ],
-  [
-   "05",
-   196.9,
-   201.82,
-   "«du aber herrsche über sie». Im Hebräischen steht «timschol»:"
-  ],
-  [
-   "05",
-   201.82,
-   205.87,
-   "Du sollst herrschen, oder auch: Du kannst herrschen."
-  ],
-  [
-   "05",
-   206.02,
-   210.58,
-   "Der Zorn ist da, und Gott verurteilt Kain nicht für dieses Gefühl."
-  ],
-  [
-   "05",
-   210.58,
-   213.54,
-   "Er sagt ihm: Es muss dich nicht besitzen."
-  ],
-  [
-   "05",
-   213.54,
-   217.89,
-   "Zwischen dem, was wir fühlen, und dem, was wir tun, liegt ein Raum."
-  ],
-  [
-   "05",
-   217.89,
-   220.35,
-   "Und in diesem Raum spricht Gott."
-  ],
-  [
-   "06",
-   223.84,
-   226.89,
-   "«Da redete Kain mit seinem Bruder Abel."
-  ],
-  [
-   "06",
-   227.28,
-   234.81,
-   "Und es begab sich, da sie auf dem Felde waren, erhob sich Kain wider seinen Bruder Abel und schlug ihn tot.»"
-  ],
-  [
-   "06",
-   235.03,
-   241.59,
-   "Ein einziger Satz. Die Bibel malt nichts aus. «Wider» heisst: gegen."
-  ],
-  [
-   "06",
-   241.59,
-   245.83,
-   "Und noch etwas fällt auf: Kain gibt Gott keine Antwort."
-  ],
-  [
-   "06",
-   245.83,
-   248.47,
-   "Gott hat ihn gefragt, und er schweigt."
-  ],
-  [
-   "06",
-   248.47,
-   251.76,
-   "Von Abel haben wir kein einziges Wort gehört."
-  ],
-  [
-   "07",
-   255.25,
-   261.09,
-   "«Da sprach der HERR zu Kain: Wo ist dein Bruder Abel? Er sprach:"
-  ],
-  [
-   "07",
-   261.09,
-   266.62,
-   "Ich weiss nicht; soll ich meines Bruders Hüter sein?» «Er aber sprach:"
-  ],
-  [
-   "07",
-   266.69,
-   268.54,
-   "Was hast du getan?"
-  ],
-  [
-   "07",
-   268.61,
-   272.86,
-   "Die Stimme des Bluts deines Bruders schreit zu mir von der Erde.»"
-  ],
-  [
-   "07",
-   273.09,
-   278.69,
-   "Im Garten fragte Gott: Wo bist du? Jetzt fragt er: Wo ist dein Bruder?"
-  ],
-  [
-   "07",
-   278.69,
-   280.69,
-   "Beide Fragen gehören zusammen."
-  ],
-  [
-   "07",
-   280.69,
-   283.66,
-   "Wer vor Gott steht, steht nie allein da."
-  ],
-  [
-   "07",
-   284.45,
-   287.58,
-   "Ein Hüter passt auf, dass niemand verloren geht."
-  ],
-  [
-   "07",
-   287.73,
-   291.9,
-   "Abel war Hüter der Schafe. Wer aber hat auf ihn geachtet?"
-  ],
-  [
-   "07",
-   292.21,
-   294.94,
-   "Gott hört den, der keine Stimme mehr hat."
-  ],
-  [
-   "07",
-   295.01,
-   297.46,
-   "Kein Unrecht ist ihm zu leise."
-  ],
-  [
-   "08",
-   300.94,
-   309.51,
-   "«Und nun verflucht seist du auf der Erde, die ihr Maul hat aufgetan und deines Bruders Blut von deinen Händen empfangen.»"
-  ],
-  [
-   "08",
-   309.89,
-   315.38,
-   "«Wenn du den Acker bauen wirst, soll er dir hinfort sein Vermögen nicht geben."
-  ],
-  [
-   "08",
-   315.38,
-   318.46,
-   "Unstet und flüchtig sollst du sein auf Erden.»"
-  ],
-  [
-   "08",
-   318.59,
-   321.2,
-   "«Kain aber sprach zu dem HERRN:"
-  ],
-  [
-   "08",
-   321.39,
-   325.72,
-   "Meine Sünde ist grösser, denn dass sie mir vergeben werden möge.»"
-  ],
-  [
-   "08",
-   326.18,
-   335.38,
-   "«Siehe, du treibst mich heute aus dem Lande, und ich muss mich vor deinem Angesicht verbergen und muss unstet und flüchtig sein auf Erden."
-  ],
-  [
-   "08",
-   335.38,
-   350.35,
-   "So wird mir's gehen, dass mich totschlage, wer mich findet.» «Hinfort» heisst: von jetzt an. Das «Vermögen» des Ackers ist seine Kraft, sein Ertrag. Und «unstet» ist jemand, der nirgends zur Ruhe kommt."
-  ],
-  [
-   "08",
-   350.87,
-   352.91,
-   "Der Bauer verliert seinen Boden."
-  ],
-  [
-   "08",
-   353.06,
-   356.58,
-   "Für Menschen jener Zeit war das ein furchtbares Schicksal:"
-  ],
-  [
-   "08",
-   356.58,
-   360.09,
-   "Ohne Land und ohne Familie war man schutzlos."
-  ],
-  [
-   "09",
-   363.56,
-   371.9,
-   "«Aber der HERR sprach zu ihm: Nein; sondern wer Kain totschlägt, das soll siebenfältig gerächt werden."
-  ],
-  [
-   "09",
-   372.05,
-   377.1,
-   "Und der HERR machte ein Zeichen an Kain, dass ihn niemand erschlüge, wer ihn fände.»"
-  ],
-  [
-   "09",
-   377.24,
-   384.77,
-   "«Also ging Kain von dem Angesicht des HERRN und wohnte im Lande Nod, jenseit Eden, gegen Morgen.»"
-  ],
-  [
-   "09",
-   385.05,
-   390.23,
-   "Das Kainszeichen gilt oft als Schandmal. Im Text ist es das Gegenteil:"
-  ],
-  [
-   "09",
-   390.23,
-   393.4,
-   "ein Schutz. Wie es aussah, wissen wir nicht."
-  ],
-  [
-   "09",
-   393.71,
-   399.07,
-   "Gott nimmt die Schuld ernst, und trotzdem gibt er den Schuldigen nicht frei zum Töten."
-  ],
-  [
-   "09",
-   399.07,
-   407.92,
-   "Der Mord soll keinen zweiten Mord nach sich ziehen. «Nod» klingt im Hebräischen wie «umherirren». Und «gegen Morgen» heisst:"
-  ],
-  [
-   "09",
-   407.92,
-   409.14,
-   "nach Osten."
-  ],
-  [
-   "10",
-   412.62,
-   417.99,
-   "«Und Kain erkannte sein Weib, die ward schwanger und gebar den Henoch."
-  ],
-  [
-   "10",
-   418.14,
-   424.73,
-   "Und er baute eine Stadt, die nannte er nach seines Sohnes Namen Henoch.» Das Leben geht weiter."
-  ],
-  [
-   "10",
-   424.76,
-   428.93,
-   "Unter Kains Nachkommen gibt es Hirten, Musiker und Schmiede."
-  ],
-  [
-   "10",
-   429.08,
-   432.84,
-   "Vieles Schöne entsteht. Aber auch die Gewalt wächst."
-  ],
-  [
-   "10",
-   432.84,
-   436.69,
-   "Ein Nachkomme namens Lamech prahlt vor seinen Frauen:"
-  ],
-  [
-   "10",
-   436.91,
-   443.0,
-   "«Kain soll siebenmal gerächt werden, aber Lamech siebenundsiebzigmal.»"
-  ],
-  [
-   "10",
-   443.21,
-   446.06,
-   "Aus dem Schutz ist eine Drohung geworden."
-  ],
-  [
-   "10",
-   446.17,
-   449.93,
-   "Viel später fragt Petrus, wie oft er vergeben soll."
-  ],
-  [
-   "10",
-   449.93,
-   453.81,
-   "Und Jesus antwortet mit einer Zahl, die an Lamech erinnert."
-  ],
-  [
-   "10",
-   453.81,
-   458.69,
-   "Nur geht es bei ihm ums Vergeben. Er dreht das Lied der Rache um."
-  ],
-  [
-   "11",
-   462.17,
-   474.42,
-   "«Adam erkannte abermals sein Weib, und sie gebar einen Sohn, den hiess sie Seth; denn Gott hat mir, sprach sie, einen andern Samen gesetzt für Abel, den Kain erwürgt hat.»"
-  ],
-  [
-   "11",
-   474.56,
-   479.01,
-   "«Und Seth zeugte auch einen Sohn und hiess ihn Enos."
-  ],
-  [
-   "11",
-   479.2,
-   490.24,
-   "Zu der Zeit fing man an, zu predigen von des HERRN Namen.» «Abermals» heisst: noch einmal. «Erwürgt» bedeutete damals einfach: getötet."
-  ],
-  [
-   "11",
-   490.63,
-   496.4,
-   "Seth ersetzt Abel nicht. Aber Eva spürt: Gott hat uns nicht vergessen."
-  ],
-  [
-   "11",
-   496.84,
-   502.94,
-   "Und am Ende dieses dunklen Kapitels beginnen Menschen, von Gott zu reden und ihn anzurufen."
-  ],
-  [
-   "12",
-   506.5,
-   508.63,
-   "Wir kennen den Blick zur Seite."
-  ],
-  [
-   "12",
-   508.66,
-   512.05,
-   "Die Kollegin bekommt das Lob, das wir uns gewünscht haben."
-  ],
-  [
-   "12",
-   512.05,
-   516.58,
-   "Der Bruder wird an Weihnachten gefeiert, und wir sitzen still daneben."
-  ],
-  [
-   "12",
-   516.58,
-   520.98,
-   "Etwas in uns wird hart. Das ist der Moment vor der Tür."
-  ],
-  [
-   "12",
-   520.98,
-   527.7,
-   "Vielleicht hilft es dann, die Nachricht nicht gleich abzuschicken, einmal um das Haus zu gehen und Gott ehrlich zu sagen:"
-  ],
-  [
-   "12",
-   527.7,
-   531.46,
-   "Ich bin neidisch. Ich bin wütend. Hilf mir."
-  ],
-  [
-   "12",
-   531.46,
-   533.63,
-   "Wir müssen das nicht allein schaffen."
-  ],
-  [
-   "13",
-   537.16,
-   539.96,
-   "Drei Dinge nehmen wir mit. Erstens:"
-  ],
-  [
-   "13",
-   539.96,
-   544.28,
-   "Gott schaut auf das Herz, nicht nur auf die Gabe. Zweitens:"
-  ],
-  [
-   "13",
-   544.28,
-   548.0,
-   "Die Sünde lauert, aber wir können über sie herrschen."
-  ],
-  [
-   "13",
-   548.0,
-   552.2,
-   "Gott spricht mit uns, bevor es zu spät ist. Drittens:"
-  ],
-  [
-   "13",
-   552.2,
-   555.16,
-   "Ja, wir sind einander als Hüter gegeben."
-  ],
-  [
-   "13",
-   555.16,
-   559.09,
-   "Und auch wer schuldig geworden ist, fällt nicht aus Gottes Hand."
-  ],
-  [
-   "14",
-   562.78,
-   563.95,
-   "Lass uns beten."
-  ],
-  [
-   "14",
-   564.7,
-   569.1,
-   "Vater im Himmel, du siehst unseren Neid und unseren Zorn."
-  ],
-  [
-   "14",
-   569.1,
-   571.82,
-   "Sprich mit uns, wenn etwas vor der Tür lauert."
-  ],
-  [
-   "14",
-   571.82,
-   574.22,
-   "Gib uns Kraft, das Gute zu tun."
-  ],
-  [
-   "14",
-   574.22,
-   577.1,
-   "Tröste alle, denen Unrecht geschehen ist."
-  ],
-  [
-   "14",
-   577.1,
-   581.67,
-   "Und zeige uns den Menschen, auf den wir heute achten sollen. Amen."
-  ],
-  [
-   "14",
-   581.8,
-   584.68,
-   "Der Herr segne dich und behüte dich."
-  ],
-  [
-   "14",
-   584.68,
-   589.12,
-   "Er gebe dir ein ruhiges Herz und einen Menschen, der auf dich achtet."
-  ],
-  [
-   "14",
-   589.72,
-   596.28,
-   "In der nächsten Folge gehen wir den Weg von Adam bis Noah, durch viele Namen und viele Jahre."
-  ],
-  [
-   "14",
-   596.28,
-   600.37,
-   "Wenn du dabei sein möchtest, abonniere den Kanal. Bis bald."
+   "5",
+   29.93,
+   31.81,
+   "So weit geht seine Gnade:"
   ]
  ]
 }

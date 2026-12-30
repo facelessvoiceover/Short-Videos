@@ -1,0 +1,143 @@
+{
+ "titel": "Kain erschlägt seinen Bruder. Und Gott schützt ihn.",
+ "startbild": "Cain kneels on a dark ploughed field with open empty hands and looks up in fear, a single golden shaft of light breaks through black storm clouds and falls on him, his brother's shepherd's crook lies beside him on the ground",
+ "bewegung": "the black storm clouds roll and churn quickly across the sky, the golden shaft of light flickers and grows brighter, strong wind whips the kneeling man's curly hair and the loose cloth of his robe, dust and small golden particles drift through the light. He breathes heavily, his chest rising, his open hands tremble slightly. The shepherd's crook lies still on the ground.",
+ "teile": [
+  {
+   "voice": "narr",
+   "stuecke": [
+    {
+     "text": "[serious, direct] Kain erschlägt seinen Bruder. Und Gott schützt ihn.",
+     "bild": "start"
+    },
+    {
+     "text": "[pause] Wir erwarten das Gegenteil. Gott fragt:",
+     "bild": "01",
+     "zeigt": "Kain mit der Hacke auf der Schulter",
+     "box": [
+      1480,
+      240,
+      1790,
+      600
+     ]
+    }
+   ]
+  },
+  {
+   "voice": "vers",
+   "stelle": "1. Mose 4,9",
+   "stuecke": [
+    {
+     "text": "[slowly, reverent] «Wo ist dein Bruder Abel?»",
+     "bild": "06",
+     "zeigt": "Abels Hirtenstab im Gras, ohne Abel",
+     "box": [
+      285,
+      615,
+      610,
+      750
+     ],
+     "nah": true
+    }
+   ]
+  },
+  {
+   "voice": "narr",
+   "stuecke": [
+    {
+     "text": "[serious, direct] Kain weicht aus.",
+     "bild": "07",
+     "zeigt": "Kain hält die Hand vor das Gesicht",
+     "box": [
+      490,
+      200,
+      800,
+      640
+     ]
+    },
+    {
+     "text": "Er muss fort, heimatlos, und hat Angst:",
+     "bild": "08",
+     "zeigt": "Kain geht mit Wanderstab durch dürres Land",
+     "box": [
+      420,
+      170,
+      710,
+      590
+     ]
+    },
+    {
+     "text": "Wer mich findet, schlägt mich tot.",
+     "bild": "08",
+     "zeigt": "Kain von hinten, ganz nah",
+     "box": [
+      480,
+      170,
+      680,
+      350
+     ],
+     "nah": true
+    },
+    {
+     "text": "Aber Gott sagt Nein.",
+     "bild": "09",
+     "zeigt": "Kain kniet, Licht vom Himmel",
+     "box": [
+      540,
+      220,
+      800,
+      600
+     ]
+    }
+   ]
+  },
+  {
+   "voice": "vers",
+   "stelle": "1. Mose 4,15",
+   "stuecke": [
+    {
+     "text": "[reverent] «Und der HERR machte ein Zeichen an Kain, dass ihn niemand erschlüge, wer ihn fände.»",
+     "bild": "start"
+    }
+   ]
+  },
+  {
+   "voice": "narr",
+   "stuecke": [
+    {
+     "text": "[gently, personal] Gott nennt die Schuld beim Namen.",
+     "bild": "04",
+     "zeigt": "Kain sitzt gebeugt auf einem Stein",
+     "box": [
+      420,
+      210,
+      830,
+      680
+     ]
+    },
+    {
+     "text": "Und trotzdem lässt er Kain nicht fallen.",
+     "bild": "13",
+     "zeigt": "Zwei Brüder sitzen Arm in Arm",
+     "box": [
+      300,
+      110,
+      780,
+      520
+     ]
+    },
+    {
+     "text": "So weit geht seine Gnade:",
+     "bild": "14",
+     "zeigt": "Schafe auf der Weide am Morgen",
+     "box": [
+      250,
+      640,
+      560,
+      800
+     ]
+    }
+   ]
+  }
+ ]
+}

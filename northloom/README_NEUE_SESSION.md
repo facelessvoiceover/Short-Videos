@@ -108,7 +108,13 @@ Spezialfolgen: Weihnachten 24.12.2026, Karfreitag 26.03., Ostern 28.03., Auffahr
 
 **Stand der Folgen:** `python3 northloom/stand.py` (liest `plan_year1.json`, dort trägt die Serie jede Folge selbst ein). Am 23.12.2026 waren Folge 1 bis 5 öffentlich.
 
-**Shorts** (0 Credits, `nl.py short`): Nr. 1 bis 5 liegen fertig im Büro, der Besitzer lädt sie hoch. An Tagen ohne Folge, ab 09:00: Short 1 am 25.12., 2 am 28.12., 3 am 29.12., 4 am 31.12., 5 am 1.1.2027.
+**Shorts mit starkem Anfang** (Besitzer 30.12.2026, nach Interview und Probe «Kain»: «Ansonsten so einbauen»), ab Folge 9 automatisch nach jeder Folge, Folge 7 schon neu:
+- Ziel ist das Abo. Erster Satz = überraschende Tatsache genau nach dem Bibeltext, im Short erklärt. Toni spricht neu, Verse Hans, rund 30 s.
+- Bild füllt den Schirm: eigenes 9:16-Gemälde, bewegt ab Sekunde 0 (OpenArt), danach Bilder der Folge. **In jedem Bild muss man das Motiv erkennen** (der Hirtenstab in der Probe war es nicht): `box` und `zeigt` in `hook.json`, Blindtest durch einen zweiten Agenten.
+- Schluss: «Abonnieren für mehr» nur im Bild, Schleife ohne Naht, keine gesprochene Aufforderung. YouTube-Titel = Hook. Der Besitzer lädt selbst hoch.
+- Kosten rund 315 ElevenLabs- und 50 OpenArt-Credits (höchstens 100), bei 15 im Monat rund 4'700 und 750. Unter der Reserve gibt es keinen Short. Code `northloom/hook.py`, Ablauf `ABLAUF_KURZ.md` «Short». Messen: Anteil der Zuschauer, die nicht wegwischen (Weihnachts-Short alt: 83 von 527 = 16 %).
+
+**Alte Shorts** (0 Credits, `nl.py short`): Nr. 1 bis 5 liegen fertig im Büro, der Besitzer lädt sie hoch. An Tagen ohne Folge, ab 09:00: Short 1 am 25.12., 2 am 28.12., 3 am 29.12., 4 am 31.12., 5 am 1.1.2027.
 
 ---
 

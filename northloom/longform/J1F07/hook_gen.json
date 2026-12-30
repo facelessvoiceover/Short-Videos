@@ -1,0 +1,45 @@
+{
+ "flow": null,
+ "jobs": {
+  "1": {
+   "session": "probe-1",
+   "da": true,
+   "credits": 252
+  },
+  "2": {
+   "session": "probe-2",
+   "da": true
+  },
+  "3": {
+   "session": "probe-3",
+   "da": true
+  },
+  "4": {
+   "session": "probe-4",
+   "da": true
+  },
+  "5": {
+   "session": "probe-5",
+   "da": true
+  },
+  "bild": {
+   "session": "probe-bild",
+   "da": true,
+   "credits": 63
+  }
+ },
+ "clip": {
+  "credits": 50,
+  "bild": "probe-bild",
+  "url": "https://cdn.openart.ai/openart-ai/production/2026-12/create-video/ckIc32VcmBD0ZSPS0DaJ/job_2e1691ad0f638229554c08b40d270c42_1798642536804_c6f7ad83.mp4",
+  "id": "AmA11ktWuuA2nNjK0KLK"
+ },
+ "text": {
+  "1": "f1db0a9a0aeabc8a",
+  "2": "0f92e0d2dc4eb85b",
+  "3": "c07d66dc2922f22b",
+  "4": "68b85058ea72cbfe",
+  "5": "0b72c3effe657c90"
+ },
+ "hinweis": "Probe vom 30.12.2026, vor nl.py hook erstellt: Stimmen 1 bis 5 zusammen 252 Credits. startbild und die Aufteilung der Prompts sind nachträglich festgehalten."
+}

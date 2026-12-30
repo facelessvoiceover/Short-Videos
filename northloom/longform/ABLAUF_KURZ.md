@@ -36,8 +36,9 @@ Nur bei einem Problem in `YOUTUBE_AUTOMATION.md` nachschlagen (mit grep, nicht g
 11. `account_get_usage` erneut; `nl nachher J --video-id <id>` (Credits kommen aus den ElevenLabs-Preisen) → gezeigte Aufrufe ausführen. `get_data` liest die Beschreibung der vorherigen Folge: Antwort als Datei speichern, dann der gezeigte Befehl `nl link …` und dessen Aufruf einmal (bei Vorproduktion oder Freigabe fällt das weg). Zuletzt den gezeigten `nl repo`-Befehl.
    Meldet `nl nachher` einen Konflikt im Plan: `git checkout -- northloom/longform/plan_year1.json`, `git pull --ff-only`, `nl nachher` nochmals; schon ausgeführte Aufrufe nicht wiederholen.
    Zuletzt `nl bericht J` → den gezeigten ArtifactData-Aufruf einmal ausführen (Adresse aus der Aufgabe einsetzen, `data` genau so). Fehler dabei ignorieren.
-   Danach der Short (0 Credits): `nl short J` → Schritte unter `danach`. Der Besitzer lädt ihn selbst hoch. Ein Fehler hier wird nur gemeldet, die Folge ist fertig.
-12. Meldung: Titel, Link, Termin aus Schritt 10 (Standard 16:00), Thumbnail, Playlist, ElevenLabs-Credits verbraucht/übrig, OpenArt-Credits verbraucht/übrig (`openart_account_get`), Folgen möglich, Zahl der animierten Szenen, Probleme.
+   **11b. Short** (Besitzer 30.12.2026: «so einbauen»; freigegeben rund 320 ElevenLabs-Credits, samt Wiederholungen höchstens 450, und höchstens 100 OpenArt-Credits pro Folge; der Code begrenzt beides): Abschnitt «Short» unten. Der Besitzer lädt ihn selbst hoch. Ein Fehler hier wird nur gemeldet, die Folge ist fertig.
+   Stand in Schritt 1 `short_offen`: jener Short ist bezahlt, aber nicht gebaut (Lauf brach ab). Jetzt fertig machen: `hook_gen.json` lesen und dort weitermachen, wo es aufhört (Sessions im Flow, Clip mit `openart_creation_list` suchen), nichts neu kaufen.
+12. Meldung: Titel, Link, Termin aus Schritt 10 (Standard 16:00), Thumbnail, Playlist, ElevenLabs-Credits verbraucht/übrig, OpenArt-Credits verbraucht/übrig (`openart_account_get`), Folgen möglich, Zahl der animierten Szenen, Short (Titel, Länge, Credits), Probleme.
 
 ## Animation (Schritt 6b, OpenArt Vivix W1, 10 s pro Bild)
 Ablauf im Video: Vers = verblasstes, stilles Gemälde, Text gross in der Mitte zum Mitlesen (macht der Code von selbst). Erklärung = Bild wird gezeichnet, ausgemalt und erst danach animiert.
@@ -62,6 +63,28 @@ Regeln des Besitzers, im Zweifel bleibt es still:
 - **Feste Dinge bewegen sich nie** (Steine, Berge, Häuser, Stämme, Boden). Violett darf nur Himmel sein, Blau nur Wasser. Laub-Vielecke nur ins Blattwerk, nie über Stamm oder Mauer.
 - **Köpfe:** weisses Vieleck knapp um den ganzen Kopf samt Ohren und Hörnern; Grün muss ihn ganz füllen, sonst bliebe ein Teil stehen. `gelenk` sitzt im Hals am Rand des Kopfes. Ist etwas verdeckt oder abgeschnitten: `kopf` weglassen, das Tier atmet nur.
 - **Menschen** höchstens atmen (`personen`), Gesichter nie, Jesus nie. Fliegende Vögel nur klein und weit weg (`gleitet`).
+
+## Short (Schritt 11b, `nl hook J`, rund 30 s, Hochformat)
+Ziel: Wer nicht wegwischt, abonniert. Muster zum Abschauen: `J1F07/hook.json` (Kain, vom Besitzer abgenommen).
+1. `leben raster J` ansehen (Raster hat 1280x720: Koordinaten mal 1.5 = 1920x1080), dann `hook.json` schreiben (Regeln unten). `nl hook J` bis `ok:true` (gratis) → `hook_kontrolle.jpg`.
+2. **Blindtest:** ein zweiter Agent (frischer Kontext) bekommt nur `hook_kontrolle.jpg` und schreibt je Nummer, was er sieht und wie sicher. Erkennt er etwas nicht oder anderes als `zeigt`: `box` enger, `"nah":true` oder anderes Bild, dann nochmals. Vorher nichts kaufen.
+3. `account_get_usage` → `nl hook J --kaufen --rest <Rest>`. **Vor dem ersten Aufruf** den gezeigten `nl repo … --teil`. Jede Zeile **genau einmal** aufrufen, dann `nl hook J --session 1=<session> … bild=<session>`. Meldet der Code zu wenig Credits (Reserve): kein Short, in der Meldung sagen, nicht `nl short` nehmen.
+4. Gezeigten `nl repo`, dann die Status-Abfrage, bis fertig, Antwort speichern → `nl hook J --laden <datei>`. `hook/bild.jpg` ansehen: Hauptfigur gross, sofort klar, oben Platz für den Hook, bekleidet, keine Schrift, Jesus nie mit Gesicht. Unbrauchbar: `startbild` verbessern und einmal `nl hook J --neu bild --rest <Rest>`; ist auch das zweite unbrauchbar: kein Short, melden. Winzige Signatur: gratis wegretuschieren.
+5. `openart_account_get` → `nl hook J --clip --openart <Rest>`, gezeigter `nl repo`, dann wie «Animation» Punkt 3 (sign, PUT, metadata, **ein** Video-Aufruf). `nl hook J --clip-id <historyId>` und den gezeigten `nl repo`, bei COMPLETED `nl hook J --clip-url <url>` → `hook_clip.jpg` ansehen. Schlecht: `bewegung` ruhiger, einmal `nl hook J --neu clip --openart <Rest>`. Wieder schlecht, OpenArt fehlt oder keine Credits: `nl hook J --ohne-clip`.
+6. `nl hook J --bauen` (im Hintergrund, 1–3 Min) → `hook_bogen.jpg` ansehen: Motiv in jedem Bild sofort erkennbar, kein Text auf Gesicht oder Motiv. Korrigieren kostet nichts (`box`, `nah`, `bild`, dann nochmals `--bauen`). Dann die Schritte unter `danach`.
+
+Regeln für `hook.json`:
+- **Hook** (= `titel`, = erstes Stück, höchstens 14 Wörter, gern zwei kurze Sätze): eine überraschende Tatsache, die genau so im Bibeltext der Folge steht. Mutig, nie provokant, nichts versprechen, was der Short nicht erklärt. Kein «In dieser Folge», keine Begrüssung.
+- 60 bis 80 Wörter, kurze Sätze, Wir-Form. Aufbau: Hook → Gegenteil der Erwartung → ein bis zwei Verse (Teil mit `voice:"vers"`, `stelle`, Text in « », wörtlich) → was es bedeutet → letzter Satz endet mit «:» und führt ohne Bruch wieder in den Hook. Keine gesprochene Aufforderung («Abonnieren für mehr» setzt der Code ins Bild).
+- Zahlen als Wort schreiben. Ein **Stück** = ein Bild. 9 bis 12 Stücke, keines über rund 5 s, ausser dem Startbild.
+- **In jedem Bild muss man erkennen, was es zeigt** (Besitzer 30.12.2026, der Hirtenstab war es nicht). `zeigt` nennt das Motiv und passt zum gesprochenen Satz, `box` [links, oben, rechts, unten] in 1920x1080 umschliesst es knapp (Gesicht und Oberkörper, der Gegenstand; nicht die ganze Landschaft). Der Code hält es gross, ganz und frei von Text, sonst sagt er, was nicht geht. Nie zweimal fast dasselbe Bild hintereinander.
+- `startbild` englisch, ohne Stil-Suffix: der Moment des Hooks, 1 Person (höchstens 2), gross, starke klare Geste, dunkler oder ruhiger Himmel oben. Keine Gewalt im Detail. Wird höchstens zweimal gezeigt (`"bild":"start"`). `bewegung` englisch: was sich **sofort und deutlich** bewegt (Wolken, Licht, Wind in Haar und Gewand, Staub, Feuer, Wasser; die Person atmet, Hände zittern leicht), und was still liegt. Der Code setzt «ab dem ersten Moment» und die festen Regeln dazu.
+
+```json
+hook.json: {"titel":"Kain erschlägt seinen Bruder. Und Gott schützt ihn.","startbild":"…","bewegung":"…","teile":[
+ {"voice":"narr","stuecke":[{"text":"[serious, direct] Kain erschlägt seinen Bruder. Und Gott schützt ihn.","bild":"start"},{"text":"[pause] Wir erwarten …","bild":"01","zeigt":"Kain mit der Hacke","box":[1480,240,1790,600]}]},
+ {"voice":"vers","stelle":"1. Mose 4,9","stuecke":[{"text":"[slowly, reverent] «Wo ist dein Bruder Abel?»","bild":"06","zeigt":"Hirtenstab im Gras","box":[285,615,610,750],"nah":true}]}]}
+```
 
 ## Halt (Schalter «Auf mich warten» im Büro)
 `nl halt` zeigt unter `danach` die Schritte: genau in dieser Reihenfolge ausführen, dann Lauf beenden. `<Asset-ID>` ist die Kennung aus der Antwort des Asset-Uploads.
