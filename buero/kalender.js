@@ -48,7 +48,7 @@ export function erstelleKalender(wurzel, ctx) {
   function pause() {
     const box = neu('form', null, 'kasten'), von = eingabe('date', ''), bis = eingabe('date', ''), fehler = neu('p', '', 'rot');
     box.onsubmit = e => { e.preventDefault(); if (!von.value || !bis.value || bis.value < von.value || von.value <= heute()) { fehler.textContent = 'Bitte einen Zeitraum ab morgen wählen.'; return; } const p = wende(ctx.plan(), z.entwurf), a = pausiere(p, von.value, bis.value, heute()); if (!a.length) { fehler.textContent = 'In diesem Zeitraum liegt keine reguläre Folge.'; return; } let l = z.entwurf; for (const x of a) { const alt = z.entwurf; z.entwurf = l; l = merke(x); z.entwurf = alt; } fehler.textContent = uebernimm(l); };
-    box.append(neu('h3', 'Pause einplanen'), reihe(feld('Von', von), feld('Bis', bis)), neu('p', 'Reguläre Folgen rücken auf den nächsten Mi, Sa oder So nach. Spezialfolgen behalten ihr Datum.', 'leise'), fehler, reihe(neu('button', 'Vormerken', 'haupt'), knopf('Schliessen', () => { z.art = ''; zeichne(); })));
+    box.append(neu('h3', 'Pause einplanen'), reihe(feld('Von', von), feld('Bis', bis)), neu('p', 'Reguläre Folgen rücken auf den nächsten Mi oder Sa nach. Spezialfolgen behalten ihr Datum.', 'leise'), fehler, reihe(neu('button', 'Vormerken', 'haupt'), knopf('Schliessen', () => { z.art = ''; zeichne(); })));
     return box;
   }
   const zeile = a => { const alt = ctx.plan().find(f => f.id === (a.neu?.id || a.id)); if (a.neu) return `Neu: ${a.neu.titel} am ${kurz(a.neu.datum)}`; return `${alt?.label}: ${a.gestrichen ? 'gestrichen' : [a.datum && `${kurz(alt.datum)} → ${kurz(a.datum)}`, a.uhrzeit && `${a.uhrzeit} Uhr`, a.vorlauf != null && `${a.vorlauf} Tage vorher produzieren`].filter(Boolean).join(', ')}`; };

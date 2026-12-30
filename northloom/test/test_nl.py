@@ -367,7 +367,7 @@ case "$*" in *merge*) cd {t} && rm -rf w && git clone -q o.git w && cd w && git 
         self.assertEqual((e[0]["clip"], e[0]["verse"][0]["stelle"], "clip" in e[1]), ("clip/01.mkv", "1. Mose 2,18", False)); self.assertTrue((o / "kontrollbogen_verse.jpg").exists())
         jobs["01_bild"]["session"] = "neu"; (o / "gen.json").write_text(json.dumps({"flow": "f", "jobs": jobs})); self.assertIn("Animiert: keine", self.nl("bauen", "J1F05"))      # Bild ersetzt: alter Clip gilt nicht
         # Stammbaum: gleicher Satz gehört zum nächsten Vers; Schnitt mitten im Vers
-        alt = nl.bibel; nl.bibel = lambda s: "1 Mose 5,4  und zeugte Söhne\n1 Mose 5,5  und starb.\n1 Mose 5,7  und zeugte Söhne\n1 Mose 5,8  und starb."
+        alt = nl.bibel; nl.bibel = lambda s, kenn=None: "1 Mose 5,4  und zeugte Söhne\n1 Mose 5,5  und starb.\n1 Mose 5,7  und zeugte Söhne\n1 Mose 5,8  und starb."
         a, n = nl.versstelle(["x"], ["und", "starb"]); b, n = nl.versstelle(["x"], ["und", "zeugte", "söhne", "und", "starb"], n); nl.bibel = alt
         self.assertEqual((a, b), ("1. Mose 5,5", "1. Mose 5,7–8"))
         v = nl.verse_im([{"a": 1, "b": 5, "stelle": "", "bild": "", "woerter": [["a", 1, 2], ["b", 4, 5]]}], 3, 20); self.assertEqual((v[0]["a"], v[0]["mitten"], len(v[0]["woerter"])), (1, True, 1))

@@ -21,7 +21,7 @@ const STAND = { skript: 'Skript wartet auf den Besitzer', bilder: 'Bilder und St
 const fehlt = 'Gerade nicht lesbar. Sage das offen.';
 const verpasste = w => w.verpasst ? w.plan.filter(f => w.verpasst(f)).map(f => `Verpasst, wurde nie produziert und braucht einen neuen Tag: ${zeile(f)}`) : [];
 const TEIL = {
-  plan: w => w.planFehler ? ['Folgenplan:', fehlt] : [...verpasste(w), 'Nächste Folgen (Kennung | Name | Termin | Titel | Stelle):', ...kommende(w, 14).map(f => zeile(f) + (w.erledigt(f.id) ? ' | schon in Produktion oder hochgeladen' : '')), `Im Plan sind noch ${w.plan.filter(f => f.datum >= w.heute && !f.gestrichen).length} Folgen. Reguläre Tage: Mi, Sa, So. Pro Tag höchstens eine Folge.`],
+  plan: w => w.planFehler ? ['Folgenplan:', fehlt] : [...verpasste(w), 'Nächste Folgen (Kennung | Name | Termin | Titel | Stelle):', ...kommende(w, 14).map(f => zeile(f) + (w.erledigt(f.id) ? ' | schon in Produktion oder hochgeladen' : '')), `Im Plan sind noch ${w.plan.filter(f => f.datum >= w.heute && !f.gestrichen).length} Folgen. Reguläre Tage: Mi, Sa. Feiertagsfolgen am Feiertag selbst. Weitere Videos nur auf Wunsch des Besitzers nach einem Interview in Claude. Pro Tag höchstens eine Folge.`],
   skript: w => w.planFehler ? ['Folgenplan:', fehlt] : ['Nächste Folgen:', ...kommende(w, 10).map(f => zeile(f) + (f.wunsch ? ` | Wünsche: ${Object.values(f.wunsch).join('; ')}` : ''))],
   credits(w) {
     if (!w.konto) return [fehlt]; const v = vorschau({ plan: w.plan, bezahlt: id => w.berichte[id]?.gemessen > 0, ...w.konto, reserve: w.grenze.reserve, jetzt: w.jetzt });

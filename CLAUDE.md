@@ -23,6 +23,7 @@ Dieses Repo gehört zum christlichen Shop **Northloom** (Besitzer Sandro Dias Br
 |---|---|
 | «Was steht an?», «Stand?» | `account_get_usage`, `python3 northloom/stand.py <Credits übrig> <Erneuerung JJJJ-MM-TT>`, `list_triggers` (letzter Lauf, eingeschaltet), offene Punkte in `README_NEUE_SESSION.md` Abschnitt 10 |
 | Folge prüfen, YouTube-Texte, Upload | `northloom/longform/YOUTUBE_AUTOMATION.md` (mit grep), Windsor `get_data` (Konto 174106) |
+| Video für Sonntag, eine Bibelstelle oder ein Vers als Video | `northloom/longform/SONNTAG.md`: zuerst Interview, dann Kosten nennen, erst nach seinem Ja produzieren. Sonntag nie öffentlich erwähnen |
 | Folge verschieben, Thema oder Plan ändern | geht im Büro per Klick; sonst `northloom/longform/plan_year1.json`, danach `python3 buero/folgen.py` und Büro-Seite aktualisieren |
 | 3D-Büro ändern | `buero/README.md`, dann `README_NEUE_SESSION.md` Abschnitt 6 (Seite aktualisieren) |
 | Shop ändern | `README_NEUE_SESSION.md` Abschnitt 9, zuerst den Shopify-Skill laden und den Stand live lesen |

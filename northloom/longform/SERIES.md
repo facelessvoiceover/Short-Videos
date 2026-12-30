@@ -3,6 +3,7 @@
 > **21 Dec 2026: the master guide is now `YOUTUBE_AUTOMATION.md`** (interview with the owner: oil-painting look, second voice for Bible verses, full subtitles,
 > we-form, hook, prayer + blessing, one chapter per episode, themed seasons, independent check before upload). Where this file disagrees, `YOUTUBE_AUTOMATION.md` wins.
 > Folge 1–4 (watercolour, one voice) stay as they are; everything below about watercolour/Toni-only is the archive for those.
+> **30 Dec 2026:** rhythm (now Wed + Sat), translation (now Menge 1939) and the "explain old words" rule below are archive too; see `ABLAUF_KURZ.md`.
 
 - Runs 5–10 years. Chronological through the whole Bible, starting at 1. Mose 1 (roadmap: Claude Sheet
   "Northloom YouTube-Serie", sheet "Fahrplan 10 Jahre"; year 1 detail: plan_year1.json and sheet "Jahr 1 (2027)").
