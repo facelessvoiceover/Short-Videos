@@ -11,7 +11,7 @@ Stand: **Donnerstag, 24. Dezember 2026, 17:15 (Europe/Zurich)**, Punkt C6 nachge
 ## 0. Worum es geht
 
 1. **Northloom** ist ein christlicher Dropshipping-Shop von **Sandro Dias Bravo** (Wetzikon ZH): https://northloom-ch.com (Shopify, CHF, Deutsch).
-2. **YouTube-Serie «Die Geschichte von Jesus»:** jeden **Mittwoch, Samstag und Sonntag 16:00** (plus Spezialfolgen an Feiertagen) eine lange Folge, automatisch produziert und hochgeladen.
+2. **YouTube-Serie «Die Geschichte von Jesus»:** jeden **Mittwoch und Samstag 16:00** (plus Spezialfolgen am Feiertag selbst) eine lange Folge, automatisch produziert und hochgeladen. **Sonntag macht der Besitzer** (30.12.2026): Er meldet sich mit einer Bibelstelle, Claude interviewt ihn, erst dann entsteht ein Video (`longform/SONNTAG.md`). Öffentlich heisst es immer nur «Mittwoch und Samstag neue Folgen», Sonntag nie erwähnen.
 3. **3D-Büro:** private Claude-Seite «Northloom Büro». Eine Villa, in der Agenten den Stand zeigen und der Besitzer Serie und Shop per Klick steuert. Alle Etappen sind fertig (`buero/README.md`).
 4. **Werbung ist eingestellt** (Besitzer, 21.12.2026): nichts wird automatisch gepostet ausser der YouTube-Folge.
 5. **Fünf geplante Aufgaben** in Anthropics Cloud (Abschnitt 5), Volltexte in `northloom/TASKS.md`.
@@ -52,7 +52,8 @@ Konnektoren: **ElevenLabs**, **Windsor.ai for Social Media** (nur YouTube), **Sh
 - Nie einen Generierungsaufruf wiederholen (kostet doppelt). `generations_count: 1`.
 
 **Inhalt**
-- Bibelverse **wortgetreu aus der Lutherbibel 1912** (`northloom/bible/bible.py`), ß → ss. Nie einen Vers erfinden.
+- Bibelverse **wortgetreu aus der Menge-Bibel 1939** ab Folge 9 (Besitzer 30.12.2026; Folgen 1 bis 8 und Spezialfolge 1 Luther 1912, `nl.py luther()`), Text nur aus `northloom/bible/bible.py`, ß → ss. Nie einen Vers erfinden.
+- **Wenig Wörter erklären, dafür den Sinn des Verses und die verschiedenen Auslegungen**, fair nebeneinander, ohne zu werten. Die Zuschauer entscheiden selbst (Besitzer 30.12.2026, Regeln in `ABLAUF_KURZ.md`).
 - Keine Konfession, keine Streitpolemik, Botschaft des Textes im Zentrum. Wir-Form.
 - **Jesus nie mit Gesicht** (von hinten, Silhouette, Licht); Gott nie als Person. Menschen bekleidet, keine Nacktheit.
 - **Kein @-Handle in Texten** (führt auf Instagram zu einem fremden Konto).
@@ -89,8 +90,8 @@ Windsor-Aktionen ändern echte Konten: jede Aktion **genau einmal** aufrufen, ni
 - **Zwei Stimmen:** Toni (Erzähler), Hans (nur wörtliche Bibelverse in « »).
   **Entscheid Besitzer 28.12.2026: Die Serie bleibt bei Toni und Hans (ElevenLabs).** Gratis-Stimmen (VoxCPM2, VoiceStudio) getestet und abgelehnt: roboterhaft, verzerrt. Nicht erneut vorschlagen. Toni und Hans nie nachbauen (Stimmen echter Sprecher). `eleven_v4`, `eleven_multilingual_v2` und `eleven_flash_v2_5` kosten gleich viel.
 - **Ganze Untertitel** (Wortzeiten gratis von ElevenLabs, `make_scene.py`).
-- **Aufbau:** Titelkarte 9 s → Hook → Rückblick → Abschnitte (Verse wörtlich, dann Erklärung: alte Wörter, Hebräisch/Griechisch, Hintergrund, Alltagsbeispiel) → drei Dinge zum Mitnehmen → Gebet + Segen → Endkarte 9 s mit «Northloom · northloom-ch.com».
-- **Länge 8–12 Min**, ein Kapitel pro Folge. Zu lange Kapitel (> 760 Bibelwörter) werden auf 2 oder mehr Folgen geteilt, Folgen so lang wie möglich («… (Teil 1/2)»).
+- **Aufbau:** Titelkarte 9 s → Hook → Rückblick → Abschnitte (Verse wörtlich, dann Erklärung: Sinn des Verses, Auslegungen nebeneinander, Hintergrund, Alltagsbeispiel) → drei Dinge zum Mitnehmen → Gebet + Segen → Endkarte 9 s mit «Northloom · northloom-ch.com».
+- **Länge 8–12 Min**, ein Kapitel pro Folge. Zu lange Kapitel (> 760 Bibelwörter, bis ca. 825 bleiben sie ganz) werden auf 2 oder mehr Folgen geteilt, Folgen so lang wie möglich («… (Teil 1/2)»).
 - **Titel muss lesbar sein:** Vorschau `python3 northloom/longform/episode2.py episode.json 4,6,8` ist Pflicht; Thumbnail mit `make_thumb.py`.
 - **Unabhängige Prüfung** durch einen zweiten Agenten vor jedem Upload.
 - Upload privat mit `publish_at` 16:00, Thumbnail setzen, **in die Playlist** aufnehmen, vorherige Folge um «Nächste Folge: <Link>» ergänzen.
@@ -99,9 +100,9 @@ Windsor-Aktionen ändern echte Konten: jede Aktion **genau einmal** aufrufen, ni
 **Staffeln im Wechsel chronologisch ↔ Jesus:**
 | Staffel | Inhalt | Folgen | Zeitraum |
 |---|---|---|---|
-| 1 | Urgeschichte, 1. Mose 1–11 | 1–14 | bis Mi 13.01.2027 |
-| 2 | **Jesus: Lukasevangelium** | 15–57 | Sa 16.01. – So 25.04.2027 |
-| 3 | 1. Mose 12–50 («Die Väter») | 58–110 | bis So 29.08.2027 |
+| 1 | Urgeschichte, 1. Mose 1–11 | 1–14 | bis Mi 20.01.2027 |
+| 2 | **Jesus: Lukasevangelium** | 15–57 | Sa 23.01. – Sa 19.06.2027 |
+| 3 | 1. Mose 12–50 («Die Väter») | 58–110 | Mi 23.06. – Mi 22.12.2027 |
 | 4 / 5 / 6 | Vorschläge: Johannes / 2. Mose / Matthäus | noch nicht geplant | vor Ende Staffel 3 planen |
 
 Spezialfolgen: Weihnachten 24.12.2026, Karfreitag 26.03., Ostern 28.03., Auffahrt 06.05., Pfingsten 16.05., Bettag 19.09., Erntedank 03.10., Reformationstag 31.10., Advent 28.11., Weihnachten 24.12.2027.
@@ -124,7 +125,7 @@ Spezialfolgen: Weihnachten 24.12.2026, Karfreitag 26.03., Ostern 28.03., Auffahr
 
 | Name | ID | Wann | Stand 23.12.2026 |
 |---|---|---|---|
-| Northloom Serie – Folge Mi+Sa+So | trig_018zRiixGXnribNPvy1BfE8y | täglich 08:47, sonst still | läuft; Folge 5 war der erste ganze Lauf der neuen Pipeline |
+| Northloom Serie – Folge Mi+Sa | trig_018zRiixGXnribNPvy1BfE8y | täglich 08:47, sonst still | läuft; Folge 5 war der erste ganze Lauf der neuen Pipeline |
 | Daily credits and performance report | trig_01UJyTA4jvrLDbYXJJQ5GKWF | täglich 05:07 | läuft, Push mit ElevenLabs- und OpenArt-Credits (OpenArt seit 30.12.2026) |
 | Northloom Abendmeldung | trig_01PbevWU2dkkK9giqjGAJdtK | täglich 18:08 | erster Lauf 23.12. ohne Fehler |
 | Northloom Büro-Ausführer | trig_01YKcKsjKWCNetZgyAiTh8Vv | nur per Klick im Büro | Probe 23.12. bestanden |
@@ -163,7 +164,7 @@ Die Serie nie zum Testen starten (kostet Credits). Verbindungen einer Aufgabe tr
 - Stand 29.12.2026: **63'381 übrig** (2220 gingen am 28.12. in die Charakter-Sheets des Büros).
 - Stand 23.12.2026 abends: **81'318 übrig**, bis zur Erneuerung 10 Folgen für 68'000 geplant, danach rund 13'300. Reserve also klein: nichts anderes ausgeben.
 - Gemessen: Folge 3 = 5'556, Folge 4 = 5'663, Folge 5 = 4'147. Sprache ≈ 7,5 Credits pro Sekunde.
-- Nach der Erneuerung rund 17 Folgen pro Monat möglich, geplant rund 13 plus Spezialfolgen.
+- Nach der Erneuerung rund 17 Folgen pro Monat möglich, geplant rund 9 plus Spezialfolgen, dazu Platz für Sonntagsvideos auf Wunsch.
 - OpenArt «Pro» (Animation, höchstens 1'350 pro Folge): Stand 30.12.2026 **23'300 Credits**. Immer live lesen (`openart_account_get`); der Tagesbericht nennt sie mit `nl.py credits … --openart <Credits>`.
 
 ---
@@ -183,13 +184,14 @@ northloom/
   nl.py                           Werkzeug für alles Mechanische der Serie (test/test_nl.py)
   desktop_ablage.ps1              PC-Ablage ohne Claude (Windows-Aufgabenplanung)
   check.py / make_backup.py       Gratis-Selbsttest / Backup bauen
-  bible/bible.py                  Lutherbibel 1912 nachschlagen (warnt bei abweichender Zählung)
+  bible/bible.py                  Menge-Bibel 1939 nachschlagen (--luther: Lutherbibel 1912)
   fonts/                          Schriften
   longform/
     YOUTUBE_AUTOMATION.md         HAUPTANLEITUNG Serie  ← verbindlich
     SERIES.md                     ältere Regeln (Archiv Folge 1–4)
     plan_year1.json               Folgenplan (Folge, Datum, Tag, Typ, Titel, Stelle, Botschaft, Credits, Status)
     ABLAUF_KURZ.md                Tageslauf der Serie (Kurzfassung für nl.py)
+    SONNTAG.md                    Video auf Wunsch: Interview, dann Produktion
     episode2.py                   Renderer (Aquarell oder "style": "oil", Untertitel, Titel-/Endkarte)
     leben.py                      Bewegung im Ölbild: Punkte -> Masken -> Prüfung -> Clips (0 Credits)
     bewegung.py / tiere.py        Bausteine dazu (Wasser, Licht / Tiere), Herleitung in bewegung_test/
@@ -243,11 +245,11 @@ Repo-Änderungen: **kurzer Branch → Pull Request per `gh api` (REST) → sofor
 |---|---|---|
 | C1 | Nach jeder veröffentlichten Folge das Büro nachführen (Abschnitt 12, Punkt 3) | laufend |
 | C6 | **Erledigt 28.12.2026:** Folge 6 kontrolliert (erste Folge mit Bewegung). Alle 15 Bilder ohne Verzerrung, Riss oder Sprung, mp4 89 MB, Video 10:38, Lauf rund 31 Minuten. Befund: `longform/YOUTUBE_AUTOMATION.md`, Abschnitt 12, Eintrag 28.12.2026 | erledigt |
-| C2 | Prüfen, ob Folge 12 nach dem Ende der Windsor-Testphase hochgeladen wurde | 9.1.2027 |
+| C2 | Prüfen, ob die Folge vom 9.1. (Folge 11) nach dem Ende der Windsor-Testphase hochgeladen wurde | 9.1.2027 |
 | C3 | Credits beobachten, nichts Zusätzliches ausgeben | bis 14.01.2027 |
 | C7 | **Geschlossen (Besitzer, 29.12.2026):** neue Art der Folgen (Vers auf verblasstem, passendem Gemälde mit Überschrift; Erklärung gezeichnet, ausgemalt, an der Kernstelle animiert). Probe Folge 7 als «perfekt» abgenommen, am 29.12.2026 um 23:38 **eingebaut** (Abschnitt 4, «Animation und Verse zum Mitlesen») | erledigt |
 | C8 | Animation: OpenArt ist in der Aufgabe «Northloom Serie» eingetragen (Besitzer, 29.12.2026). Noch zu tun: die erste Folge mit Clips ansehen: Bildqualität, Dateigrösse (Grenze 100 MB), Laufzeit | offen |
-| C4 | Staffel 4 planen (Vorschlag Johannes) | vor Ende Staffel 3 (Aug. 2027) |
+| C4 | Staffel 4 planen (Vorschlag Johannes) | vor Ende Staffel 3 (Dez. 2027) |
 | C5 | Repo-Speicher: **vertagt** (Besitzer, 28.12.2026), nichts umbauen. Gemessen 748 MB, rund 110 MB pro Folge. GitHub empfiehlt unter 1 GB, dringend unter 5 GB (keine Sperre). Releases kann Claude in der Cloud nicht erstellen (403); Ausweg wäre ein zweites öffentliches Repo nur für Videos | wieder ansehen bei rund 5 GB (geschätzt Ende März 2027) |
 
 ---
@@ -255,7 +257,7 @@ Repo-Änderungen: **kurzer Branch → Pull Request per `gh api` (REST) → sofor
 ## 11. Stolperfallen (gelernt)
 
 - **Windsor YouTube: 1 Upload pro Tag** (Zähler 09:00 Zürich). Nie umgehen; zweite Folge am nächsten Tag hochladen.
-- **Windsor bleibt kostenlos** (Entscheid 23.12.2026, kein Abo): nach der Testphase (Ende um den 8.1.2027) nur 1 Datenquelle und 1 Konto = YouTube. Nie Instagram, Facebook oder TikTok wieder verbinden. Erster Prüfpunkt: Folge 12 am 9.1.2027. Details: `longform/YOUTUBE_AUTOMATION.md`, Upload-Abschnitt Punkt 6.
+- **Windsor bleibt kostenlos** (Entscheid 23.12.2026, kein Abo): nach der Testphase (Ende um den 8.1.2027) nur 1 Datenquelle und 1 Konto = YouTube. Nie Instagram, Facebook oder TikTok wieder verbinden. Erster Prüfpunkt: Folge 11 am 9.1.2027. Details: `longform/YOUTUBE_AUTOMATION.md`, Upload-Abschnitt Punkt 6.
 - **ElevenLabs:** nie eine Generierung wiederholen; «concurrency limit, retrying» ist normal. `creative_get_flow_run_status` max. 20 Session-IDs pro Aufruf.
 - **Animationen immer am fertigen mp4 prüfen** (Bild-zu-Bild-Differenz), nicht nur an Standbildern (Ruckel-Fehler v3).
 - **`leben.py` startet parallele Teile immer mit `spawn`**: mit `fork` blieben sie hängen, sobald die KI-Modelle geladen waren (24.12.2026).

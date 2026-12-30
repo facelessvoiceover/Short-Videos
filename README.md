@@ -11,11 +11,13 @@ Neue Optik der Serie ab Folge 5 (öffentlich seit 23.12.2026): Ölgemälde mit s
 für Bibelverse, ganze Untertitel, Wir-Form, Hook, Gebet + Segen, 8–12 Min, lange Kapitel geteilt (max. 760 Bibelwörter pro Folge),
 Staffeln im Wechsel chronologisch ↔ Jesus (1 Urgeschichte, 2 Lukas, 3 1. Mose 12–50 …), Playlist `PLRX3wy7r1Acc`, unabhängige Prüfung vor dem Upload.
 
+**Entscheid 30.12.2026 (Besitzer):** automatisch nur Mittwoch und Samstag, Feiertagsfolgen am Feiertag. Sonntag meldet sich der Besitzer mit einer Bibelstelle, zuerst Interview, dann Video (`northloom/longform/SONNTAG.md`); öffentlich nie erwähnen. Menge-Bibel statt Luther 1912, wenig Wörter erklären, dafür Sinn und verschiedene Auslegungen ohne Wertung.
+
 ## Was automatisch passiert (Europe/Zurich)
 | Zeit | Aufgabe | Was |
 |---|---|---|
 | täglich 05:07 | Daily credits and performance report | nur ElevenLabs-Credits: übrig, Folgen möglich, geplante Folgen bis zur Erneuerung (Push) |
-| täglich 08:47 (Folge Mi/Sa/So + Feiertage) | Northloom Serie | produziert die Folge (`northloom/longform/episode2.py`, `"style": "oil"`), Upload privat für 16:00, Thumbnail, Playlist |
+| täglich 08:47 (Folge Mi/Sa + Feiertage) | Northloom Serie | produziert die Folge (`northloom/longform/episode2.py`, `"style": "oil"`), Upload privat für 16:00, Thumbnail, Playlist |
 | täglich 18:08 | Northloom Abendmeldung | höchstens eine Push-Nachricht, nur wenn etwas offen oder bestellt ist |
 | per Klick im 3D-Büro | Northloom Büro-Ausführer, Northloom Shop-Auftrag | trägt Aufträge in den Folgenplan ein; erledigt Shop-Aufträge |
 
@@ -26,11 +28,11 @@ Gelöscht: Producer (Werbe-Videos), Poster, Montags-Recherche (21.12.2026), Desk
 - `northloom/longform/YOUTUBE_AUTOMATION.md` – Ablauf einer Folge · `northloom/longform/plan_year1.json` – Folgenplan · `northloom/TASKS.md` – Aufgaben-Texte
 - `northloom/longform/episode2.py` – Renderer · `leben.py` (mit `bewegung.py`, `tiere.py`) – Gratis-Bewegung in den Ölbildern ab Folge 6 (Besitzer 24.12.2026: Wasser, Feuer, Himmel, Laub, Tiere; feste Dinge nie; bei Fehlern bleibt das Bild still) · `make_scene.py` – Stimmen + Untertitel · `make_thumb.py` – Thumbnail · `dl.py` – Downloads
 - Ab Folge 8 (Besitzer 29.12.2026): `northloom/longform/vers.py` – Bibelvers gross zum Mitlesen auf verblasstem Gemälde · `nl.py clips` und `northloom/longform/schaerfe.py` – Erklärbilder nach dem Ausmalen 10 s mit OpenArt Vivix W1 animiert (720p Standard, 1080p nur komplexe Szenen, höchstens 1'350 OpenArt-Credits pro Folge)
-- `northloom/bible/bible.py` – Lutherbibel 1912 (wortgetreu zitieren) · `northloom/check.py` – Gratis-Selbsttest
+- `northloom/bible/bible.py` – Menge-Bibel 1939 ab Folge 9, `--luther` für Lutherbibel 1912 (wortgetreu zitieren) · `northloom/check.py` – Gratis-Selbsttest
 - Archiv (Werbung): `northloom/PRODUCER.md`, `render_ad.py`, `plan.csv`, `QUEUE.md`, `longform/TEASERS.md`
 
 ## Feste Regeln
-Nichts bezahlen · Bestellungen bestätigt der Besitzer · Bibelverse wortgetreu Luther 1912, «ss» statt «ß» · Jesus nie mit Gesicht ·
+Nichts bezahlen · Bestellungen bestätigt der Besitzer · Bibelverse wortgetreu Menge 1939 (Folgen 1 bis 8 Luther 1912), «ss» statt «ß» · Jesus nie mit Gesicht ·
 kein @-Handle in Texten · nie einen ElevenLabs-Aufruf wiederholen · Repo nur per kurzem Branch + PR (REST) · nach jeder Änderung Dokumente + Backup aktualisieren.
 
 ## 3D-Büro (`buero/`)

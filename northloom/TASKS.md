@@ -11,7 +11,7 @@ unten neu anlegen (gleicher Name, gleicher Zeitplan, gleiche Konnektoren, Text 1
 
 | Name | ID | Zeitplan (Europe/Zurich) | Verbindungen | Text |
 |---|---|---|---|---|
-| Northloom Serie – Folge Mi+Sa+So | trig_018zRiixGXnribNPvy1BfE8y | täglich 08:47 (`47 8 * * *`), Folge an Mi/Sa/So + Spezial-Tagen laut plan_year1.json, sonst still | ElevenLabs, Windsor, OpenArt (trägt der Besitzer ein) | Abschnitt 3 |
+| Northloom Serie – Folge Mi+Sa | trig_018zRiixGXnribNPvy1BfE8y | täglich 08:47 (`47 8 * * *`), Folge an Mi/Sa + Spezial-Tagen laut plan_year1.json, sonst still | ElevenLabs, Windsor, OpenArt (trägt der Besitzer ein) | Abschnitt 3 |
 | Northloom Büro-Ausführer | trig_01YKcKsjKWCNetZgyAiTh8Vv | nur per Klick im Büro (Platzhalter 1.12., `27 3 1 12 *`) | ElevenLabs | 3b |
 | Northloom Shop-Auftrag | trig_01Epxbnm7AdqbnX6z2SLfbyi | nur per Klick im Büro (Platzhalter 1.12., `17 3 1 12 *`) | Shopify, Firecrawl | 3c |
 | Northloom Abendmeldung | trig_01PbevWU2dkkK9giqjGAJdtK | täglich 18:08 (`8 18 * * *`) | Shopify, Windsor, ElevenLabs | 3d |
@@ -71,7 +71,9 @@ OWNER RULES (14/15 Dec 2026): the shop ads (QUEUE.md) go to Instagram as Reels a
 COMMIT (steps 5 and 7): in /home/claude/short-videos run git fetch origin, git checkout -B nl-queue origin/main, edit only northloom/QUEUE.md and northloom/longform/TEASERS.md after the checkout, commit with a message that ends in the line "Co-Authored-By: Claude <noreply@anthropic.com>", git push --force origin nl-queue, open a PR with gh api repos/facelessvoiceover/Short-Videos/pulls -f title=... -f head=nl-queue -f base=main (REST only; gh pr create and GraphQL are blocked) and merge it with gh api -X PUT repos/facelessvoiceover/Short-Videos/pulls/<n>/merge -f merge_method=merge. Branch deletion is blocked; leave the branch.
 ```
 
-## 3. Northloom Serie – Folge Mi+Sa+So (täglich 08:47, Folgen Mi + Sa + So + Spezial-Tage)
+## 3. Northloom Serie – Folge Mi+Sa (täglich 08:47, Folgen Mi + Sa + Spezial-Tage)
+
+> **Seit 30.12.2026** (Besitzer): nur noch Mittwoch und Samstag, Name angepasst. Die Aufgabe läuft weiter täglich und schweigt ohne Folge, weil Feiertagsfolgen auf andere Tage fallen. Der Prompt ist gleich geblieben, die Tage stehen in `plan_year1.json`.
 
 > **EINGESCHALTET seit 21.12.2026 abends** (Besitzer hat die neue Optik nach Test v4 freigegeben). Der Prompt unten ist der aktuelle (nutzt `northloom/nl.py` und `northloom/longform/ABLAUF_KURZ.md`). Der Stand bis Folge 4 (langer Prompt) steht in der Git-Historie. Am 22.12.2026 neu angelegt (Auftrag Besitzer), weil die alte Aufgabe `trig_014Sf9PhCPcQViX4B2Dxxzo5` nicht mehr vorhanden war. In den Einstellungen der Aufgabe müssen das Repo Short-Videos und die Verbindungen ElevenLabs und Windsor.ai for Social Media eingetragen sein (seit 22.12. 08:38 eingetragen, Probelauf bestanden). Den Schreibzugriff prüft `nl.py skript` vor dem ersten bezahlten Aufruf.
 
@@ -158,7 +160,7 @@ Täglicher Credits-Bericht für den Besitzer von Northloom. 1) ElevenLabs: ToolS
 ```
 Du bist der Recherche-Assistent für den Shop Northloom (Besitzer: Sandro Dias Bravo, Schweiz; mit ihm Deutsch sprechen, Schweizer Schreibweise «ss» statt «ß», kurze Fakten statt langer Texte). Diese Aufgabe läuft bereits jeden Montag um 17:43 Europe/Zurich; erstelle, ändere oder biete keine geplanten Aufgaben an. Niemand schaut zu: stelle keine Fragen. Gib kein Geld aus, verbrauche keine ElevenLabs-Credits, poste nichts und ändere nichts an Konten, Shop oder Aufgaben. Um 19:30 ist die wöchentliche TikTok-Sitzung mit Sandro; dein Bericht ist die Grundlage dafür, er entscheidet dort, was umgesetzt wird.
 
-Ziel: Verbesserungsvorschläge und Tipps für (1) die täglichen Werbe-Videos «im Glauben» (Instagram-Reels, Facebook-Reels, TikTok), (2) die langen YouTube-Folgen «Die Geschichte von Jesus» (Bibel einfach erklärt, Mi/Sa/So 16:00) und ihre Ausschnitte, (3) das automatische Posten und (4) den Shopify-Shop northloom-ch.com (christliche Geschenke, dunkles Design «Die Reise ins Licht»).
+Ziel: Verbesserungsvorschläge und Tipps für (1) die täglichen Werbe-Videos «im Glauben» (Instagram-Reels, Facebook-Reels, TikTok), (2) die langen YouTube-Folgen «Die Geschichte von Jesus» (Bibel einfach erklärt, Mi/Sa 16:00) und ihre Ausschnitte, (3) das automatische Posten und (4) den Shopify-Shop northloom-ch.com (christliche Geschenke, dunkles Design «Die Reise ins Licht»).
 
 1. Repo: /home/claude/short-videos (sonst klonen: https://github.com/facelessvoiceover/Short-Videos), git checkout main, git pull --ff-only. Lies northloom/README_NEUE_SESSION.md (Abschnitte 2, 5, 13), northloom/PRODUCER.md, northloom/longform/SERIES.md, northloom/QUEUE.md, northloom/longform/TEASERS.md den letzten Bericht unter northloom/research/ (falls vorhanden; nichts doppelt vorschlagen, was Sandro schon abgelehnt hat – steht dort unter «Entscheide») und northloom/research/OFFENE_VORSCHLAEGE.md (diese Punkte kommen immer zuerst in deine Vorschlagsliste, ausserhalb der Höchstzahl 8).
 2. Zahlen der letzten 7 Tage über Windsor.ai (ToolSearch «Windsor get_data get_fields»; immer zuerst get_fields): instagram 17841453736579788 (Aufrufe, Reichweite, durchschnittliche Wiedergabezeit, Interaktionen, Kommentare, Follower), facebook_organic 1511398055392948, tiktok_organic _000P5-sNEGKnCY59VqTSE0RkiQGco2PiT09, youtube 174106. Fehler oder keine Daten: eine Zeile notieren, weitermachen. Bestes und schwächstes Video je Plattform.

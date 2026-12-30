@@ -52,12 +52,12 @@ export function pruefePlan(alt, aenderungen, heute) {
   return { fehler, warnungen };
 }
 
-/** Pause von–bis: reguläre Folgen rücken auf den nächsten freien Mi, Sa oder So nach. Spezialfolgen bleiben. */
+/** Pause von–bis: reguläre Folgen rücken auf den nächsten freien Mi oder Sa nach (Besitzer 30.12.2026). Spezialfolgen bleiben. */
 export function pausiere(folgen, von, bis, heute) {
   const fest = new Set(folgen.filter(f => istSpezial(f) && !f.gestrichen).map(f => f.datum)), aus = []; let letzter = '';
   for (const f of folgen.filter(x => !istSpezial(x) && !x.gestrichen && x.datum >= von && produktion(x) > heute).sort(nachDatum)) {
     let d = f.datum > letzter ? f.datum : plus(letzter, 1);
-    while (d !== f.datum && (![0, 3, 6].includes(wochentag(d)) || fest.has(d)) || (d >= von && d <= bis)) d = plus(d, 1);
+    while (d !== f.datum && (![3, 6].includes(wochentag(d)) || fest.has(d)) || (d >= von && d <= bis)) d = plus(d, 1);
     letzter = d; if (d !== f.datum) aus.push({ id: f.id, datum: d });
   }
   return aus;

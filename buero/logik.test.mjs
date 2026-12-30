@@ -4,7 +4,7 @@ import { phase } from './licht.js';
 import { ableiten, sperre, leseZeitplan, baueZeitplan, klartext, naechste } from './logik.js';
 const J = new Date('2026-12-23T10:30:00Z');
 const e = (schritt, zustand, zeit, x = {}) => ({ lauf: 'A', folge: 'J1F05', titel: 'Adam und Eva', schritt, zustand, text: 'x', zeit, ...x });
-const serie = { name: 'Northloom Serie – Folge Mi+Sa+So', enabled: true, last_fired_at: '2026-12-22T09:47:00Z', next_run_at: '2026-12-24T09:47:00Z', last_run: { status: 'ROUTINE_RUN_STATUS_SUCCEEDED', finished_at: 'x' } };
+const serie = { name: 'Northloom Serie – Folge Mi+Sa', enabled: true, last_fired_at: '2026-12-22T09:47:00Z', next_run_at: '2026-12-24T09:47:00Z', last_run: { status: 'ROUTINE_RUN_STATUS_SUCCEEDED', finished_at: 'x' } };
 
 test('Schritt arbeitet, frühere fertig, spätere Pause', () => {
   const s = ableiten([e('plan', 'arbeitet', '2026-12-23T10:00:00Z'), e('studio', 'arbeitet', '2026-12-23T10:20:00Z')], J);

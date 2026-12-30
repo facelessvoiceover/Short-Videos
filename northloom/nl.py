@@ -262,8 +262,18 @@ def bereinige(t):
     return t
 
 
-def bibel(stelle):
-    out = lauf([sys.executable, ROOT / "northloom/bible/bible.py", stelle]).stdout
+def luther(kenn):
+    """Folgen 1 bis 8 und Spezialfolge 1 zitieren Luther 1912, alle anderen die Menge-Bibel 1939 (Besitzer 30.12.2026)."""
+    return bool(re.fullmatch(r"J1(F0[1-8]|S01)", kenn or ""))
+
+
+def uebersetzung(kenn):
+    return "Lutherbibel 1912" if luther(kenn) else "Menge-Bibel (1939)"
+
+
+def bibel(stelle, kenn=None):
+    """Text in der Übersetzung der Folge «kenn»; ohne Kennung die aktuelle."""
+    out = lauf([sys.executable, ROOT / "northloom/bible/bible.py", *(["--luther"] if luther(kenn) else []), stelle]).stdout
     return bereinige(out).strip()
 
 
@@ -271,10 +281,10 @@ def woerter(t):
     return re.findall(r"[^\W\d_]+", bereinige(t).casefold())
 
 
-def quelle(stelle):
+def quelle(stelle, kenn=None):
     """Bibelwörter ohne Stellenangabe/Versnummer am Zeilenanfang."""
     kopf = r"^\s*(?:\d\.?\s*)?[A-ZÄÖÜ][a-zäöü]+\.?\s+\d+[,:]\s*\d+(?:\s*[-–]\s*\d+)?\s*[:.)]?\s*"
-    return woerter("\n".join(re.sub(kopf, "", l) for l in bibel(stelle).splitlines()))
+    return woerter("\n".join(re.sub(kopf, "", l) for l in bibel(stelle, kenn).splitlines()))
 
 
 def enthaelt(gross, klein):
@@ -287,9 +297,9 @@ def ohne_tags(t):
 
 
 def vers(a):
-    t = bibel(a.stelle)
+    t = bibel(a.stelle, a.folge)
     print(t)
-    print(f"[{len(quelle(a.stelle))} Bibelwörter]", file=sys.stderr)
+    print(f"[{len(quelle(a.stelle, a.folge))} Bibelwörter]", file=sys.stderr)
 
 
 def szenen(ordner):
@@ -326,7 +336,7 @@ def pruefe_skript(z, sz):
     o = LONG / kennung(z)
     meta = lies(o / "meta.json") if (o / "meta.json").exists() else {}
     wo_steht = [stelle(z)] if stelle(z) else meta.get("stellen", []) if spezial(z) else []
-    q, gelesen = [w for x in wo_steht for w in quelle(x) + ["|"]], 0     # «|» trennt Stellen
+    q, gelesen = [w for x in wo_steht for w in quelle(x, kennung(z)) + ["|"]], 0     # «|» trennt Stellen
     if not q:
         fehler.append("keine Bibelstelle: in meta.json «stellen» angeben")
     da = {k for k, _ in sz}                     # jetzt prüfen, nicht erst nach dem Rendern
@@ -359,6 +369,8 @@ def pruefe_skript(z, sz):
                 fehler.append(f"{wo}: ß statt ss")
             if "@" in vo:
                 fehler.append(f"{wo}: @-Handle")
+            if any(re.search(r"\d", c) for c in zitate) and p["voice"] == "vers":
+                fehler.append(f"{wo}: Zahl im Vers als Wort schreiben, wie «nl vers» sie zeigt")     # Ziffern sieht der Wortvergleich nicht
             if p["voice"] == "vers":
                 if not zitate:
                     fehler.append(f"{wo}: Vers ohne « »")
@@ -611,11 +623,11 @@ def material(o, sz):
     return {k: {"dauer": round(dauer(datei(o, "mp3", k)), 2), "cues": lies(datei(o, "subs", k)), "vers": any(p["voice"] == "vers" for p in s["parts"])} for k, s in sz}
 
 
-def versstelle(stellen, gesprochen, ab=0):
+def versstelle(stellen, gesprochen, ab=0, kenn=None):
     """(«1. Mose 4,6–7», Ende) zu wörtlich gelesenen Versen. «ab»: gleiche Sätze (Stammbäume) gehören zur nächsten Stelle nach dem vorigen Vers."""
     alle, wo = [], []
     for s in stellen:
-        for l in bibel(s).splitlines():
+        for l in bibel(s, kenn).splitlines():
             m = re.match(r"\s*((?:\d\.?\s*)?[A-ZÄÖÜ][^\d]*?)\s*(\d+)[,:](\d+)\s+(.*)", l)
             if m:
                 ws = woerter(m[4])
@@ -644,7 +656,7 @@ def verse(o, z, sz):
         for t, w in zip(s["parts"], teile):
             if t["voice"] != "vers" or not w:
                 continue
-            wo, ab = versstelle(stellen, woerter(ohne_tags(t["vo"])), ab)
+            wo, ab = versstelle(stellen, woerter(ohne_tags(t["vo"])), ab, kennung(z))
             aus.setdefault(k, []).append({"a": w[0][1], "b": w[-1][2], "stelle": wo, "bild": str(bild.relative_to(o)), "woerter": [[bereinige(x), a, b] for x, a, b in w]})
     return aus
 
@@ -980,7 +992,7 @@ def hook_lesen(o):
             if not p.get("stelle") or not zitate or woerter(re.sub(r"«[^»]*»", " ", text)):
                 fehler.append(f"Teil {i}: Vers braucht «stelle», und der ganze Text steht in « »")
                 continue
-            q = quelle(p["stelle"])
+            q = quelle(p["stelle"], o.name)
             fehler += [f"Teil {i}: nicht wortgleich in {p['stelle']}: «{c[:70]}»" for c in zitate if not enthaelt(q, woerter(c))]
         elif zitate:
             fehler.append(f"Teil {i}: Bibelworte liest Hans, eigener Teil mit voice «vers»")
@@ -1211,14 +1223,14 @@ def yt_titel(z, meta):
 
 def yt_tags(z):
     buch = re.sub(r"\s*\d+(?:[,:].*)?$", "", stelle(z))
-    return ["Bibel", "Bibel erklärt", "Lutherbibel", "christlich", "Die Geschichte von Jesus", *filter(None, [buch, titel(z)])]
+    return ["Bibel", "Bibel erklärt", "Lutherbibel" if luther(kennung(z)) else "Menge-Bibel", "christlich", "Die Geschichte von Jesus", *filter(None, [buch, titel(z)])]
 
 
 def yt_text(z, meta, sz, st, kap=None):
     vor, nach = nachbarn(z)
     kap = [f"{uhr(t)} {n}" for t, n in kap or sn.marken((t, meta["kapitel"][k]) for (k, _), t in zip(sz, st) if k in meta["kapitel"])]
     t = [meta["kurztext"].strip(), "", "Wir gehen die ganze Bibel der Reihe nach durch – gemalt wie ein altes Bibelbuch.", "",
-         "Kapitel:", *kap, "", "Bibeltext: Lutherbibel 1912."]
+         "Kapitel:", *kap, "", f"Bibeltext: {uebersetzung(kennung(z))}."]
     if vor:
         t.append(f"Vorherige Folge: {url(vor)}")
     t.append(f"Playlist: https://www.youtube.com/playlist?list={PLAYLIST}")
@@ -1645,9 +1657,9 @@ def link(a):
 
 # ---------------------------------------------------------------- Aufträge aus dem 3D-Büro
 
-def wende_an(zeilen, e, aenderungen, heute):
+def wende_an(zeilen, e, aenderungen, heute, sofort=False):
     """Plan ändern oder Fehler. Dieselben Regeln wie buero/plan.js; buero/plan_beispiele.json prüft beide."""
-    nach, ids = {kennung(z): z for z in zeilen}, []
+    nach, ids, neue = {kennung(z): z for z in zeilen}, [], set()
     for a in aenderungen:
         neu = a.get("neu")
         k = (neu or a).get("id", "")
@@ -1658,6 +1670,7 @@ def wende_an(zeilen, e, aenderungen, heute):
             a = {**neu, "titel": neu["titel"]}
             nach[k] = [f"Spezial {int(k[3:])}", neu.get("datum"), "", "Spezial", "", "", "", 6100, "geplant"]
             zeilen.append(nach[k])
+            neue.add(k)
         z = nach.get(k)
         if not z:
             raise Fehler(f"{k} steht nicht in plan_year1.json")
@@ -1698,7 +1711,7 @@ def wende_an(zeilen, e, aenderungen, heute):
             raise Fehler(f"{k}: Dieses Datum gibt es nicht")
         if t.astimezone(dt.timezone.utc).astimezone(TZ).replace(tzinfo=None) != t.replace(tzinfo=None):
             raise Fehler(f"{k}: Diese Uhrzeit gibt es an dem Tag nicht (Sommerzeit)")
-        if tag <= heute:
+        if tag < heute or tag == heute and not (sofort and k in neue):      # sofort: neues Video auf Wunsch, die Session produziert es selbst
             raise Fehler(f"{k}: Die Produktion müsste vor morgen starten")
         z[TAG] = "Mo Di Mi Do Fr Sa So".split()[t.weekday()]
     aktiv = [(kennung(z), *termin(z, e)) for z in zeilen if not gestrichen(z) and z[DATUM] >= heute.isoformat()]
@@ -1782,7 +1795,7 @@ def plan_auftrag(a):
     if auf.get("aenderungen"):
         zeilen = [z for z in daten if isinstance(z, list) and len(z) > STATUS and re.fullmatch(r"\d{4}-\d\d-\d\d", str(z[DATUM]))]
         kopf = [z for z in daten if not any(z is x for x in zeilen)]
-        wende_an(zeilen, e, auf["aenderungen"], jetzt().date())
+        wende_an(zeilen, e, auf["aenderungen"], jetzt().date(), a.sofort)
         pfade.append(PLAN)
         daten = kopf + zeilen
     if "freigabe" in auf:
@@ -1856,7 +1869,9 @@ def main():
     for n in ("limit", "verbraucht", "reset_unix"):
         x.add_argument(n, type=int)
     x.add_argument("--openart", type=int, help="OpenArt-Credits laut openart_account_get")
-    b(vers, "Bibeltext, bereinigt", False).add_argument("stelle")
+    x = b(vers, "Bibeltext, bereinigt", False)
+    x.add_argument("stelle")
+    x.add_argument("folge", nargs="?", help="z. B. J1F07: Text in der Übersetzung dieser Folge")
     b(skript, "Skript gratis prüfen, bevor Credits fliessen").add_argument("--rest", type=int, required=True)
     x = b(auftrag, "nächste ElevenLabs-Aufrufe")
     x.add_argument("--flow", required=True)
@@ -1898,6 +1913,7 @@ def main():
     x.set_defaults(f=plan_auftrag)
     x.add_argument("datei")
     x.add_argument("--sha256", required=True)
+    x.add_argument("--sofort", action="store_true", help="neue Folge darf heute produziert werden (SONNTAG.md)")
     x = s.add_parser("abend", help="Abendmeldung aus gelesenen Daten rechnen")
     x.set_defaults(f=abend)
     x.add_argument("ordner")

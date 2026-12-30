@@ -25,7 +25,7 @@ Nur bei einem Problem in `YOUTUBE_AUTOMATION.md` nachschlagen (mit grep, nicht g
 7. `nl bauen J` **im Hintergrund** starten (gleicht zuerst die Clips an die Gemälde an, rendert, zusammen ca. 30 Min, `timeout` 7200000) → `nl pruefen J` bis `ok:true`.
 8. Zweiter Agent (frischer Kontext) bekommt nur `kontrollbogen.jpg`, `kontrollbogen_verse.jpg`, `clips_kontrolle_*.jpg` und `new_scenes.json`. Er prüft, was Code nicht kann:
    Verse gross, ganz und gut lesbar, Hintergrund passt zum Vers ·    Titel/Endkarte lesbar · nichts verzogen oder doppelt (Tiere, Flammen; sonst den Clip mit `nl clips J --weg NN` oder die Szene aus `bewegung.json` streichen, `leben masken J NN`, neu bauen) · Gesichter sauber · keine Schrift im Bild (auch keine winzige Signatur in den Ecken: gratis im Bild wegretuschieren und neu rendern, nie neu erzeugen) · bekleidet · Jesus nie mit Gesicht · keine Gewalt im Detail ·
-   Botschaft im Zentrum, keine Konfession, Hook, Gebet + Segen. Schlechtes Bild (wird in high ersetzt): einmal `nl auftrag J --flow <id> --bild-neu NN` (190 Credits), danach Schritt 6 (`nl laden`), 6c nur für NN (`leben masken J NN`; der alte Clip gilt nicht mehr und wird nicht neu gekauft), 7 und 8 nochmals. Bild hinter einem Vers: `--bild-neu NNv`.
+   Botschaft im Zentrum, keine Konfession, Auslegungen fair nebeneinander und ohne Wertung, Hook, Gebet + Segen. Schlechtes Bild (wird in high ersetzt): einmal `nl auftrag J --flow <id> --bild-neu NN` (190 Credits), danach Schritt 6 (`nl laden`), 6c nur für NN (`leben masken J NN`; der alte Clip gilt nicht mehr und wird nicht neu gekauft), 7 und 8 nochmals. Bild hinter einem Vers: `--bild-neu NNv`.
    Urteil festhalten: `nl sicht J titel=ok gesichter=ok schrift=ok kleidung=ok jesus=ok gewalt=ok botschaft=ok konfession=ok hook=ok segen=ok` (sonst `gesichter=warnung:Bild 7` oder `=fehler:<Grund>`).
    Bleibt ein Fehler: nicht hochladen, `nl bericht J` → den gezeigten ArtifactData-Aufruf einmal ausführen, Push an den Besitzer.
    Dann `nl halt J schnitt` (wie oben). Bei `halt` lädt der Besitzer das Video selbst aus dem Büro hoch.
@@ -94,7 +94,11 @@ Schlägt der Asset-Upload fehl: nichts wiederholen, Push mit dem Fehlertext. Die
 
 ## Skript-Regeln
 - Aufbau: Hook (10 s) → Rückblick 1–2 Sätze → Abschnitte von 3–8 Versen (Verse wörtlich, dann Erklärung) → drei Dinge zum Mitnehmen → Gebet, Segen, Ausblick.
-- Pro Folge: mind. 3 alte Wörter, 1–2 Begriffe Hebräisch/Griechisch, 1 Hintergrund, 1 Alltagsbeispiel. 8–12 Min, höchstens ca. 1'450 Wörter.
+- **Bibeltext: Menge-Bibel 1939** ab Folge 9 (Besitzer 30.12.2026), immer mit `nl vers "<Stelle>"` holen und genau übernehmen, auch ausgeschriebene Zahlen. Nie Luther aus dem Gedächtnis.
+- **Erklären, was der Vers meint, nicht einzelne Wörter** (Besitzer 30.12.2026). Zu jedem Abschnitt: Was steht da? Was wollte es den ersten Hörern sagen? Was spricht es bei uns an? Ein Wort nur erklären, wenn man den Vers sonst nicht versteht (üblich 0–2 pro Folge). Hebräisch oder Griechisch nur, wenn es den Sinn ändert. Dazu Hintergrund und 1 Alltagsbeispiel, wo sie helfen.
+- **Verschiedene Auslegungen nebeneinander:** pro Folge 1–3 Stellen, die Christen (oder die jüdische Tradition) verschieden verstehen. Je Lesart ein bis zwei Sätze, was für sie spricht, gleich fair und gleich lang, mit «Viele verstehen …», «Andere lesen …». **Nicht werten, keine Konfession nennen, keine Lesart erfinden:** nur verbreitete, im Zweifel mit der Web-Suche prüfen. Danach offen lassen: Die Zuschauer entscheiden selbst, wir machen den Text nur leichter verständlich. Gibt der Text keine echte Frage her, weglassen.
+- «Drei Dinge zum Mitnehmen» fassen zusammen, was im Text steht, und entscheiden keine offene Auslegung.
+- 8–12 Min, höchstens ca. 1'450 Wörter. Bei Kapiteln über 760 Bibelwörtern (bis ca. 825) kürzer erklären.
 - Nur die Planstelle. Teil 1 endet «Wie es weitergeht, hörst du in der nächsten Folge», Teil 2 beginnt «Letztes Mal …».
 - Schweizer «ss», Wir-Form (kein «du» ausser im Schluss), ruhig-andächtig, keine Konfession, keine Polemik, kein @.
 - Tags nur `[slowly, reverent]`, `[gently, personal]`, `[pause]`. Jesus im Bild nie mit Gesicht, Gott nie als Person. Bildtext englisch, **ohne** Stil-Suffix.

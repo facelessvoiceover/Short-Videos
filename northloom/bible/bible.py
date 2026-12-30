@@ -1,11 +1,17 @@
-"""Exact Luther 1912 text (public domain, 31,102 verses) for scripts. Quote only what this prints.
+"""Wortgenauer Bibeltext für Skripte, nur zitieren, was hier steht. Standard: Menge-Bibel 1939 (gemeinfrei seit 2010).
 
   python3 bible.py "1. Mose 1,1-5"      python3 bible.py "Johannes 3,16"      python3 bible.py "Psalm 23"
-  python3 bible.py --find "Es werde Licht"   (search; prints references)
+  python3 bible.py --find "Es werde Licht"      (Suche)
+  python3 bible.py --luther "1. Mose 4,9"       (Lutherbibel 1912: Folgen 1 bis 8, Spezialfolge 1, Wort des Tages im Büro)
+
+menge1939.json: Quelle scrollmapper/bible_databases (GerMenge), 1. Mose und Lukas Wort für Wort mit einer zweiten Ausgabe
+(renehamburger/Menge-Bibel) verglichen. Deutsche Verszählung. Für die Stimme angepasst, der Wortlaut bleibt: Anführungszeichen im
+Vers und Klammerzeichen um kurze Ergänzungen weggelassen, Fussnoten in Klammern entfernt, Ziffern und Abkürzungen ausgeschrieben.
 """
 import json, os, re, sys
 
-D = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'luther1912.json'), encoding='utf-8'))
+LUTHER = '--luther' in sys.argv
+D = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'luther1912.json' if LUTHER else 'menge1939.json'), encoding='utf-8'))
 T = D['text']
 ALIAS = {}
 for num, name in D['books'].items():
@@ -15,13 +21,13 @@ ALIAS.update({'römer': '45', 'hiob': '18', 'psalmen': '19', 'sprüche': '20', '
               'levitikus': '3', 'numeri': '4', 'deuteronomium': '5', 'könige1': '11'})
 
 
-# shortcut: the data uses English (KJV) verse numbers. Where Luther counts differently (psalm titles as verse 1,
+# shortcut: the Luther data uses English (KJV) verse numbers. Where Luther counts differently (psalm titles as verse 1,
 # Jesaja 8/9, Joel 2/3, Maleachi 3/4, Hosea 11-14) warn instead of mapping; upgrade to a full map if it bites often.
 DIFFER = {'19': None, '23': {'8', '9'}, '29': {'2', '3'}, '39': {'3', '4'}, '28': {'11', '12', '13', '14'}}
 
 
 def warn(book, ch):
-    if book in DIFFER and (DIFFER[book] is None or ch in DIFFER[book]):
+    if LUTHER and book in DIFFER and (DIFFER[book] is None or ch in DIFFER[book]):
         print('HINWEIS: hier kann die Luther-Zählung um 1 Vers abweichen (Daten nach englischer Zählung). '
               'Prüfe den Nachbarvers und nenne im Video die Luther-Stelle.', file=sys.stderr)
 
@@ -39,11 +45,12 @@ def ref(s):
 
 
 if __name__ == '__main__':
-    if sys.argv[1] == '--find':
-        q = sys.argv[2].lower()
+    args = [x for x in sys.argv[1:] if x != '--luther']
+    if args[0] == '--find':
+        q = args[1].lower()
         for b, chs in T.items():
             for c, vs in chs.items():
                 for v, t in vs.items():
                     if q in t.lower(): print(f'{D["books"][b]} {c},{v}: {t}')
     else:
-        for r, t in ref(' '.join(sys.argv[1:])): print(f'{r}  {t}')
+        for r, t in ref(' '.join(args)): print(f'{r}  {t}')

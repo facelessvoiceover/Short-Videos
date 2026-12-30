@@ -11,7 +11,7 @@ test('Reihenfolge warnt, zweimal anwenden ändert nichts', () => {
   const neu = [...a, { neu: { id: 'J1S03', datum: '2027-01-07', titel: 'x' } }]; assert.deepEqual(wende(wende(B.folgen, neu), neu), wende(B.folgen, neu)); assert.equal(naechsteSpezial(B.folgen), 'J1S03');
 });
 test('Pause: Folgen rücken nach, Spezialtag bleibt frei, Ergebnis ist gültig', () => {
-  const a = pausiere(B.folgen, '2026-12-30', '2027-01-03', B.heute); assert.deepEqual(a, [{ id: 'J1F08', datum: '2027-01-09' }, { id: 'J1F09', datum: '2027-01-10' }, { id: 'J1F10', datum: '2027-01-13' }]);
+  const a = pausiere(B.folgen, '2026-12-30', '2027-01-03', B.heute); assert.deepEqual(a, [{ id: 'J1F08', datum: '2027-01-09' }, { id: 'J1F09', datum: '2027-01-13' }, { id: 'J1F10', datum: '2027-01-16' }]);
   assert.deepEqual(pruefePlan(B.folgen, a, B.heute), { fehler: [], warnungen: [] });
 });
 test('Termine in Zürcher Zeit', () => {

@@ -1,6 +1,6 @@
 import os,numpy as np
 from PIL import Image,ImageDraw,ImageFont,ImageFilter
-FD='/home/claude/short-videos/northloom/fonts'
+FD=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../fonts')
 F=lambda n,s:ImageFont.truetype(f'{FD}/{n}.ttf',s)
 def bg(W,H):
     y,x=np.mgrid[0:H,0:W]; d=np.sqrt(((x-W/2)/(W*.6))**2+((y-H*.42)/(H*.9))**2)
@@ -15,7 +15,7 @@ def cross(img,cx,top,h):
     img.paste(Image.new('RGB',img.size,(242,205,92)),(0,0),glow)
 def text(d,cx,y,s,f,fill):
     w=d.textlength(s,font=f); d.text((cx-w/2,y),s,font=f,fill=fill)
-LINE='Neue YouTube-Folge jeden Mittwoch, Samstag & Sonntag   |   northloom-ch.com'
+LINE='Neue YouTube-Folge jeden Mittwoch und Samstag   |   northloom-ch.com'
 def make(W,H,s,cy,out):
     im=bg(W,H); cx=W/2
     cross(im,cx,cy-int(200*s),int(190*s))

@@ -14,7 +14,7 @@ alle Vorgaben aus dem Interview, alle Änderungen sowie alle Fehler und Korrektu
 ## 0. Kurzfassung
 
 - Es wird **nichts mehr automatisch gepostet ausser der YouTube-Folge** (Besitzer, 21.12.2026). Keine Werbung, keine Teaser, kein Instagram/Facebook/TikTok.
-- Rhythmus: **Mittwoch, Samstag, Sonntag 16:00 Uhr (Schweizer Zeit)** plus Spezialfolgen an Feiertagen. Die Serie-Aufgabe läuft täglich 08:47, produziert am Folgentag die Folge und lädt sie privat mit Termin 16:00 hoch.
+- Rhythmus (Besitzer 30.12.2026): **Mittwoch und Samstag 16:00 Uhr (Schweizer Zeit)** plus Spezialfolgen am Feiertag selbst. Sonntag nur auf Wunsch nach einem Interview (`SONNTAG.md`), öffentlich nie erwähnen. Die Serie-Aufgabe läuft täglich 08:47, produziert am Folgentag die Folge und lädt sie privat mit Termin 16:00 hoch.
 - **Neue Optik ab Freigabe** (Interview): Ölgemälde-Bilder, die Strich für Strich skizziert und dann ausgemalt werden · zwei Stimmen (Erzähler + Bibelvers-Stimme «Hans») · Farbe erscheint als zufällige Farbflecken, die sich über das ganze Bild ausbreiten · ganze Untertitel · Wir-Form · Hook am Anfang · Gebet + Segen am Schluss · Endkarte mit Shop-Zeile · unabhängige Prüfung vor jedem Upload.
 - **Status:** neue Optik am 21.12.2026 freigegeben, Folge 5 war die erste damit (öffentlich seit 23.12.2026). Aktueller Stand der Folgen: `python3 northloom/stand.py`.
 - ElevenLabs-Credits: immer live lesen (`account_get_usage`), nie aus einem Dokument.
@@ -26,7 +26,7 @@ alle Vorgaben aus dem Interview, alle Änderungen sowie alle Fehler und Korrektu
 Der Besitzer wollte: *«erst nach deiner Freigabe der Tests»*. **Freigabe erfolgt am 21.12.2026 abends** (nach Test v4: «das ist nun gut so, Task fortführen wie geplant»). Der folgende Ablauf ist erledigt und bleibt als Anleitung für künftige Neustarts stehen.
 
 1. Besitzer schreibt «freigegeben» (oder nennt weitere Änderungen). Stand 21.12. abends: Stimme «Hans» ist bestätigt; die Farbeinführung als Farbflecken ist umgesetzt und läuft flüssig (Test v4) und ist **freigegeben** (21.12.2026 abends); Schritte 2 und 3 sind erledigt.
-2. Claude setzt den neuen Prompt (Abschnitt 11) bei der Aufgabe **«Northloom Serie – Folge Mi+Sa+So»** (`trig_018zRiixGXnribNPvy1BfE8y`, täglich 08:47) und schaltet sie ein (`update_trigger enabled=true`).
+2. Claude setzt den neuen Prompt (Abschnitt 11) bei der Aufgabe **«Northloom Serie – Folge Mi+Sa»** (`trig_018zRiixGXnribNPvy1BfE8y`, täglich 08:47) und schaltet sie ein (`update_trigger enabled=true`).
 3. Die nächste Folge ist **Folge 5, Mittwoch 23.12.2026**. Ist die Freigabe nach 08:47 am 23.12. eingetroffen, löst Claude die Aufgabe einmal von Hand aus (`fire_trigger`) und meldet dem Besitzer, dass die Folge später erscheint.
 4. Wird der Test abgelehnt: Stil/Stimme anpassen, **neuen Test nur nach Rückfrage** (Credits).
 
@@ -46,7 +46,7 @@ Die Spalte «Vorher» ist der Stand bis Folge 4. «Umsetzung» sagt, wie es im A
 | Länge | **6–8 Minuten**; Folgen dürfen länger sein: Ziel **8–12 Minuten** (Besitzer, Nachtrag 21.12.), nie über 12 Min | 6–8 Min | 8–18 Szenen, je ein Bild |
 | Bildtempo | **Ein Bild pro Bibelabschnitt** (Anzahl richtet sich nach dem Inhalt) | fix 14 Bilder | pro sinnvollem Abschnitt (3–8 Verse) ein Bild, plus ein Bild für Hook/Rückblick und eines für Schluss/Gebet |
 | Einstieg | **Zuerst ein Hook** | Rückblick zuerst | erste gesprochene Szene = packende Frage oder Aussage (ca. 10 s), danach Rückblick in 1–2 Sätzen |
-| Bibeltext | **Ganze Verse wörtlich** (Luther 1912) | wörtlich | Verse wörtlich lesen, danach erklären; Text nur aus `bible.py` |
+| Bibeltext | **Ganze Verse wörtlich** (Menge 1939 ab Folge 9, vorher Luther 1912) | wörtlich | Verse wörtlich lesen, danach erklären; Text nur aus `bible.py` |
 
 ### 2.2 Stimme und Ton
 | Thema | Antwort | Vorher | Umsetzung |
@@ -76,7 +76,7 @@ Die Spalte «Vorher» ist der Stand bis Folge 4. «Umsetzung» sagt, wie es im A
 ### 2.5 Inhalt und Haltung
 | Thema | Antwort | Umsetzung |
 |---|---|---|
-| Tiefe | **alles**: alte Wörter, Hebräisch/Griechisch, historischer Hintergrund, Alltagsbeispiele | pro Folge: mind. 3 alte Wörter erklärt, 1–2 Grundbegriffe Hebräisch/Griechisch kurz (z. B. «bara», «Schabbat», «Agape»), 1 Hintergrund (Ort, Zeit, Kultur), 1 Alltagsbeispiel |
+| Tiefe | **alles**: alte Wörter, Hebräisch/Griechisch, historischer Hintergrund, Alltagsbeispiele | **Seit 30.12.2026 ersetzt:** wenig Wörter, dafür Sinn und Auslegungen (`ABLAUF_KURZ.md`, Skript-Regeln). Vorher pro Folge: mind. 3 alte Wörter erklärt, 1–2 Grundbegriffe Hebräisch/Griechisch kurz (z. B. «bara», «Schabbat», «Agape»), 1 Hintergrund (Ort, Zeit, Kultur), 1 Alltagsbeispiel |
 | Streitthemen | *«Wir vertreten die Botschaft von Gottes Wort … nach ihr wird erklärt, am besten die Botschaft im Zentrum»* | Der Text wird als Gottes Wort gelesen und nach seiner Botschaft erklärt. Streitfragen (Alter der Erde, Wissenschaft) nicht ausbreiten, nicht verspotten, nicht polemisieren: die Aussage des Textes steht im Zentrum. |
 | Richtung | *«Keine konfessionelle Richtung, einfach der Glaube an Jesus und dem Wort Gottes»* | keine Kirche, keine Konfession erwähnen oder bevorzugen |
 | Jesus-Bezug | **später ausbauen** | Altes Testament zuerst neutral; Hinweise auf Jesus nur, wo der Text klar darauf zeigt; ab Staffel 2 (Evangelium) voll auf Jesus |
@@ -84,7 +84,7 @@ Die Spalte «Vorher» ist der Stand bis Folge 4. «Umsetzung» sagt, wie es im A
 ### 2.6 Veröffentlichung und Kanal
 | Thema | Antwort | Umsetzung |
 |---|---|---|
-| Rhythmus | **Mi/Sa/So 16:00** (wie bisher) | plus Spezialfolgen an Feiertagen laut Plan |
+| Rhythmus | **Mi/Sa 16:00** (seit 30.12.2026, vorher auch So) | plus Spezialfolgen an Feiertagen laut Plan |
 | YouTube-Titel | **wie jetzt** | `<Titel> – <Stelle> erklärt | Die Geschichte von Jesus, Folge N` (≤ 100 Zeichen) |
 | Beschreibung | **Kapitel mit Zeitmarken, Kurztext + Bibelstelle, Shop-Hinweis, Link zur Playlist/nächsten Folge** | Format in Abschnitt 8 |
 | Extras | **Playlist «Die Geschichte von Jesus»** (die zweite Antwort «Nichts davon» siehe 3) | Playlist ist **angelegt** (Besitzer, 21.12.), ID `PLRX3wy7r1Acc`, Folge 1–3 sind drin; jede neue Folge wird nach dem Upload hinzugefügt (4.8) |
@@ -104,14 +104,14 @@ Die Spalte «Vorher» ist der Stand bis Folge 4. «Umsetzung» sagt, wie es im A
 ## 3. Widersprüche und Annahmen von Claude (bitte dem Besitzer sagen, wenn etwas nicht stimmt)
 
 1. **Extras:** Der Besitzer hatte «Playlist» **und** «Nichts davon» angekreuzt. Angenommen und inzwischen umgesetzt: **Playlist ja**, keine separate Untertitel-Datei (die Untertitel sind im Video), kein angepinnter Kommentar. Der Besitzer hat die Playlist «Die Geschichte von Jesus» am 21.12. selbst angelegt und Folge 1–3 hineingelegt (Windsor kann keine Playlist anlegen); ID `PLRX3wy7r1Acc` (mit `youtube_add_video_to_playlist` geprüft). Folge 4 kommt nach ihrem Upload (22.12.) dazu.
-2. **Kapitel teilen (Regel des Besitzers vom 21.12., ersetzt meine frühere «Kernverse»-Annahme):** Ein Kapitel = eine Folge. Passt es nicht in 12 Min, wird es geteilt. Damit es **weniger Teile** gibt, sind die Folgen lang (bis 12 Min). Berechnung (Claude, gemessen an Folge 3/4: Gesamttext ≈ 2,6 × Bibeltext, 2,3 Wörter pro Sekunde): *Obergrenze 760 Wörter Bibeltext pro Folge* (Erklärung dann knapper: alle alten Wörter, ein Hintergrund, die Botschaft). Teile = aufgerundet (Wörter des Kapitels ÷ 760), je ungefähr gleich lang, Schnitt an einer Abschnittsgrenze (der Plan schneidet zuerst nach Wörtern, das Skript justiert den Schnitt auf die nächste Sinneinheit). Titel «<Titel> (Teil 1/2)». Jeder Teil hat Hook, Rückblick, Mitnehmen, Gebet und Segen; Teil 2 knüpft an Teil 1 an. Die Zahl 760 ist eine Schätzung: wird eine Folge im Skript über 12 Min, kürzt Claude die Erklärung, nicht den Bibeltext.
+2. **Kapitel teilen (Regel des Besitzers vom 21.12., ersetzt meine frühere «Kernverse»-Annahme):** Ein Kapitel = eine Folge. Passt es nicht in 12 Min, wird es geteilt. Damit es **weniger Teile** gibt, sind die Folgen lang (bis 12 Min). Berechnung (Claude, gemessen an Folge 3/4: Gesamttext ≈ 2,6 × Bibeltext, 2,3 Wörter pro Sekunde): *Obergrenze 760 Wörter Bibeltext pro Folge* (Erklärung dann knapper: Sinn, Auslegungen, ein Hintergrund, die Botschaft). Teile = aufgerundet (Wörter des Kapitels ÷ 760), je ungefähr gleich lang, Schnitt an einer Abschnittsgrenze (der Plan schneidet zuerst nach Wörtern, das Skript justiert den Schnitt auf die nächste Sinneinheit). Titel «<Titel> (Teil 1/2)». Jeder Teil hat Hook, Rückblick, Mitnehmen, Gebet und Segen; Teil 2 knüpft an Teil 1 an. Die Zahl 760 ist eine Schätzung: wird eine Folge im Skript über 12 Min, kürzt Claude die Erklärung, nicht den Bibeltext.
 3. **Ölgemälde + «Strich für Strich»:** Beides geht zusammen: Aus dem Gemälde werden die Hauptkonturen als Tuschezeichnung Strich für Strich gezeichnet, dann blüht das fertige Ölgemälde auf. (Test liegt vor.)
 4. **Alter Stil:** Folge 1–4 bleiben Aquarell und werden nicht ersetzt (neuer Upload = neue Adresse). Die Serie wechselt mit Folge 5 sichtbar in den Ölgemälde-Stil.
 5. **Staffel 2 = Lukasevangelium** (24 Kapitel, mit Teilung 43 Folgen). Der Besitzer bestätigte «Staffel zwei soll über Jesus sein», nicht das Buch. Lukas, weil es das vollständigste Leben Jesu von der Geburt bis zur Himmelfahrt erzählt und zu Lukas 2 (Weihnachten) passt. **Staffel 3 = 1. Mose 12–50** (chronologisch, Väter), **Staffel 4 = Johannesevangelium** (Vorschlag), danach 2. Mose usw. Alles änderbar.
 6. **Zweite Stimme = «Hans»:** vom Besitzer bestätigt (21.12.).
 7. **Titel zuerst, dann Hook:** Der Besitzer will die Titelkarte wie jetzt (9 s) **und** einen Hook. Der erste gesprochene Satz ist daher der Hook, nach den 9 s Titelkarte.
-8. **Credits der neuen Folgen:** Je Folge 5'700 (≈ 8 Min), 7'000 (9–10 Min) oder 8'500 (≈ 12 Min); im Mittel ca. 7'000. Mit 121'237 Credits pro Monat sind das rund 17 Folgen, geplant sind 13–14 pro Monat plus Spezialfolgen (Abschnitt 10).
-9. **Lukas 22–24 (Passion, Auferstehung)** liegen durch die Teilung erst am 14.–25.04.2027, nach Karfreitag (26.03.) und Ostern (28.03.). Die Spezialfolgen bleiben an ihren Feiertagen; auf Wunsch lässt sich die Reihenfolge verschieben.
+8. **Credits der neuen Folgen:** Je Folge 5'700 (≈ 8 Min), 7'000 (9–10 Min) oder 8'500 (≈ 12 Min); im Mittel ca. 7'000. Mit 121'237 Credits pro Monat sind das rund 17 Folgen, geplant sind rund 9 pro Monat plus Spezialfolgen (Abschnitt 10).
+9. **Lukas 22–24 (Passion, Auferstehung)** liegen durch die Teilung erst am 02.–19.06.2027, nach Karfreitag (26.03.) und Ostern (28.03.). Die Spezialfolgen bleiben an ihren Feiertagen; auf Wunsch lässt sich die Reihenfolge verschieben.
 
 ---------------------------------------------------------------------------------------------------
 
@@ -126,13 +126,13 @@ Voraussetzung: Repo `/home/claude/short-videos` (sonst klonen, nur `main`, `git 
 3. Dieses Dokument und `SERIES.md` lesen (Regeln, Stil). Spezialfolgen (Feiertag) haben Vorrang.
 
 ### 4.2 Skript schreiben (`new_scenes.json`)
-- Bibeltext **nur** mit `python3 northloom/bible/bible.py "<Stelle>"` (Luther 1912). Zählung prüfen (englisch gezählte Kapitel bei Psalmen/Jesaja), im Video Luther-Zählung nennen. `ß` immer als `ss`. Seit 22.12.2026 ist der Text mit zwei unabhängigen Ausgaben abgeglichen (fehlende Leerzeichen vor Ä/Ö/Ü, verstümmelte Wörter); bekannte Tippfehler bereinigt `nl vers`.
+- Bibeltext **nur** mit `python3 northloom/bible/bible.py "<Stelle>"` (Menge 1939, deutsche Verszählung). `--luther` nur für Folgen 1 bis 8. `ß` immer als `ss`. Seit 22.12.2026 ist der Text mit zwei unabhängigen Ausgaben abgeglichen (fehlende Leerzeichen vor Ä/Ö/Ü, verstümmelte Wörter); bekannte Tippfehler bereinigt `nl vers`.
 - Nur diese eine Stelle (so, wie sie in `plan_year1.json` steht, bei Teilen nur die Verse dieses Teils), nie Bücher oder Kapitel mischen. Spezialfolgen: Hintergrund des Feiertags, Bibelzitate nur aus der genannten Stelle.
 - **Teile:** Steht in der Planzeile «(Teil 1/2)», dann nur diese Verse lesen, den Schnitt bei Bedarf auf die nächste Sinneinheit verschieben (Plan und Titel von Teil 2 anpassen) und die Folge auf höchstens **12 Min** halten (ca. 1'500 Wörter Gesamttext).
 - **Aufbau:**
   1. *Hook* (ca. 10 s): packende Frage/Aussage zum Kern der Folge.
   2. *Rückblick* (1–2 Sätze, knüpft an die letzte Folge an) und was wir heute lesen.
-  3. *Abschnitte* (je 3–8 Verse): erst die **Verse wörtlich** (Bibelvers-Stimme), dann die **Erklärung** (Erzähler): alte Wörter, Hebräisch/Griechisch, historischer Hintergrund, Alltagsbeispiel. Ein Bild pro Abschnitt.
+  3. *Abschnitte* (je 3–8 Verse): erst die **Verse wörtlich** (Bibelvers-Stimme), dann die **Erklärung** (Erzähler): Sinn des Verses, verschiedene Auslegungen ohne Wertung, Hintergrund, Alltagsbeispiel. Ein Bild pro Abschnitt.
   4. *Drei Dinge zum Mitnehmen* (Wir-Form), die Botschaft im Zentrum.
   5. *Gebet* (1–2 Sätze) + *Segenswort* + Satz zur nächsten Folge laut Plan.
 - Sprache: Deutsch, **Schweizer Schreibweise** (ss), **Wir-Form**, ruhig-andächtig. Kein @-Handle, keine Konfession, keine Streitpolemik.
@@ -188,7 +188,7 @@ Voraussetzung: Repo `/home/claude/short-videos` (sonst klonen, nur `main`, `git 
 3. **Playlist:** `youtube_add_video_to_playlist` (Konto 174106, Playlist-ID `PLRX3wy7r1Acc`, Video-ID).
 4. **Vorherige Folge ergänzen:** Beschreibung zuerst mit `get_data` von YouTube lesen, dann `nl link <vorherige> <url> --text <Datei>`: ersetzt nur die Zeile «Nächste Folge», Änderungen des Besitzers bleiben. Titel nie ändern.
 5. **Limit:** Scheitert der Upload am Tageslimit («1 upload a day»), **nicht umgehen**: Besitzer melden (Zähler springt um Mitternacht Pazifik-Zeit zurück: 09:00 Zürich, vom 14. bis 28.3.2027 schon um 08:00).
-6. **Windsor bleibt kostenlos** (Entscheid des Besitzers, 23.12.2026: kein Abo). Die Testphase endet voraussichtlich um den 8. Januar 2027, danach gilt «Forever Free»: $0, **1 Datenquelle, 1 Konto**, Schreibaktionen laut Windsor inbegriffen. Verbunden ist nur YouTube (174106). **Nie ein weiteres Konto verbinden**, sonst sperrt Windsor das Lesen für alle Quellen. Offen: Ob das Limit von 1 Upload pro Tag im Gratis-Tarif gleich bleibt, steht nicht in den geprüften Seiten. Erster Prüfpunkt: Folge 12 am 9. Januar 2027. Scheitert der Upload: nicht wiederholen, Besitzer melden, er lädt die Folge in YouTube Studio hoch. Notlösung wäre Basic ($23 pro Monat, keine Rückerstattung, verlängert sich automatisch), nur nach neuem Entscheid. Quellen: windsor.ai/pricing, windsor.ai/answers, windsor.ai/documentation/reference/limits (Stand 23.12.2026).
+6. **Windsor bleibt kostenlos** (Entscheid des Besitzers, 23.12.2026: kein Abo). Die Testphase endet voraussichtlich um den 8. Januar 2027, danach gilt «Forever Free»: $0, **1 Datenquelle, 1 Konto**, Schreibaktionen laut Windsor inbegriffen. Verbunden ist nur YouTube (174106). **Nie ein weiteres Konto verbinden**, sonst sperrt Windsor das Lesen für alle Quellen. Offen: Ob das Limit von 1 Upload pro Tag im Gratis-Tarif gleich bleibt, steht nicht in den geprüften Seiten. Erster Prüfpunkt: Folge 11 am 9. Januar 2027. Scheitert der Upload: nicht wiederholen, Besitzer melden, er lädt die Folge in YouTube Studio hoch. Notlösung wäre Basic ($23 pro Monat, keine Rückerstattung, verlängert sich automatisch), nur nach neuem Entscheid. Quellen: windsor.ai/pricing, windsor.ai/answers, windsor.ai/documentation/reference/limits (Stand 23.12.2026).
 
 ### 4.9 Abschluss
 1. `plan_year1.json`: Status auf `veröffentlicht <Datum> <YouTube-URL>` setzen (kurzer Branch → PR → mergen).
@@ -248,7 +248,7 @@ TITEL:
 <Titel> – <Stelle> erklärt | Die Geschichte von Jesus, Folge N
 
 BESCHREIBUNG:
-<Kurztext 3–4 Sätze: Frage/Hook, was in der Folge erklärt wird (alte Wörter, Hintergrund), Botschaft>
+<Kurztext 3–4 Sätze: Frage/Hook, was in der Folge erklärt wird (Sinn, Auslegungen, Hintergrund), Botschaft>
 
 Wir gehen die ganze Bibel der Reihe nach durch – gemalt wie ein altes Bibelbuch.
 
@@ -257,7 +257,7 @@ Kapitel:
 …
 <letzte Zeitmarke> Mitnehmen, Gebet und nächste Folge
 
-Bibeltext: Lutherbibel 1912.
+Bibeltext: Menge-Bibel (1939).
 Vorherige Folge: <YouTube-Link>
 Playlist: https://www.youtube.com/playlist?list=PLRX3wy7r1Acc
 Nächste Folge: <Titel> (<Stelle>).     (der Link wird beim Upload der nächsten Folge ergänzt)
@@ -277,26 +277,27 @@ Quelle: `northloom/longform/plan_year1.json` (Zeilen: Folge, Datum, Wochentag, T
 
 | Staffel | Art | Inhalt | Folgen | Zeitraum |
 |---|---|---|---|---|
-| 1 | chronisch | Urgeschichte, 1. Mose 1–11 | Folge 1–14 | 14.12.2026 – Mi 13.01.2027 |
-| 2 | **Jesus** | Lukasevangelium 1–24 (Leben und Wirken) | Folge 15–57 (43 Folgen) | Sa 16.01. – So 25.04.2027 |
-| 3 | chronisch | 1. Mose 12–50 («Die Väter»: Abraham bis Josef) | Folge 58–110 (53 Folgen) | Mi 28.04. – So 29.08.2027 |
+| 1 | chronisch | Urgeschichte, 1. Mose 1–11 | Folge 1–14 | 14.12.2026 – Mi 20.01.2027 |
+| 2 | **Jesus** | Lukasevangelium 1–24 (Leben und Wirken) | Folge 15–57 (43 Folgen) | Sa 23.01. – Sa 19.06.2027 |
+| 3 | chronisch | 1. Mose 12–50 («Die Väter»: Abraham bis Josef) | Folge 58–110 (53 Folgen) | Mi 23.06. – Mi 22.12.2027 |
 | 4 | **Jesus** | Vorschlag: Johannesevangelium (andere Sicht auf Jesus als Lukas) | noch nicht geplant | – |
 | 5 | chronisch | Vorschlag: 2. Mose (Auszug) und weiter der Reihe nach | noch nicht geplant | – |
 | 6 | **Jesus** | Vorschlag: Matthäus (Bergpredigt, Gleichnisse) | noch nicht geplant | – |
 
-- **Staffel 1 – Urgeschichte:** Folge 1–4 sind fertig. Folge 5 Adam und Eva (Mi 23.12.), Folge 6 Der Sündenfall (1. Mose 3 als **eine** Folge, 8'500), 7 Kain und Abel, 8 Von Adam bis Noah, 9–12 Noah/Sintflut/Regenbogen (je ein Kapitel), 13 Die Völker der Erde, 14 Turmbau zu Babel (letzte Folge am **Mi 13.01.2027**, einen Tag vor der Credit-Erneuerung).
-- **Staffel 2 – Jesus (Lukas):** die meisten Kapitel sind zu lang für eine Folge und werden in **zwei Teile** geteilt (Titel «… (Teil 1/2)»). Passion und Auferstehung (Lukas 22–24) liegen **nach** Karfreitag (26.03.) und Ostern (28.03.): Lukas 22 beginnt Mi 14.04., Lukas 24 endet So 25.04.2027. Die Spezialfolgen «Karfreitag» und «Ostern» bleiben an ihren Feiertagen und erzählen den Hintergrund; Annahme von Claude, der Besitzer kann die Reihenfolge ändern.
+- **Staffel 1 – Urgeschichte:** Folge 1–4 sind fertig. Folge 5 Adam und Eva (Mi 23.12.), Folge 6 Der Sündenfall (1. Mose 3 als **eine** Folge, 8'500), 7 Kain und Abel, 8 Von Adam bis Noah, 9–12 Noah/Sintflut/Regenbogen (je ein Kapitel), 13 Die Völker der Erde, 14 Turmbau zu Babel (letzte Folge am **Mi 20.01.2027**).
+- **Staffel 2 – Jesus (Lukas):** die meisten Kapitel sind zu lang für eine Folge und werden in **zwei Teile** geteilt (Titel «… (Teil 1/2)»). Passion und Auferstehung (Lukas 22–24) liegen **nach** Karfreitag (26.03.) und Ostern (28.03.): Lukas 22 beginnt Mi 02.06., Lukas 24 endet Sa 19.06.2027. Die Spezialfolgen «Karfreitag» und «Ostern» bleiben an ihren Feiertagen und erzählen den Hintergrund; Annahme von Claude, der Besitzer kann die Reihenfolge ändern.
 - **Staffel 3 – Die Väter (1. Mose 12–50):** ein Kapitel pro Folge, lange Kapitel in 2–3 Teile (z. B. 1. Mose 24 in 3 Teilen, Folge 72–74).
 - **Folgen-Nummern:** Teile eines Kapitels zählen als eigene Folgen, jede Folge hat eine eigene Planzeile.
 - **Neue Staffeln anlegen:** Die Planzeilen für Staffel 4 werden **vor dem Ende von Staffel 3** angelegt (Kapitel zählen, Teilungsregel anwenden, Credits aus den Bibelwörtern). Die Serie-Aufgabe meldet bei weniger als 6 geplanten Zeilen, dass der Plan verlängert werden muss.
-- **Spezialfolgen (fester Termin, Typ «Spezial»):** 1 Weihnachten 24.12.2026 · 2 Karfreitag 26.03. · 3 Ostern 28.03. · 4 Auffahrt 06.05. · 5 Pfingsten 16.05. · 6 Bettag 19.09. · 7 Erntedank 03.10. · 8 Reformationstag 31.10. · 9 Advent 28.11. · 10 Weihnachten II 24.12.2027. Reguläre Folgen (Mi/Sa/So) überspringen diese Daten.
+- **Spezialfolgen (fester Termin, Typ «Spezial»):** 1 Weihnachten 24.12.2026 · 2 Karfreitag 26.03. · 3 Ostern 28.03. · 4 Auffahrt 06.05. · 5 Pfingsten 16.05. · 6 Bettag 19.09. · 7 Erntedank 03.10. · 8 Reformationstag 31.10. · 9 Advent 28.11. · 10 Weihnachten II 24.12.2027. Reguläre Folgen (Mi/Sa) überspringen diese Daten.
 
 **Teilungsregel (Besitzer, 21.12.2026):** Eine Folge dauert 8–12 Minuten. Passt ein Kapitel in dieser «gewohnten Art» (ganze Verse, Erklärung, Hook, Gebet) nicht in 12 Minuten, wird es auf **zwei oder mehr Folgen** verteilt, aber die Folgen sind **so lang wie möglich**, damit es insgesamt weniger Teile gibt. Rechnung:
 - Bibelwörter des Kapitels zählen (`python3 northloom/bible/bible.py "<Stelle>"`, Wörter zählen).
 - **Obergrenze 760 Bibelwörter pro Folge** (≈ 12 Minuten; Messwert: Skript-Wörter insgesamt ≈ 2,6 × Bibelwörter, Sprechtempo ≈ 2,3 Wörter pro Sekunde).
+- Mit der Menge-Bibel haben acht Folgen 763 bis 823 Wörter (29, 41, 44, 81, 86, 88, 90, 93): sie bleiben ganz, die Erklärung wird kürzer (Claude, 30.12.2026).
 - Teile = aufrunden(Kapitelwörter ÷ 760); gleich lange Teile, Schnitt am Versende (am besten an einem Sinnabschnitt). Titel «<Titel> (Teil 1/2)», Stelle zeigt den Versbereich, `Botschaft` ist bei allen Teilen dieselbe.
 - Teil 2 beginnt mit einem Satz «Letztes Mal …» (Rückblick), Teil 1 endet mit «Wie es weitergeht, hörst du in der nächsten Folge».
-- Passt das Kapitel in 760 Wörter, bleibt es **eine** Folge. Ist es kurz, wird die Folge mit mehr Erklärung (alte Wörter, Hintergrund, Alltagsbeispiele) auf mindestens 8 Minuten gebracht, nicht mit zusätzlichen Versen aus anderen Kapiteln.
+- Passt das Kapitel in 760 Wörter, bleibt es **eine** Folge. Ist es kurz, wird die Folge mit mehr Erklärung (Sinn, Auslegungen, Hintergrund, Alltagsbeispiele) auf mindestens 8 Minuten gebracht, nicht mit zusätzlichen Versen aus anderen Kapiteln.
 - Die Zahl 760 ist eine Schätzung: wird eine fertige Folge länger als 12:30 oder kürzer als 7:30, den Wert hier anpassen und dem Besitzer sagen.
 
 **Planwerte Credits pro Planzeile** (aus den Bibelwörtern **pro Teil**): bis 450 Wörter **5'700**, bis 600 Wörter **7'000**, über 600 Wörter **8'500**; Spezial **6'100**. Durchschnitt Staffel 2: ca. 7'300 pro Folge, Staffel 3: ca. 6'900. Nach jeder Folge den **gemessenen** Wert in die Planzeile schreiben.
@@ -309,7 +310,7 @@ Quelle: `northloom/longform/plan_year1.json` (Zeilen: Folge, Datum, Wochentag, T
 - Gemessen: Folge 3 = 5'556 (Sprache 2'896 + 14 × 190), Folge 4 = 5'663 (Sprache 3'003 + 14 × 190). Sprache ≈ **7,5 Credits pro Sekunde** (≈ 450 pro Minute). Bild **190** (voller Preis). Test der neuen Optik: **315** (Bild 190, Stimmprobe 125).
 - Rechnung bis zur Erneuerung: `python3 northloom/stand.py <Credits übrig> 2027-01-14`. Stand 23.12.2026 abends: **81'318 übrig**, 10 Folgen für 68'000 geplant, danach rund 13'300. Folge 5 kostete gemessen 4'147.
 - Planwerte pro Planzeile: 5'700 / 7'000 / 8'500 je nach Bibelwörtern des Teils (Abschnitt 9). Mittel ca. **7'000 pro Folge**.
-- Nach der Erneuerung: 121'237 Credits ≈ **17 Folgen** zu 7'000. Pro Woche 3 Folgen (Mi/Sa/So) ≈ 13 Folgen pro Monat ≈ 91'000 Credits plus Spezialfolgen (6'100 pro Stück): das passt in ein Monatskontingent. Der Tagesbericht meldet die Zahlen.
+- Nach der Erneuerung: 121'237 Credits ≈ **17 Folgen** zu 7'000. Pro Woche 2 Folgen (Mi/Sa) ≈ 9 Folgen pro Monat ≈ 63'000 Credits plus Spezialfolgen (6'100 pro Stück): es bleibt Platz für Sonntagsvideos auf Wunsch (je rund 7'000). Der Tagesbericht meldet die Zahlen.
 - **Tagesbericht** (Aufgabe «Daily credits and performance report», täglich 05:07): meldet **nur** Credits übrig, wie viele Folgen damit möglich sind (Credits ÷ 7'000, abgerundet), wie viele bis zur Erneuerung geplant sind (**Summe der Spalte «Credits»** der Planzeilen mit Status «geplant» und Datum bis zur Erneuerung) und wie viele Folgen danach übrig bleiben würden (negativ: fehlende Credits ÷ 7'000, aufgerundet). Eine Push-Nachricht. Geändert am 21.12.2026 abends, weil die Planzeilen nicht mehr alle gleich viel kosten. Seit 30.12.2026 hängt er zusätzlich die OpenArt-Credits an (`nl.py credits … --openart <Credits laut openart_account_get>`, Folgen animierbar = Credits ÷ 1'350, abgerundet); ist OpenArt nicht erreichbar, steht «OpenArt: nicht erreichbar.» dran.
 - Vor allem, was Credits kostet und nicht freigegeben ist: **fragen** (Kosten, Rest, wie viele Videos das noch erlaubt).
 
@@ -320,7 +321,7 @@ Quelle: `northloom/longform/plan_year1.json` (Zeilen: Folge, Datum, Wochentag, T
 Alle fünf aktiven Aufgaben mit Text: `northloom/TASKS.md`. Für die Serie wichtig:
 | Aufgabe | ID | Stand |
 |---|---|---|
-| Northloom Serie – Folge Mi+Sa+So | `trig_018zRiixGXnribNPvy1BfE8y` | **eingeschaltet seit 21.12.2026 abends** (Freigabe), täglich 08:47, neuer Prompt unten, Modell Standardmodell |
+| Northloom Serie – Folge Mi+Sa | `trig_018zRiixGXnribNPvy1BfE8y` | **eingeschaltet seit 21.12.2026 abends** (Freigabe), täglich 08:47, neuer Prompt unten, Modell Standardmodell |
 | Daily credits and performance report | `trig_01UJyTA4jvrLDbYXJJQ5GKWF` | täglich 05:07, nur Credits (Rechnung seit 21.12. abends: Summe der Plan-Credits, Mittel 7'000 pro Folge; seit 30.12. mit OpenArt) |
 | Northloom Desktop-Ablage | – | nicht mehr vorhanden (geprüft 23.12.2026). Ersatz ohne Claude: `northloom/desktop_ablage.ps1` |
 | Einmalig: Folge 4 hochladen | `trig_01C6PMdNrcxgQbraCBqLohUV` | **erledigt** Di 22.12.2026 09:15 (Zürich): Folge 4 = `pw7JOc2c7uA` |
@@ -361,6 +362,8 @@ Gelöscht am 21.12.2026 (Besitzer: nur die YouTube-Serie bleibt): Producer (Werb
 **21.12.2026 (spät, Besitzer: Aufgaben in Code umwandeln, Tokens sparen)** – `northloom/nl.py` (Plan, Verse, Skriptprüfung vor dem Bezahlen, Sperre gegen doppelte Generierung, Download, Schnitt, Render, Prüfungen, PR, Upload-Daten, Planstatus), `ABLAUF_KURZ.md`, `desktop_ablage.ps1`; Prompts von Serie und Tagesbericht gekürzt. Test: `python3 northloom/test/test_nl.py` (0 Credits). **Bildqualität (Besitzer nach Vergleichsbild, gleicher Abend):** Standard «medium» (63 Credits), «high» (190) nur für wichtige, detailreiche Szenen wie den Turm von Babel (`"qualitaet":"high"` pro Szene, üblich höchstens 4 pro Folge); Ersatzbilder immer «high». Planwerte der Credits bleiben vorerst, bis Folge 5 gemessen ist.
 
 **24.12.2026 (Besitzer: «integrier das in zukünftigen folgen»)** – Gratis-Bewegung in den Ölbildern ab Folge 6 (0 Credits). `leben.py`: der Agent nennt pro Bild Punkte (`bewegung.json`), der Code schneidet aus (Segment Anything, Depth Anything), prüft, dass sich ausserhalb der erlaubten Flächen nichts bewegt, und rendert Clips, die `episode2.py` in das fertig gemalte Bild einsetzt. Masken liegen in `material/bew*.{json,npz}`, darum bleibt die Bewegung auch nach einem Schnitt im Büro. Wird ein Bild getauscht, gelten seine Masken nicht mehr (Bild bleibt still, bis `leben masken J NN` lief). Schritt 6b in `ABLAUF_KURZ.md`. Test: `python3 northloom/test/test_leben.py`.
+
+**30.12.2026 (Besitzer, Interview: Sendetage und Übersetzung)** – automatisch nur noch Mi und Sa, Feiertagsfolgen bleiben am Feiertag, Sonntag auf Wunsch nach Interview (`SONNTAG.md`). Folge 9 bis 110 neu datiert (Reihenfolge gleich, letzte am 22.12.2027). Ab Folge 9 **Menge-Bibel 1939** statt Luther 1912: gemeinfrei seit 2010, heutiges Deutsch. Nicht gewählt: Schlachter 1951 (CC BY, kaum moderner), Luther 2017, BasisBibel, Gute Nachricht, NeÜ (geschützt, ganze Kapitel nur mit Erlaubnis). Erklärt wird der Sinn und wie man ihn verschieden versteht, nicht mehr mindestens drei alte Wörter. 1. Mose 31 hat in der deutschen Zählung 54 Verse (Folge 85 angepasst).
 
 **30.12.2026, 16:35 (Besitzer 30.12.2026, 16:35: «der short ist nicht wie ich es mir forgestellt habe»)** – automatische Shorts pausiert (Schritt 11b). Wunsch: Frage am Anfang, Antwort erst am Schluss, passende Bilder; zuerst nur Skript mit Stimme.
 

@@ -10,7 +10,7 @@ const KONTO = '174106', STUNDE = 36e5;
 export const VORLAGEN = [
   ['Dank', 'Danke dir von Herzen fürs Zuschauen und für deine Worte. Gott segne dich!'],
   ['Frage', 'Danke für deine Frage! Wir schauen sie uns genau an und nehmen sie gern in einer der nächsten Folgen auf. Gottes Segen dir.'],
-  ['Bibelstelle', 'Danke dir! Die ganze Stelle findest du in der Beschreibung, der Text ist aus der Lutherbibel 1912. Lies sie gern in Ruhe nach.'],
+  ['Bibelstelle', 'Danke dir! Die Stelle und die Bibelübersetzung findest du in der Beschreibung. Lies sie gern in Ruhe nach.'],
   ['Kritik', 'Danke für deine ehrliche Rückmeldung. Wir nehmen sie ernst und prüfen es. Gottes Segen dir.'],
 ];
 export function pruefeAntwort(t) { const f = []; if (!t.trim()) f.push('Die Antwort ist leer.'); if (t.length > 2000) f.push('Höchstens 2000 Zeichen.'); if (/ß/.test(t)) f.push('Bitte «ss» statt «ß».'); if (/@/.test(t)) f.push('Bitte ohne @.'); return f; }

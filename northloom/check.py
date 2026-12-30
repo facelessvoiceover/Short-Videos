@@ -19,7 +19,9 @@ for f in ['render_ad.py', 'bible/bible.py', 'longform/episode2.py', 'longform/le
         check(f'kompiliert: {f}', False, str(e))
 
 out = subprocess.run([sys.executable, os.path.join(HERE, 'bible/bible.py'), 'Johannes 3,16'], capture_output=True, text=True).stdout
-check('Bibel: Johannes 3,16', 'Also hat Gott die Welt geliebt' in out, out[:80])
+check('Bibel: Johannes 3,16 (Menge)', 'Denn so sehr hat Gott die Welt geliebt' in out, out[:80])
+out = subprocess.run([sys.executable, os.path.join(HERE, 'bible/bible.py'), '--luther', 'Johannes 3,16'], capture_output=True, text=True).stdout
+check('Bibel: Johannes 3,16 (Luther)', 'Also hat Gott die Welt geliebt' in out, out[:80])
 
 rows = list(csv.DictReader(open(os.path.join(HERE, 'plan.csv'), encoding='utf-8')))
 check('plan.csv lesbar', rows and {'nr', 'date', 'handle', 'title', 'status'} <= set(rows[0]), str(rows[:1]))
@@ -36,6 +38,13 @@ for f, cols in [('QUEUE.md', 9), ('longform/TEASERS.md', 8)]:
 
 bibel = json.load(open(os.path.join(HERE, 'bible/luther1912.json'), encoding='utf-8'))
 check('Bibel: Leerzeichen vor Umlauten', 'aber herrsche über' in json.dumps(bibel, ensure_ascii=False))
+sys.path.insert(0, HERE)
+import nl
+check('Übersetzung je Folge', [nl.uebersetzung(k)[:5] for k in ('J1F08', 'J1S01', 'J1F09', 'J1F10', 'J1S02', None)] == ['Luthe', 'Luthe', 'Menge', 'Menge', 'Menge', 'Menge'])
+menge = [t for b in json.load(open(os.path.join(HERE, 'bible/menge1939.json'), encoding='utf-8'))['text'].values() for k in b.values() for t in k.values()]
+fuss = subprocess.run([sys.executable, os.path.join(HERE, 'bible/bible.py'), '1. Mose 26,33'], capture_output=True, text=True).stdout
+check('Bibel: Menge ohne Fussnoten im Text', 'ihn Sibea. Daher' in fuss and not any('das heisst Felsenmann' in t or '=' in t for t in menge), fuss)
+check('Bibel: Menge vollständig und ohne Ziffern, Anführungszeichen, eckige Klammern', len(menge) == 31163 and not any(set(t) & set('0123456789«»‹›„“[]') for t in menge))
 
 t = os.path.join(HERE, 'test')
 if importlib.util.find_spec('rembg') is None:
