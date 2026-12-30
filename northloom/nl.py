@@ -246,7 +246,7 @@ def PAKET_SCHRITTE(folge, was, grund=""):
 
 def bereinige(t):
     t = t.replace("ß", "ss").replace("ẞ", "SS")
-    for falsch, richtig in (("uns blies", "und blies"), ("achthundertundfünzig", "achthundertundfünfzig"), ("fünfundfünzig", "fünfundfünfzig"), ("um um", "um"), ("denn der wie Mensch", "denn wie der Mensch")):
+    for falsch, richtig in (("uns blies", "und blies"), ("achthundertundfünzig", "achthundertundfünfzehn"), ("fünfundfünzig", "fünfundfünfzig"), ("um um", "um"), ("denn der wie Mensch", "denn wie der Mensch")):
         t = re.sub(rf"\b{falsch}\b", richtig, t)      # bekannte Tippfehler der Quelle
     return t
 
