@@ -1,5 +1,5 @@
 """Shorts als Zeichentrick offline: python3 northloom/test/test_hook.py  (0 Credits; ohne ElevenLabs und OpenArt)"""
-import copy, json, os, shutil, subprocess, sys, tempfile, unittest
+import argparse, copy, json, os, shutil, subprocess, sys, tempfile, unittest
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import hook as hk
@@ -72,11 +72,12 @@ class Pruefung(unittest.TestCase):
 
 class Ablauf(unittest.TestCase):
     """nl.py hook: jeder Auftrag genau einmal, Grenzen, Laden, Bauen."""
+    kenn = "J1F07"
 
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.r = Path(self.tmp.name)
-        self.o = self.r / "northloom/longform/J1F07"
+        self.o, self.d = self.r / "northloom/longform/J1F07", D
         (self.o / "clip").mkdir(parents=True)
         (self.r / "northloom/bible").symlink_to(NL.parent / "bible")
         shutil.copy(ECHT / "hook.json", self.o / "hook.json")
@@ -87,7 +88,7 @@ class Ablauf(unittest.TestCase):
         self.tmp.cleanup()
 
     def nl(self, *a, code=0):
-        r = subprocess.run([sys.executable, NL, "hook", "J1F07", *a], env={**os.environ, "NL_ROOT": str(self.r)}, capture_output=True, text=True)
+        r = subprocess.run([sys.executable, NL, "hook", self.kenn, *a], env={**os.environ, "NL_ROOT": str(self.r)}, capture_output=True, text=True)
         self.assertEqual(r.returncode, code, r.stdout + r.stderr)
         return r.stdout + r.stderr
 
@@ -102,7 +103,7 @@ class Ablauf(unittest.TestCase):
         (self.o / "hook").mkdir(exist_ok=True)
         self.nl("--kaufen", "--rest", "50000")
         g = self.gen()
-        for i, w in enumerate(gesprochen(D), 1):
+        for i, w in enumerate(gesprochen(self.d), 1):
             subprocess.run(f"ffmpeg -y -v error -f lavfi -i sine=300 -t {w[-1][2] + .3} {self.o}/hook/{i}.mp3", shell=True, check=True)
             nl.schreib(self.o / f"hook/{i}.json", {"media": [{"words": [dict(text=t, start=a, end=b) for t, a, b in w]}]})
             g["jobs"][str(i)].update(session=f"s{i}", da=True, credits=credits)
@@ -214,7 +215,7 @@ class Ablauf(unittest.TestCase):
         d = copy.deepcopy(D)
         d["teile"][1] = {"voice": "narr", "stuecke": [dict(D["teile"][1]["stuecke"][0])]}
         (self.o / "hook.json").write_text(json.dumps(d))
-        self.assertIn("liest Hans", self.nl(code=1))
+        self.assertIn("liest der Vorleser", self.nl(code=1))
 
     def test_laden(self):
         self.nl("--kaufen", "--rest", "50000")
@@ -228,6 +229,61 @@ class Ablauf(unittest.TestCase):
             gens.append({"id": f"g{i}", "price": {"credits": 40}})
         (self.r / "st.json").write_text(json.dumps({"generation_links": links, "media": media, "generations": gens}))
         self.assertIn("440 ElevenLabs", self.nl("--laden", str(self.r / "st.json")))
+
+    def test_zusaetzlicher_short_auf_englisch(self):
+        folge, self.kenn = self.o, "J1F07-de"
+        self.o = folge / "de"
+        self.o.mkdir()
+        shutil.copy(folge / "hook.json", self.o)
+        self.assertIn("von der Serie", self.nl(code=1))         # gleiche Sprache wie der vorhandene
+        vorher = {p.name for p in folge.iterdir()}
+        self.kenn, self.o = "J1F07-en", folge / "en"
+        (self.o / "clip").mkdir(parents=True)
+        self.d = d = copy.deepcopy(D)
+        verse = {"1. Mose 4,9": ["Where is your brother Abel?", "Am I my brother’s keeper?"]}
+        d["titel"] = "Does a murderer deserve mercy?"
+        d["teile"][0]["stuecke"][0]["text"] = "[tense, fast] Does a murderer deserve mercy?"
+        for p in d["teile"]:
+            if p["voice"] != "narr":
+                p["stelle"] = "1. Mose 4,9"
+                p["stuecke"] = [dict(p["stuecke"][0], text=f"«{verse['1. Mose 4,9'][p['voice'] == 'figur']}»")]
+        nl.schreib(self.o / "hook.json", d)
+        self.assertIn('"ok":true', self.nl())
+        z = [json.loads(x) for x in self.nl("--kaufen", "--rest", "50000").splitlines() if x.startswith("{")]
+        self.assertEqual([z[i]["args"]["voice_id"] for i in (0, 1)], [nl.STIMMEN_EN["narr"], nl.STIMMEN_EN["vers"]])
+        self.assertEqual((z[1]["args"]["prompt"], z[1]["args"]["flow_id"]), ("“Where is your brother Abel?”", "flow1"))
+        self.stimmen()
+        for _ in range(4):
+            self.nl("--da", *self.lege(self.auf("--openart", "9000")["ids"]))
+        a = self.nl("--bauen")
+        for x in ("northloom/longform/J1F07/en/short.mp4", "longform/J1F07/en/shortpaket.json", 'doc_id "J1F07-en"', "berichte", '"zusatz'):
+            self.assertIn(x, a.replace('\\"', '"'))
+        texte = []
+        alt_r, hk.rendere = hk.rendere, lambda pl, *x: texte.extend(pl["texte"]) or (_ for _ in ()).throw(nl.Fehler("genug"))
+        alt_l, nl.LONG = nl.LONG, self.r / "northloom/longform"
+        try:
+            nl.hook(argparse.Namespace(folge="J1F07-en", bauen=True, **dict.fromkeys(("kaufen", "neu", "rest", "flow", "session", "laden", "openart", "geladen", "da", "fehlt"))))
+        except nl.Fehler as e:
+            self.assertEqual(str(e), "genug")
+        finally:
+            hk.rendere, nl.LONG = alt_r, alt_l
+        self.assertEqual({x["stelle"] for x in texte}, {None, "Genesis 4:9"})
+        s = json.loads((self.o / "shortpaket.json").read_text())
+        self.assertEqual((s["folge"], s["sprache"], s["titel"]), ("J1F07-en", "en", d["titel"]))
+        self.assertEqual({p.name for p in folge.iterdir()}, vorher | {"en"})      # der Short der Folge bleibt unberührt
+        alt = nl.LONG, nl.ROOT, nl.speichern, nl.lauf
+        try:
+            pfade = []
+            nl.LONG, nl.ROOT = self.r / "northloom/longform", self.r
+            nl.lauf = lambda *x, **k: argparse.Namespace(stdout="")
+            nl.speichern = lambda p, *x: pfade.extend(p) or (1, "sha")
+            nl.repo(argparse.Namespace(folge="J1F07-en", teil=True, pfade=[], nachricht="x", zusatz=None, fuss=""))
+            self.assertEqual(nl.short_offen(None), [])
+        finally:
+            nl.LONG, nl.ROOT, nl.speichern, nl.lauf = alt
+        self.assertEqual({"hook.json", "hook_gen.json", "1.mp3"} - {Path(p).name for p in pfade}, set())
+        self.assertTrue(all(p.startswith("northloom/longform/J1F07/en/") for p in pfade))
+        self.assertTrue(nl.luther("J1F07-de") and not nl.luther("J1F09-de") and nl.ort("J1F09") == nl.LONG / "J1F09")
 
 
 if __name__ == "__main__":

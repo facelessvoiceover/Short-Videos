@@ -29,6 +29,6 @@ export function vorschau({ plan, bezahlt, rest, limit, reset, reserve = 0, jetzt
 
 // ---- OpenArt: bewegte Clips der Folge und Zeichentrick-Short
 export const OPENART = { clips: 1350, short: 800, ueblich: 700 + 600 };      // Grenzen vom Besitzer (29. und 30.12.2026), üblich: 14 Clips und ein Short
-export const openartKosten = (plan, berichte) => plan.filter(f => berichte[f.id]).map(f => { const o = berichte[f.id].openart || {}, clips = +o.clips || 0, short = +o.short || 0; return { id: f.id, label: f.label, clips, short, summe: clips + short }; });
+export const openartKosten = (plan, berichte) => plan.filter(f => berichte[f.id]).map(f => { const o = berichte[f.id].openart || {}, clips = +o.clips || 0, short = +o.short || 0, extra = +o.zusatz || 0; return { id: f.id, label: f.label, clips, short, extra, summe: clips + short + extra }; });
 /** Für wie viele Folgen reicht das Guthaben? Gemessen wird nur an Folgen, die beides haben. */
-export function openartReicht(rest, k) { const voll = k.filter(x => x.clips && x.short), je = voll.length ? voll.reduce((s, x) => s + x.summe, 0) / voll.length : OPENART.ueblich; return { je, folgen: Math.max(0, Math.floor(rest / je)), gemessen: voll.length > 0 }; }
+export function openartReicht(rest, k) { const voll = k.filter(x => x.clips && x.short), je = voll.length ? voll.reduce((s, x) => s + x.clips + x.short, 0) / voll.length : OPENART.ueblich; return { je, folgen: Math.max(0, Math.floor(rest / je)), gemessen: voll.length > 0 }; }

@@ -1,4 +1,5 @@
 // Arbeitsplatz Publisher: Termin, Texte und Freigabe hochgeladener Videos. Ändert YouTube direkt über Windsor, nie von selbst.
+import { shortName } from './shortneu.js';
 import { neu, knopf, feld, eingabe, reihe } from './dom.js';
 import { zuerich, pruefeTermin, pruefeTexte } from './termin.js';
 import { zeitVon } from './plan.js';
@@ -50,7 +51,7 @@ export function erstellePublisher(wurzel, ctx) {
   /** Was noch niemand sieht: private Videos auf YouTube und Shorts, die noch nicht hochgeladen sind. */
   function unveroeffentlicht() {
     const l = z.videos.filter(v => v.privacy_status === 'private'), s = ctx.shorts().filter(x => x.asset && !(ctx.uploads()[`${x.id}-short`]?.zustand && ctx.uploads()[`${x.id}-short`].zustand !== 'frei')), t = [neu('h3', 'Noch nicht veröffentlicht')];
-    if (l.length) t.push(liste(l)); if (s.length) { const ul = neu('ul', null, 'videos'); for (const x of [...s].sort((a, b) => (a.id < b.id ? 1 : -1))) { const f = ctx.plan().find(p => p.id === x.id), li = neu('li'), b = knopf('', () => ctx.zumShort(x.id)); b.append(neu('strong', `Short: ${f ? f.titel : x.id}`), neu('span', 'Fertig, noch nicht auf YouTube. Hochladen beim Shorts-Macher.', 'leise')); li.append(b); ul.append(li); } t.push(ul); }
+    if (l.length) t.push(liste(l)); if (s.length) { const ul = neu('ul', null, 'videos'); for (const x of [...s].sort((a, b) => (a.id < b.id ? 1 : -1))) { const li = neu('li'), b = knopf('', () => ctx.zumShort(x.id)); b.append(neu('strong', `Short, ${shortName(x.id, ctx.plan())}`), neu('span', 'Fertig, noch nicht auf YouTube. Hochladen beim Shorts-Macher.', 'leise')); li.append(b); ul.append(li); } t.push(ul); }
     if (!l.length && !s.length) t.push(neu('p', 'Nichts. Alles, was fertig ist, ist veröffentlicht.', 'leise')); return t;
   }
   /** Sofort öffentlich oder wieder privat. Vorher frisch lesen, danach merken. */

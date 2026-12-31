@@ -1,4 +1,5 @@
 // Cutter für fertige Videos: Folge oder Short zurückholen, kürzen, umstellen und mit Bild, Clip, Stimme und Text ergänzen. Das Original bleibt, gerendert wird in der Cloud (nl.py film).
+import { zusatz } from './shortneu.js';
 import { neu, knopf, feld, eingabe, reihe } from './dom.js';
 import { erstelleCutter } from './cutter.js';
 import * as F from './film.js';
@@ -15,7 +16,7 @@ export function erstelleFilmschnitt(wurzel, ctx) {
   const z = { quelle: '', l: null, sek: 0, t: 0, wahl: null, zurueck: [], m: '', laedt: false, spielt: false, von: null, bis: null, frage: 0 }; let el = null, film = null, laut = null, sicher = 0, takt = 0;
   const A = ctx.ablage, clips = new Map(), bilder = new Map(), stimmen = new Map(), hoch = () => z.quelle.endsWith('-short'), folge = q => q.replace('-short', ''), name = q => { const f = ctx.plan().find(x => x.id === folge(q)); return `${q.endsWith('-short') ? 'Short, ' : ''}${f ? `${f.label}: ${f.titel}` : q}`; };
   const rang = q => { const i = ctx.plan().findIndex(x => x.id === folge(q)); return i < 0 ? 1e6 : i; };   // neuste Folge zuerst, Spezialfolgen nach Datum
-  const quellen = () => [...A.folgen().filter(f => A.doc(f).film), ...ctx.shorts().filter(s => s.asset).map(s => `${s.id}-short`)].sort((a, b) => rang(b) - rang(a) || a.length - b.length);
+  const quellen = () => [...A.folgen().filter(f => A.doc(f).film), ...ctx.shorts().filter(s => s.asset && !zusatz(s.id)).map(s => `${s.id}-short`)].sort((a, b) => rang(b) - rang(a) || a.length - b.length);
   const doc = q => ctx.db()?.doc(`entwuerfe/film-${q}`);
 
   // ---- Laden

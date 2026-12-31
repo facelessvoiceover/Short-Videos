@@ -264,7 +264,7 @@ def bereinige(t):
 
 def luther(kenn):
     """Folgen 1 bis 8 und Spezialfolge 1 zitieren Luther 1912, alle anderen die Menge-Bibel 1939 (Besitzer 30.12.2026)."""
-    return bool(re.fullmatch(r"J1(F0[1-8]|S01)", kenn or ""))
+    return bool(re.fullmatch(r"J1(F0[1-8]|S01)", basis(kenn)))
 
 
 def uebersetzung(kenn):
@@ -276,7 +276,22 @@ def uebersetzung(kenn):
 BUCH_EN = {"1. Mose": "Genesis"}                # nur Bücher, die in bible/bsb.json stehen
 
 
+# Zusätzlicher Short aus dem Büro (Besitzer 31.12.2026): «J1F03-en» oder «J1F03-de», Dateien in J1F03/en/ oder J1F03/de/. Der bisherige Short der Folge bleibt unberührt.
+STIMMEN_EN = {"narr": "JBFqnCBsd6RMkjVDRZzb", "vers": "tmYF5Z1Yc5mCe9XaxNwf"}      # George erzählt, Toni liest die Verse
+
+
+def basis(kenn):
+    return re.sub(r"-(en|de)$", "", kenn or "")
+
+
+def ort(kenn):
+    """Ordner einer Folge oder eines zusätzlichen Shorts."""
+    return LONG / basis(kenn) / kenn[len(basis(kenn)) + 1:]
+
+
 def meta_von(kenn):
+    if kenn and basis(kenn) != kenn:
+        return {"sprache": "en", "stimmen": STIMMEN_EN} if kenn.endswith("-en") else {"sprache": "de"}
     p = LONG / (kenn or "-") / "meta.json"
     return lies(p) if p.exists() else {}
 
@@ -1004,7 +1019,7 @@ def short(a):
 
 def short_paket(folge):
     """Video und Sätze in einer Datei fürs Büro."""
-    o = LONG / folge
+    o = ort(folge)
     d = lies(o / "short.json")
     d["saetze"] = [dict(k=k, a=x, b=y, t=t) for k, x, y, t in d["saetze"]]
     d["mp4"] = base64.b64encode((o / "short.mp4").read_bytes()).decode()
@@ -1026,7 +1041,7 @@ def hook_jobs(d, kenn):
         yield str(i), dict(prompt=sprechtext(kenn, " ".join(s["text"].strip() for s in p["stuecke"])), model_id="eleven_v4", voice_id=p["stimme"] if p["voice"] == "figur" else stimme(kenn, p["voice"]))
 
 
-def hook_lesen(o):
+def hook_lesen(o, kenn):
     """hook.json prüfen: Aufbau und Bibeltext wortgleich. Gibt (Daten, Warnungen)."""
     import hook as hk
     d = lies(o / "hook.json")
@@ -1038,10 +1053,10 @@ def hook_lesen(o):
             if not p.get("stelle") or not zitate or woerter(re.sub(r"«[^»]*»", " ", text)):
                 fehler.append(f"Teil {i}: Vers und Figur brauchen «stelle», und der ganze Text steht in « »")
                 continue
-            q = quelle(p["stelle"], o.name)
+            q = quelle(p["stelle"], kenn)
             fehler += [f"Teil {i}: nicht wortgleich in {p['stelle']}: «{c[:70]}»" for c in zitate if not enthaelt(q, woerter(c))]
         elif zitate:
-            fehler.append(f"Teil {i}: Bibelworte liest Hans (voice «vers») oder spricht die Figur (voice «figur»), eigener Teil")
+            fehler.append(f"Teil {i}: Bibelworte liest der Vorleser (voice «vers») oder spricht die Figur (voice «figur»), eigener Teil")
     if fehler:
         raise Fehler("hook.json: " + "; ".join(fehler))
     return d, warn
@@ -1215,13 +1230,15 @@ def hook_openart(a, o, d, g, pl, merke):
 def hook(a):
     """Short als 2D-Zeichentrick (Besitzer 30.12.2026). Ohne Schalter: hook.json gratis prüfen."""
     import hook as hk
-    o = LONG / a.folge
-    if not (o / f"{a.folge}.mp4").exists():
-        raise Fehler(f"{a.folge}: fertiges Video fehlt")
-    d, warn = hook_lesen(o)
+    J, o = basis(a.folge), ort(a.folge)
+    if not (LONG / J / f"{J}.mp4").exists():
+        raise Fehler(f"{J}: fertiges Video fehlt")
+    if J != a.folge and englisch(J) == englisch(a.folge) and ((LONG / J / "hook.json").exists() or not luther(J)):
+        raise Fehler(f"{J} bekommt den Zeichentrick-Short in dieser Sprache von der Serie.")
+    d, warn = hook_lesen(o, a.folge)
     g, h = hook_gen(o), o / "hook"
     merke = lambda: schreib(o / "hook_gen.json", g)
-    alle = dict(hook_jobs(d, o.name))
+    alle = dict(hook_jobs(d, a.folge))
     text = {k: hashlib.sha256((x["prompt"] + x["voice_id"]).encode()).hexdigest()[:16] for k, x in alle.items()}
     if g["jobs"] and g.get("text") != text:
         raise Fehler("Sprechtext nach dem Kauf geändert. Ändern darf man nur noch bild, bewegung, zeigt, y, ab, blende, wende und, vor dem Bildkauf, die Einteilung in Stücke.")
@@ -1232,7 +1249,7 @@ def hook(a):
         if a.rest is None:
             raise Fehler("--rest <ElevenLabs-Credits laut account_get_usage> angeben")
         if not g["flow"]:
-            g["flow"] = a.flow or hook_flow(o)
+            g["flow"] = a.flow or hook_flow(LONG / J)
         if a.neu:
             alt = g["jobs"].get(a.neu)
             if not alt or alt.get("ersatz"):
@@ -1305,6 +1322,8 @@ def hook(a):
     pl = hook_plan(d, h)
     if englisch(a.folge):
         pl["abo"] = "Subscribe for more"
+        for x in pl["texte"]:
+            x["stelle"] = x["stelle"] and stelle_en(x["stelle"])
     if not a.bauen:
         if a.neu and a.openart is None:
             raise Fehler("--openart <OpenArt-Credits laut openart_account_get> angeben")
@@ -1316,15 +1335,15 @@ def hook(a):
         raise Fehler("Es fehlen Clips: " + " ".join(fehlt))
     bogen = hk.rendere(pl, {k: o / f"clip/V{k}.mp4" for k in clips}, [h / f"{i}.mp3" for i in range(1, len(alle) + 1)], o / "short.mp4")
     hk.kacheln(bogen, o / "hook_bogen.jpg")
-    schreib(o / "short.json", {"folge": a.folge, "art": "hook", "von": 0, "bis": len(pl["saetze"]) - 1, "titel": d["titel"], "dauer": round(pl["lang"], 2), "genau": True, "saetze": pl["saetze"]})
+    schreib(o / "short.json", {"folge": a.folge, "art": "hook", "von": 0, "bis": len(pl["saetze"]) - 1, "titel": d["titel"], "sprache": "en" if englisch(a.folge) else "de", "dauer": round(pl["lang"], 2), "genau": True, "saetze": pl["saetze"]})
     fehler = pruefe_mp4(o / "short.mp4", pl["lang"])
     if fehler:
         raise Fehler("Short: " + "; ".join(fehler))
     short_paket(a.folge)
     lange = [f"Szene {s['k']} {s['laenge']:.1f} s" for s in pl["szenen"] if s["laenge"] > (4.5 if s["t"] < pl["wende"] else 7)]
     print(f"Short: {pl['lang']:.1f} s, {(o / 'short.mp4').stat().st_size / 1e6:.1f} MB. {kosten()}. Ansehen: hook_bogen.jpg" + (f". Lange Einstellungen: {', '.join(lange)}" if lange else ""))
-    pfade = [f"northloom/longform/{a.folge}/{x}" for x in ("short.mp4", "short.json")]
-    zeige(danach=[f'nl repo "{a.folge}: Short" --folge {a.folge} --teil {" ".join(pfade)}', *SHORT_SCHRITTE(a.folge)])
+    pfade = [f"{o.relative_to(ROOT)}/{x}" for x in ("short.mp4", "short.json")]
+    zeige(danach=[f'nl repo "{a.folge}: Short" --folge {a.folge} --teil {" ".join(pfade)}', *SHORT_SCHRITTE(a.folge), *([f'ArtifactData update collection "berichte" doc_id "{J}": ' + json.dumps({"openart": openart_kosten(LONG / J)})] if J != a.folge else [])])
 
 
 def hook_flow(o):
@@ -1341,7 +1360,7 @@ def pruefe_mp4(p, soll):
 
 
 def SHORT_SCHRITTE(folge):
-    return [f"Werkzeug Artifact, genau ein Aufruf: action \"publish\", asset true, file_path = voller Pfad von northloom/longform/{folge}/shortpaket.json, url = Adresse des Büros (steht in der Aufgabe) → Asset-ID",
+    return [f"Werkzeug Artifact, genau ein Aufruf: action \"publish\", asset true, file_path = voller Pfad von {ort(folge).relative_to(ROOT)}/shortpaket.json, url = Adresse des Büros (steht in der Aufgabe) → Asset-ID",
             f'ArtifactData set collection "shorts" doc_id "{folge}": {{"asset":"<Asset-ID>","sha":"<sha aus nl repo>","zeit":"<UTC>"}}']
 
 
@@ -1552,6 +1571,13 @@ def sicht(a):
     return bool(schlecht)
 
 
+def openart_kosten(o):
+    """OpenArt-Credits einer Folge: Clips, ihr Short und zusätzliche Shorts aus dem Büro."""
+    oa = lambda l: sum(v.get("credits", 0) + v.get("vorher", 0) for v in l)
+    s = lambda p: oa(lies(p / "hook_gen.json").get("openart", {}).values()) if (p / "hook_gen.json").exists() else 0
+    return {"clips": oa(clip_stand(o).values()), "short": s(o), **({"zusatz": n} if (n := s(o / "en") + s(o / "de")) else {})}
+
+
 def bericht(a):
     """Kosten und Prüfliste einer Folge als ein Aufruf fürs Büro. Kostet nichts, ändert nichts."""
     o, z = LONG / a.folge, zeile(a.folge)
@@ -1561,8 +1587,7 @@ def bericht(a):
     d = {"folge": a.folge, "zeit": jetzt().isoformat(timespec="seconds"), "plan": g.get("plan") or int(z[CREDITS]), "gemessen": a.gemessen, "szenen": [], "fehlt": 0,
          "punkte": p.get("punkte", []), "alt": bool(p) and p.get("mp4") != mp4, "nachtraeglich": bool(p.get("nachtraeglich")), "minuten": p.get("minuten"),
          "sicht": [[SICHT[k], *v] for k, v in s.get("punkte", {}).items()], "sicht_alt": bool(s) and s.get("mp4") != mp4}
-    oa = lambda l: sum(v.get("credits", 0) + v.get("vorher", 0) for v in l)
-    d["openart"] = {"clips": oa(clip_stand(o).values()), "short": oa(lade("hook_gen.json").get("openart", {}).values())}
+    d["openart"] = openart_kosten(o)
     if g.get("jobs"):
         summe = {}
         for k, v in g["jobs"].items():
@@ -1658,13 +1683,14 @@ def repo(a):
     if git("diff", "--cached", "--name-only"):
         raise Fehler("Im Git-Index liegt schon etwas. Zuerst klären.")
     if a.folge:
+        wo = ort(a.folge)
         namen = [f"{a.folge}.mp4", "thumb.jpg", "youtube.txt", "episode.json", "new_scenes.json", "meta.json", "gen.json", "bewegung.json",
-                 *(f"{d}/{p.name}" for d in ("szenen", "material", "hook") for p in sorted((LONG / a.folge / d).glob("*.*")))]
-        namen = [n for n in namen if n != "bewegung.json" or (LONG / a.folge / n).exists()]
-        namen += [n for n in ("stand.json", "schnitt.json", "pruefung.json", "sicht.json", "upload.json", "clips.json", "clips_stand.json", "hook.json", "hook_gen.json") if (LONG / a.folge / n).exists()]
+                 *(f"{d}/{p.name}" for d in ("szenen", "material", "hook") for p in sorted((wo / d).glob("*.*")))]
+        namen = [n for n in namen if n != "bewegung.json" or (wo / n).exists()]
+        namen += [n for n in ("stand.json", "schnitt.json", "pruefung.json", "sicht.json", "upload.json", "clips.json", "clips_stand.json", "hook.json", "hook_gen.json") if (wo / n).exists()]
         if a.teil:
-            namen = [n for n in namen if (LONG / a.folge / n).exists() and not n.endswith(".mp4")]
-        pfade = [f"northloom/longform/{a.folge}/{n}" for n in namen]
+            namen = [n for n in namen if (wo / n).exists() and not n.endswith(".mp4")]
+        pfade = [f"{wo.relative_to(ROOT)}/{n}" for n in namen]
     else:
         pfade = a.pfade
     pfade = [*dict.fromkeys([*pfade, *a.pfade])]
@@ -1987,11 +2013,10 @@ def speicher(a):
     for J in alt:
         kann += [(d[n][J]["asset"], (n, J, "asset")) for n in ("pakete", "weiter") if d[n].get(J, {}).get("asset")]
         kann += [(d["ablage"][J][f], ("ablage", J, f)) for f in ("film", "clips") if d["ablage"][J].get(f)]
-        if d["shorts"].get(J, {}).get("asset") and d["uploads"].get(f"{J}-short", {}).get("zustand") == "da":
-            kann.append((d["shorts"][J]["asset"], ("shorts", J, "asset")))
+        kann += [(d["shorts"][s]["asset"], ("shorts", s, "asset")) for s in (J, f"{J}-en", f"{J}-de") if d["shorts"].get(s, {}).get("asset") and d["uploads"].get(f"{s}-short", {}).get("zustand") == "da"]
     kann += [(d["ablage"][J]["stoff"], ("ablage", J, "stoff")) for J in alt if d["ablage"][J].get("stoff") and f'"{J}/' not in json.dumps(d["entwuerfe"])]     # Entwürfe im Cutter brauchen ihr Material
     if nutzung["bytes"] >= G["not"]:      # Der Platz geht vor: short.mp4 bleibt im Repo
-        kann += [(d["shorts"][J]["asset"], ("shorts", J, "asset")) for J in alt if d["shorts"].get(J, {}).get("asset")]
+        kann += [(d["shorts"][J]["asset"], ("shorts", J, "asset")) for x in alt for J in (x, f"{x}-en", f"{x}-de") if d["shorts"].get(J, {}).get("asset")]
     rest, leer, weg = nutzung["bytes"], {}, []
     for k, _ in kann:
         if rest <= G["ziel"]:
@@ -2301,11 +2326,14 @@ def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     s = p.add_subparsers(required=True)
 
-    def b(f, hilfe, folge=True):
+    def kennung_(muster):
+        return lambda t: t if re.fullmatch(muster, t) else p.error(f"Folge {t}? (z. B. J1F05)")
+
+    def b(f, hilfe, folge=True, muster=r"J1[FS]\d\d+"):
         x = s.add_parser(f.__name__, help=hilfe)
         x.set_defaults(f=f)
         if folge:
-            x.add_argument("folge", type=lambda t: t if re.fullmatch(r"J1[FS]\d\d+", t) else p.error(f"Folge {t}? (z. B. J1F05)"))
+            x.add_argument("folge", type=kennung_(muster))
         return x
     x = b(heute, "Folge von heute", False)
     x.add_argument("--neu", action="store_true", help="mit --weiter: Skript nochmals schreiben, danach wieder warten")
@@ -2316,7 +2344,7 @@ def main():
     x.add_argument("--von", type=int)
     x.add_argument("--bis", type=int)
     x.add_argument("--titel")
-    x = b(hook, "Short mit starkem Anfang: prüfen, Aufträge (je einmal), laden, bauen")
+    x = b(hook, "Short als Zeichentrick: prüfen, Aufträge (je einmal), laden, bauen. J1F03-en oder J1F03-de = zusätzlicher Short in dieser Sprache", muster=r"J1[FS]\d\d+(-en|-de)?")
     x.add_argument("--kaufen", action="store_true", help="ElevenLabs-Aufträge ausgeben, jeden genau einmal")
     x.add_argument("--rest", type=int, help="ElevenLabs-Credits laut account_get_usage")
     x.add_argument("--flow", help="nur nötig, wenn die Folge keinen Flow hat")
