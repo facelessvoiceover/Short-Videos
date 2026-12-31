@@ -1,0 +1,48 @@
+{
+ "media": [
+  {
+   "generation_id": "EUbqjPFU4dLEmKeh3qos",
+   "kind": "audio",
+   "url": "https://elevenlabsusercontent.com/database/workspace/9c9df471e4df4331afcc8c49aca90f7a/content_generation/5nbHoAS16QHCVetdLbBj/EUbqjPFU4dLEmKeh3qos/content.mp3?Expires=1798804800&KeyName=assets-cdn-key-1&Signature=tHM8lVKn-Oi0b6JamwJy_BPZRFM=",
+   "product_link": {
+    "product": "text_to_speech",
+    "url": "https://elevenlabs.io/app/speech-synthesis/text-to-speech?historyItemId=re3h4VJBQsTEbVUtOTvR&mode=switchWorkspace&oobCode=9c9df471e4df4331afcc8c49aca90f7a"
+   },
+   "prompt": "[quiet, slow] Look closer.",
+   "duration_secs": 1.76,
+   "master_url": "https://elevenlabsusercontent.com/database/workspace/9c9df471e4df4331afcc8c49aca90f7a/content_generation/5nbHoAS16QHCVetdLbBj/EUbqjPFU4dLEmKeh3qos/content.mp3?response-content-disposition=attachment%3B%20filename%3D%22ElevenLabs_audio_elevenlabs-v4_%5Bquiet%2C%20slow%5D%20L_2026-12-31T10%3A35%3A08.mp3%22%3B%20filename%2A%3DUTF-8%27%27ElevenLabs_audio_elevenlabs-v4_%255Bquiet%252C%2520slow%255D%2520L_2026-12-31T10%253A35%253A08.mp3&Expires=1798804800&KeyName=assets-cdn-key-1&Signature=hIkalreWEfhbGDl_8gmPzERJxLE=",
+   "model_id": "eleven_v4",
+   "voice": {
+    "voice_id": "JBFqnCBsd6RMkjVDRZzb",
+    "name": "George - Warm, Captivating Storyteller",
+    "orb_url": "https://elevenlabsusercontent.com/database/premade_voice/JBFqnCBsd6RMkjVDRZzb/orb/thumbnail_64.webp?Expires=1799319600&KeyName=assets-cdn-key-1&Signature=modkQNu6QVrnBMFt8Tchpqy4SyQ="
+   },
+   "words": [
+    {
+     "text": "[quiet,",
+     "type": "word",
+     "start": 0,
+     "end": 0.128
+    },
+    {
+     "text": "slow]",
+     "type": "word",
+     "start": 0.16,
+     "end": 0.213
+    },
+    {
+     "text": "Look",
+     "type": "word",
+     "start": 0.24,
+     "end": 0.56
+    },
+    {
+     "text": "closer.",
+     "type": "word",
+     "start": 0.72,
+     "end": 1.76
+    }
+   ]
+  }
+ ]
+}

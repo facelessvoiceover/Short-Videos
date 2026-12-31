@@ -1,0 +1,108 @@
+{
+ "media": [
+  {
+   "generation_id": "6wMQFSWDM9KaU0zWMunY",
+   "kind": "audio",
+   "url": "https://elevenlabsusercontent.com/database/workspace/9c9df471e4df4331afcc8c49aca90f7a/content_generation/4bRryQfJxnuZUGgO2sW6/6wMQFSWDM9KaU0zWMunY/content.mp3?Expires=1798804800&KeyName=assets-cdn-key-1&Signature=hje8QfDUJqUWvWqw6cGfmSvAe2E=",
+   "product_link": {
+    "product": "text_to_speech",
+    "url": "https://elevenlabs.io/app/speech-synthesis/text-to-speech?historyItemId=K3fftwso96JaEZsCRKtW&mode=switchWorkspace&oobCode=9c9df471e4df4331afcc8c49aca90f7a"
+   },
+   "prompt": "[calm, slow, warm] This time, no death is mentioned. How does the chapter begin?",
+   "duration_secs": 4.8,
+   "master_url": "https://elevenlabsusercontent.com/database/workspace/9c9df471e4df4331afcc8c49aca90f7a/content_generation/4bRryQfJxnuZUGgO2sW6/6wMQFSWDM9KaU0zWMunY/content.mp3?response-content-disposition=attachment%3B%20filename%3D%22ElevenLabs_audio_elevenlabs-v4_%5Bcalm%2C%20slow%2C%20wa_2026-12-31T10%3A35%3A10.mp3%22%3B%20filename%2A%3DUTF-8%27%27ElevenLabs_audio_elevenlabs-v4_%255Bcalm%252C%2520slow%252C%2520wa_2026-12-31T10%253A35%253A10.mp3&Expires=1798804800&KeyName=assets-cdn-key-1&Signature=Op2Y_jZ9g6qiP1YDjK6Ujf1MUl0=",
+   "model_id": "eleven_v4",
+   "voice": {
+    "voice_id": "JBFqnCBsd6RMkjVDRZzb",
+    "name": "George - Warm, Captivating Storyteller",
+    "orb_url": "https://elevenlabsusercontent.com/database/premade_voice/JBFqnCBsd6RMkjVDRZzb/orb/thumbnail_64.webp?Expires=1799319600&KeyName=assets-cdn-key-1&Signature=modkQNu6QVrnBMFt8Tchpqy4SyQ="
+   },
+   "words": [
+    {
+     "text": "[calm,",
+     "type": "word",
+     "start": 0,
+     "end": 0.067
+    },
+    {
+     "text": "slow,",
+     "type": "word",
+     "start": 0.08,
+     "end": 0.107
+    },
+    {
+     "text": "warm]",
+     "type": "word",
+     "start": 0.12,
+     "end": 0.147
+    },
+    {
+     "text": "This",
+     "type": "word",
+     "start": 0.16,
+     "end": 0.32
+    },
+    {
+     "text": "time,",
+     "type": "word",
+     "start": 0.4,
+     "end": 1
+    },
+    {
+     "text": "no",
+     "type": "word",
+     "start": 1.2,
+     "end": 1.36
+    },
+    {
+     "text": "death",
+     "type": "word",
+     "start": 1.52,
+     "end": 1.76
+    },
+    {
+     "text": "is",
+     "type": "word",
+     "start": 1.84,
+     "end": 1.92
+    },
+    {
+     "text": "mentioned.",
+     "type": "word",
+     "start": 2,
+     "end": 2.84
+    },
+    {
+     "text": "How",
+     "type": "word",
+     "start": 3.2,
+     "end": 3.36
+    },
+    {
+     "text": "does",
+     "type": "word",
+     "start": 3.44,
+     "end": 3.52
+    },
+    {
+     "text": "the",
+     "type": "word",
+     "start": 3.6,
+     "end": 3.68
+    },
+    {
+     "text": "chapter",
+     "type": "word",
+     "start": 3.76,
+     "end": 4.08
+    },
+    {
+     "text": "begin?",
+     "type": "word",
+     "start": 4.32,
+     "end": 4.88
+    }
+   ]
+  }
+ ]
+}

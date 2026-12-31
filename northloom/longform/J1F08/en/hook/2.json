@@ -1,0 +1,48 @@
+{
+ "media": [
+  {
+   "generation_id": "UpEzsoutzqYeLzpjg8yB",
+   "kind": "audio",
+   "url": "https://elevenlabsusercontent.com/database/workspace/9c9df471e4df4331afcc8c49aca90f7a/content_generation/lvgb5IiHdzy2KD4Ya0c8/UpEzsoutzqYeLzpjg8yB/content.mp3?Expires=1798804800&KeyName=assets-cdn-key-1&Signature=XCopVy4FNaT1x042MXbNJmb-dXE=",
+   "product_link": {
+    "product": "text_to_speech",
+    "url": "https://elevenlabs.io/app/speech-synthesis/text-to-speech?historyItemId=XV94frOP7AbSVqKPhpag&mode=switchWorkspace&oobCode=9c9df471e4df4331afcc8c49aca90f7a"
+   },
+   "prompt": "“and then he died.”",
+   "duration_secs": 1.92,
+   "master_url": "https://elevenlabsusercontent.com/database/workspace/9c9df471e4df4331afcc8c49aca90f7a/content_generation/lvgb5IiHdzy2KD4Ya0c8/UpEzsoutzqYeLzpjg8yB/content.mp3?response-content-disposition=attachment%3B%20filename%3D%22ElevenLabs_audio_elevenlabs-v4_and%20then%20he%20di_2026-12-31T10%3A35%3A07.mp3%22%3B%20filename%2A%3DUTF-8%27%27ElevenLabs_audio_elevenlabs-v4_%25E2%2580%259Cand%2520then%2520he%2520di_2026-12-31T10%253A35%253A07.mp3&Expires=1798804800&KeyName=assets-cdn-key-1&Signature=uw94lf7FBHMVa7yg2MY85jbpgqY=",
+   "model_id": "eleven_v4",
+   "voice": {
+    "voice_id": "tmYF5Z1Yc5mCe9XaxNwf",
+    "name": "Toni V Brant | Warm Velvet Native German",
+    "orb_url": "https://elevenlabsusercontent.com/database/workspace/ff868b2934ee4260b6d74cae4daf9bdb/voice/tmYF5Z1Yc5mCe9XaxNwf/orb/thumbnail_64.webp?Expires=1799319600&KeyName=assets-cdn-key-1&Signature=UIVpeRT2RPqhqYLiuQ3T1aRsBYQ="
+   },
+   "words": [
+    {
+     "text": "“and",
+     "type": "word",
+     "start": 0,
+     "end": 0.24
+    },
+    {
+     "text": "then",
+     "type": "word",
+     "start": 0.32,
+     "end": 0.64
+    },
+    {
+     "text": "he",
+     "type": "word",
+     "start": 0.88,
+     "end": 1.04
+    },
+    {
+     "text": "died.”",
+     "type": "word",
+     "start": 1.08,
+     "end": 2
+    }
+   ]
+  }
+ ]
+}
