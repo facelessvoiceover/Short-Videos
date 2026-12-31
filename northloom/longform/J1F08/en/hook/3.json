@@ -1,0 +1,216 @@
+{
+ "media": [
+  {
+   "generation_id": "9gZJHzoaO9CwMhC94xQ0",
+   "kind": "audio",
+   "url": "https://elevenlabsusercontent.com/database/workspace/9c9df471e4df4331afcc8c49aca90f7a/content_generation/RV38Vyz0J6nT0EZIBiIj/9gZJHzoaO9CwMhC94xQ0/content.mp3?Expires=1798804800&KeyName=assets-cdn-key-1&Signature=ctraws6JqpL4Ep-AyV-QG-UBOI0=",
+   "product_link": {
+    "product": "text_to_speech",
+    "url": "https://elevenlabs.io/app/speech-synthesis/text-to-speech?historyItemId=btoBoPk9YtN7x5fQgW1F&mode=switchWorkspace&oobCode=9c9df471e4df4331afcc8c49aca90f7a"
+   },
+   "prompt": "[tense, fast] His grandfather, his son: the same ending! But Methuselah's father, Enoch, breaks the pattern! Only three hundred and sixty-five years! The chapter's shortest life. So was his life worth less?",
+   "duration_secs": 11.6,
+   "master_url": "https://elevenlabsusercontent.com/database/workspace/9c9df471e4df4331afcc8c49aca90f7a/content_generation/RV38Vyz0J6nT0EZIBiIj/9gZJHzoaO9CwMhC94xQ0/content.mp3?response-content-disposition=attachment%3B%20filename%3D%22ElevenLabs_audio_elevenlabs-v4_%5Btense%2C%20fast%5D%20H_2026-12-31T10%3A35%3A10.mp3%22%3B%20filename%2A%3DUTF-8%27%27ElevenLabs_audio_elevenlabs-v4_%255Btense%252C%2520fast%255D%2520H_2026-12-31T10%253A35%253A10.mp3&Expires=1798804800&KeyName=assets-cdn-key-1&Signature=du1huyb42rhmT9doe3U0Yve-Jo4=",
+   "model_id": "eleven_v4",
+   "voice": {
+    "voice_id": "JBFqnCBsd6RMkjVDRZzb",
+    "name": "George - Warm, Captivating Storyteller",
+    "orb_url": "https://elevenlabsusercontent.com/database/premade_voice/JBFqnCBsd6RMkjVDRZzb/orb/thumbnail_64.webp?Expires=1799319600&KeyName=assets-cdn-key-1&Signature=modkQNu6QVrnBMFt8Tchpqy4SyQ="
+   },
+   "words": [
+    {
+     "text": "[tense,",
+     "type": "word",
+     "start": 0,
+     "end": 0.107
+    },
+    {
+     "text": "fast]",
+     "type": "word",
+     "start": 0.133,
+     "end": 0.187
+    },
+    {
+     "text": "His",
+     "type": "word",
+     "start": 0.213,
+     "end": 0.24
+    },
+    {
+     "text": "grandfather,",
+     "type": "word",
+     "start": 0.4,
+     "end": 0.92
+    },
+    {
+     "text": "his",
+     "type": "word",
+     "start": 1.04,
+     "end": 1.2
+    },
+    {
+     "text": "son:",
+     "type": "word",
+     "start": 1.32,
+     "end": 1.68
+    },
+    {
+     "text": "the",
+     "type": "word",
+     "start": 1.76,
+     "end": 1.92
+    },
+    {
+     "text": "same",
+     "type": "word",
+     "start": 2.04,
+     "end": 2.16
+    },
+    {
+     "text": "ending!",
+     "type": "word",
+     "start": 2.24,
+     "end": 2.96
+    },
+    {
+     "text": "But",
+     "type": "word",
+     "start": 3.04,
+     "end": 3.12
+    },
+    {
+     "text": "Methuselah's",
+     "type": "word",
+     "start": 3.2,
+     "end": 3.76
+    },
+    {
+     "text": "father,",
+     "type": "word",
+     "start": 3.88,
+     "end": 4.08
+    },
+    {
+     "text": "Enoch,",
+     "type": "word",
+     "start": 4.16,
+     "end": 4.56
+    },
+    {
+     "text": "breaks",
+     "type": "word",
+     "start": 4.68,
+     "end": 4.88
+    },
+    {
+     "text": "the",
+     "type": "word",
+     "start": 4.96,
+     "end": 5.04
+    },
+    {
+     "text": "pattern!",
+     "type": "word",
+     "start": 5.2,
+     "end": 5.68
+    },
+    {
+     "text": "Only",
+     "type": "word",
+     "start": 5.84,
+     "end": 6
+    },
+    {
+     "text": "three",
+     "type": "word",
+     "start": 6.08,
+     "end": 6.24
+    },
+    {
+     "text": "hundred",
+     "type": "word",
+     "start": 6.32,
+     "end": 6.48
+    },
+    {
+     "text": "and",
+     "type": "word",
+     "start": 6.56,
+     "end": 6.72
+    },
+    {
+     "text": "sixty-five",
+     "type": "word",
+     "start": 6.84,
+     "end": 7.36
+    },
+    {
+     "text": "years!",
+     "type": "word",
+     "start": 7.44,
+     "end": 8
+    },
+    {
+     "text": "The",
+     "type": "word",
+     "start": 8.08,
+     "end": 8.16
+    },
+    {
+     "text": "chapter's",
+     "type": "word",
+     "start": 8.32,
+     "end": 8.64
+    },
+    {
+     "text": "shortest",
+     "type": "word",
+     "start": 8.76,
+     "end": 9.04
+    },
+    {
+     "text": "life.",
+     "type": "word",
+     "start": 9.12,
+     "end": 9.76
+    },
+    {
+     "text": "So",
+     "type": "word",
+     "start": 9.84,
+     "end": 9.92
+    },
+    {
+     "text": "was",
+     "type": "word",
+     "start": 10.16,
+     "end": 10.24
+    },
+    {
+     "text": "his",
+     "type": "word",
+     "start": 10.32,
+     "end": 10.4
+    },
+    {
+     "text": "life",
+     "type": "word",
+     "start": 10.48,
+     "end": 10.72
+    },
+    {
+     "text": "worth",
+     "type": "word",
+     "start": 10.84,
+     "end": 10.96
+    },
+    {
+     "text": "less?",
+     "type": "word",
+     "start": 11.04,
+     "end": 11.68
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,102 @@
+{
+ "media": [
+  {
+   "generation_id": "g9N5evsMeKeffbbZX54Q",
+   "kind": "audio",
+   "url": "https://elevenlabsusercontent.com/database/workspace/9c9df471e4df4331afcc8c49aca90f7a/content_generation/kEOqNt5VT3Ut07LN8SlQ/g9N5evsMeKeffbbZX54Q/content.mp3?Expires=1798804800&KeyName=assets-cdn-key-1&Signature=nCCDuy6ShU-M9-JptnoK7GjQqq8=",
+   "product_link": {
+    "product": "text_to_speech",
+    "url": "https://elevenlabs.io/app/speech-synthesis/text-to-speech?historyItemId=WUi1fZWJbv8wUvF3QMFt&mode=switchWorkspace&oobCode=9c9df471e4df4331afcc8c49aca90f7a"
+   },
+   "prompt": "[calm, slow, warm] Not the years you count. God's likeness makes you valuable.",
+   "duration_secs": 4.72,
+   "master_url": "https://elevenlabsusercontent.com/database/workspace/9c9df471e4df4331afcc8c49aca90f7a/content_generation/kEOqNt5VT3Ut07LN8SlQ/g9N5evsMeKeffbbZX54Q/content.mp3?response-content-disposition=attachment%3B%20filename%3D%22ElevenLabs_audio_elevenlabs-v4_%5Bcalm%2C%20slow%2C%20wa_2026-12-31T10%3A35%3A19.mp3%22%3B%20filename%2A%3DUTF-8%27%27ElevenLabs_audio_elevenlabs-v4_%255Bcalm%252C%2520slow%252C%2520wa_2026-12-31T10%253A35%253A19.mp3&Expires=1798804800&KeyName=assets-cdn-key-1&Signature=EEt5Z6RG7gjMBsRWg_jqd4wT45g=",
+   "model_id": "eleven_v4",
+   "voice": {
+    "voice_id": "JBFqnCBsd6RMkjVDRZzb",
+    "name": "George - Warm, Captivating Storyteller",
+    "orb_url": "https://elevenlabsusercontent.com/database/premade_voice/JBFqnCBsd6RMkjVDRZzb/orb/thumbnail_64.webp?Expires=1799319600&KeyName=assets-cdn-key-1&Signature=modkQNu6QVrnBMFt8Tchpqy4SyQ="
+   },
+   "words": [
+    {
+     "text": "[calm,",
+     "type": "word",
+     "start": 0,
+     "end": 0.2
+    },
+    {
+     "text": "slow,",
+     "type": "word",
+     "start": 0.24,
+     "end": 0.309
+    },
+    {
+     "text": "warm]",
+     "type": "word",
+     "start": 0.343,
+     "end": 0.411
+    },
+    {
+     "text": "Not",
+     "type": "word",
+     "start": 0.446,
+     "end": 0.48
+    },
+    {
+     "text": "the",
+     "type": "word",
+     "start": 0.52,
+     "end": 0.56
+    },
+    {
+     "text": "years",
+     "type": "word",
+     "start": 0.72,
+     "end": 1.04
+    },
+    {
+     "text": "you",
+     "type": "word",
+     "start": 1.12,
+     "end": 1.2
+    },
+    {
+     "text": "count.",
+     "type": "word",
+     "start": 1.28,
+     "end": 2
+    },
+    {
+     "text": "God's",
+     "type": "word",
+     "start": 2.32,
+     "end": 2.72
+    },
+    {
+     "text": "likeness",
+     "type": "word",
+     "start": 2.8,
+     "end": 3.36
+    },
+    {
+     "text": "makes",
+     "type": "word",
+     "start": 3.44,
+     "end": 3.68
+    },
+    {
+     "text": "you",
+     "type": "word",
+     "start": 3.76,
+     "end": 3.92
+    },
+    {
+     "text": "valuable.",
+     "type": "word",
+     "start": 4.04,
+     "end": 4.8
+    }
+   ]
+  }
+ ]
+}

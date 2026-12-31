@@ -2,31 +2,53 @@
  "flow": "7O28XVBnfGqe9iC1ODG5",
  "jobs": {
   "1": {
-   "session": "65MG3gdjFOH6VijVfKhE"
+   "session": "65MG3gdjFOH6VijVfKhE",
+   "da": true,
+   "credits": 79.0
   },
   "2": {
-   "session": "lvgb5IiHdzy2KD4Ya0c8"
+   "session": "lvgb5IiHdzy2KD4Ya0c8",
+   "da": true,
+   "credits": 9.5
   },
   "3": {
-   "session": "RV38Vyz0J6nT0EZIBiIj"
+   "session": "RV38Vyz0J6nT0EZIBiIj",
+   "da": true,
+   "credits": 103.0
   },
   "4": {
-   "session": "5nbHoAS16QHCVetdLbBj"
+   "session": "5nbHoAS16QHCVetdLbBj",
+   "da": true,
+   "credits": 13.0
   },
   "5": {
-   "session": "XD8AAwmS5EpQuUcN6FCr"
+   "session": "XD8AAwmS5EpQuUcN6FCr",
+   "da": true,
+   "credits": 40.5
   },
   "6": {
-   "session": "4bRryQfJxnuZUGgO2sW6"
+   "session": "4bRryQfJxnuZUGgO2sW6",
+   "da": true,
+   "credits": 40.0
   },
   "7": {
-   "session": "4L8S3b857eDdE98VnPPP"
+   "session": "4L8S3b857eDdE98VnPPP",
+   "da": true,
+   "credits": 33.5
   },
   "8": {
-   "session": "kEOqNt5VT3Ut07LN8SlQ"
+   "session": "kEOqNt5VT3Ut07LN8SlQ",
+   "da": true,
+   "credits": 39.0
   }
  },
- "openart": {},
+ "openart": {
+  "FIG": {
+   "zeit": "2026-12-31T10:35:38Z",
+   "credits": 10,
+   "prompt": "ed2cf5f64d1a3129"
+  }
+ },
  "text": {
   "1": "911e9dd1e8a1c480",
   "2": "2ad9e2017b256aac",
@@ -36,5 +58,50 @@
   "6": "7f4b391f58dd887b",
   "7": "62830113c2e322f5",
   "8": "39d89928df9d0bd0"
- }
+ },
+ "szenen": [
+  [
+   "1   Does a long life make you valuable?"
+  ],
+  [
+   "1 Nobody in the Bible lived longer than him!"
+  ],
+  [
+   "1 Methuselah even outlived his own son."
+  ],
+  [
+   "1 And how does his story end?"
+  ],
+  [
+   "2 «and then he died.»"
+  ],
+  [
+   "3   His grandfather, his son: the same ending!"
+  ],
+  [
+   "3 But Methuselah's father, Enoch, breaks the pattern!"
+  ],
+  [
+   "3 Only three hundred and sixty-five years! The chapter's shortest life."
+  ],
+  [
+   "3 So was his life worth less?"
+  ],
+  [
+   "4   Look closer."
+  ],
+  [
+   "5 «Enoch walked with God,"
+  ],
+  [
+   "5 and then he was no more, because God had taken him away.»",
+   "6   This time, no death is mentioned. How does the chapter begin?"
+  ],
+  [
+   "7 «In the day that God created man, He made him in His own likeness.»"
+  ],
+  [
+   "8   Not the years you count. God's likeness makes you valuable."
+  ]
+ ]
 }

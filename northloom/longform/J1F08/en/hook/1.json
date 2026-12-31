@@ -1,0 +1,198 @@
+{
+ "media": [
+  {
+   "generation_id": "QEvNOXxEG8s7wFPOzKEg",
+   "kind": "audio",
+   "url": "https://elevenlabsusercontent.com/database/workspace/9c9df471e4df4331afcc8c49aca90f7a/content_generation/65MG3gdjFOH6VijVfKhE/QEvNOXxEG8s7wFPOzKEg/content.mp3?Expires=1798804800&KeyName=assets-cdn-key-1&Signature=DsdhYdKdaeXD0E6cVQomaZmzT_o=",
+   "product_link": {
+    "product": "text_to_speech",
+    "url": "https://elevenlabs.io/app/speech-synthesis/text-to-speech?historyItemId=pt15ZcXxZYrIULrsfB3H&mode=switchWorkspace&oobCode=9c9df471e4df4331afcc8c49aca90f7a"
+   },
+   "prompt": "[tense, fast] Does a long life make you valuable? Nobody in the Bible lived longer than him! Methuselah even outlived his own son. And how does his story end?",
+   "duration_secs": 8.16,
+   "master_url": "https://elevenlabsusercontent.com/database/workspace/9c9df471e4df4331afcc8c49aca90f7a/content_generation/65MG3gdjFOH6VijVfKhE/QEvNOXxEG8s7wFPOzKEg/content.mp3?response-content-disposition=attachment%3B%20filename%3D%22ElevenLabs_audio_elevenlabs-v4_%5Btense%2C%20fast%5D%20D_2026-12-31T10%3A35%3A09.mp3%22%3B%20filename%2A%3DUTF-8%27%27ElevenLabs_audio_elevenlabs-v4_%255Btense%252C%2520fast%255D%2520D_2026-12-31T10%253A35%253A09.mp3&Expires=1798804800&KeyName=assets-cdn-key-1&Signature=PMxC9iubYLhsZ2KNXOkgHnUiTIM=",
+   "model_id": "eleven_v4",
+   "voice": {
+    "voice_id": "JBFqnCBsd6RMkjVDRZzb",
+    "name": "George - Warm, Captivating Storyteller",
+    "orb_url": "https://elevenlabsusercontent.com/database/premade_voice/JBFqnCBsd6RMkjVDRZzb/orb/thumbnail_64.webp?Expires=1799319600&KeyName=assets-cdn-key-1&Signature=modkQNu6QVrnBMFt8Tchpqy4SyQ="
+   },
+   "words": [
+    {
+     "text": "[tense,",
+     "type": "word",
+     "start": 0,
+     "end": 0.04
+    },
+    {
+     "text": "fast]",
+     "type": "word",
+     "start": 0.05,
+     "end": 0.07
+    },
+    {
+     "text": "Does",
+     "type": "word",
+     "start": 0.08,
+     "end": 0.24
+    },
+    {
+     "text": "a",
+     "type": "word",
+     "start": 0.28,
+     "end": 0.32
+    },
+    {
+     "text": "long",
+     "type": "word",
+     "start": 0.4,
+     "end": 0.56
+    },
+    {
+     "text": "life",
+     "type": "word",
+     "start": 0.64,
+     "end": 0.88
+    },
+    {
+     "text": "make",
+     "type": "word",
+     "start": 0.96,
+     "end": 1.04
+    },
+    {
+     "text": "you",
+     "type": "word",
+     "start": 1.12,
+     "end": 1.2
+    },
+    {
+     "text": "valuable?",
+     "type": "word",
+     "start": 1.28,
+     "end": 1.92
+    },
+    {
+     "text": "Nobody",
+     "type": "word",
+     "start": 2.16,
+     "end": 2.48
+    },
+    {
+     "text": "in",
+     "type": "word",
+     "start": 2.52,
+     "end": 2.56
+    },
+    {
+     "text": "the",
+     "type": "word",
+     "start": 2.64,
+     "end": 2.72
+    },
+    {
+     "text": "Bible",
+     "type": "word",
+     "start": 2.76,
+     "end": 3.04
+    },
+    {
+     "text": "lived",
+     "type": "word",
+     "start": 3.12,
+     "end": 3.28
+    },
+    {
+     "text": "longer",
+     "type": "word",
+     "start": 3.36,
+     "end": 3.52
+    },
+    {
+     "text": "than",
+     "type": "word",
+     "start": 3.6,
+     "end": 3.76
+    },
+    {
+     "text": "him!",
+     "type": "word",
+     "start": 3.88,
+     "end": 4.32
+    },
+    {
+     "text": "Methuselah",
+     "type": "word",
+     "start": 4.36,
+     "end": 4.96
+    },
+    {
+     "text": "even",
+     "type": "word",
+     "start": 5.08,
+     "end": 5.2
+    },
+    {
+     "text": "outlived",
+     "type": "word",
+     "start": 5.28,
+     "end": 5.6
+    },
+    {
+     "text": "his",
+     "type": "word",
+     "start": 5.68,
+     "end": 5.76
+    },
+    {
+     "text": "own",
+     "type": "word",
+     "start": 5.88,
+     "end": 6
+    },
+    {
+     "text": "son.",
+     "type": "word",
+     "start": 6.32,
+     "end": 6.693
+    },
+    {
+     "text": "And",
+     "type": "word",
+     "start": 6.747,
+     "end": 6.8
+    },
+    {
+     "text": "how",
+     "type": "word",
+     "start": 6.88,
+     "end": 6.96
+    },
+    {
+     "text": "does",
+     "type": "word",
+     "start": 7.04,
+     "end": 7.12
+    },
+    {
+     "text": "his",
+     "type": "word",
+     "start": 7.2,
+     "end": 7.28
+    },
+    {
+     "text": "story",
+     "type": "word",
+     "start": 7.36,
+     "end": 7.68
+    },
+    {
+     "text": "end?",
+     "type": "word",
+     "start": 7.76,
+     "end": 8.24
+    }
+   ]
+  }
+ ]
+}

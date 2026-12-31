@@ -1,0 +1,108 @@
+{
+ "media": [
+  {
+   "generation_id": "Jsl4cYj5e8dWCD6lre5X",
+   "kind": "audio",
+   "url": "https://elevenlabsusercontent.com/database/workspace/9c9df471e4df4331afcc8c49aca90f7a/content_generation/4L8S3b857eDdE98VnPPP/Jsl4cYj5e8dWCD6lre5X/content.mp3?Expires=1798804800&KeyName=assets-cdn-key-1&Signature=gDvMUuRZYYR31qXsL20u7EmffYM=",
+   "product_link": {
+    "product": "text_to_speech",
+    "url": "https://elevenlabs.io/app/speech-synthesis/text-to-speech?historyItemId=zthZcDit9wQgYs0B66el&mode=switchWorkspace&oobCode=9c9df471e4df4331afcc8c49aca90f7a"
+   },
+   "prompt": "“In the day that God created man, He made him in His own likeness.”",
+   "duration_secs": 4.88,
+   "master_url": "https://elevenlabsusercontent.com/database/workspace/9c9df471e4df4331afcc8c49aca90f7a/content_generation/4L8S3b857eDdE98VnPPP/Jsl4cYj5e8dWCD6lre5X/content.mp3?response-content-disposition=attachment%3B%20filename%3D%22ElevenLabs_audio_elevenlabs-v4_In%20the%20day%20tha_2026-12-31T10%3A35%3A10.mp3%22%3B%20filename%2A%3DUTF-8%27%27ElevenLabs_audio_elevenlabs-v4_%25E2%2580%259CIn%2520the%2520day%2520tha_2026-12-31T10%253A35%253A10.mp3&Expires=1798804800&KeyName=assets-cdn-key-1&Signature=wG6pE1J_YJYMmwQ5JXWgq4cRJb0=",
+   "model_id": "eleven_v4",
+   "voice": {
+    "voice_id": "tmYF5Z1Yc5mCe9XaxNwf",
+    "name": "Toni V Brant | Warm Velvet Native German",
+    "orb_url": "https://elevenlabsusercontent.com/database/workspace/ff868b2934ee4260b6d74cae4daf9bdb/voice/tmYF5Z1Yc5mCe9XaxNwf/orb/thumbnail_64.webp?Expires=1799319600&KeyName=assets-cdn-key-1&Signature=UIVpeRT2RPqhqYLiuQ3T1aRsBYQ="
+   },
+   "words": [
+    {
+     "text": "“In",
+     "type": "word",
+     "start": 0,
+     "end": 0.16
+    },
+    {
+     "text": "the",
+     "type": "word",
+     "start": 0.24,
+     "end": 0.32
+    },
+    {
+     "text": "day",
+     "type": "word",
+     "start": 0.4,
+     "end": 0.56
+    },
+    {
+     "text": "that",
+     "type": "word",
+     "start": 0.64,
+     "end": 0.8
+    },
+    {
+     "text": "God",
+     "type": "word",
+     "start": 0.88,
+     "end": 1.12
+    },
+    {
+     "text": "created",
+     "type": "word",
+     "start": 1.36,
+     "end": 1.6
+    },
+    {
+     "text": "man,",
+     "type": "word",
+     "start": 1.68,
+     "end": 2.4
+    },
+    {
+     "text": "He",
+     "type": "word",
+     "start": 2.48,
+     "end": 2.64
+    },
+    {
+     "text": "made",
+     "type": "word",
+     "start": 2.72,
+     "end": 2.88
+    },
+    {
+     "text": "him",
+     "type": "word",
+     "start": 2.96,
+     "end": 3.2
+    },
+    {
+     "text": "in",
+     "type": "word",
+     "start": 3.28,
+     "end": 3.36
+    },
+    {
+     "text": "His",
+     "type": "word",
+     "start": 3.48,
+     "end": 3.6
+    },
+    {
+     "text": "own",
+     "type": "word",
+     "start": 3.68,
+     "end": 3.84
+    },
+    {
+     "text": "likeness.”",
+     "type": "word",
+     "start": 3.92,
+     "end": 4.96
+    }
+   ]
+  }
+ ]
+}
