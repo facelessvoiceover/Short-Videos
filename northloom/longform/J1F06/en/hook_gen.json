@@ -127,7 +127,9 @@
    "prompt": "20f793286d83b8cf",
    "vorher": 16,
    "alt": "VgXzKH0cLHOZPgIRlk1u",
-   "ersatz": true
+   "ersatz": true,
+   "res": "WW80kTnN9NSVBidrN9yw",
+   "url": "https://cdn.openart.ai/openart-ai/production/2026-12/create-image/ckIc32VcmBD0ZSPS0DaJ/gpt-image-2.5-sunburst-edit-1_1798718077114_29aa16c0.png"
   },
   "B10": {
    "zeit": "2026-12-31T11:48:51Z",
@@ -151,11 +153,12 @@
    "url": "https://cdn.openart.ai/openart-ai/production/2026-12/create-image/ckIc32VcmBD0ZSPS0DaJ/gpt-image-2.5-sunburst-edit-1_1798717822076_4cc8b0bc.png"
   },
   "B13": {
-   "zeit": "2026-12-31T11:48:51Z",
+   "zeit": "2026-12-31T11:55:16Z",
    "credits": 16,
-   "prompt": "9148288601ffd2cc",
-   "res": "72MMeJyWJsJPtSXy8INa",
-   "url": "https://cdn.openart.ai/openart-ai/production/2026-12/create-image/ckIc32VcmBD0ZSPS0DaJ/gpt-image-2.5-sunburst-edit-1_1798717824545_5c98b4dc.png"
+   "prompt": "7be10df7d15774a8",
+   "vorher": 16,
+   "alt": "72MMeJyWJsJPtSXy8INa",
+   "ersatz": true
   },
   "B14": {
    "zeit": "2026-12-31T11:48:51Z",
