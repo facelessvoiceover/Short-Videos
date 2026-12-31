@@ -158,7 +158,9 @@
    "prompt": "7be10df7d15774a8",
    "vorher": 16,
    "alt": "72MMeJyWJsJPtSXy8INa",
-   "ersatz": true
+   "ersatz": true,
+   "res": "qbtx8kfKRd9EBtPLNaGC",
+   "url": "https://cdn.openart.ai/openart-ai/production/2026-12/create-image/ckIc32VcmBD0ZSPS0DaJ/gpt-image-2.5-sunburst-edit-1_1798718151792_f42f0775.png"
   },
   "B14": {
    "zeit": "2026-12-31T11:48:51Z",
@@ -166,6 +168,46 @@
    "prompt": "1465ebbf0aa8c3c4",
    "res": "usi5kyobT8R81guEaQYx",
    "url": "https://cdn.openart.ai/openart-ai/production/2026-12/create-image/ckIc32VcmBD0ZSPS0DaJ/gpt-image-2.5-sunburst-edit-1_1798717827915_b45d34ef.png"
+  },
+  "V01": {
+   "zeit": "2026-12-31T11:56:31Z",
+   "credits": 25,
+   "prompt": "1b363185157105b7"
+  },
+  "V02": {
+   "zeit": "2026-12-31T11:56:31Z",
+   "credits": 25,
+   "prompt": "adb04feedaf90693"
+  },
+  "V03": {
+   "zeit": "2026-12-31T11:56:31Z",
+   "credits": 25,
+   "prompt": "e93a5f711770158f"
+  },
+  "V04": {
+   "zeit": "2026-12-31T11:56:31Z",
+   "credits": 25,
+   "prompt": "5c1e1dac6b5e3574"
+  },
+  "V05": {
+   "zeit": "2026-12-31T11:56:31Z",
+   "credits": 25,
+   "prompt": "e66076d46466ee0b"
+  },
+  "V06": {
+   "zeit": "2026-12-31T11:56:31Z",
+   "credits": 25,
+   "prompt": "51792d037c6b5f42"
+  },
+  "V07": {
+   "zeit": "2026-12-31T11:56:31Z",
+   "credits": 25,
+   "prompt": "aaf02470b45f9dff"
+  },
+  "V08": {
+   "zeit": "2026-12-31T11:56:31Z",
+   "credits": 25,
+   "prompt": "7077c60c7e7e0f79"
   }
  },
  "text": {
