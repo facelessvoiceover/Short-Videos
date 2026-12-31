@@ -1,0 +1,48 @@
+{
+ "media": [
+  {
+   "generation_id": "HEHWDVGh9ywRl3EXCPIo",
+   "kind": "audio",
+   "url": "https://elevenlabsusercontent.com/database/workspace/9c9df471e4df4331afcc8c49aca90f7a/content_generation/nN29dL02FXfZtBAUwdIm/HEHWDVGh9ywRl3EXCPIo/content.mp3?Expires=1798808400&KeyName=assets-cdn-key-1&Signature=rnRfgfDKmja449FTDmVdoj5E89A=",
+   "product_link": {
+    "product": "text_to_speech",
+    "url": "https://elevenlabs.io/app/speech-synthesis/text-to-speech?historyItemId=kFsF41YKb0zbv0Usps6u&mode=switchWorkspace&oobCode=9c9df471e4df4331afcc8c49aca90f7a"
+   },
+   "prompt": "[quiet, slow] And God?",
+   "duration_secs": 1.52,
+   "master_url": "https://elevenlabsusercontent.com/database/workspace/9c9df471e4df4331afcc8c49aca90f7a/content_generation/nN29dL02FXfZtBAUwdIm/HEHWDVGh9ywRl3EXCPIo/content.mp3?response-content-disposition=attachment%3B%20filename%3D%22ElevenLabs_audio_elevenlabs-v4_%5Bquiet%2C%20slow%5D%20A_2026-12-31T11%3A46%3A10.mp3%22%3B%20filename%2A%3DUTF-8%27%27ElevenLabs_audio_elevenlabs-v4_%255Bquiet%252C%2520slow%255D%2520A_2026-12-31T11%253A46%253A10.mp3&Expires=1798808400&KeyName=assets-cdn-key-1&Signature=3kKmg8kxGtkGeIpbArCRWEvkUMQ=",
+   "model_id": "eleven_v4",
+   "voice": {
+    "voice_id": "JBFqnCBsd6RMkjVDRZzb",
+    "name": "George - Warm, Captivating Storyteller",
+    "orb_url": "https://elevenlabsusercontent.com/database/premade_voice/JBFqnCBsd6RMkjVDRZzb/orb/thumbnail_64.webp?Expires=1799323200&KeyName=assets-cdn-key-1&Signature=gNsV_mLYafTChrbI3PfOBRqLDjU="
+   },
+   "words": [
+    {
+     "text": "[quiet,",
+     "type": "word",
+     "start": 0,
+     "end": 0.064
+    },
+    {
+     "text": "slow]",
+     "type": "word",
+     "start": 0.08,
+     "end": 0.187
+    },
+    {
+     "text": "And",
+     "type": "word",
+     "start": 0.24,
+     "end": 0.48
+    },
+    {
+     "text": "God?",
+     "type": "word",
+     "start": 0.88,
+     "end": 1.52
+    }
+   ]
+  }
+ ]
+}

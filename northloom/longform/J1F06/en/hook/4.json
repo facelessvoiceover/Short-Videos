@@ -1,0 +1,138 @@
+{
+ "media": [
+  {
+   "generation_id": "IsubIVJU3zSZiGqfqLqh",
+   "kind": "audio",
+   "url": "https://elevenlabsusercontent.com/database/workspace/9c9df471e4df4331afcc8c49aca90f7a/content_generation/SryHg62c099I4UrpKNrd/IsubIVJU3zSZiGqfqLqh/content.mp3?Expires=1798808400&KeyName=assets-cdn-key-1&Signature=X1T39FcI3qwOb1KyO37SUN0L12g=",
+   "product_link": {
+    "product": "text_to_speech",
+    "url": "https://elevenlabs.io/app/speech-synthesis/text-to-speech?historyItemId=wTul6nrPpYQqSjXjXhIJ&mode=switchWorkspace&oobCode=9c9df471e4df4331afcc8c49aca90f7a"
+   },
+   "prompt": "[defensive, fast] “The woman whom You gave me, she gave me fruit from the tree, and I ate it.”",
+   "duration_secs": 4.48,
+   "master_url": "https://elevenlabsusercontent.com/database/workspace/9c9df471e4df4331afcc8c49aca90f7a/content_generation/SryHg62c099I4UrpKNrd/IsubIVJU3zSZiGqfqLqh/content.mp3?response-content-disposition=attachment%3B%20filename%3D%22ElevenLabs_audio_elevenlabs-v4_%5Bdefensive%2C%20fas_2026-12-31T11%3A46%3A04.mp3%22%3B%20filename%2A%3DUTF-8%27%27ElevenLabs_audio_elevenlabs-v4_%255Bdefensive%252C%2520fas_2026-12-31T11%253A46%253A04.mp3&Expires=1798808400&KeyName=assets-cdn-key-1&Signature=9-_fRsONA_Pojh2dq8JqlT2UNK0=",
+   "model_id": "eleven_v4",
+   "voice": {
+    "voice_id": "7oES1ORyeFJLVrsZXtP7",
+    "name": "Q. Patrick - Conversational",
+    "orb_url": "https://elevenlabsusercontent.com/database/workspace/b0710c11657845e5824252622640d431/voice/7oES1ORyeFJLVrsZXtP7/orb/thumbnail_64.webp?Expires=1799323200&KeyName=assets-cdn-key-1&Signature=X-4ltEnAbCkMFXFzN2AuZBuk_yU="
+   },
+   "words": [
+    {
+     "text": "[defensive,",
+     "type": "word",
+     "start": 0,
+     "end": 0.044
+    },
+    {
+     "text": "fast]",
+     "type": "word",
+     "start": 0.053,
+     "end": 0.071
+    },
+    {
+     "text": "“The",
+     "type": "word",
+     "start": 0.08,
+     "end": 0.16
+    },
+    {
+     "text": "woman",
+     "type": "word",
+     "start": 0.28,
+     "end": 0.4
+    },
+    {
+     "text": "whom",
+     "type": "word",
+     "start": 0.48,
+     "end": 0.64
+    },
+    {
+     "text": "You",
+     "type": "word",
+     "start": 0.72,
+     "end": 0.8
+    },
+    {
+     "text": "gave",
+     "type": "word",
+     "start": 0.88,
+     "end": 1.12
+    },
+    {
+     "text": "me,",
+     "type": "word",
+     "start": 1.2,
+     "end": 1.52
+    },
+    {
+     "text": "she",
+     "type": "word",
+     "start": 1.68,
+     "end": 1.76
+    },
+    {
+     "text": "gave",
+     "type": "word",
+     "start": 1.84,
+     "end": 2
+    },
+    {
+     "text": "me",
+     "type": "word",
+     "start": 2.08,
+     "end": 2.24
+    },
+    {
+     "text": "fruit",
+     "type": "word",
+     "start": 2.36,
+     "end": 2.48
+    },
+    {
+     "text": "from",
+     "type": "word",
+     "start": 2.56,
+     "end": 2.64
+    },
+    {
+     "text": "the",
+     "type": "word",
+     "start": 2.72,
+     "end": 2.8
+    },
+    {
+     "text": "tree,",
+     "type": "word",
+     "start": 2.96,
+     "end": 3.24
+    },
+    {
+     "text": "and",
+     "type": "word",
+     "start": 3.36,
+     "end": 3.44
+    },
+    {
+     "text": "I",
+     "type": "word",
+     "start": 3.6,
+     "end": 3.64
+    },
+    {
+     "text": "ate",
+     "type": "word",
+     "start": 3.68,
+     "end": 3.84
+    },
+    {
+     "text": "it.”",
+     "type": "word",
+     "start": 3.92,
+     "end": 4.48
+    }
+   ]
+  }
+ ]
+}

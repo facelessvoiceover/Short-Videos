@@ -1,0 +1,126 @@
+{
+ "media": [
+  {
+   "generation_id": "18bCnWfFky6SyU70TPr4",
+   "kind": "audio",
+   "url": "https://elevenlabsusercontent.com/database/workspace/9c9df471e4df4331afcc8c49aca90f7a/content_generation/9XfWaxrTsozGDIUwoUJc/18bCnWfFky6SyU70TPr4/content.mp3?Expires=1798808400&KeyName=assets-cdn-key-1&Signature=B5kRgGv5ux9RqZR0Ggvqk7w4bC4=",
+   "product_link": {
+    "product": "text_to_speech",
+    "url": "https://elevenlabs.io/app/speech-synthesis/text-to-speech?historyItemId=KhjuoaS6knf1V2YdWoO1&mode=switchWorkspace&oobCode=9c9df471e4df4331afcc8c49aca90f7a"
+   },
+   "prompt": "“And the LORD God made garments of skin for Adam and his wife, and He clothed them.”",
+   "duration_secs": 5.76,
+   "master_url": "https://elevenlabsusercontent.com/database/workspace/9c9df471e4df4331afcc8c49aca90f7a/content_generation/9XfWaxrTsozGDIUwoUJc/18bCnWfFky6SyU70TPr4/content.mp3?response-content-disposition=attachment%3B%20filename%3D%22ElevenLabs_audio_elevenlabs-v4_And%20the%20LORD%20G_2026-12-31T11%3A46%3A12.mp3%22%3B%20filename%2A%3DUTF-8%27%27ElevenLabs_audio_elevenlabs-v4_%25E2%2580%259CAnd%2520the%2520LORD%2520G_2026-12-31T11%253A46%253A12.mp3&Expires=1798808400&KeyName=assets-cdn-key-1&Signature=x22fwTeg7GuemJH0stBsgWyPD0Y=",
+   "model_id": "eleven_v4",
+   "voice": {
+    "voice_id": "tmYF5Z1Yc5mCe9XaxNwf",
+    "name": "Toni V Brant | Warm Velvet Native German",
+    "orb_url": "https://elevenlabsusercontent.com/database/workspace/ff868b2934ee4260b6d74cae4daf9bdb/voice/tmYF5Z1Yc5mCe9XaxNwf/orb/thumbnail_64.webp?Expires=1799323200&KeyName=assets-cdn-key-1&Signature=b-Am9tfqkVzwT6exwg-yziifyN4="
+   },
+   "words": [
+    {
+     "text": "“And",
+     "type": "word",
+     "start": 0,
+     "end": 0.16
+    },
+    {
+     "text": "the",
+     "type": "word",
+     "start": 0.2,
+     "end": 0.24
+    },
+    {
+     "text": "LORD",
+     "type": "word",
+     "start": 0.32,
+     "end": 0.56
+    },
+    {
+     "text": "God",
+     "type": "word",
+     "start": 0.72,
+     "end": 0.96
+    },
+    {
+     "text": "made",
+     "type": "word",
+     "start": 1.04,
+     "end": 1.28
+    },
+    {
+     "text": "garments",
+     "type": "word",
+     "start": 1.36,
+     "end": 1.76
+    },
+    {
+     "text": "of",
+     "type": "word",
+     "start": 1.8,
+     "end": 1.84
+    },
+    {
+     "text": "skin",
+     "type": "word",
+     "start": 2,
+     "end": 2.4
+    },
+    {
+     "text": "for",
+     "type": "word",
+     "start": 2.48,
+     "end": 2.64
+    },
+    {
+     "text": "Adam",
+     "type": "word",
+     "start": 2.72,
+     "end": 3.04
+    },
+    {
+     "text": "and",
+     "type": "word",
+     "start": 3.12,
+     "end": 3.2
+    },
+    {
+     "text": "his",
+     "type": "word",
+     "start": 3.28,
+     "end": 3.44
+    },
+    {
+     "text": "wife,",
+     "type": "word",
+     "start": 3.52,
+     "end": 4.24
+    },
+    {
+     "text": "and",
+     "type": "word",
+     "start": 4.32,
+     "end": 4.4
+    },
+    {
+     "text": "He",
+     "type": "word",
+     "start": 4.48,
+     "end": 4.56
+    },
+    {
+     "text": "clothed",
+     "type": "word",
+     "start": 4.64,
+     "end": 5.04
+    },
+    {
+     "text": "them.”",
+     "type": "word",
+     "start": 5.2,
+     "end": 5.84
+    }
+   ]
+  }
+ ]
+}
