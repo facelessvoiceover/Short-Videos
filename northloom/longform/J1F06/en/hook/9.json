@@ -1,0 +1,102 @@
+{
+ "media": [
+  {
+   "generation_id": "5zFr9Ci0aMJGEsKogldJ",
+   "kind": "audio",
+   "url": "https://elevenlabsusercontent.com/database/workspace/9c9df471e4df4331afcc8c49aca90f7a/content_generation/O9hmEQZmPOyUVtwbioOi/5zFr9Ci0aMJGEsKogldJ/content.mp3?Expires=1798808400&KeyName=assets-cdn-key-1&Signature=sUPrrYmbTrHkVjZPQ2GkD_CEgdk=",
+   "product_link": {
+    "product": "text_to_speech",
+    "url": "https://elevenlabs.io/app/speech-synthesis/text-to-speech?historyItemId=dDbR3d4bhTiBrs8TJG5W&mode=switchWorkspace&oobCode=9c9df471e4df4331afcc8c49aca90f7a"
+   },
+   "prompt": "[calm, slow, warm] Their choice has consequences. But before they leave the garden:",
+   "duration_secs": 4.8,
+   "master_url": "https://elevenlabsusercontent.com/database/workspace/9c9df471e4df4331afcc8c49aca90f7a/content_generation/O9hmEQZmPOyUVtwbioOi/5zFr9Ci0aMJGEsKogldJ/content.mp3?response-content-disposition=attachment%3B%20filename%3D%22ElevenLabs_audio_elevenlabs-v4_%5Bcalm%2C%20slow%2C%20wa_2026-12-31T11%3A46%3A11.mp3%22%3B%20filename%2A%3DUTF-8%27%27ElevenLabs_audio_elevenlabs-v4_%255Bcalm%252C%2520slow%252C%2520wa_2026-12-31T11%253A46%253A11.mp3&Expires=1798808400&KeyName=assets-cdn-key-1&Signature=blp9L1RGbDhhw1agJ2ujP3_v2D8=",
+   "model_id": "eleven_v4",
+   "voice": {
+    "voice_id": "JBFqnCBsd6RMkjVDRZzb",
+    "name": "George - Warm, Captivating Storyteller",
+    "orb_url": "https://elevenlabsusercontent.com/database/premade_voice/JBFqnCBsd6RMkjVDRZzb/orb/thumbnail_64.webp?Expires=1799323200&KeyName=assets-cdn-key-1&Signature=gNsV_mLYafTChrbI3PfOBRqLDjU="
+   },
+   "words": [
+    {
+     "text": "[calm,",
+     "type": "word",
+     "start": 0,
+     "end": 0.128
+    },
+    {
+     "text": "slow,",
+     "type": "word",
+     "start": 0.144,
+     "end": 0.176
+    },
+    {
+     "text": "warm]",
+     "type": "word",
+     "start": 0.192,
+     "end": 0.224
+    },
+    {
+     "text": "Their",
+     "type": "word",
+     "start": 0.24,
+     "end": 0.48
+    },
+    {
+     "text": "choice",
+     "type": "word",
+     "start": 0.72,
+     "end": 0.96
+    },
+    {
+     "text": "has",
+     "type": "word",
+     "start": 1.04,
+     "end": 1.28
+    },
+    {
+     "text": "consequences.",
+     "type": "word",
+     "start": 1.4,
+     "end": 2.72
+    },
+    {
+     "text": "But",
+     "type": "word",
+     "start": 2.88,
+     "end": 2.96
+    },
+    {
+     "text": "before",
+     "type": "word",
+     "start": 3.04,
+     "end": 3.36
+    },
+    {
+     "text": "they",
+     "type": "word",
+     "start": 3.48,
+     "end": 3.6
+    },
+    {
+     "text": "leave",
+     "type": "word",
+     "start": 3.72,
+     "end": 3.84
+    },
+    {
+     "text": "the",
+     "type": "word",
+     "start": 3.88,
+     "end": 3.92
+    },
+    {
+     "text": "garden:",
+     "type": "word",
+     "start": 4,
+     "end": 4.8
+    }
+   ]
+  }
+ ]
+}

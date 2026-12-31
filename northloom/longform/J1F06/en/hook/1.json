@@ -1,0 +1,126 @@
+{
+ "media": [
+  {
+   "generation_id": "ZlWVRN5vO9h3pwmRtzeB",
+   "kind": "audio",
+   "url": "https://elevenlabsusercontent.com/database/workspace/9c9df471e4df4331afcc8c49aca90f7a/content_generation/RijEhpygse5SVOuNqM1V/ZlWVRN5vO9h3pwmRtzeB/content.mp3?Expires=1798808400&KeyName=assets-cdn-key-1&Signature=hLvId9Kr24geaKBfqkN2Dksn9ew=",
+   "product_link": {
+    "product": "text_to_speech",
+    "url": "https://elevenlabs.io/app/speech-synthesis/text-to-speech?historyItemId=stQQ0dOcOOBH2LbOQVqG&mode=switchWorkspace&oobCode=9c9df471e4df4331afcc8c49aca90f7a"
+   },
+   "prompt": "[tense, fast] Who do you blame when you fail? Adam ate the forbidden fruit. Now he hides!",
+   "duration_secs": 4.72,
+   "master_url": "https://elevenlabsusercontent.com/database/workspace/9c9df471e4df4331afcc8c49aca90f7a/content_generation/RijEhpygse5SVOuNqM1V/ZlWVRN5vO9h3pwmRtzeB/content.mp3?response-content-disposition=attachment%3B%20filename%3D%22ElevenLabs_audio_elevenlabs-v4_%5Btense%2C%20fast%5D%20W_2026-12-31T11%3A45%3A59.mp3%22%3B%20filename%2A%3DUTF-8%27%27ElevenLabs_audio_elevenlabs-v4_%255Btense%252C%2520fast%255D%2520W_2026-12-31T11%253A45%253A59.mp3&Expires=1798808400&KeyName=assets-cdn-key-1&Signature=ISDDgdfMUDy0sZnFhwsmJykuA7w=",
+   "model_id": "eleven_v4",
+   "voice": {
+    "voice_id": "JBFqnCBsd6RMkjVDRZzb",
+    "name": "George - Warm, Captivating Storyteller",
+    "orb_url": "https://elevenlabsusercontent.com/database/premade_voice/JBFqnCBsd6RMkjVDRZzb/orb/thumbnail_64.webp?Expires=1799323200&KeyName=assets-cdn-key-1&Signature=gNsV_mLYafTChrbI3PfOBRqLDjU="
+   },
+   "words": [
+    {
+     "text": "[tense,",
+     "type": "word",
+     "start": 0,
+     "end": 0.04
+    },
+    {
+     "text": "fast]",
+     "type": "word",
+     "start": 0.05,
+     "end": 0.07
+    },
+    {
+     "text": "Who",
+     "type": "word",
+     "start": 0.08,
+     "end": 0.16
+    },
+    {
+     "text": "do",
+     "type": "word",
+     "start": 0.24,
+     "end": 0.32
+    },
+    {
+     "text": "you",
+     "type": "word",
+     "start": 0.4,
+     "end": 0.48
+    },
+    {
+     "text": "blame",
+     "type": "word",
+     "start": 0.56,
+     "end": 0.8
+    },
+    {
+     "text": "when",
+     "type": "word",
+     "start": 0.88,
+     "end": 0.96
+    },
+    {
+     "text": "you",
+     "type": "word",
+     "start": 1.04,
+     "end": 1.12
+    },
+    {
+     "text": "fail?",
+     "type": "word",
+     "start": 1.28,
+     "end": 1.76
+    },
+    {
+     "text": "Adam",
+     "type": "word",
+     "start": 1.84,
+     "end": 2.08
+    },
+    {
+     "text": "ate",
+     "type": "word",
+     "start": 2.16,
+     "end": 2.32
+    },
+    {
+     "text": "the",
+     "type": "word",
+     "start": 2.36,
+     "end": 2.4
+    },
+    {
+     "text": "forbidden",
+     "type": "word",
+     "start": 2.48,
+     "end": 2.8
+    },
+    {
+     "text": "fruit.",
+     "type": "word",
+     "start": 2.88,
+     "end": 3.44
+    },
+    {
+     "text": "Now",
+     "type": "word",
+     "start": 3.56,
+     "end": 3.68
+    },
+    {
+     "text": "he",
+     "type": "word",
+     "start": 3.76,
+     "end": 3.84
+    },
+    {
+     "text": "hides!",
+     "type": "word",
+     "start": 3.92,
+     "end": 4.72
+    }
+   ]
+  }
+ ]
+}

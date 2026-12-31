@@ -1,0 +1,78 @@
+{
+ "media": [
+  {
+   "generation_id": "zhvzCIsAXSqm8Y9tD2Hy",
+   "kind": "audio",
+   "url": "https://elevenlabsusercontent.com/database/workspace/9c9df471e4df4331afcc8c49aca90f7a/content_generation/7K6fdnjJliiyNMQz5y5v/zhvzCIsAXSqm8Y9tD2Hy/content.mp3?Expires=1798808400&KeyName=assets-cdn-key-1&Signature=11INI6-5DkgWpBC3xnWd6Gq_7K8=",
+   "product_link": {
+    "product": "text_to_speech",
+    "url": "https://elevenlabs.io/app/speech-synthesis/text-to-speech?historyItemId=i2zD5kF0gT9GN09uYL86&mode=switchWorkspace&oobCode=9c9df471e4df4331afcc8c49aca90f7a"
+   },
+   "prompt": "[breathless, fast] “The serpent deceived me,” “and I ate.”",
+   "duration_secs": 2.96,
+   "master_url": "https://elevenlabsusercontent.com/database/workspace/9c9df471e4df4331afcc8c49aca90f7a/content_generation/7K6fdnjJliiyNMQz5y5v/zhvzCIsAXSqm8Y9tD2Hy/content.mp3?response-content-disposition=attachment%3B%20filename%3D%22ElevenLabs_audio_elevenlabs-v4_%5Bbreathless%2C%20fa_2026-12-31T11%3A46%3A09.mp3%22%3B%20filename%2A%3DUTF-8%27%27ElevenLabs_audio_elevenlabs-v4_%255Bbreathless%252C%2520fa_2026-12-31T11%253A46%253A09.mp3&Expires=1798808400&KeyName=assets-cdn-key-1&Signature=FJNia04MkvGKSo9VIK5CGolT9zw=",
+   "model_id": "eleven_v4",
+   "voice": {
+    "voice_id": "1nG8er027OCrLWSXYkVm",
+    "name": "Miranda - Breathless and Scared",
+    "orb_url": "https://elevenlabsusercontent.com/database/workspace/9c9df471e4df4331afcc8c49aca90f7a/voice/1nG8er027OCrLWSXYkVm/orb/thumbnail_64.webp?Expires=1799323200&KeyName=assets-cdn-key-1&Signature=06ZDhimBT5t_nuRtYEwffjIHl5w="
+   },
+   "words": [
+    {
+     "text": "[breathless,",
+     "type": "word",
+     "start": 0,
+     "end": 0.048
+    },
+    {
+     "text": "fast]",
+     "type": "word",
+     "start": 0.056,
+     "end": 0.072
+    },
+    {
+     "text": "“The",
+     "type": "word",
+     "start": 0.08,
+     "end": 0.24
+    },
+    {
+     "text": "serpent",
+     "type": "word",
+     "start": 0.32,
+     "end": 0.64
+    },
+    {
+     "text": "deceived",
+     "type": "word",
+     "start": 0.72,
+     "end": 1.2
+    },
+    {
+     "text": "me,”",
+     "type": "word",
+     "start": 1.28,
+     "end": 1.84
+    },
+    {
+     "text": "“and",
+     "type": "word",
+     "start": 1.893,
+     "end": 2
+    },
+    {
+     "text": "I",
+     "type": "word",
+     "start": 2.16,
+     "end": 2.2
+    },
+    {
+     "text": "ate.”",
+     "type": "word",
+     "start": 2.24,
+     "end": 2.96
+    }
+   ]
+  }
+ ]
+}

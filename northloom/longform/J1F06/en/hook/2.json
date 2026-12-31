@@ -1,0 +1,42 @@
+{
+ "media": [
+  {
+   "generation_id": "GXOjkT2bGCAkrE90ojpb",
+   "kind": "audio",
+   "url": "https://elevenlabsusercontent.com/database/workspace/9c9df471e4df4331afcc8c49aca90f7a/content_generation/BYvzuzk6TUkN8zTlqtdo/GXOjkT2bGCAkrE90ojpb/content.mp3?Expires=1798808400&KeyName=assets-cdn-key-1&Signature=L1YljzcN3q4k3dfBCtzLXMhXb64=",
+   "product_link": {
+    "product": "text_to_speech",
+    "url": "https://elevenlabs.io/app/speech-synthesis/text-to-speech?historyItemId=sSUlMqNQrxo2Hudva2SJ&mode=switchWorkspace&oobCode=9c9df471e4df4331afcc8c49aca90f7a"
+   },
+   "prompt": "“Where are you?”",
+   "duration_secs": 1.2,
+   "master_url": "https://elevenlabsusercontent.com/database/workspace/9c9df471e4df4331afcc8c49aca90f7a/content_generation/BYvzuzk6TUkN8zTlqtdo/GXOjkT2bGCAkrE90ojpb/content.mp3?response-content-disposition=attachment%3B%20filename%3D%22ElevenLabs_audio_elevenlabs-v4_Where%20are%20you%3F_2026-12-31T11%3A45%3A58.mp3%22%3B%20filename%2A%3DUTF-8%27%27ElevenLabs_audio_elevenlabs-v4_%25E2%2580%259CWhere%2520are%2520you%253F_2026-12-31T11%253A45%253A58.mp3&Expires=1798808400&KeyName=assets-cdn-key-1&Signature=C94ReF9oafU0gWBrsPClLX7xGQ0=",
+   "model_id": "eleven_v4",
+   "voice": {
+    "voice_id": "tmYF5Z1Yc5mCe9XaxNwf",
+    "name": "Toni V Brant | Warm Velvet Native German",
+    "orb_url": "https://elevenlabsusercontent.com/database/workspace/ff868b2934ee4260b6d74cae4daf9bdb/voice/tmYF5Z1Yc5mCe9XaxNwf/orb/thumbnail_64.webp?Expires=1799323200&KeyName=assets-cdn-key-1&Signature=b-Am9tfqkVzwT6exwg-yziifyN4="
+   },
+   "words": [
+    {
+     "text": "“Where",
+     "type": "word",
+     "start": 0,
+     "end": 0.32
+    },
+    {
+     "text": "are",
+     "type": "word",
+     "start": 0.4,
+     "end": 0.56
+    },
+    {
+     "text": "you?”",
+     "type": "word",
+     "start": 0.64,
+     "end": 1.28
+    }
+   ]
+  }
+ ]
+}

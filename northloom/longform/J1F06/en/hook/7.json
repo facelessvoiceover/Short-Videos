@@ -1,0 +1,78 @@
+{
+ "media": [
+  {
+   "generation_id": "f5rx6o5uebRnw9yiajAC",
+   "kind": "audio",
+   "url": "https://elevenlabsusercontent.com/database/workspace/9c9df471e4df4331afcc8c49aca90f7a/content_generation/qbdXNYQyv9kZ9zIShdEQ/f5rx6o5uebRnw9yiajAC/content.mp3?Expires=1798808400&KeyName=assets-cdn-key-1&Signature=JEcbFjzBjwqCPv_-trty0EVgfhE=",
+   "product_link": {
+    "product": "text_to_speech",
+    "url": "https://elevenlabs.io/app/speech-synthesis/text-to-speech?historyItemId=irXOhUGmAFaeEivUxeeO&mode=switchWorkspace&oobCode=9c9df471e4df4331afcc8c49aca90f7a"
+   },
+   "prompt": "[tense, fast] She blames the snake. Nobody says sorry.",
+   "duration_secs": 2.72,
+   "master_url": "https://elevenlabsusercontent.com/database/workspace/9c9df471e4df4331afcc8c49aca90f7a/content_generation/qbdXNYQyv9kZ9zIShdEQ/f5rx6o5uebRnw9yiajAC/content.mp3?response-content-disposition=attachment%3B%20filename%3D%22ElevenLabs_audio_elevenlabs-v4_%5Btense%2C%20fast%5D%20S_2026-12-31T11%3A46%3A10.mp3%22%3B%20filename%2A%3DUTF-8%27%27ElevenLabs_audio_elevenlabs-v4_%255Btense%252C%2520fast%255D%2520S_2026-12-31T11%253A46%253A10.mp3&Expires=1798808400&KeyName=assets-cdn-key-1&Signature=pfuCqfbZymomDxIuQLCLD2a6cIQ=",
+   "model_id": "eleven_v4",
+   "voice": {
+    "voice_id": "JBFqnCBsd6RMkjVDRZzb",
+    "name": "George - Warm, Captivating Storyteller",
+    "orb_url": "https://elevenlabsusercontent.com/database/premade_voice/JBFqnCBsd6RMkjVDRZzb/orb/thumbnail_64.webp?Expires=1799323200&KeyName=assets-cdn-key-1&Signature=gNsV_mLYafTChrbI3PfOBRqLDjU="
+   },
+   "words": [
+    {
+     "text": "[tense,",
+     "type": "word",
+     "start": 0,
+     "end": 0.08
+    },
+    {
+     "text": "fast]",
+     "type": "word",
+     "start": 0.1,
+     "end": 0.14
+    },
+    {
+     "text": "She",
+     "type": "word",
+     "start": 0.16,
+     "end": 0.24
+    },
+    {
+     "text": "blames",
+     "type": "word",
+     "start": 0.32,
+     "end": 0.56
+    },
+    {
+     "text": "the",
+     "type": "word",
+     "start": 0.64,
+     "end": 0.72
+    },
+    {
+     "text": "snake.",
+     "type": "word",
+     "start": 0.8,
+     "end": 1.32
+    },
+    {
+     "text": "Nobody",
+     "type": "word",
+     "start": 1.52,
+     "end": 1.84
+    },
+    {
+     "text": "says",
+     "type": "word",
+     "start": 1.92,
+     "end": 2.08
+    },
+    {
+     "text": "sorry.",
+     "type": "word",
+     "start": 2.16,
+     "end": 2.8
+    }
+   ]
+  }
+ ]
+}
