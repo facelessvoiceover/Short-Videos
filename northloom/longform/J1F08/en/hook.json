@@ -1,0 +1,167 @@
+{
+ "titel": "Does a long life make you valuable?",
+ "figuren": "Two men from the ancient Near East. LEFT HALF, man one, extremely old: thin but upright, olive-brown deeply wrinkled skin, very long snow-white beard down to the belt, long white hair, bushy white eyebrows, alert dark eyes; wears an ankle-length deep-blue wool robe with a light grey rope belt, simple leather sandals, holds a tall wooden walking staff. RIGHT HALF, man two, in his forties: medium build, olive-brown skin, short full brown beard, wavy shoulder-length brown hair, kind clear brown eyes; wears an ankle-length ochre-yellow wool robe with a wide dark brown leather belt and a white shoulder cloth, simple leather sandals, empty hands.",
+ "wende": 4,
+ "teile": [
+  {
+   "voice": "narr",
+   "stuecke": [
+    {
+     "text": "[tense, fast] Does a long life make you valuable?",
+     "zeigt": "Uralter Mann mit langem weissem Bart schaut uns an",
+     "bild": "Dramatic close-up of the very old man with the long white beard in the deep-blue robe, head and shoulders filling the middle and lower part of the frame, deeply wrinkled face, piercing alert eyes looking straight at the viewer, white hair and beard blowing in the wind. Behind him a stormy deep-violet and orange dusk sky with racing clouds. Leave calm dark sky in the top quarter",
+     "bewegung": "the old man breathes heavily, his eyes narrow and stare intensely at the viewer, he slowly raises one eyebrow, his white hair and long beard blow strongly in the wind, clouds race across the dusk sky. His mouth stays closed, he does not speak. Slow tense camera push-in on his face.",
+     "y": 1400,
+     "ab": 0
+    },
+    {
+     "text": "Nobody in the Bible lived longer than him!",
+     "zeigt": "Der Uralte steigt mit dem Stab auf einen Felsen, gross im Bild",
+     "bild": "Low-angle full-body view: the very old man with the long white beard in the deep-blue robe climbs a rocky ridge, leaning on a tall wooden staff, large in the centre of the frame, robe and long beard flying in the wind, behind him a huge orange setting sun and dark violet clouds",
+     "bewegung": "the old man plants his staff and takes one strong heavy step up the rock, robe and beard fly in the wind, dust blows, clouds race past the huge sun. The staff stays in his hand. Slight camera push-in.",
+     "y": 1560,
+     "ab": 0.2
+    },
+    {
+     "text": "Methuselah even outlived his own son.",
+     "zeigt": "Der Uralte trauert am Steingrab seines Sohnes",
+     "bild": "The very old man with the long white beard in the deep-blue robe kneels beside a simple closed mound of stacked stones, a grave, on a windy hill at dusk, one hand resting on the stones, head bowed in grief, his face visible in profile, his wooden staff lying on the ground. Large in frame. No body, no writing, no symbols, no cross",
+     "bewegung": "the old man bows his head lower, his shoulders shake with grief, his hand stays resting on the stones, beard and robe blow in the wind, dry grass bends, dark clouds race. The stones stay completely still. Slight camera push-in.",
+     "y": 1560,
+     "ab": 0.2
+    },
+    {
+     "text": "And how does his story end?",
+     "zeigt": "Der Uralte sitzt nachts allein am verglimmenden Feuer",
+     "bild": "Night. The very old man with the long white beard in the deep-blue robe sits alone in front of a dark tent beside a small dying campfire, tired, looking down into the last flames, large in frame, seen from the front at a slight angle, orange glow on his face, cold blue darkness around him, both hands resting on his wooden staff",
+     "bewegung": "the small fire flickers and sinks lower, sparks and smoke rise, the light on his face grows weaker, the old man breathes slowly and heavily and his head sinks a little. Hands stay on the staff. Slow camera push-in.",
+     "y": 1500,
+     "ab": 0.2
+    }
+   ]
+  },
+  {
+   "voice": "vers",
+   "stelle": "1. Mose 5,27",
+   "stuecke": [
+    {
+     "text": "«and then he died.»",
+     "zeigt": "Leerer Platz am erloschenen Feuer, nur der Stab lehnt noch da",
+     "bild": "Cold blue night, no people. The burnt-out campfire with thin grey smoke in front of the dark tent, beside it an empty flat sitting stone with a tall wooden staff leaning against it. Large, quiet, clearly recognisable, moonlight",
+     "bewegung": "thin grey smoke rises from the dead campfire and drifts away, the last ember goes dark, the tent cloth moves in the wind. The staff and the stone stay still. No people. Slow camera push-in.",
+     "y": 1400,
+     "ab": 0.2
+    }
+   ]
+  },
+  {
+   "voice": "narr",
+   "stuecke": [
+    {
+     "text": "[tense, fast] His grandfather, his son: the same ending!",
+     "zeigt": "Lange Reihe von Steingräbern bis zum Horizont",
+     "bild": "Wide dramatic view without people: a long row of simple stacked-stone grave mounds, each one a plain heap of stones, leads from the large first one in the foreground along a barren ridge to the horizon, stormy dark violet sky with a red strip of light. No writing, no crosses, no symbols",
+     "bewegung": "the camera glides quickly forward along the row of stone mounds, dust and dry grass blow across them, dark clouds race overhead, the red light on the horizon flickers. The stones stay completely still. No people.",
+     "y": 690,
+     "ab": 0.2
+    },
+    {
+     "text": "But Methuselah's father, Enoch, breaks the pattern!",
+     "zeigt": "Enoch dreht sich um, Wind im Haar, entschlossen",
+     "bild": "Medium shot from the waist up: the brown-bearded man in the ochre-yellow robe turns his head over his shoulder towards us, determined bright eyes, hair and robe blowing in the wind, a single beam of golden light breaks through dark violet storm clouds behind him and outlines him",
+     "bewegung": "the man turns his head quickly towards us and lifts his chin, hair and ochre robe whip in the wind, the golden beam behind him grows brighter, dark clouds race. His mouth stays closed. Fast slight camera push-in.",
+     "y": 1480,
+     "ab": 0.2
+    },
+    {
+     "text": "Only three hundred and sixty-five years! The chapter's shortest life.",
+     "zeigt": "Enoch blickt ernst, Sand rinnt ihm schnell durch die Finger",
+     "bild": "Close-up: the brown-bearded man in the ochre-yellow robe holds one hand up in front of his chest, sand running quickly out between his fingers and blown away by the wind, hand large in the centre, anatomically correct, five fingers, his serious face above it, stormy orange and violet dusk sky behind",
+     "bewegung": "the sand runs fast out of his hand and the wind carries it away in a bright stream, he looks down at it with a serious face, hair blows, clouds race. The hand keeps its shape with the same five fingers. Slight camera push-in.",
+     "y": 1540,
+     "ab": 0.2
+    },
+    {
+     "text": "So was his life worth less?",
+     "zeigt": "Enoch klein und allein in der weiten dunklen Ebene, von hinten",
+     "bild": "Wide view: the brown-bearded man in the ochre-yellow robe stands alone, seen from behind, small to medium size in the lower third, on a dark empty plain under an enormous stormy violet sky, robe blowing, looking up questioningly",
+     "bewegung": "the man slowly lifts his head to the huge sky, robe blows strongly to the side, dust streams over the plain, dark clouds swirl above. He stays seen from behind. Slow camera pull-back.",
+     "y": 690,
+     "ab": 0.2
+    }
+   ]
+  },
+  {
+   "voice": "narr",
+   "stuecke": [
+    {
+     "text": "[quiet, slow] Look closer.",
+     "zeigt": "Enochs Gesicht, warmes Licht fällt darauf",
+     "bild": "Silent close-up at first dawn: the face of the brown-bearded man in the ochre-yellow robe, slightly raised, looking up in quiet wonder, soft warm golden light falls from above on his forehead and cheeks, dark blue clouds opening behind him. No person or face in the sky, only light",
+     "bewegung": "the warm golden light slowly grows on his face, he breathes calmly, blinks once and a gentle smile begins. Hair moves softly. He does not speak. Camera almost still.",
+     "y": 1500,
+     "ab": 0
+    }
+   ]
+  },
+  {
+   "voice": "vers",
+   "stelle": "1. Mose 5,24",
+   "stuecke": [
+    {
+     "text": "«Enoch walked with God,",
+     "zeigt": "Enoch geht im goldenen Licht auf einem grünen Weg, von hinten",
+     "bild": "The brown-bearded man in the ochre-yellow robe walks away from us along a grassy path through green hills, seen from behind, large in the centre, one wide soft beam of warm golden light resting on the path right beside him like a companion. Pale pink and golden morning sky. He is the only person, no figure in the light",
+     "bewegung": "the man walks slowly and calmly away from us, seen from behind, the soft golden light moves along beside him on the path, grass and robe sway gently, fine golden dust floats. No other person appears. Camera follows slowly.",
+     "y": 1560,
+     "ab": 0.1
+    },
+    {
+     "text": "and then he was no more, because God had taken him away.»",
+     "zeigt": "Leerer Weg im Licht, nur Fussspuren enden im Gold",
+     "bild": "The same grassy hill path in warm morning light, now without any person: a single line of footprints in the soft earth leads up the path and ends in the middle of it, where a wide gentle golden light rests. Wide calm golden sky, flowers beside the path. No people, no figure in the light",
+     "bewegung": "the golden light on the path glows softly and slowly grows brighter, fine golden dust rises gently, grass and flowers sway. The footprints stay still. No people appear. Very slow camera push-in.",
+     "y": 690,
+     "ab": 0.3,
+     "blende": true
+    }
+   ]
+  },
+  {
+   "voice": "narr",
+   "stuecke": [
+    {
+     "text": "[calm, slow, warm] This time, no death is mentioned. How does the chapter begin?"
+    }
+   ]
+  },
+  {
+   "voice": "vers",
+   "stelle": "1. Mose 5,1",
+   "stuecke": [
+    {
+     "text": "«In the day that God created man, He made him in His own likeness.»",
+     "zeigt": "Neugeborenes schläft in warmem Licht",
+     "bild": "Tender close-up of a sleeping newborn baby with olive-brown skin wrapped snugly in a cream-white woollen cloth, lying in a simple woven basket, only the peaceful face visible, large in the centre, soft warm golden morning light resting on the face, small golden dust particles in the air. No other people",
+     "bewegung": "the baby breathes gently in its sleep, the lips move a tiny bit, the warm golden light slowly grows on its face, golden dust floats. The cloth and basket stay still. Camera almost still, very slow push-in.",
+     "y": 1500,
+     "ab": 0.3
+    }
+   ]
+  },
+  {
+   "voice": "narr",
+   "stuecke": [
+    {
+     "text": "[calm, slow, warm] Not the years you count. God's likeness makes you valuable.",
+     "zeigt": "Enoch hält sein Neugeborenes vor dem Sonnenaufgang",
+     "bild": "Peaceful, hopeful final image. The brown-bearded man in the ochre-yellow robe stands on a green hilltop in the lower third, seen from behind at a slight angle, medium size, holding his newborn baby wrapped in a cream-white cloth safely against his shoulder, looking at a huge warm golden sunrise over wide green hills. Large calm clear sky fills the upper half. No person or figure in the sky",
+     "bewegung": "the sun rises slowly and its golden light spreads over the hills, the man stands seen from behind and rocks the wrapped baby very gently, both arms stay safely around it. Robe and grass sway softly. Camera pulls back very slowly.",
+     "y": 690,
+     "ab": 0.3,
+     "blende": true
+    }
+   ]
+  }
+ ]
+}
