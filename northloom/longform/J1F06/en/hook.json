@@ -1,0 +1,167 @@
+{
+ "titel": "Who do you blame when you fail?",
+ "figuren": "A man and a woman from the ancient Near East. LEFT HALF, the man, about thirty: medium build, olive-brown skin, short full dark-brown beard, wavy shoulder-length dark-brown hair, brown eyes; wears a modest ankle-length robe sewn from large dark-green fig leaves that fully covers shoulders, chest, arms to the elbow and legs, rope belt, barefoot, empty hands. RIGHT HALF, the woman, about thirty: olive-brown skin, very long straight black hair, dark eyes; wears a modest high-necked ankle-length robe sewn from large golden-yellow autumn fig leaves that fully covers shoulders, chest, arms to the elbow and legs, rope belt, barefoot, empty hands.",
+ "wende": 8,
+ "teile": [
+  {
+   "voice": "narr",
+   "stuecke": [
+    {
+     "text": "[tense, fast] Who do you blame when you fail?",
+     "zeigt": "Adams erschrockenes Gesicht, schaut uns an",
+     "bild": "Dramatic close-up of the bearded man in the dark-green leaf robe, head and shoulders filling the middle and lower part of the frame, guilty wide eyes looking straight at the viewer, sweat on his forehead, hair blowing. Behind him dark garden trees and a stormy violet and orange dusk sky. He is alone. Leave calm dark sky in the top quarter",
+     "bewegung": "the man breathes fast, his eyes dart to the side and back to the viewer, sweat runs down his temple, hair and leaves blow in the wind. His mouth stays closed, he does not speak. Slow tense camera push-in on his face.",
+     "y": 1450
+    },
+    {
+     "text": "Adam ate the forbidden fruit. Now he hides!",
+     "zeigt": "Adam duckt sich hinter einen Baum, angebissene Frucht liegt am Boden",
+     "bild": "the bearded man in the dark-green leaf robe crouches behind a huge tree trunk in a dense dusk garden, full figure in profile, large in frame, pressing his back against the trunk and looking over his shoulder in fear. In the foreground on the ground lies one round golden fruit with a single bite taken out of it. He is alone",
+     "bewegung": "the man presses himself tighter against the trunk and ducks lower, his chest heaves, leaves whirl through the air, branches sway. The bitten fruit on the ground stays still. Slight fast camera push-in.",
+     "y": 430
+    }
+   ]
+  },
+  {
+   "voice": "vers",
+   "stelle": "1. Mose 3,9",
+   "stuecke": [
+    {
+     "text": "«Where are you?»",
+     "zeigt": "Goldenes Licht fällt zwischen die dunklen Bäume, keine Person",
+     "bild": "The dark dusk garden without any people: one wide strong beam of warm golden light falls between tall black tree trunks onto an empty path, mist glowing in the light, large and clear. No figure, no face, no person, only light",
+     "bewegung": "the golden beam moves slowly between the trunks and grows brighter, mist drifts through it, leaves tremble. No person or figure appears. Slow camera push-in.",
+     "y": 1330
+    }
+   ]
+  },
+  {
+   "voice": "narr",
+   "stuecke": [
+    {
+     "text": "[tense, fast] God asks if he ate. The honest answer is yes!",
+     "zeigt": "Adam steht ertappt im Licht, Hände halb erhoben",
+     "bild": "Medium shot from the waist up: the bearded man in the dark-green leaf robe stands caught in a bright golden beam of light in front of dark trees, half raising both open hands defensively at chest height, swallowing, eyes squinting to the side, guilty. He is alone, no figure in the light",
+     "bewegung": "the man flinches in the bright light, swallows hard and looks away to the side, his raised hands tremble slightly, leaves blow past. His mouth stays closed. The hands keep their shape. Slight camera push-in.",
+     "y": 1560
+    }
+   ]
+  },
+  {
+   "voice": "figur",
+   "stimme": "7oES1ORyeFJLVrsZXtP7",
+   "stelle": "1. Mose 3,12",
+   "stuecke": [
+    {
+     "text": "[defensive, fast] «The woman whom You gave me,",
+     "zeigt": "Adam zeigt mit dem Finger auf Eva",
+     "bild": "the bearded man in the dark-green leaf robe stands on the left in the foreground, large, talking excitedly and pointing with one outstretched arm and index finger at the black-haired woman in the golden-yellow leaf robe, who stands a few steps behind on the right and looks at him in shock. Dark dusk garden, golden light from above. Exactly two people",
+     "bewegung": "the man speaks excitedly, lips and jaw clearly moving, and jabs his pointing arm towards the woman once, she steps back in shock with her mouth closed. The arm and hand keep their shape. Leaves blow. Slight camera push-in.",
+     "y": 1560
+    },
+    {
+     "text": "she gave me fruit from the tree, and I ate it.»",
+     "zeigt": "Adams Gesicht gross, redet sich heraus",
+     "bild": "Close-up of the bearded man in the dark-green leaf robe, face in three-quarter view, brows raised, talking with a pleading excuse on his face, looking up towards golden light from above, dark garden trees behind him. He is alone, no hands visible",
+     "bewegung": "the man speaks fast and pleadingly, lips and jaw clearly moving, shakes his head slightly, his eyes look up and then away. Hair moves in the wind. Slight camera push-in.",
+     "y": 1500
+    }
+   ]
+  },
+  {
+   "voice": "narr",
+   "stuecke": [
+    {
+     "text": "[tense, fast] He blames his wife. And God, who gave her!",
+     "zeigt": "Evas verletztes Gesicht, Adam kehrt ihr den Rücken",
+     "bild": "Close shot of the black-haired woman in the golden-yellow leaf robe in the foreground, her hurt face with a tear on her cheek in the upper half of the frame, behind her, smaller and out of focus, the bearded man in the dark-green leaf robe stands with his back turned to her. Dark violet dusk. Exactly two people",
+     "bewegung": "a tear runs down the woman's cheek, she slowly lowers her eyes, her hair blows in the wind. The man behind her stays standing with his back turned. Mouths stay closed. Slight camera push-in.",
+     "y": 1500
+    }
+   ]
+  },
+  {
+   "voice": "figur",
+   "stimme": "1nG8er027OCrLWSXYkVm",
+   "stelle": "1. Mose 3,13",
+   "stuecke": [
+    {
+     "text": "[breathless, fast] «The serpent deceived me,» «and I ate.»",
+     "zeigt": "Eva spricht und zeigt auf die Schlange im Baum",
+     "bild": "the black-haired woman in the golden-yellow leaf robe in the centre, seen from the waist up, talking in distress and pointing with one arm to the side at a green snake coiled on a low branch at the right edge of the frame, clearly visible. Dark dusk garden. She is the only person",
+     "bewegung": "the woman speaks in distress, lips and jaw clearly moving, her pointing arm stays stretched towards the snake, the snake slowly flicks its tongue. The hand keeps its shape. Hair and leaves blow. Slight camera push-in.",
+     "y": 1560
+    }
+   ]
+  },
+  {
+   "voice": "narr",
+   "stuecke": [
+    {
+     "text": "[tense, fast] She blames the snake. Nobody says sorry.",
+     "zeigt": "Adam und Eva Rücken an Rücken, schauen weg",
+     "bild": "Full-body view: the bearded man in the dark-green leaf robe on the left and the black-haired woman in the golden-yellow leaf robe on the right stand back to back with a gap between them, arms crossed, heads lowered, looking away from each other. Dark garden, stormy violet sky, cold light. Exactly two people",
+     "bewegung": "both turn their heads a little further away from each other, their shoulders sink, leaf robes and hair flap in the wind, leaves whirl between them, dark clouds race. Mouths stay closed. Slow camera pull-back.",
+     "y": 430
+    }
+   ]
+  },
+  {
+   "voice": "narr",
+   "stuecke": [
+    {
+     "text": "[quiet, slow] And God?",
+     "zeigt": "Stille: warmes Licht bricht durch die Baumkronen",
+     "bild": "Silent view straight up through dark tree crowns: the clouds open and soft warm golden light streams gently down between the leaves. No people, no figure, no face in the light",
+     "bewegung": "the clouds slowly open, warm golden light grows softly between the leaves, single leaves float down calmly. No person or figure appears. Camera almost still.",
+     "y": 1330
+    }
+   ]
+  },
+  {
+   "voice": "narr",
+   "stuecke": [
+    {
+     "text": "[calm, slow, warm] Their choice has consequences. But before they leave the garden:",
+     "zeigt": "Adam und Eva sitzen beschämt nebeneinander, Licht nähert sich",
+     "bild": "the bearded man in the dark-green leaf robe and the black-haired woman in the golden-yellow leaf robe sit side by side on a fallen tree trunk in the garden, medium size in the centre, heads bowed in shame, hands in their laps, soft golden light beginning to touch their shoulders, ahead of them an open garden gate of simple stone in the distance. Exactly two people, no figure in the light",
+     "bewegung": "the two people breathe slowly with bowed heads, the soft golden light slowly spreads over their shoulders, grass sways gently. Mouths stay closed. Camera almost still, very slow push-in.",
+     "y": 1560
+    }
+   ]
+  },
+  {
+   "voice": "vers",
+   "stelle": "1. Mose 3,21",
+   "stuecke": [
+    {
+     "text": "«And the LORD God made garments of skin for Adam and his wife,",
+     "zeigt": "Zwei warme Fellgewänder liegen im goldenen Licht bereit",
+     "bild": "Two folded thick warm robes of soft light-brown animal fur lie side by side on a large flat stone in the garden, large in the centre, a soft beam of warm golden light resting on them, small flowers around. No people, no animals, no figure in the light",
+     "bewegung": "the golden light slowly grows on the fur robes, the soft fur moves gently in the breeze, golden dust floats. The robes and the stone stay in place. No person appears. Very slow camera push-in.",
+     "y": 1450
+    },
+    {
+     "text": "and He clothed them.»",
+     "zeigt": "Adam und Eva in warmen Fellgewändern, getröstet",
+     "bild": "The same bearded man and the same black-haired woman, now both wearing thick ankle-length long-sleeved robes of soft light-brown animal fur instead of leaves, stand close side by side, seen from the knees up, holding the warm fur closed at the chest, relieved gentle faces, soft warm golden light on them, calm garden behind. Exactly two people, no figure in the light",
+     "bewegung": "the man and the woman breathe out in relief, she leans her head slowly on his shoulder, a gentle smile begins, the warm light grows on them. Hands stay still on the fur. Mouths stay closed. Camera almost still.",
+     "y": 1540
+    }
+   ]
+  },
+  {
+   "voice": "narr",
+   "stuecke": [
+    {
+     "text": "[calm, slow, warm] So own it. God still cares for you when you fail, so you need no one to blame.",
+     "zeigt": "Adam und Eva nebeneinander im Fell, von hinten, vor dem Sonnenaufgang",
+     "bild": "Peaceful hopeful final image: the same man and woman in long light-brown fur robes walk side by side, seen from behind, medium size in the lower third, on a path into a wide open valley towards a huge warm golden sunrise. Large calm clear sky fills the upper half. Exactly two people, no figure in the sky",
+     "bewegung": "the man and the woman walk slowly and calmly away from us, seen from behind, the sun rises and its golden light spreads over the valley, grass and fur robes sway softly. Camera pulls back very slowly.",
+     "y": 540,
+     "blende": true
+    }
+   ]
+  }
+ ]
+}
