@@ -18,7 +18,7 @@
      "zeigt": "Adam duckt sich hinter einen Baum, angebissene Frucht liegt am Boden",
      "bild": "the bearded man in the dark-green leaf robe crouches behind a huge tree trunk in a dense dusk garden, full figure in profile, large in frame, pressing his back against the trunk and looking over his shoulder in fear. In the foreground on the ground lies one round golden fruit with a single bite taken out of it. He is alone",
      "bewegung": "the man presses himself tighter against the trunk and ducks lower, his chest heaves, leaves whirl through the air, branches sway. The bitten fruit on the ground stays still. Slight fast camera push-in.",
-     "y": 430
+     "y": 250
     }
    ]
   },
@@ -102,7 +102,7 @@
      "zeigt": "Adam und Eva Rücken an Rücken, schauen weg",
      "bild": "Full-body view: the bearded man in the dark-green leaf robe on the left and the black-haired woman in the golden-yellow leaf robe on the right stand back to back with a gap between them, arms hanging loosely at their sides, hands relaxed with five simple fingers, heads lowered, looking away from each other. Dark garden, stormy violet sky, cold light. Exactly two people",
      "bewegung": "both turn their heads a little further away from each other, their shoulders sink, leaf robes and hair flap in the wind, leaves whirl between them, dark clouds race. Mouths stay closed. Slow camera pull-back.",
-     "y": 430
+     "y": 250
     }
    ]
   },
@@ -146,7 +146,8 @@
      "zeigt": "Adam und Eva in warmen Fellgewändern, getröstet",
      "bild": "The same bearded man and the same black-haired woman, now both wearing closed high-necked ankle-length robes of soft animal fur in patches of light brown and cream, elbow-length sleeves, tied with a rope belt, instead of leaves, stand close side by side, seen from the knees up, arms relaxed at their sides, relieved gentle faces, soft warm golden light on them, calm garden behind. Exactly two people, no figure in the light",
      "bewegung": "the man and the woman breathe out in relief, she leans her head slowly on his shoulder, a gentle smile begins, the warm light grows on them. Arms stay still. Mouths stay closed. Camera almost still.",
-     "y": 1540
+     "y": 1540,
+     "ab": 2.3
     }
    ]
   },
