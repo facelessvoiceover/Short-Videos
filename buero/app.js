@@ -14,6 +14,7 @@ import { erstellePruefer } from './pruefer.js';
 import { erstelleArchiv, erstelleSalon } from './verlauf.js';
 import { erstelleShop } from './shop.js';
 import { erstelleAnalyst } from './analyst.js';
+import { auftragStand } from './shortneu.js';
 import { erstelleShorts, freierTag, laenge, pruefeAusschnitt } from './shorts.js';
 import { erstelleCommunity, pruefeAntwort } from './community.js';
 import { erstelleChat } from './chat.js';
@@ -37,7 +38,7 @@ const TEAM = [...ROLLEN, ...NEUE, ...RAEUME];
 const S = 'Claude Code Remote', $ = id => document.getElementById(id), setz = (id, t) => { $(id).textContent = t; };
 const neu = (n, t, k) => { const e = document.createElement(n); if (t != null) e.textContent = t; if (k) e.className = k; return e; };
 const WORT = { pause: 'Hat Pause', arbeitet: 'Arbeitet', fertig: 'Fertig', problem: 'Meldet ein Problem', stumm: 'Keine Meldung mehr', bald: 'Kommt bald', wartet: 'Wartet auf dein OK', taetig: 'Arbeitet für dich' };
-const z = { da: new Set(), termine: {}, enthalten: [], events: null, aufgaben: null, folgen: [], wahl: null, beispiel: null, mcp: null, werkzeuge: null, beschaeftigt: false, fehler: '', db: null, auftraege: [], ergebnisse: {}, rest: null, pakete: [], kaeufe: [], uploads: {}, weiter: {}, berichte: {}, kurven: null, claudetipps: null, analyse: null, ablage: {}, filme: {}, ideen: [], skripte: {}, tests: [], konto: null, sample: null, shoplog: [], shopauftraege: [], vorschlaege: [], laden: null, antworten: {}, shorts: [], fortschritt: [] };
+const z = { da: new Set(), termine: {}, enthalten: [], events: null, aufgaben: null, folgen: [], wahl: null, beispiel: null, mcp: null, werkzeuge: null, beschaeftigt: false, fehler: '', db: null, auftraege: [], ergebnisse: {}, rest: null, pakete: [], kaeufe: [], uploads: {}, weiter: {}, berichte: {}, kurven: null, claudetipps: null, analyse: null, ablage: {}, filme: {}, ideen: [], skripte: {}, tests: [], konto: null, sample: null, shoplog: [], shopauftraege: [], vorschlaege: [], laden: null, antworten: {}, shorts: [], shortauftraege: [], fortschritt: [] };
 const tausend = n => String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g, "'");
 const wann = t => { const d = new Date(t); if (isNaN(d)) return ''; const heute = tag(new Date()), morgen = tag(Date.now() + 864e5), x = tag(d);
   return `${x === heute ? 'heute' : x === morgen ? 'morgen' : new Intl.DateTimeFormat('de-CH', { timeZone: 'Europe/Zurich', weekday: 'short', day: 'numeric', month: 'numeric' }).format(d)} ${uhr(d)}`; };
@@ -281,13 +282,26 @@ const pakete = erstellePakete(() => {});
 const still = p => !!z.events && !(serie() && laeuftAufgabe(serie())) && haengt(p, z.weiter[p.id], z.events);
 const setzePakete = () => pakete.setze(z.pakete.map(p => ({ ...p, stand: z.weiter[p.id]?.asset === p.asset && !still(p) ? 'unterwegs' : uploads()[p.id]?.eingetragen ? 'fertig' : p.stand })));
 const serie = () => z.aufgaben?.find(istSerie);
-const weiterWarum = () => !z.db ? 'Der Speicher des Büros ist hier nicht verfügbar.' : !kann('fire_trigger') || !serie() ? 'Die Serie lässt sich hier nicht starten.' : !JSON.stringify(serie()).includes('WEITER <J>') ? 'Noch gesperrt: Die Serie ist noch nicht auf «Weiter» eingestellt.' : laeuftAufgabe(serie()) ? 'Die Serie läuft gerade.' : offen() ? 'Ein Auftrag läuft noch.' : '';
+const weiterWarum = () => !z.db ? 'Der Speicher des Büros ist hier nicht verfügbar.' : !kann('fire_trigger') || !serie() ? 'Die Serie lässt sich hier nicht starten.' : !JSON.stringify(serie()).includes('WEITER <J>') ? 'Noch gesperrt: Die Serie ist noch nicht auf «Weiter» eingestellt.' : laeuftAufgabe(serie()) ? 'Die Serie läuft gerade.' : shortLaeuft() ? 'Ein Short entsteht gerade.' : offen() ? 'Ein Auftrag läuft noch.' : '';
 async function weitermachen(folge, inhalt, titel, text) {
   const p = z.pakete.find(x => x.id === folge), alt = z.weiter[folge]; if (!p || weiterWarum() || !await frage({ titel, text, ja: inhalt.neu ? 'Neu schreiben' : 'Weitermachen' }) || weiterWarum()) return;
   const doc = z.db.doc(`weiter/${folge}`), frei = await allein(z.db, `weiter-${folge}`, async () => { const s = await liesFrisch(doc), d = s.exists ? s.data() : null; if (d?.asset === p.asset && !(d.zeit === alt?.zeit && still(p))) return `${folge} läuft schon weiter.`; await doc.set({ asset: p.asset, zeit: new Date().toISOString() }); return ''; }, { zurueck: () => doc.set(alt ? { asset: alt.asset || '', zeit: alt.zeit } : { asset: '', zeit: new Date().toISOString() }) });
   if (!frei.ok) return melde(`Nicht gestartet: ${frei.grund}`);
   try { await z.mcp.callTool(S, 'fire_trigger', { trigger_id: serie().id, text: `WEITER ${folge}\n${JSON.stringify(inhalt)}` }, { cache: false }); melde(`${folge} läuft weiter.`); }
   catch (e) { if (KEINSTART.includes(e?.code)) { doc.set({ asset: '', zeit: new Date().toISOString() }).catch(() => {}); melde(`Nicht gestartet. ${fehlertext(e)}`); } else melde('Unklar, ob gestartet wurde. Nicht nochmals starten, zuerst den letzten Lauf der Serie prüfen.'); }
+}
+/** Zeichentrick-Short bestellen: Die Serie arbeitet ihn in der Cloud ab. Vorher merken, dann genau einmal starten. */
+const shortLaeuft = () => z.shortauftraege.find(a => auftragStand(a, !!serie() && laeuftAufgabe(serie())) === 'laeuft');
+const shortWarum = () => !z.db ? 'Der Speicher des Büros ist hier nicht verfügbar.' : !z.da.has('shortauftraege') || !z.da.has('shorts') ? 'Der Stand der Shorts ist noch nicht gelesen.' : !kann('fire_trigger') || !serie() ? 'Die Serie lässt sich hier nicht starten.' : !JSON.stringify(serie()).includes('SHORT <J>') ? 'Noch gesperrt: Die Serie ist noch nicht auf bestellte Shorts eingestellt.' : laeuftAufgabe(serie()) ? 'Die Serie läuft gerade.' : shortLaeuft() ? 'Ein Short entsteht gerade.' : Object.values(z.weiter).some(w => w.asset && Date.now() - Date.parse(w.zeit) < 5 * 6e4) ? 'Die Serie startet gerade.' : offen() ? 'Ein Auftrag läuft noch.' : '';
+async function sendeShort(id, inhalt, dialog) {
+  const w = shortWarum(); if (w) return { ok: false, grund: w }; if (!await frage(dialog)) return null; await lies(); const w2 = shortWarum(); if (w2) return { ok: false, grund: w2 };
+  const doc = z.db.doc(`shortauftraege/${id}`), zeit = new Date().toISOString(), nr = `short-${id}-${Date.now()}`; let alt = null;
+  const zurueck = () => doc.set(alt || { zustand: 'frei', zeit }), frei = await allein(z.db, 'shortauftraege', async () => {
+    const l = (await liesFrisch(z.db.collection('shortauftraege'))).docs.map(d => ({ id: d.id, ...d.data() })), an = l.find(a => auftragStand(a, laeuftAufgabe(serie())) === 'laeuft'); if (an) return 'Ein Short entsteht gerade.'; if ((await liesFrisch(z.db.doc(`shorts/${id}`))).exists) return 'Dieser Short ist schon fertig.';
+    const { id: _, ...d } = l.find(a => a.id === id) || {}; alt = d.zeit ? d : null; await doc.set({ frage: inhalt.frage, zeit, nr, zustand: 'gesendet' }); return ''; }, { zurueck });
+  if (!frei.ok) return { ok: false, grund: `Nicht gestartet: ${frei.grund}` };
+  try { await z.mcp.callTool(S, 'fire_trigger', { trigger_id: serie().id, text: `SHORT ${id}\n${JSON.stringify({ frage: inhalt.frage, nr })}` }, { cache: false }); setTimeout(lies, 4000); return { ok: true }; }
+  catch (e) { if (KEINSTART.includes(e?.code)) { zurueck().catch(() => {}); return { ok: false, grund: `Nicht gestartet. ${fehlertext(e)}` }; } return { ok: false, grund: 'Unklar, ob gestartet wurde. Nicht nochmals starten, zuerst den letzten Lauf der Serie prüfen.' }; }
 }
 function weiter(folge, schritt) {
   if (pakete.stand(folge)?.stand !== schritt) return null; const w = weiterWarum(), f = plan().find(x => x.id === folge), box = neu('div', null, 'kasten'), steht = still(z.pakete.find(x => x.id === folge));
@@ -325,7 +339,7 @@ const shopAufgabe = () => z.aufgaben?.find(istShop);
 const shop = erstelleShop($('shop'), { ...gemeinsam, log: () => z.shoplog, shopauftraege: () => z.shopauftraege, vorschlaege: () => z.vorschlaege, aufgabe: () => (kann('fire_trigger') ? shopAufgabe() : null), sample: () => z.sample, setzeStand: (p, offen) => { const n = { offen, punkte: p.map(([titel, text]) => ({ titel, text })), zeit: new Date().toISOString() }; if (offen !== z.laden?.offen || JSON.stringify(n.punkte) !== JSON.stringify(z.laden?.punkte)) z.db?.doc('laden/stand').set(n).catch(() => {}); z.laden = n; zeichne(); } });
 const analyst = erstelleAnalyst($('analyst'), { ...gemeinsam, berichte: () => z.berichte, analyse: () => z.analyse, setzeAnalyse: w => { z.analyse = w; }, kurven: () => z.kurven, claudetipps: () => z.claudetipps, setzeTipps: w => { z.claudetipps = w; }, tests: () => z.tests, skripte: () => Object.values(z.skripte), sample: () => z.sample, uploads: () => z.uploads });
 const community = erstelleCommunity($('community'), { ...gemeinsam, antworten: () => z.antworten, sample: () => z.sample, setzeOffen: n => { if (n === z.kommentare?.offen) return; z.kommentare = { offen: n }; z.db?.doc('laden/kommentare').set({ offen: n, zeit: new Date().toISOString() }).catch(() => {}); zeichne(); } });
-const shorts = erstelleShorts($('shorts'), { ...gemeinsam, shorts: () => z.shorts, uploads: () => z.uploads, videos: () => publisher.videos() });
+const shorts = erstelleShorts($('shorts'), { ...gemeinsam, shorts: () => z.shorts, uploads: () => z.uploads, videos: () => publisher.videos(), skripte: () => z.skripte, sample: () => z.sample, auftraege: () => z.shortauftraege, fortschritt: () => z.fortschritt, serie: () => ({ laeuft: !!serie() && laeuftAufgabe(serie()), naechster: serie()?.enabled ? serie().next_run_at : '' }), startWarum: shortWarum, reserve: () => grenze().reserve || 0, sendeShort });
 const PLATZ = { shorts: ['shorts', shorts], shop: ['shop', shop], analyse: ['analyst', analyst], community: ['community', community], chef: ['chef', chef], salon: ['galerie', salon], upload: ['publisher', publisher], plan: ['kalender', kalender], schnitt: ['cutter', cutter], studio: ['studio', studio], skript: ['autor', autor], credits: ['buchhalter', buchhalter], pruefung: ['pruefer', pruefer], uhren: ['uhrwerk', { zeige() { } }], kapelle: ['andacht', andacht] };
 
 // ---- Chat: Stand der Zimmer einsammeln, Karten ausführen
@@ -382,7 +396,7 @@ nimm('db').then(db => {
   hoer('ergebnisse', l => { z.ergebnisse = Object.fromEntries(l.map(d => [d.id, d])); chat.setze(); zeichne(); }); hoer('chats', l => chat.setze(l));
   hoer('berichte', l => { z.berichte = Object.fromEntries(l.map(d => [d.id, d])); }); hoer('zahlen', l => { z.kurven = l.find(d => d.id === 'kurven') || z.kurven; z.claudetipps = l.find(d => d.id === 'tipps') || z.claudetipps; z.analyse = l.find(d => d.id === 'analyse') || z.analyse; });
   for (const n of ['ablage', 'filme', 'skripte']) hoer(n, l => { z[n] = Object.fromEntries(l.map(d => [d.id, d])); }); hoer('ideen', l => { z.ideen = l; }); hoer('tests', l => { z.tests = l; });
-  hoer('fortschritt', l => { z.fortschritt = l; zeichne(); }); hoer('shopauftraege', l => { z.shopauftraege = l.sort((a, b) => (a.zeit < b.zeit ? -1 : 1)); zeichne(); }); hoer('shorts', l => { z.shorts = l; zeichne(); }); hoer('vorschlaege', l => { z.vorschlaege = l; }); hoer('antworten', l => { z.antworten = Object.fromEntries(l.map(d => [d.id, d])); }); hoer('laden', l => { z.laden = l.find(d => d.punkte) || z.laden; z.kommentare = l.find(d => d.id === 'kommentare') || z.kommentare; zeichne(); });
+  hoer('fortschritt', l => { z.fortschritt = l; zeichne(); }); hoer('shopauftraege', l => { z.shopauftraege = l.sort((a, b) => (a.zeit < b.zeit ? -1 : 1)); zeichne(); }); hoer('shorts', l => { z.shorts = l; zeichne(); }); hoer('shortauftraege', l => { z.shortauftraege = l; zeichne(); }); hoer('vorschlaege', l => { z.vorschlaege = l; }); hoer('antworten', l => { z.antworten = Object.fromEntries(l.map(d => [d.id, d])); }); hoer('laden', l => { z.laden = l.find(d => d.punkte) || z.laden; z.kommentare = l.find(d => d.id === 'kommentare') || z.kommentare; zeichne(); });
   db.collection('shoplog').orderBy('zeit', 'desc').limit(300).onSnapshot(s => { z.shoplog = s.docs.map(d => ({ ...d.data(), id: d.id })); if (arbeitWahl === 'shop') arbeitNeu(); }, () => {});
   const warte = setTimeout(() => { z.fehler = 'Die Meldungen des Teams laden noch'; zeichne(); }, 10e3);
   db.collection('events').orderBy('zeit', 'desc').limit(300).onSnapshot(s => { if (s.metadata?.fromCache && !z.events) return; clearTimeout(warte); z.fehler = ''; z.events = s.docs.map(d => d.data()); zeichne(); regal(); },

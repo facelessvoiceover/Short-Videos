@@ -1,6 +1,7 @@
 // Laufende Aufträge: sammelt, was gerade für den Besitzer gemacht wird, und in welchen Schritten. Reine Rechnung, getestet in auftraege.test.mjs.
 // Quellen: Meldungen der Serie, Büro- und Shop-Aufträge samt Zwischenmeldungen (Sammlung «fortschritt»), Klicks auf «Weiter», Chat dieser Seite, laufende Aufgaben.
 import { ROLLEN, ableiten, istAusfuehrer, istSerie, istShop, laeuftAufgabe } from './logik.js';
+import { auftragStand } from './shortneu.js';
 const MIN = 6e4, TAG = 864e5, t = x => Date.parse(x || '') || 0;
 
 /** Worum geht es in einem Büro-Auftrag? Wer ist zuständig, wie heisst er, entsteht dabei ein Bild oder Video? */
@@ -29,7 +30,7 @@ function denkt(m) { const z = m.at(-1), o = {}; if (z?.warum) o.warum = String(z
 const start = (a, zeit) => { const r = a?.last_run, f = t(r?.fired_at || a?.last_fired_at); return f && f > zeit - 2 * MIN && f < zeit + 10 * MIN ? f : null; };
 
 /** Alle Aufträge der letzten 24 Stunden, laufende zuerst. zustand: laeuft | wartet | fertig | fehler | still (keine Rückmeldung). */
-export function sammle({ events = [], auftraege = [], ergebnisse = {}, shopauftraege = [], weiter = {}, fortschritt = [], chats = [], aufgaben = [] }, jetzt = new Date()) {
+export function sammle({ events = [], auftraege = [], ergebnisse = {}, shopauftraege = [], weiter = {}, shortauftraege = [], fortschritt = [], chats = [], aufgaben = [] }, jetzt = new Date()) {
   const l = [], jung = z => +jetzt - z < TAG && z <= +jetzt + 5 * MIN, zu = nr => fortschritt.filter(f => f.nr === nr && f.n > 0).sort((a, b) => a.n - b.n || t(a.zeit) - t(b.zeit));
   const s = ableiten(events || [], jetzt), serie = (aufgaben || []).find(istSerie), an = !!serie && laeuftAufgabe(serie);
   if (s.lauf && s.zeit && jung(s.zeit)) {
@@ -55,8 +56,14 @@ export function sammle({ events = [], auftraege = [], ergebnisse = {}, shopauftr
       schritte: [{ name: 'Von dir gesendet', text: '', zeit, zustand: 'fertig' }, ...(los ? [{ name: 'In der Cloud gestartet', text: '', zeit: los, zustand: 'fertig' }] : []), ...kette(such ? ['Bestehende Produkte lesen', 'Produkte suchen', 'Links prüfen und ablegen'] : ['Stand im Shop lesen', 'Auftrag ausführen', 'Nachsehen, ob es wirkt'], zu(a.id), fertig, a.ok), { name: 'Rückmeldung an dich', text: '', zeit: t(a.fertig) || null, zustand: fertig ? (a.ok ? 'fertig' : 'fehler') : still ? 'still' : 'offen' }],
       antwort: String(a.antwort || (still ? 'Keine Rückmeldung. Bitte im Shop nachsehen, bevor du ihn neu sendest.' : '')), link: /^https:\/\//.test(a.link || '') ? a.link : '' });
   }
+  for (const a of shortauftraege) {
+    const zeit = t(a.zeit); if (!jung(zeit) || a.zustand === 'frei') continue; const s = auftragStand(a, an, +jetzt), zu_ = ['fertig', 'problem'].includes(s), los = start(serie, zeit);
+    l.push({ id: a.nr || a.id, art: 'short', agent: 'shorts', titel: `Neuer Zeichentrick-Short: ${a.id}`, wie: 'Die Serie erstellt ihn in der Cloud: Skript, Stimmen, Bilder, Animation. Das dauert eine Weile. Was bezahlt ist, wird sofort gesichert und nie doppelt gekauft.', zustand: { laeuft: 'laeuft', fertig: 'fertig', problem: 'fehler', still: 'still' }[s], seit: zeit, bis: t(a.fertig) || null,
+      schritte: [{ name: 'Von dir bestellt', text: a.frage || '', zeit, zustand: 'fertig' }, ...(los ? [{ name: 'In der Cloud gestartet', text: '', zeit: los, zustand: 'fertig' }] : []), ...kette(['Skript schreiben und prüfen', 'Stimmen aufnehmen', 'Bilder zeichnen', 'Bilder animieren', 'Zusammensetzen und ins Büro legen'], zu(a.nr), zu_, s === 'fertig')],
+      antwort: s === 'still' ? 'Es kam keine Schlussmeldung. Beim Shorts-Macher kannst du ihn nochmals starten, Bezahltes wird weiterverwendet.' : String(a.text || '') });
+  }
   for (const c of chats) if (jung(c.seit)) l.push({ ...c, art: 'chat', wie: 'Claude antwortet direkt hier. Geändert wird erst etwas, wenn du auf der Karte klickst.' });
-  for (const a of aufgaben || []) if (laeuftAufgabe(a) && !istAusfuehrer(a) && !istShop(a) && !(istSerie(a) && l.some(x => ['serie', 'weiter'].includes(x.art) && x.zustand === 'laeuft'))) { const zeit = t(a.last_run.fired_at) || +jetzt; if (jung(zeit)) l.push({ id: `lauf-${a.id}`, art: 'aufgabe', agent: istSerie(a) ? 'plan' : /credit/i.test(a.name) ? 'credits' : 'uhren', titel: a.name, wie: istSerie(a) ? 'Die Serie prüft, ob heute eine Folge fällig ist.' : 'Diese Aufgabe meldet nur Start und Ende, keine Zwischenschritte.', zustand: 'laeuft', seit: zeit, bis: null, schritte: [{ name: 'Gestartet', text: '', zeit, zustand: 'fertig' }, { name: 'Arbeitet in der Cloud', text: '', zeit: null, zustand: 'laeuft' }], antwort: '' }); }
+  for (const a of aufgaben || []) if (laeuftAufgabe(a) && !istAusfuehrer(a) && !istShop(a) && !(istSerie(a) && l.some(x => ['serie', 'weiter', 'short'].includes(x.art) && x.zustand === 'laeuft'))) { const zeit = t(a.last_run.fired_at) || +jetzt; if (jung(zeit)) l.push({ id: `lauf-${a.id}`, art: 'aufgabe', agent: istSerie(a) ? 'plan' : /credit/i.test(a.name) ? 'credits' : 'uhren', titel: a.name, wie: istSerie(a) ? 'Die Serie prüft, ob heute eine Folge fällig ist.' : 'Diese Aufgabe meldet nur Start und Ende, keine Zwischenschritte.', zustand: 'laeuft', seit: zeit, bis: null, schritte: [{ name: 'Gestartet', text: '', zeit, zustand: 'fertig' }, { name: 'Arbeitet in der Cloud', text: '', zeit: null, zustand: 'laeuft' }], antwort: '' }); }
   const rang = x => (x.zustand === 'laeuft' ? 0 : x.zustand === 'wartet' ? 1 : 2); return l.sort((a, b) => rang(a) - rang(b) || b.seit - a.seit);
 }
 /** Aufträge, die zu einem Zimmer gehören. Im Chefzimmer liegen alle. */

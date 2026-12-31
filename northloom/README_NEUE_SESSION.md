@@ -120,6 +120,10 @@ Spezialfolgen: Weihnachten 24.12.2026, Karfreitag 26.03., Ostern 28.03., Auffahr
 - Code `northloom/hook.py`, Ablauf `ABLAUF_KURZ.md` «Short». Messen: Anteil der Zuschauer, die nicht wegwischen (Weihnachts-Short alt: 83 von 527 = 16 %).
 - Abgelehnt am selben Tag: «überraschender erster Satz» mit bewegtem Gemälde und Bildern der Folge.
 
+**Knopf «Neuer Zeichentrick-Short»** (Büro, Shorts-Macher; Besitzer 31.12.2026: «einbauen, aber auf englisch», Sprachwahl mit Englisch voreingestellt):
+- Folge wählen, Englisch oder Deutsch, Frage schreiben oder von Claude vorschlagen lassen, Kosten bestätigen. Startet die Aufgabe «Northloom Serie» mit «SHORT J1F03-en» (`ABLAUF_KURZ.md` «Bestellter Short»). Rund 550 ElevenLabs- und 600 OpenArt-Credits, höchstens 700 und 800 pro Short, freigegeben nur durch den Klick.
+- Eigene Kennung und eigener Ordner (`J1F03/en/`, `J1F03/de/`), der bisherige Short bleibt. Ein Short pro Folge und Sprache. Englisch nur 1. Mose (BSB). Folge 7 deutsch und alle ab Folge 9 in ihrer Sprache macht die Serie selbst. Englische Shorts bekommen englische YouTube-Texte mit Hinweis, wenn die Folge deutsch ist. Noch nicht: Cutter für diese Shorts.
+
 **Alte Shorts** (0 Credits, `nl.py short`): Nr. 1 bis 5 liegen fertig im Büro, der Besitzer lädt sie hoch. An Tagen ohne Folge, ab 09:00: Short 1 am 25.12., 2 am 28.12., 3 am 29.12., 4 am 31.12., 5 am 1.1.2027.
 
 ---
@@ -257,6 +261,7 @@ Repo-Änderungen: **kurzer Branch → Pull Request per `gh api` (REST) → sofor
 | C9 | Speicher der Büro-Seite: 315 von 1074 MB am 30.12.2026, rund 75 MB pro Folge. Räumt sich ab 700 MB selbst auf (Entscheid des Besitzers 30.12.2026, `ABLAUF_KURZ.md` 11d, `nl.py speicher`). Offen: prüfen, ob das erste echte Aufräumen geklappt hat | nach der ersten Folge über 700 MB, ungefähr 20. Januar 2027 |
 | C10 | Editor im Cutter und «Neue Fassung» mit einem echten Auftrag noch nicht erprobt (nur nachgestellt). Beim ersten Klick des Besitzers Ergebnis prüfen. Analyst-Test: Eintrag klappt (30.12.2026) | offen |
 | C11 | Folge 9 (2.1.2027) testet alle Analyst-Tipps zusammen, 3 für die Folge, 2 für den Short (Wunsch des Besitzers 30.12.2026: mehrere Tipps pro Folge erlaubt). Prüfen, ob Skript und Short sie umsetzen. Das Urteil gilt nur für das ganze Paket | nach Folge 9 |
+| C12 | Knopf «Neuer Zeichentrick-Short» (31.12.2026) mit einem echten Auftrag noch nicht erprobt (nur nachgestellt, 0 Credits). Beim ersten Klick des Besitzers Lauf und Meldungen prüfen | offen |
 | C4 | Staffel 4 planen (Vorschlag Johannes) | vor Ende Staffel 3 (Dez. 2027) |
 | C5 | Repo-Speicher: **vertagt** (Besitzer, 28.12.2026), nichts umbauen. Gemessen 748 MB, rund 110 MB pro Folge. GitHub empfiehlt unter 1 GB, dringend unter 5 GB (keine Sperre). Releases kann Claude in der Cloud nicht erstellen (403); Ausweg wäre ein zweites öffentliches Repo nur für Videos | wieder ansehen bei rund 5 GB (geschätzt Ende März 2027) |
 

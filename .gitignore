@@ -26,3 +26,10 @@ northloom/longform/J1*/hook_*.jpg
 northloom/longform/J1*/hook/bild.png
 northloom/longform/J1*/short.mp4.f32
 northloom/longform/J1*/ablage_*
+# Zusätzliche Shorts pro Sprache (J1F03/en, J1F03/de)
+northloom/longform/J1*/??/clip/
+northloom/longform/J1*/??/shortpaket.json
+northloom/longform/J1*/??/status*.json
+northloom/longform/J1*/??/hook_*.jpg
+northloom/longform/J1*/??/hook/bild.png
+northloom/longform/J1*/??/short.mp4.f32

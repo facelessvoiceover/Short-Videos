@@ -331,6 +331,8 @@ case "$*" in *merge*) cd {t} && rm -rf w && git clone -q o.git w && cd w && git 
         o9 = d["ablage"].pop("J1F09"); self.assertNotIn("J1F09", " ".join(ruf()["danach"])); self.assertIn("J1F09", ruf()["ohne_verweis"]); self.assertIn("unvollständig", ruf(1, anzahl={"ablage": 9})); d["ablage"]["J1F09"] = o9
         assets[34]["created_at"] = "2026-11-09T00:00:00Z"; self.assertIn("jünger", ruf(1)); assets[34]["created_at"] = Z; self.assertIn("zwei Orten", ruf(1, shorts={**d["shorts"], "J1F01": {"asset": "J1F09f", "zeit": Z}}))
         self.assertIn("ohne Datei", ruf(1, anzahl={**{n: len(x) for n, x in d.items()}, "weiter": 1}, weiter={"J1F09": {"asset": "vertippt"}})); self.assertIn("unvollständig", ruf(1, usage={"files": 3, "bytes": 800 * 10**6})); self.assertIn("Sammlung fehlt", ruf(1, filme=None))
+        neu("engl", 10); d["shorts"]["J1F01-en"] = {"asset": "engl", "zeit": Z}; d["uploads"]["J1F01-en-short"] = {"zustand": "da"}
+        self.assertIn('collection "shorts" doc_id "J1F01-en"', " ".join(ruf()["danach"]))
         self.assertFalse(ruf(usage={"bytes": 10**8})["aufraeumen"])
 
     def test_buero_film_und_ablage(self):
