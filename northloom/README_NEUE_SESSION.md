@@ -116,12 +116,12 @@ Spezialfolgen: Weihnachten 24.12.2026, Karfreitag 26.03., Ostern 28.03., Auffahr
 - Animationsfilm, keine bewegten Gemälde. Zu jedem Satz ein eigenes Bild, das Motiv sofort erkennbar. Alles über OpenArt: Figurenblatt, Bilder (GPT Image 2.5 Sunburst), Clips (Vivix W1, 720p).
 - Toni erzählt, Hans liest die Verse, Figuren haben eigene Stimmen, **Gott nie**. Mutig, aber genau nach dem Bibeltext.
 - Schluss: «Abonnieren für mehr» nur im Bild, Schleife ohne Naht. Der Besitzer lädt selbst hoch.
-- Freigegeben pro Short samt Wiederholungen: höchstens 700 ElevenLabs- und 800 OpenArt-Credits (Kain: 542 und 594). Bei 9 im Monat rund 5'000 und 5'400, die Serie wird dafür nicht kürzer. Unter der Reserve gibt es keinen Short.
+- Freigegeben pro Short samt Wiederholungen: höchstens 1'000 ElevenLabs- und 800 OpenArt-Credits (Besitzer 1.1.2027, vorher 700; Kain: 542 und 594 noch mit 50 % Stimmen-Rabatt). Bei 9 im Monat rund 8'000 und 5'400, die Serie wird dafür nicht kürzer. Unter der Reserve gibt es keinen Short.
 - Code `northloom/hook.py`, Ablauf `ABLAUF_KURZ.md` «Short». Messen: Anteil der Zuschauer, die nicht wegwischen (Weihnachts-Short alt: 83 von 527 = 16 %).
 - Abgelehnt am selben Tag: «überraschender erster Satz» mit bewegtem Gemälde und Bildern der Folge.
 
 **Knopf «Neuer Zeichentrick-Short»** (Büro, Shorts-Macher; Besitzer 31.12.2026: «einbauen, aber auf englisch», Sprachwahl mit Englisch voreingestellt):
-- Folge wählen, Englisch oder Deutsch, Frage schreiben oder von Claude vorschlagen lassen, Kosten bestätigen. Startet die Aufgabe «Northloom Serie» mit «SHORT J1F03-en» (`ABLAUF_KURZ.md` «Bestellter Short»). Rund 550 ElevenLabs- und 600 OpenArt-Credits, höchstens 700 und 800 pro Short, freigegeben nur durch den Klick.
+- Folge wählen, Englisch oder Deutsch, Frage schreiben oder von Claude vorschlagen lassen, Kosten bestätigen. Startet die Aufgabe «Northloom Serie» mit «SHORT J1F03-en» (`ABLAUF_KURZ.md` «Bestellter Short»). Rund 700 bis 1'000 ElevenLabs- und 600 OpenArt-Credits, höchstens 1'000 und 800 pro Short, freigegeben nur durch den Klick.
 - Eigene Kennung und eigener Ordner (`J1F03/en/`, `J1F03/de/`), der bisherige Short bleibt. Ein Short pro Folge und Sprache. Englisch nur 1. Mose (BSB). Folge 7 deutsch und alle ab Folge 9 in ihrer Sprache macht die Serie selbst. Englische Shorts bekommen englische YouTube-Texte mit Hinweis, wenn die Folge deutsch ist. Noch nicht: Cutter für diese Shorts.
 
 **Alte Shorts** (0 Credits, `nl.py short`): Nr. 1 bis 5 liegen fertig im Büro, der Besitzer lädt sie hoch. An Tagen ohne Folge, ab 09:00: Short 1 am 25.12., 2 am 28.12., 3 am 29.12., 4 am 31.12., 5 am 1.1.2027.
@@ -262,6 +262,7 @@ Repo-Änderungen: **kurzer Branch → Pull Request per `gh api` (REST) → sofor
 | C10 | Editor im Cutter und «Neue Fassung» mit einem echten Auftrag noch nicht erprobt (nur nachgestellt). Beim ersten Klick des Besitzers Ergebnis prüfen. Analyst-Test: Eintrag klappt (30.12.2026) | offen |
 | C11 | Folge 9 (2.1.2027) testet alle Analyst-Tipps zusammen, 3 für die Folge, 2 für den Short (Wunsch des Besitzers 30.12.2026: mehrere Tipps pro Folge erlaubt). Prüfen, ob Skript und Short sie umsetzen. Das Urteil gilt nur für das ganze Paket | nach Folge 9 |
 | C12 | Knopf «Neuer Zeichentrick-Short» (31.12.2026) mit einem echten Auftrag noch nicht erprobt (nur nachgestellt, 0 Credits). Beim ersten Klick des Besitzers Lauf und Meldungen prüfen | offen |
+| C13 | Stimmen kosten laut Preisabfrage vom 1.1.2027 doppelt (1 statt 0,5 Credits pro Zeichen). Beim nächsten Short oder der nächsten Folge die echte Abbuchung messen, dann `CR_SEK` (`nl.py`, heute 7,5) und die Zahlen in Abschnitt 7 anpassen: eine Folge kostet dann rund 8'300 statt 5'050 | offen |
 | C4 | Staffel 4 planen (Vorschlag Johannes) | vor Ende Staffel 3 (Dez. 2027) |
 | C5 | Repo-Speicher: **vertagt** (Besitzer, 28.12.2026), nichts umbauen. Gemessen 748 MB, rund 110 MB pro Folge. GitHub empfiehlt unter 1 GB, dringend unter 5 GB (keine Sperre). Releases kann Claude in der Cloud nicht erstellen (403); Ausweg wäre ein zweites öffentliches Repo nur für Videos | wieder ansehen bei rund 5 GB (geschätzt Ende März 2027) |
 
