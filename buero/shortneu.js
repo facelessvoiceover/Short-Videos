@@ -5,7 +5,7 @@ import { tausend } from './konto.js';
 import { produktion } from './plan.js';
 import { tag, uhr } from './logik.js';
 
-export const KOSTEN = { el: 550, oa: 600, elMax: 700, oaMax: 800, oaMin: 2150 };      // rund und höchstens, wie nl.py; oaMin: 1'350 bleiben für die nächste Folge
+export const KOSTEN = { el: 850, oa: 600, elMax: 1000, oaMax: 800, oaMin: 2150 };      // rund und höchstens, wie nl.py; oaMin: 1'350 bleiben für die nächste Folge
 export const SPRACHE = { en: 'Englisch', de: 'Deutsch' };
 const STILL = 3 * 36e5, MIN = 6e4;
 /** Folge und Sprache aus der Kennung eines Shorts: J1F03-en, J1F03-de oder J1F03. */

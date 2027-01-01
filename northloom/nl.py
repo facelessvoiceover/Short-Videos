@@ -32,7 +32,7 @@ BUDGET = {"folge": 9000, "reserve": 10000}        # Besitzer 22.12.2026; 0 = aus
 MAX_HIGH = 4                                    # mehr als so viele high-Bilder pro Folge: Warnung
 CR_CLIP = {"720p": 50, "1080p": 100}             # OpenArt Vivix W1, 10 s. Besitzer 29.12.2026: 720p ist Standard, 1080p nur für komplexe Szenen
 CLIP_BUDGET, MAX_1080 = 1350, 3                 # OpenArt-Credits pro Folge samt Wiederholungen (besprochen: 15'600 bis 18'000 für 13 bis 15 Folgen)
-SHORT_BUDGET = 700                              # ElevenLabs-Credits pro Short samt Wiederholungen (Besitzer 30.12.2026)
+SHORT_BUDGET = 1000                             # ElevenLabs-Credits pro Short samt Wiederholungen (Besitzer 1.1.2027, vorher 700; Stimmen-Rabatt von 50 % ist weg)
 CLIP_MIN = 9.0                                  # so viele Sekunden muss das gemalte Bild zu sehen sein, sonst lohnt sich kein Clip
 CLIP_REGELN = ("A classical oil painting comes gently alive, keeping its visible brushstrokes, canvas texture and warm colours the whole time. Static locked camera, no zoom, no cut. "
                "Every person keeps the same size and place and stays fully in frame; faces stay the same, mouths stay closed. Buildings, mountains and rocks stay perfectly still. Nothing new appears, no text. Quiet, reverent mood.")
