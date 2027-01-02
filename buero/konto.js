@@ -3,7 +3,7 @@
 import { produktion } from './plan.js';
 import { tag } from './logik.js';
 
-export const START = { folge: 9000, reserve: 10000 };          // 0 = aus
+export const START = { folge: 11000, reserve: 10000 };          // 0 = aus
 export const tausend = n => String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g, "'");
 
 export function budgetGrund({ gesamt, offen, rest }, b) {

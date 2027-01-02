@@ -1,6 +1,6 @@
 # Northloom – BACKUP Gesamtdokumentation
 
-Stand: 01.01.2027 21:22 (Europe/Zurich). Automatisch erzeugt aus dem Repo `facelessvoiceover/Short-Videos` (`northloom/make_backup.py`).
+Stand: 02.01.2027 01:49 (Europe/Zurich). Automatisch erzeugt aus dem Repo `facelessvoiceover/Short-Videos` (`northloom/make_backup.py`).
 Dieses Dokument ist die Sicherung: geht etwas verloren (Chat, Aufgaben, Repo), lässt sich damit alles neu aufbauen.
 
 ## So baust du alles neu auf (Kurzanleitung)
@@ -78,9 +78,9 @@ Konnektoren: **ElevenLabs**, **Windsor.ai for Social Media** (nur YouTube), **Sh
 - Browser: **Claude in Chrome**, nur wenn verbunden, immer `list_connected_browsers` prüfen.
 
 **Credits**
-- Freigegeben: die Serie (Folgen laut `plan_year1.json`, ca. 5'700–8'500 Credits pro Folge).
+- Freigegeben: die Serie (Folgen laut `plan_year1.json`, ab Folge 10 rund 10'200 ElevenLabs- und 1'300 OpenArt-Credits pro Folge).
 - Alles andere, was Credits kostet (Tests, Extra-Videos): **zuerst fragen** – Kosten, Credits danach, wie viele Folgen das noch erlaubt.
-- **Budget:** höchstens 9'000 Credits pro Folge, 10'000 Reserve pro Credits-Monat; darüber stoppt `nl.py skript` vor dem ersten bezahlten Schritt und fragt.
+- **Budget:** höchstens 11'000 Credits pro Folge (bis 1.1.2027 9'000; angehoben mit dem Ja zu rund 10'200 pro Folge), 10'000 Reserve pro Credits-Monat; darüber stoppt `nl.py skript` vor dem ersten bezahlten Schritt und fragt.
 - Nie einen Generierungsaufruf wiederholen (kostet doppelt). `generations_count: 1`.
 
 **Inhalt**
@@ -119,6 +119,8 @@ Windsor-Aktionen ändern echte Konten: jede Aktion **genau einmal** aufrufen, ni
 - **Ölgemälde-Bilder** (`"style": "oil"` in `episode2.py`): Skizze Strich für Strich, dann **Farbflecken**, die an zufälligen Stellen auftauchen und sich flüssig über das ganze Bild ausbreiten (mind. ca. 10 s, `patch_arrival()`, jedes Videobild berechnet).
 - **Bewegung in den Bildern (ab Folge 6, Freigabe Besitzer 24.12.2026, 0 Credits):** sobald das Bild gemalt ist, bewegen sich Wasser, Flammen, Wolken, Sterne, Laub, Lichtstrahlen und Tiere (`longform/leben.py`). Feste Dinge nie, Köpfe nie verbogen, Gesichter von Menschen nie. Fehlt oder misslingt etwas, bleibt das Bild still wie bisher. Seit 29.12.2026 nur noch Ersatz für Szenen ohne Clip.
 - **Animation und Verse zum Mitlesen, gilt ab Folge 8 (Besitzer 29.12.2026: «einbauen. Videos so animieren wie soeben besprochen»):** Verse stehen gross in der Mitte auf einem verblassten, stillen, zum Vers passenden Gemälde, das gesprochene Wort leuchtet (`longform/vers.py`, 0 Credits, eigenes Vers-Bild 63 ElevenLabs-Credits). Die Erklärung wird gezeichnet, ausgemalt und danach 10 s mit OpenArt Vivix W1 animiert (`nl.py clips`, `longform/schaerfe.py`). **720p ist Standard, 1080p nur für komplexe Szenen** (höchstens 3), Grenze 1'350 OpenArt-Credits pro Folge. Fehlt OpenArt oder reichen die Credits nicht, läuft die Folge trotzdem, mit Versen zum Mitlesen und Gratis-Bewegung.
+- **Viele bewegte Gemälde, gilt ab Folge 10 (Besitzer 2.1.2027: «Ja, ab Folge 10»):** rund zwei Drittel der Erklärung wie im Short, aber als Ölgemälde: rund 38 Bilder pro Folge (ElevenLabs), pro Satzgruppe eines, sofort bewegt (OpenArt Vivix 720p, 5–15 s), Kamerafahrt, harte Schnitte, 24 Bilder pro Sekunde; der Rest wird gezeichnet und ausgemalt, Verse bleiben ruhig. Folge 9 und älter bleiben unverändert. Regeln: `longform/ABLAUF_KURZ.md`, «Viele bewegte Gemälde».
+- **Videos immer unter 100 MB (Besitzer 2.1.2027: «bitte so komprimieren das es untet 100mb ist»):** GitHub **und** der YouTube-Upload über Windsor nehmen höchstens 100 MB. `nl.py bauen` komprimiert selbst (`auf_groesse`, zwei Durchgänge, Ziel 95 MB). Eine andere Ablage löst das nicht.
 - **Entscheid Besitzer 29.12.2026: Die Serie bleibt bei Ölgemälden.** 3D-Szenen aus Blender für die Erzählung wurden als Probe gebaut (Folge 7, 7,5 s 3D, 0 Credits, 64 Minuten Rechenzeit in 720p) und nicht übernommen. Nicht erneut vorschlagen.
 - **Zwei Stimmen:** Toni (Erzähler), Hans (nur wörtliche Bibelverse in « »).
   **Entscheid Besitzer 28.12.2026: Die Serie bleibt bei Toni und Hans (ElevenLabs).** Gratis-Stimmen (VoxCPM2, VoiceStudio) getestet und abgelehnt: roboterhaft, verzerrt. Nicht erneut vorschlagen. Toni und Hans nie nachbauen (Stimmen echter Sprecher). `eleven_v4`, `eleven_multilingual_v2` und `eleven_flash_v2_5` kosten gleich viel.
@@ -204,8 +206,8 @@ Die Serie nie zum Testen starten (kostet Credits). Verbindungen einer Aufgabe tr
 - ElevenLabs «creator», 121'237 pro Monat, Erneuerung **Do 14.01.2027**. Immer live lesen.
 - Stand 29.12.2026: **63'381 übrig** (2220 gingen am 28.12. in die Charakter-Sheets des Büros).
 - Stand 23.12.2026 abends: **81'318 übrig**, bis zur Erneuerung 10 Folgen für 68'000 geplant, danach rund 13'300. Reserve also klein: nichts anderes ausgeben.
-- Gemessen: Folge 3 = 5'556, Folge 4 = 5'663, Folge 5 = 4'147. Sprache ≈ 7,5 Credits pro Sekunde.
-- Nach der Erneuerung rund 17 Folgen pro Monat möglich, geplant rund 9 plus Spezialfolgen, dazu Platz für Sonntagsvideos auf Wunsch.
+- Gemessen: Folge 3 = 5'556, Folge 4 = 5'663, Folge 5 = 4'147. Sprache ≈ 7,5 Credits pro Sekunde (mit Rabatt, seit 1.1.2027 laut Preisabfrage 1 Credit pro Zeichen).
+- Ab Folge 10: 9 Folgen und 9 Shorts pro Monat brauchen rund 99'900 ElevenLabs- und 17'300 OpenArt-Credits (geschätzt). Geplant rund 9 Folgen plus Spezialfolgen, dazu Platz für Sonntagsvideos auf Wunsch.
 - OpenArt «Pro», 24'000 pro Monat (Animation höchstens 1'350 pro Folge, Short höchstens 800): Stand 30.12.2026, 17:21 **22'656 Credits**. Immer live lesen (`openart_account_get`); der Tagesbericht nennt sie mit `nl.py credits … --openart <Credits>`.
 
 ---
@@ -294,7 +296,8 @@ Repo-Änderungen: **kurzer Branch → Pull Request per `gh api` (REST) → sofor
 | C10 | Editor im Cutter und «Neue Fassung» mit einem echten Auftrag noch nicht erprobt (nur nachgestellt). Beim ersten Klick des Besitzers Ergebnis prüfen. Analyst-Test: Eintrag klappt (30.12.2026) | offen |
 | C11 | Folge 9 (2.1.2027) testet alle Analyst-Tipps zusammen, 3 für die Folge, 2 für den Short (Wunsch des Besitzers 30.12.2026: mehrere Tipps pro Folge erlaubt). Prüfen, ob Skript und Short sie umsetzen. Das Urteil gilt nur für das ganze Paket | nach Folge 9 |
 | C12 | Knopf «Neuer Zeichentrick-Short» (31.12.2026) mit einem echten Auftrag noch nicht erprobt (nur nachgestellt, 0 Credits). Beim ersten Klick des Besitzers Lauf und Meldungen prüfen | offen |
-| C13 | Stimmen kosten laut Preisabfrage vom 1.1.2027 doppelt (1 statt 0,5 Credits pro Zeichen). Beim nächsten Short oder der nächsten Folge die echte Abbuchung messen, dann `CR_SEK` (`nl.py`, heute 7,5) und die Zahlen in Abschnitt 7 anpassen: eine Folge kostet dann rund 8'300 statt 5'050 | offen |
+| C13 | Stimmen kosten laut Preisabfrage vom 1.1.2027 doppelt (1 statt 0,5 Credits pro Zeichen). Beim nächsten Short oder der nächsten Folge die echte Abbuchung messen, dann `CR_SEK` (`nl.py`, heute 7,5, nur noch für Shorts), `CR_ZEICHEN` (1,0, Folgen) und die Zahlen in Abschnitt 7 anpassen: eine Folge kostet dann rund 8'300 statt 5'050 | offen |
+| C14 | Folge 10 (Mi 6.1.2027): erster echter Lauf mit vielen bewegten Gemälden. Ansehen: Figuren gleich, Schnitte am Satzanfang, Dateigrösse, Laufzeit, echte Kosten gegen 10'200 und 1'300 | nach Folge 10 |
 | C4 | Staffel 4 planen (Vorschlag Johannes) | vor Ende Staffel 3 (Dez. 2027) |
 | C5 | Repo-Speicher: **vertagt** (Besitzer, 28.12.2026), nichts umbauen. Gemessen 748 MB, rund 110 MB pro Folge. GitHub empfiehlt unter 1 GB, dringend unter 5 GB (keine Sperre). Releases kann Claude in der Cloud nicht erstellen (403); Ausweg wäre ein zweites öffentliches Repo nur für Videos | wieder ansehen bei rund 5 GB (geschätzt Ende März 2027) |
 
@@ -752,7 +755,7 @@ Die Spalte «Vorher» ist der Stand bis Folge 4. «Umsetzung» sagt, wie es im A
 5. **Staffel 2 = Lukasevangelium** (24 Kapitel, mit Teilung 43 Folgen). Der Besitzer bestätigte «Staffel zwei soll über Jesus sein», nicht das Buch. Lukas, weil es das vollständigste Leben Jesu von der Geburt bis zur Himmelfahrt erzählt und zu Lukas 2 (Weihnachten) passt. **Staffel 3 = 1. Mose 12–50** (chronologisch, Väter), **Staffel 4 = Johannesevangelium** (Vorschlag), danach 2. Mose usw. Alles änderbar.
 6. **Zweite Stimme = «Hans»:** vom Besitzer bestätigt (21.12.).
 7. **Titel zuerst, dann Hook:** Der Besitzer will die Titelkarte wie jetzt (9 s) **und** einen Hook. Der erste gesprochene Satz ist daher der Hook, nach den 9 s Titelkarte.
-8. **Credits der neuen Folgen:** Je Folge 5'700 (≈ 8 Min), 7'000 (9–10 Min) oder 8'500 (≈ 12 Min); im Mittel ca. 7'000. Mit 121'237 Credits pro Monat sind das rund 17 Folgen, geplant sind rund 9 pro Monat plus Spezialfolgen (Abschnitt 10).
+8. **Credits der neuen Folgen:** (Bis Folge 9. Ab Folge 10 steht in jeder Zeile 10'200, Besitzer 2.1.2027.) Je Folge 5'700 (≈ 8 Min), 7'000 (9–10 Min) oder 8'500 (≈ 12 Min); im Mittel ca. 7'000. Mit 121'237 Credits pro Monat sind das rund 17 Folgen, geplant sind rund 9 pro Monat plus Spezialfolgen (Abschnitt 10).
 9. **Lukas 22–24 (Passion, Auferstehung)** liegen durch die Teilung erst am 02.–19.06.2027, nach Karfreitag (26.03.) und Ostern (28.03.). Die Spezialfolgen bleiben an ihren Feiertagen; auf Wunsch lässt sich die Reihenfolge verschieben.
 
 ---------------------------------------------------------------------------------------------------
@@ -942,7 +945,7 @@ Quelle: `northloom/longform/plan_year1.json` (Zeilen: Folge, Datum, Wochentag, T
 - Passt das Kapitel in 760 Wörter, bleibt es **eine** Folge. Ist es kurz, wird die Folge mit mehr Erklärung (Sinn, Auslegungen, Hintergrund, Alltagsbeispiele) auf mindestens 8 Minuten gebracht, nicht mit zusätzlichen Versen aus anderen Kapiteln.
 - Die Zahl 760 ist eine Schätzung: wird eine fertige Folge länger als 12:30 oder kürzer als 7:30, den Wert hier anpassen und dem Besitzer sagen.
 
-**Planwerte Credits pro Planzeile** (aus den Bibelwörtern **pro Teil**): bis 450 Wörter **5'700**, bis 600 Wörter **7'000**, über 600 Wörter **8'500**; Spezial **6'100**. Durchschnitt Staffel 2: ca. 7'300 pro Folge, Staffel 3: ca. 6'900. Nach jeder Folge den **gemessenen** Wert in die Planzeile schreiben.
+**Planwerte Credits pro Planzeile** (Bis Folge 9. Ab Folge 10 steht in jeder Zeile 10'200, Besitzer 2.1.2027.) (aus den Bibelwörtern **pro Teil**): bis 450 Wörter **5'700**, bis 600 Wörter **7'000**, über 600 Wörter **8'500**; Spezial **6'100**. Durchschnitt Staffel 2: ca. 7'300 pro Folge, Staffel 3: ca. 6'900. Nach jeder Folge den **gemessenen** Wert in die Planzeile schreiben.
 
 ---------------------------------------------------------------------------------------------------
 
@@ -951,8 +954,8 @@ Quelle: `northloom/longform/plan_year1.json` (Zeilen: Folge, Datum, Wochentag, T
 - Konto: ElevenLabs «creator», 121'237 Credits pro Monat, **Erneuerung Do 14.01.2027**. Nichts bezahlen, keine Karten.
 - Gemessen: Folge 3 = 5'556 (Sprache 2'896 + 14 × 190), Folge 4 = 5'663 (Sprache 3'003 + 14 × 190). Sprache ≈ **7,5 Credits pro Sekunde** (≈ 450 pro Minute). Bild **190** (voller Preis). Test der neuen Optik: **315** (Bild 190, Stimmprobe 125).
 - Rechnung bis zur Erneuerung: `python3 northloom/stand.py <Credits übrig> 2027-01-14`. Stand 23.12.2026 abends: **81'318 übrig**, 10 Folgen für 68'000 geplant, danach rund 13'300. Folge 5 kostete gemessen 4'147.
-- Planwerte pro Planzeile: 5'700 / 7'000 / 8'500 je nach Bibelwörtern des Teils (Abschnitt 9). Mittel ca. **7'000 pro Folge**.
-- Nach der Erneuerung: 121'237 Credits ≈ **17 Folgen** zu 7'000. Pro Woche 2 Folgen (Mi/Sa) ≈ 9 Folgen pro Monat ≈ 63'000 Credits plus Spezialfolgen (6'100 pro Stück): es bleibt Platz für Sonntagsvideos auf Wunsch (je rund 7'000). Der Tagesbericht meldet die Zahlen.
+- Planwerte pro Planzeile: (Bis Folge 9. Ab Folge 10 steht in jeder Zeile 10'200, Besitzer 2.1.2027.) 5'700 / 7'000 / 8'500 je nach Bibelwörtern des Teils (Abschnitt 9). Mittel ca. **7'000 pro Folge**.
+- Nach der Erneuerung: 121'237 Credits ≈ **11 Folgen** zu 10'200 (ab Folge 10; vorher 17 zu 7'000). Pro Woche 2 Folgen (Mi/Sa) ≈ 9 Folgen pro Monat ≈ 63'000 Credits plus Spezialfolgen (6'100 pro Stück): es bleibt Platz für Sonntagsvideos auf Wunsch (je rund 7'000). Der Tagesbericht meldet die Zahlen.
 - **Tagesbericht** (Aufgabe «Daily credits and performance report», täglich 05:07): meldet **nur** Credits übrig, wie viele Folgen damit möglich sind (Credits ÷ 7'000, abgerundet), wie viele bis zur Erneuerung geplant sind (**Summe der Spalte «Credits»** der Planzeilen mit Status «geplant» und Datum bis zur Erneuerung) und wie viele Folgen danach übrig bleiben würden (negativ: fehlende Credits ÷ 7'000, aufgerundet). Eine Push-Nachricht. Geändert am 21.12.2026 abends, weil die Planzeilen nicht mehr alle gleich viel kosten. Seit 30.12.2026 hängt er zusätzlich die OpenArt-Credits an (`nl.py credits … --openart <Credits laut openart_account_get>`, Folgen animierbar = Credits ÷ 1'350, abgerundet); ist OpenArt nicht erreichbar, steht «OpenArt: nicht erreichbar.» dran.
 - Vor allem, was Credits kostet und nicht freigegeben ist: **fragen** (Kosten, Rest, wie viele Videos das noch erlaubt).
 
@@ -1004,6 +1007,8 @@ Gelöscht am 21.12.2026 (Besitzer: nur die YouTube-Serie bleibt): Producer (Werb
 **21.12.2026 (spät, Besitzer: Aufgaben in Code umwandeln, Tokens sparen)** – `northloom/nl.py` (Plan, Verse, Skriptprüfung vor dem Bezahlen, Sperre gegen doppelte Generierung, Download, Schnitt, Render, Prüfungen, PR, Upload-Daten, Planstatus), `ABLAUF_KURZ.md`, `desktop_ablage.ps1`; Prompts von Serie und Tagesbericht gekürzt. Test: `python3 northloom/test/test_nl.py` (0 Credits). **Bildqualität (Besitzer nach Vergleichsbild, gleicher Abend):** Standard «medium» (63 Credits), «high» (190) nur für wichtige, detailreiche Szenen wie den Turm von Babel (`"qualitaet":"high"` pro Szene, üblich höchstens 4 pro Folge); Ersatzbilder immer «high». Planwerte der Credits bleiben vorerst, bis Folge 5 gemessen ist.
 
 **24.12.2026 (Besitzer: «integrier das in zukünftigen folgen»)** – Gratis-Bewegung in den Ölbildern ab Folge 6 (0 Credits). `leben.py`: der Agent nennt pro Bild Punkte (`bewegung.json`), der Code schneidet aus (Segment Anything, Depth Anything), prüft, dass sich ausserhalb der erlaubten Flächen nichts bewegt, und rendert Clips, die `episode2.py` in das fertig gemalte Bild einsetzt. Masken liegen in `material/bew*.{json,npz}`, darum bleibt die Bewegung auch nach einem Schnitt im Büro. Wird ein Bild getauscht, gelten seine Masken nicht mehr (Bild bleibt still, bis `leben masken J NN` lief). Schritt 6b in `ABLAUF_KURZ.md`. Test: `python3 northloom/test/test_leben.py`.
+
+**2.1.2027, 01:16 und 01:32 (Besitzer: «Ja, ab Folge 10», «dann bitte so komprimieren das es untet 100mb ist. Zukünftige folgen ab folge 10 demnach so einplanen wie in der probe»)** – Serie ab Folge 10 mit vielen bewegten Ölgemälden wie im Short. Neu: `new_scenes.json` Feld `bilder` und `bewegung` pro Szene, `meta.json` Feld `figuren`, Bilder von ElevenLabs (63 statt 305 Credits, weil die Figur im Text statt als Vorlage steht), Clips mit genauer Länge (5 Credits pro Sekunde), harte Schnitte an Satzanfängen nach den Wortzeiten, Untertitel enden am Bildwechsel, 24 statt 30 Bilder pro Sekunde, kein Angleichen mit `schaerfe.py` (die Kamera fährt mit). Kompression in zwei Durchgängen auf höchstens 95 MB (Windsor und GitHub: 100 MB). Plan-Credits ab Folge 10 und Spezialfolgen 10'200, Grenze pro Folge 11'000 statt 9'000, Schätzung der Stimmen 1 Credit pro Zeichen. Gratis getestet mit Bildern und Clips der Probe; erster echter Lauf ist Folge 10 (C14).
 
 **1.1.2027, 21:20 (Besitzer: «Auf 1'000 erhöhen»)** – Grenze pro Short 1'000 statt 700 ElevenLabs-Credits (OpenArt bleibt 800), dauerhaft, auch für bestellte Shorts. Grund: Preisabfrage am 1.1.2027: Stimmen 1 Credit pro Zeichen, am 31.12.2026 noch 0,5 (Einführungsrabatt weg). `CR_SEK` in `nl.py` (7,5 Credits pro Sekunde) stammt noch aus der Rabattzeit: erst mit der nächsten echten Abbuchung messen, dann anpassen. Ein Folgenbild mit Figuren-Vorlage kostet bei ElevenLabs 305 statt 63 Credits: Figuren lieber im Text beschreiben.
 
@@ -1116,10 +1121,10 @@ Nur bei einem Problem in `YOUTUBE_AUTOMATION.md` nachschlagen (mit grep, nicht g
 6. `nl status J` → `creative_get_flow_run_status` pro Zeile, bis `all_completed`; jede Antwort als Datei `status1.json`, `status2.json` … im Folgenordner
    (wird die Antwort automatisch in eine Datei gespeichert, diesen Pfad nehmen, nicht abtippen). Dann `nl laden J <dateien>`: lädt, schneidet, baut Untertitel.
    Dann `nl halt J bilder` (wie oben).
-   **6b. Animation mit OpenArt** (Besitzer 29.12.2026: «einbauen», freigegeben höchstens 1'350 OpenArt-Credits pro Folge, der Code begrenzt es). Abschnitt «Animation» unten. Fehlen die OpenArt-Werkzeuge oder die Credits: nichts kaufen, weiter mit 6c und in der Meldung sagen.
-   **6c. Gratis-Bewegung** (0 Credits, höchstens ca. 10 Min dafür), **nur für Szenen mit Erklärung, die keinen Clip bekommen haben**. Hakt hier etwas: weglassen und weiter mit 7, die Bilder bleiben dann still. Abschnitt «Bewegung» unten.
-7. `nl bauen J` **im Hintergrund** starten (gleicht zuerst die Clips an die Gemälde an, rendert, zusammen ca. 30 Min, `timeout` 7200000) → `nl pruefen J` bis `ok:true`.
-8. Zweiter Agent (frischer Kontext) bekommt nur `kontrollbogen.jpg`, `kontrollbogen_verse.jpg`, `clips_kontrolle_*.jpg` und `new_scenes.json`. Er prüft, was Code nicht kann:
+   **6b. Animation mit OpenArt** (Besitzer 29.12.2026: «einbauen», freigegeben höchstens 1'350 OpenArt-Credits pro Folge, der Code begrenzt es). **Ab Folge 10: Abschnitt «Viele bewegte Gemälde»**, nur für ältere Folgen «Animation». Fehlen die OpenArt-Werkzeuge oder die Credits: nichts kaufen, weiter mit 6c und in der Meldung sagen.
+   **6c. Gratis-Bewegung** (entfällt ab Folge 10; 0 Credits, höchstens ca. 10 Min dafür), **nur für Szenen mit Erklärung, die keinen Clip bekommen haben**. Hakt hier etwas: weglassen und weiter mit 7, die Bilder bleiben dann still. Abschnitt «Bewegung» unten.
+7. `nl bauen J` **im Hintergrund** starten (gleicht zuerst die Clips an die Gemälde an, rendert, zusammen ca. 30 Min, `timeout` 7200000; über 100 MB komprimiert er selbst in zwei Durchgängen) → `nl pruefen J` bis `ok:true`.
+8. Zweiter Agent (frischer Kontext) bekommt nur `kontrollbogen.jpg`, `kontrollbogen_verse.jpg`, `kontrollbogen_bilder_*.jpg` (ab Folge 10: jedes Gemälde im Video), `clips_kontrolle_*.jpg` und `new_scenes.json`. Er prüft, was Code nicht kann:
    Verse gross, ganz und gut lesbar, Hintergrund passt zum Vers ·    Titel/Endkarte lesbar · nichts verzogen oder doppelt (Tiere, Flammen; sonst den Clip mit `nl clips J --weg NN` oder die Szene aus `bewegung.json` streichen, `leben masken J NN`, neu bauen) · Gesichter sauber · keine Schrift im Bild (auch keine winzige Signatur in den Ecken: gratis im Bild wegretuschieren und neu rendern, nie neu erzeugen; hat die Szene einen Clip, dieselbe Stelle auch in `clip/NN.mkv` in jedem Bild überdecken: `python3 northloom/longform/retusche.py J NN x0,y0,x1,y1 dx,dy`) · bekleidet · Jesus nie mit Gesicht · keine Gewalt im Detail ·
    Botschaft im Zentrum, keine Konfession, Auslegungen fair nebeneinander und ohne Wertung, Hook, Gebet + Segen. Schlechtes Bild (wird in high ersetzt): einmal `nl auftrag J --flow <id> --bild-neu NN` (190 Credits), danach Schritt 6 (`nl laden`), 6c nur für NN (`leben masken J NN`; der alte Clip gilt nicht mehr und wird nicht neu gekauft), 7 und 8 nochmals. Bild hinter einem Vers: `--bild-neu NNv`.
    Urteil festhalten: `nl sicht J titel=ok gesichter=ok schrift=ok kleidung=ok jesus=ok gewalt=ok botschaft=ok konfession=ok hook=ok segen=ok` (sonst `gesichter=warnung:Bild 7` oder `=fehler:<Grund>`).
@@ -1146,7 +1151,25 @@ Nur wenn der Besitzer es für diese Folge sagt oder `meta.json` schon `"sprache"
 - Wechsel zurück auf Deutsch: Bilder und Clips bleiben, nur Skript und Stimmen neu (rund 3'500 Credits).
 - Neben `nl bauen` keine Tests laufen lassen: der Speicher reicht nicht, einzelne Clips fallen dann still aus. Nach dem Bau muss bei «Animiert:» jede Szene stehen.
 
-### Animation (Schritt 6b, OpenArt Vivix W1, 10 s pro Bild)
+### Viele bewegte Gemälde (ab Folge 10, Mi 6.1.2027)
+Besitzer 2.1.2027: «Ja, ab Folge 10» und «Zukünftige folgen ab folge 10 demnach so einplanen wie in der probe». Rund zwei Drittel der Erklärung laufen wie im Short: pro Satzgruppe ein eigenes Ölgemälde, sofort bewegt, Kamerafahrt, harte Schnitte. Verse bleiben ruhig zum Mitlesen.
+Kosten pro Folge: rund 1'300 OpenArt (höchstens 1'350) und rund 10'200 ElevenLabs (höchstens 11'000), der Code begrenzt beides. Rund 38 Gemälde zu 63, der Rest Stimme mit 1 Credit pro Zeichen.
+**Skript (Schritt 3):** in `new_scenes.json` pro Szene zusätzlich `"bilder"`:
+`{"ab":"Lange hat er","img":"…","bewegung":"…"}` = ab diesen Worten des Erzählers (wörtlich, mindestens 2–3 Wörter, am Satzanfang, der Reihe nach) steht dieses Bild. Kennung 03b, 03c …; 03 ist das erste Bild der Szene (`img`).
+- Das erste `ab` nie am Anfang der Szene: dort steht `img` der Szene.
+- `"bewegung"` direkt bei der Szene: auch das erste Bild ist sofort bewegt (kein Zeichnen), die Szene davor endet dann ohne Wischen. Ohne sie wird das erste Bild wie bisher gezeichnet und ausgemalt und braucht dafür mindestens 5 s Erklärung. Üblich: rund die Hälfte der Szenen beginnt gemalt.
+- Ein Bild ohne `bewegung` bleibt gemalt stehen, die Kamera fährt gratis langsam darauf zu. So sparen, wenn die OpenArt-Schätzung zu hoch ist.
+- 2 bis 4 Bilder pro Szene, jedes 4 bis 8 s (10 bis 18 Wörter), höchstens 14 s. Unter 5 s kostet ein Clip trotzdem 5 s.
+- `img` englisch, ohne Stil: genau das, was der Satz sagt, Motiv gross, Einstellung wechseln (Nahaufnahme, von hinten, Weite, Hände). 1 bis 3 Personen vorn, Hände klar sichtbar.
+- **Figuren gleich halten:** `meta.json` `"figuren":{"NOAH":"a strong older man with tanned weathered face, full grey beard, dark red headscarf, long coarse brown robe, dark red shoulder cloth and dark red cloth belt"}`, im Bildtext nur `{NOAH}` schreiben (auch in `bewegung` und `vers_img`). Der Code setzt die Beschreibung überall wortgleich ein. Nie eine Bildvorlage anhängen (305 statt 63 Credits).
+- `bewegung` englisch, 1 bis 3 Sätze: eine deutliche Handlung ab dem ersten Moment, dazu Umgebung (Stoff, Staub, Wolken, Feuer) und **eine** Kamerafahrt («Slight camera push-in.», «Camera slowly moves left.»). Kein Gehen auf der Stelle, kein Sprechen. Ölstil, fünf Finger, keine neuen Personen hängt der Code an.
+- Jesus nur von hinten oder als Licht, Gott nur als Licht; niemand erscheint am Himmel.
+**Bilder prüfen, bevor Clips gekauft werden** (nach Schritt 6): alle `i/*.png` ansehen (Figur gleich, Hände, keine Schrift, passt zum Satz). Schlecht: einmal `nl auftrag J --flow <id> --bild-neu 03b` (190), Schritt 6 dafür.
+**Clips (Schritt 6b):** kein `clips.json`, `bewegung` steht schon im Skript. `nl clips J --rest <OpenArt-Rest>` gibt alle Aufträge mit der genauen Länge aus (720p, 5 bis 15 s). Sonst wie «Animation» Punkt 1, 3, 4 und 5, Kennungen wie 03b. Höchstens 8 Videos gleichzeitig. Schlecht: `bewegung` in `new_scenes.json` ruhiger schreiben und einmal `--neu 03b`, danach `--weg 03b` (Kamerafahrt auf das stille Gemälde).
+Signatur im Bild: `retusche.py` **vor** dem Clip-Kauf (ändert `i/03b.png`). Für den fertigen Clip taugt es nicht, die Kamera fährt mit: dort nur `--weg 03b`.
+Nach dem Bau muss bei «Animiert:» die erwartete Zahl stehen. `kontrollbogen_bilder_*.jpg` zeigt jedes Gemälde mit seinem Untertitel: passt das Bild zum Satz?
+
+### Animation (Schritt 6b, Folgen bis 9, OpenArt Vivix W1, 10 s pro Bild)
 Ablauf im Video: Vers = verblasstes, stilles Gemälde, Text gross in der Mitte zum Mitlesen (macht der Code von selbst). Erklärung = Bild wird gezeichnet, ausgemalt und erst danach animiert.
 1. ToolSearch nach den OpenArt-Werkzeugen (`openart_account_get`, `openart_upload_sign`, `openart_upload_metadata_get`, `openart_generate_video`, `openart_creation_get`). `openart_account_get` → Rest.
 2. Bilder ansehen (`leben raster J`, braucht nur opencv) und `clips.json` schreiben, für jede Szene mit Erklärung:
@@ -1223,19 +1246,19 @@ Schlägt der Asset-Upload fehl: nichts wiederholen, Push mit dem Fehlertext. Die
 - **Erklären, was der Vers meint, nicht einzelne Wörter** (Besitzer 30.12.2026). Zu jedem Abschnitt: Was steht da? Was wollte es den ersten Hörern sagen? Was spricht es bei uns an? Ein Wort nur erklären, wenn man den Vers sonst nicht versteht (üblich 0–2 pro Folge). Hebräisch oder Griechisch nur, wenn es den Sinn ändert. Dazu Hintergrund und 1 Alltagsbeispiel, wo sie helfen.
 - **Verschiedene Auslegungen nebeneinander:** pro Folge 1–3 Stellen, die Christen (oder die jüdische Tradition) verschieden verstehen. Je Lesart ein bis zwei Sätze, was für sie spricht, gleich fair und gleich lang, mit «Viele verstehen …», «Andere lesen …». **Nicht werten, keine Konfession nennen, keine Lesart erfinden:** nur verbreitete, im Zweifel mit der Web-Suche prüfen. Danach offen lassen: Die Zuschauer entscheiden selbst, wir machen den Text nur leichter verständlich. Gibt der Text keine echte Frage her, weglassen.
 - «Drei Dinge zum Mitnehmen» fassen zusammen, was im Text steht, und entscheiden keine offene Auslegung.
-- 8–12 Min, höchstens ca. 1'450 Wörter. Bei Kapiteln über 760 Bibelwörtern (bis ca. 825) kürzer erklären.
+- 8–10 Min, höchstens ca. 1'200 Wörter (ab Folge 10 zählt jedes Zeichen 1 Credit; bis Folge 9 galten 1'450). Bei Kapiteln über 760 Bibelwörtern (bis ca. 825) kürzer erklären.
 - Nur die Planstelle. Teil 1 endet «Wie es weitergeht, hörst du in der nächsten Folge», Teil 2 beginnt «Letztes Mal …».
 - Schweizer «ss», Wir-Form (kein «du» ausser im Schluss), ruhig-andächtig, keine Konfession, keine Polemik, kein @.
 - Tags nur `[slowly, reverent]`, `[gently, personal]`, `[pause]`. Jesus im Bild nie mit Gesicht, Gott nie als Person. Bildtext englisch, **ohne** Stil-Suffix.
 - **Bild hinter dem Vers:** Der Vers steht auf einem verblassten Gemälde, und das muss zum Vers passen (Besitzer 29.12.2026). Zeigt das Bild der Szene nicht genau das, was der Vers sagt: `"vers_img":"…"` in der Szene (eigenes Gemälde, 63 Credits, englisch, ohne Stil-Suffix, ruhig, Hauptsache eher am Rand). Üblich 5–9 pro Folge.
-- Eine Szene mit Erklärung braucht mind. ca. 10 s Erklärung, sonst bekommt sie keinen Clip. Bilder für die Erklärung: am besten 1–2 Personen, ganze Figur im Bild, wenige Tiere, damit die Animation sauber wird.
+- Bis Folge 9: Eine Szene mit Erklärung braucht mind. ca. 10 s Erklärung, sonst bekommt sie keinen Clip. Bilder für die Erklärung: am besten 1–2 Personen, ganze Figur im Bild, wenige Tiere, damit die Animation sauber wird.
 - **Bildqualität:** Standard «medium» (63 Credits), nichts angeben. `"qualitaet":"high"` (190) nur bei Szenen, wo viele feine Details zählen:
   Menschenmengen, grosse Bauwerke oder viele kleine Figuren (Turmbau zu Babel, Arche mit Tieren, Tempel, Speisung der 5000) und der Höhepunkt der Folge
   (z. B. Kreuzigung, Auferstehung). Üblich 0–4 pro Folge. Landschaften und Szenen mit 1–3 Personen bleiben medium.
 
 ```json
-new_scenes.json: {"01":{"img":"…","parts":[{"voice":"narr","vo":"[slowly, reverent] …"},{"voice":"vers","vo":"«…»"}],"vers_img":"…"}}
-meta.json: {"kurztext":"3–4 Sätze","kapitel":{"01":"Hook-Titel","02":"…"},"thumb_szene":"03","spiegeln":false}
+new_scenes.json: {"01":{"img":"{NOAH} kneels …","bewegung":"…","bilder":[{"ab":"Lange hat er","img":"…","bewegung":"…"},{"ab":"Und doch","img":"…"}],"parts":[{"voice":"narr","vo":"[slowly, reverent] …"},{"voice":"vers","vo":"«…»"}],"vers_img":"…"}}
+meta.json: {"kurztext":"3–4 Sätze","figuren":{"NOAH":"a strong older man with …"},"kapitel":{"01":"Hook-Titel","02":"…"},"thumb_szene":"03","spiegeln":false}
 ```
 Spezialfolge ohne feste Stelle: in `meta.json` `"stellen":["Johannes 19,16-30"]` angeben; nur daraus wörtlich zitieren.
 `meta.json` darf `"titel"` enthalten, wenn der YouTube-Titel sonst über 100 Zeichen wäre.
@@ -1460,6 +1483,7 @@ Gelöscht: Producer (Werbe-Videos), Poster, Montags-Recherche (21.12.2026), Desk
 - `northloom/longform/YOUTUBE_AUTOMATION.md` – Ablauf einer Folge · `northloom/longform/plan_year1.json` – Folgenplan · `northloom/TASKS.md` – Aufgaben-Texte
 - `northloom/longform/episode2.py` – Renderer · `leben.py` (mit `bewegung.py`, `tiere.py`) – Gratis-Bewegung in den Ölbildern ab Folge 6 (Besitzer 24.12.2026: Wasser, Feuer, Himmel, Laub, Tiere; feste Dinge nie; bei Fehlern bleibt das Bild still) · `make_scene.py` – Stimmen + Untertitel · `make_thumb.py` – Thumbnail · `dl.py` – Downloads
 - Ab Folge 8 (Besitzer 29.12.2026): `northloom/longform/vers.py` – Bibelvers gross zum Mitlesen auf verblasstem Gemälde · `nl.py clips` und `northloom/longform/schaerfe.py` – Erklärbilder nach dem Ausmalen 10 s mit OpenArt Vivix W1 animiert (720p Standard, 1080p nur komplexe Szenen, höchstens 1'350 OpenArt-Credits pro Folge)
+- Ab Folge 10 (Besitzer 2.1.2027): mehrere bewegte Ölgemälde pro Szene mit harten Schnitten, Feld `bilder` in `new_scenes.json` (`nl.py` `schuesse`, `clip_wuensche`, `cues_teilen`; `episode2.py` Klasse `Bilder`); `auf_groesse` hält jedes Video unter 100 MB
 - `northloom/bible/bible.py` – Menge-Bibel 1939 ab Folge 9, `--luther` für Lutherbibel 1912 (wortgetreu zitieren) · `northloom/check.py` – Gratis-Selbsttest
 - Archiv (Werbung): `northloom/PRODUCER.md`, `render_ad.py`, `plan.csv`, `QUEUE.md`, `longform/TEASERS.md`
 
@@ -1471,7 +1495,7 @@ kein @-Handle in Texten · nie einen ElevenLabs-Aufruf wiederholen · Repo nur p
 
 Private Claude-Seite: zeigt die Agenten in einer Villa mit eigenen Zimmern, den Live-Stand der Serie, Credits und die geplanten Aufgaben. Aufbau in `buero/README.md`, Konzept in `docs/superpowers/specs/`.
 Publisher ändert Termin und Texte auf YouTube erst nach Klick. Planer schickt Aufträge, `nl.py plan` prüft sie und schreibt `plan_year1.json` und `longform/einstellungen.json` (Freigabe auto/warten, Uhrzeit, Vorproduktion).
-Buchhalter zeigt Kosten und Reichweite (`nl.py` stoppt über 9'000 Credits pro Folge oder unter 10'000 Reserve), Prüfer die Checkliste (`nl.py bericht`), das Archiv im Salon jede Folge mit Ablauf.
+Buchhalter zeigt Kosten und Reichweite (`nl.py` stoppt über 11'000 Credits pro Folge oder unter 10'000 Reserve), Prüfer die Checkliste (`nl.py bericht`), das Archiv im Salon jede Folge mit Ablauf.
 Shop-Betreuer, Community, Analyst und Shorts-Macher arbeiten auf Klick: Shop führen (mit Rückgängig), Kommentare beantworten, Zahlen lesen, Shorts hochladen.
 Seit 31.12.2026 bestellt der Besitzer dort zusätzliche Zeichentrick-Shorts zu fertigen Folgen, englisch oder deutsch (`buero/shortneu.js`, `nl.py hook J1F03-en`).
 Shorts seit 30.12.2026 als 2D-Zeichentrick, automatisch nach jeder Folge ab Folge 9 (vom Besitzer am Muster «Kain» abgenommen): `nl.py hook <J>` (`northloom/hook.py`). Frage am Anfang, Antwort erst im letzten Satz; zuerst gehetzt mit Herzschlag, ab Gottes Antwort still und ruhig; je Satz ein eigenes Bild (GPT Image 2.5 Sunburst mit Figurenblatt) und ein Clip (Vivix W1), beides über OpenArt; Erzähler Toni, Verse Hans, Figuren eigene Stimmen, Gott nie. Rund 700 bis 1'000 ElevenLabs- und 600 OpenArt-Credits, höchstens 1'000 und 800. Alte Art `nl.py short` (0 Credits) nur noch für alte Folgen.

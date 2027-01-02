@@ -42,7 +42,7 @@ export function erstelleKalender(wurzel, ctx) {
     const box = neu('form', null, 'kasten'), datum = eingabe('date', z.tag), titel = eingabe('text', '', { maxLength: 70, required: true }), stelle = eingabe('text', '', { placeholder: 'z. B. Psalm 23' }), bot = eingabe('text', ''), fehler = neu('p', '', 'rot'), rest = ctx.rest();
     box.onsubmit = e => { e.preventDefault(); fehler.textContent = uebernimm(merke({ neu: { id: naechsteSpezial(wende(ctx.plan(), z.entwurf)), datum: datum.value, titel: titel.value.trim(), stelle: stelle.value.trim(), botschaft: bot.value.trim() } })); };
     box.append(neu('h3', 'Spezialfolge hinzufügen'), feld('Datum', datum), feld('Titel', titel), feld('Bibelstelle (kann leer bleiben)', stelle), feld('Botschaft in einem Satz', bot),
-      neu('p', `Kostet rund 6'100 ElevenLabs-Credits.${rest == null ? ' Der aktuelle Rest ist gerade nicht lesbar.' : ` Übrig sind ${tausend(rest)}, danach reicht es noch für etwa ${Math.max(0, Math.floor((rest - 6100) / 7000))} Folgen.`}`, 'leise'), fehler, reihe(neu('button', 'Vormerken', 'haupt'), knopf('Schliessen', () => { z.art = ''; zeichne(); })));
+      neu('p', `Kostet rund 10'200 ElevenLabs-Credits.${rest == null ? ' Der aktuelle Rest ist gerade nicht lesbar.' : ` Übrig sind ${tausend(rest)}, danach reicht es noch für etwa ${Math.max(0, Math.floor((rest - 10200) / 10200))} Folgen.`}`, 'leise'), fehler, reihe(neu('button', 'Vormerken', 'haupt'), knopf('Schliessen', () => { z.art = ''; zeichne(); })));
     return box;
   }
   function pause() {
