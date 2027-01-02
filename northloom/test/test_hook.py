@@ -143,8 +143,8 @@ class Ablauf(unittest.TestCase):
         self.assertIn("nach dem Kauf", self.nl(code=1))
 
     def test_grenze_stimmen(self):
-        self.stimmen(credits=63)
-        self.assertIn("Grenze", self.nl("--neu", "1", "--rest", "50000", code=1))        # 693 bezahlt, erlaubt 700
+        self.stimmen(credits=90)
+        self.assertIn("Grenze", self.nl("--neu", "1", "--rest", "50000", code=1))        # 990 bezahlt, erlaubt 1000
 
     def test_openart_nie_doppelt_und_bauen(self):
         self.stimmen()

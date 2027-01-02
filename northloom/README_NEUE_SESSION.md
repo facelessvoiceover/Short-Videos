@@ -46,9 +46,9 @@ Konnektoren: **ElevenLabs**, **Windsor.ai for Social Media** (nur YouTube), **Sh
 - Browser: **Claude in Chrome**, nur wenn verbunden, immer `list_connected_browsers` prüfen.
 
 **Credits**
-- Freigegeben: die Serie (Folgen laut `plan_year1.json`, ca. 5'700–8'500 Credits pro Folge).
+- Freigegeben: die Serie (Folgen laut `plan_year1.json`, ab Folge 10 rund 10'200 ElevenLabs- und 1'300 OpenArt-Credits pro Folge).
 - Alles andere, was Credits kostet (Tests, Extra-Videos): **zuerst fragen** – Kosten, Credits danach, wie viele Folgen das noch erlaubt.
-- **Budget:** höchstens 9'000 Credits pro Folge, 10'000 Reserve pro Credits-Monat; darüber stoppt `nl.py skript` vor dem ersten bezahlten Schritt und fragt.
+- **Budget:** höchstens 11'000 Credits pro Folge (bis 1.1.2027 9'000; angehoben mit dem Ja zu rund 10'200 pro Folge), 10'000 Reserve pro Credits-Monat; darüber stoppt `nl.py skript` vor dem ersten bezahlten Schritt und fragt.
 - Nie einen Generierungsaufruf wiederholen (kostet doppelt). `generations_count: 1`.
 
 **Inhalt**
@@ -87,6 +87,8 @@ Windsor-Aktionen ändern echte Konten: jede Aktion **genau einmal** aufrufen, ni
 - **Ölgemälde-Bilder** (`"style": "oil"` in `episode2.py`): Skizze Strich für Strich, dann **Farbflecken**, die an zufälligen Stellen auftauchen und sich flüssig über das ganze Bild ausbreiten (mind. ca. 10 s, `patch_arrival()`, jedes Videobild berechnet).
 - **Bewegung in den Bildern (ab Folge 6, Freigabe Besitzer 24.12.2026, 0 Credits):** sobald das Bild gemalt ist, bewegen sich Wasser, Flammen, Wolken, Sterne, Laub, Lichtstrahlen und Tiere (`longform/leben.py`). Feste Dinge nie, Köpfe nie verbogen, Gesichter von Menschen nie. Fehlt oder misslingt etwas, bleibt das Bild still wie bisher. Seit 29.12.2026 nur noch Ersatz für Szenen ohne Clip.
 - **Animation und Verse zum Mitlesen, gilt ab Folge 8 (Besitzer 29.12.2026: «einbauen. Videos so animieren wie soeben besprochen»):** Verse stehen gross in der Mitte auf einem verblassten, stillen, zum Vers passenden Gemälde, das gesprochene Wort leuchtet (`longform/vers.py`, 0 Credits, eigenes Vers-Bild 63 ElevenLabs-Credits). Die Erklärung wird gezeichnet, ausgemalt und danach 10 s mit OpenArt Vivix W1 animiert (`nl.py clips`, `longform/schaerfe.py`). **720p ist Standard, 1080p nur für komplexe Szenen** (höchstens 3), Grenze 1'350 OpenArt-Credits pro Folge. Fehlt OpenArt oder reichen die Credits nicht, läuft die Folge trotzdem, mit Versen zum Mitlesen und Gratis-Bewegung.
+- **Viele bewegte Gemälde, gilt ab Folge 10 (Besitzer 2.1.2027: «Ja, ab Folge 10»):** rund zwei Drittel der Erklärung wie im Short, aber als Ölgemälde: rund 38 Bilder pro Folge (ElevenLabs), pro Satzgruppe eines, sofort bewegt (OpenArt Vivix 720p, 5–15 s), Kamerafahrt, harte Schnitte, 24 Bilder pro Sekunde; der Rest wird gezeichnet und ausgemalt, Verse bleiben ruhig. Folge 9 und älter bleiben unverändert. Regeln: `longform/ABLAUF_KURZ.md`, «Viele bewegte Gemälde».
+- **Videos immer unter 100 MB (Besitzer 2.1.2027: «bitte so komprimieren das es untet 100mb ist»):** GitHub **und** der YouTube-Upload über Windsor nehmen höchstens 100 MB. `nl.py bauen` komprimiert selbst (`auf_groesse`, zwei Durchgänge, Ziel 95 MB). Eine andere Ablage löst das nicht.
 - **Entscheid Besitzer 29.12.2026: Die Serie bleibt bei Ölgemälden.** 3D-Szenen aus Blender für die Erzählung wurden als Probe gebaut (Folge 7, 7,5 s 3D, 0 Credits, 64 Minuten Rechenzeit in 720p) und nicht übernommen. Nicht erneut vorschlagen.
 - **Zwei Stimmen:** Toni (Erzähler), Hans (nur wörtliche Bibelverse in « »).
   **Entscheid Besitzer 28.12.2026: Die Serie bleibt bei Toni und Hans (ElevenLabs).** Gratis-Stimmen (VoxCPM2, VoiceStudio) getestet und abgelehnt: roboterhaft, verzerrt. Nicht erneut vorschlagen. Toni und Hans nie nachbauen (Stimmen echter Sprecher). `eleven_v4`, `eleven_multilingual_v2` und `eleven_flash_v2_5` kosten gleich viel.
@@ -172,8 +174,8 @@ Die Serie nie zum Testen starten (kostet Credits). Verbindungen einer Aufgabe tr
 - ElevenLabs «creator», 121'237 pro Monat, Erneuerung **Do 14.01.2027**. Immer live lesen.
 - Stand 29.12.2026: **63'381 übrig** (2220 gingen am 28.12. in die Charakter-Sheets des Büros).
 - Stand 23.12.2026 abends: **81'318 übrig**, bis zur Erneuerung 10 Folgen für 68'000 geplant, danach rund 13'300. Reserve also klein: nichts anderes ausgeben.
-- Gemessen: Folge 3 = 5'556, Folge 4 = 5'663, Folge 5 = 4'147. Sprache ≈ 7,5 Credits pro Sekunde.
-- Nach der Erneuerung rund 17 Folgen pro Monat möglich, geplant rund 9 plus Spezialfolgen, dazu Platz für Sonntagsvideos auf Wunsch.
+- Gemessen: Folge 3 = 5'556, Folge 4 = 5'663, Folge 5 = 4'147. Sprache ≈ 7,5 Credits pro Sekunde (mit Rabatt, seit 1.1.2027 laut Preisabfrage 1 Credit pro Zeichen).
+- Ab Folge 10: 9 Folgen und 9 Shorts pro Monat brauchen rund 99'900 ElevenLabs- und 17'300 OpenArt-Credits (geschätzt). Geplant rund 9 Folgen plus Spezialfolgen, dazu Platz für Sonntagsvideos auf Wunsch.
 - OpenArt «Pro», 24'000 pro Monat (Animation höchstens 1'350 pro Folge, Short höchstens 800): Stand 30.12.2026, 17:21 **22'656 Credits**. Immer live lesen (`openart_account_get`); der Tagesbericht nennt sie mit `nl.py credits … --openart <Credits>`.
 
 ---
@@ -262,7 +264,8 @@ Repo-Änderungen: **kurzer Branch → Pull Request per `gh api` (REST) → sofor
 | C10 | Editor im Cutter und «Neue Fassung» mit einem echten Auftrag noch nicht erprobt (nur nachgestellt). Beim ersten Klick des Besitzers Ergebnis prüfen. Analyst-Test: Eintrag klappt (30.12.2026) | offen |
 | C11 | Folge 9 (2.1.2027) testet alle Analyst-Tipps zusammen, 3 für die Folge, 2 für den Short (Wunsch des Besitzers 30.12.2026: mehrere Tipps pro Folge erlaubt). Prüfen, ob Skript und Short sie umsetzen. Das Urteil gilt nur für das ganze Paket | nach Folge 9 |
 | C12 | Knopf «Neuer Zeichentrick-Short» (31.12.2026) mit einem echten Auftrag noch nicht erprobt (nur nachgestellt, 0 Credits). Beim ersten Klick des Besitzers Lauf und Meldungen prüfen | offen |
-| C13 | Stimmen kosten laut Preisabfrage vom 1.1.2027 doppelt (1 statt 0,5 Credits pro Zeichen). Beim nächsten Short oder der nächsten Folge die echte Abbuchung messen, dann `CR_SEK` (`nl.py`, heute 7,5) und die Zahlen in Abschnitt 7 anpassen: eine Folge kostet dann rund 8'300 statt 5'050 | offen |
+| C13 | Stimmen kosten laut Preisabfrage vom 1.1.2027 doppelt (1 statt 0,5 Credits pro Zeichen). Beim nächsten Short oder der nächsten Folge die echte Abbuchung messen, dann `CR_SEK` (`nl.py`, heute 7,5, nur noch für Shorts), `CR_ZEICHEN` (1,0, Folgen) und die Zahlen in Abschnitt 7 anpassen: eine Folge kostet dann rund 8'300 statt 5'050 | offen |
+| C14 | Folge 10 (Mi 6.1.2027): erster echter Lauf mit vielen bewegten Gemälden. Ansehen: Figuren gleich, Schnitte am Satzanfang, Dateigrösse, Laufzeit, echte Kosten gegen 10'200 und 1'300 | nach Folge 10 |
 | C4 | Staffel 4 planen (Vorschlag Johannes) | vor Ende Staffel 3 (Dez. 2027) |
 | C5 | Repo-Speicher: **vertagt** (Besitzer, 28.12.2026), nichts umbauen. Gemessen 748 MB, rund 110 MB pro Folge. GitHub empfiehlt unter 1 GB, dringend unter 5 GB (keine Sperre). Releases kann Claude in der Cloud nicht erstellen (403); Ausweg wäre ein zweites öffentliches Repo nur für Videos | wieder ansehen bei rund 5 GB (geschätzt Ende März 2027) |
 

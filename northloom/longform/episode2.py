@@ -5,6 +5,8 @@ Interview 21 Dec 2026: optional  "style": "oil"  in episode.json = oil-painting 
 then the finished painting blooms in); optional "subs": "<scene>.subs.json" per scene = burned-in subtitles (see make_scene.py).
 Owner 29 Dec 2026: optional "verse" per scene = Bible verse to read along on a faded painting (vers.py); optional "clip" = Vivix video of the finished
 painting (already matched to it by schaerfe.py), played after the painting is drawn and coloured, never during a verse.
+Owner 2 Jan 2027, from Folge 10: optional "bilder" per scene = several paintings with hard cuts, each a moving clip or a slow push-in (class Bilder);
+"hart" = no paper wipe at the end because the next scene starts moving; top level "fps" 24 (speed of the clips) and "crf".
 Usage: python3 episode2.py [episode.json] [preview_seconds,...] [noaudio]"""
 import json, os, shutil, signal, subprocess, sys, tempfile, numpy as np, cv2
 from PIL import Image, ImageDraw, ImageFont
@@ -17,6 +19,7 @@ FONT = os.path.join(FONTS, 'CG600.ttf')
 FONT_I = os.path.join(FONTS, 'CG500i.ttf')
 args = [a for a in sys.argv[1:]]
 cfg = json.load(open(next((a for a in args if a.endswith('.json')), 'episode.json')))
+FPS = cfg.get('fps', FPS)
 STYLE = cfg.get('style', 'watercolor')           # 'watercolor' (Folge 1-4) or 'oil' (new look, owner interview 21 Dec 2026)
 rng = np.random.default_rng(3)
 INK = np.array([40, 46, 58], np.float32)            # BGR dark warm brown, softer than black
@@ -207,10 +210,42 @@ class MitVers:
         sc.dur = 1e9                                  # the wipe is done here, over picture or verse
 
     def frame(self, t):
-        d = self.buch.deck(t)
+        d = self.buch.deck(t); self.sc.t = t
         f = self.buch.ueber(self.sc.frame(self.buch.uhr(t)) if d < 1 else None, t)
         x = t - (self.dur - self.wipe)
         return weg(f, PAPER, x / self.wipe, self.fade) if x > 0 and self.wipe else f
+
+
+class Bilder:
+    """Several paintings in one scene with hard cuts. Each runs as a clip from its first frame; without a clip the camera slowly moves towards it.
+    li: [{"t": second of the scene, "bild", "clip"?, "gemalt"?, "schon"?}]. frame(u): u = picture clock, it stands still during a verse (self.t = real time)."""
+    def __init__(self, sc, li, dur, wipe, fade):
+        self.sc, self.li, self.dur, self.wipe, self.fade, self.n, self.t, self.p = sc, li, dur, wipe, fade, -1, None, None
+        self.papier = 0.0                             # a scene that begins with a verse comes from paper, no flash of the painting
+
+    def start(self, n, u):
+        x = self.li[n]; self.n, self.u0, self.i = n, u - x.get('schon', 0), -1
+        if self.p: self.p.kill(); self.p.wait(); self.p = None
+        self.im = self.stand = cv2.resize(cv2.imread(x['bild']), (W, H), interpolation=cv2.INTER_LANCZOS4)
+        if x.get('clip'): self.p = subprocess.Popen(['ffmpeg', '-v', 'error', '-i', x['clip'], '-vf', f'fps={FPS},scale={W}:{H}:flags=lanczos', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-'], stdout=subprocess.PIPE, bufsize=W * H * 3)
+
+    def frame(self, u):
+        t = u if self.t is None else self.t
+        n = max([i for i, x in enumerate(self.li) if x['t'] <= t + 1e-3] or [0])
+        if self.li[n].get('gemalt') and self.sc: f = self.sc.frame(u)
+        else:
+            if n != self.n: self.start(n, u)
+            s = u - self.u0
+            if self.p:
+                while self.i < round(s * FPS):
+                    roh = self.p.stdout.read(W * H * 3); self.i += 1
+                    if len(roh) < W * H * 3: break                                   # clip over: its last frame stays
+                    self.im = np.frombuffer(roh, np.uint8).reshape(H, W, 3)
+                f = self.im
+            else: f = zoomed(self.stand, 1.02 + 0.008 * s)
+        if t < self.papier: f = PAPER
+        x = t - (self.dur - self.wipe)
+        return weg(f, PAPER, x / self.wipe, self.fade) if x > 0 and self.wipe and self.dur < 1e8 else f
 
 
 CLIPS = {}         # segment index -> (video file, first frame on the picture's clock): Vivix animation of the finished painting
@@ -286,6 +321,9 @@ for i, sc in enumerate(cfg['scenes']):
         fe = vers.fenster(ve, lead, d, L)
         frei = vers.uhr(fe, L - wipe)                              # seconds the drawn picture is on screen
         T2 = max(frei - (CLIP_SEK if sc.get('clip') else 2.0), 5.1); T1 = min(9.0, max(T2 - 10.0, min(3.5, 0.45 * T2)))
+    if len(sc.get('bilder') or []) > 1 and not sc.get('weiter'):   # the first painting must be finished before the first cut
+        frei = vers.uhr(vers.fenster(ve, lead, d, L), sc['bilder'][1]['t'])
+        T2 = max(frei - 1.0, 3.4); T1 = min(9.0, max(T2 - 10.0, min(3.5, 0.45 * T2)))
     segs.append((t, ('img', sc['image']), L, T1, T2, (sc['audio'], t + lead))); t += L
 e = cfg['end']
 END_DUR = float(e.get('dauer', 9.0))     # end card: drawn by 2.2 s, colour by 3.2 s, readable until the wipe starts at 7.5 s (before: readable only ~1.5 s)
@@ -316,12 +354,22 @@ def pad(total):
 def build(s, i):
     kind, arg = s[1]
     col = text_card(arg) if kind == 'card' else cv2.imread(arg)
-    x = EXTRA.get(i, {})
-    sc = Scene(col, s[2], s[3], s[4], x.get('wisch', WIPE), seed=i, oil=(STYLE == 'oil' and kind == 'img'), fade=x.get('uebergang') == 'blende')
+    x = EXTRA.get(i, {}); wisch = 0 if x.get('hart') else x.get('wisch', WIPE)
+    fade = x.get('uebergang') == 'blende'
+    if x.get('bilder'):
+        li = x['bilder']; sc = None
+        if li[0].get('gemalt') and (len(li) == 1 or li[1]['t'] > 1):
+            sc = Scene(col, 1e9, s[3], s[4], WIPE, seed=i, oil=True)
+            if x.get('weiter'): sc.T0 = -10.0
+        sc = Bilder(sc, li, s[2], wisch, fade)
+        if x.get('verse') and x['verse'][0]['a'] < .6 and not x['verse'][0].get('mitten') and not x.get('weiter'): sc.papier = 1.0
+        if x.get('verse'): sc = MitVers(sc, vers.Buch(x['verse'], x.get('vor', LEAD_IN), s[2] - x.get('vor', LEAD_IN) - x.get('nach', TAIL) - x.get('wisch', WIPE), s[2], PAPER), s[2], wisch, fade)
+        return sc
+    sc = Scene(col, s[2], s[3], s[4], wisch, seed=i, oil=(STYLE == 'oil' and kind == 'img'), fade=x.get('uebergang') == 'blende')
     if x.get('weiter'): sc.T0 = -10.0
     sc.leben = LEBEN.get(i)
     if i in CLIPS: import leben; sc.leben = leben.Leser(*CLIPS[i])
-    if x.get('verse'): sc = MitVers(sc, vers.Buch(x['verse'], x.get('vor', LEAD_IN), s[2] - x.get('vor', LEAD_IN) - x.get('nach', TAIL) - x.get('wisch', WIPE), s[2], PAPER), s[2], x.get('wisch', WIPE), x.get('uebergang') == 'blende')
+    if x.get('verse'): sc = MitVers(sc, vers.Buch(x['verse'], x.get('vor', LEAD_IN), s[2] - x.get('vor', LEAD_IN) - x.get('nach', TAIL) - x.get('wisch', WIPE), s[2], PAPER), s[2], wisch, fade)
     return sc
 
 
@@ -363,7 +411,7 @@ if preview:
 
 def leben_bereit():
     """Render the motion clips (material/bew.json, made by leben.py) in a separate program. Any error or missing clip: the picture simply stays still."""
-    if STYLE != 'oil' or not os.path.exists('material/bew.json') or all(EXTRA[i].get('clip') for i in EXTRA): return None
+    if STYLE != 'oil' or FPS != 30 or not os.path.exists('material/bew.json') or all(EXTRA[i].get('clip') for i in EXTRA): return None
     d = None; hier = os.path.dirname(os.path.abspath(__file__))
     try:
         d = tempfile.mkdtemp(prefix='leben_')
@@ -406,7 +454,7 @@ if 'stimme' in cfg: mix *= min(1.0, 0.66 / (float(np.abs(mix).max()) + 1e-9))   
 np.clip(mix, -1, 1).astype(np.float32).tofile('mix.f32')
 p = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-',
                       '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', 'mix.f32', '-map', '0:v', '-map', '1:a',
-                      '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '21', '-pix_fmt', 'yuv420p',
+                      '-c:v', 'libx264', '-preset', 'veryfast', '-crf', str(cfg.get('crf', 21)), '-pix_fmt', 'yuv420p',
                       '-c:a', 'aac', '-b:a', '160k', '-ac', '2', '-movflags', '+faststart', '-t', f'{TOTAL:.3f}', cfg['out']], stdin=subprocess.PIPE)
 frame_no = 0
 for i, s in enumerate(segs):

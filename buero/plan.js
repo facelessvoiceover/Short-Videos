@@ -13,7 +13,7 @@ const nr = f => +f.id.slice(3), nachDatum = (a, b) => (a.datum < b.datum ? -1 : 
 export function wende(folgen, aenderungen) {
   const m = new Map(folgen.map(f => [f.id, { ...f }]));
   for (const a of aenderungen) {
-    if (a.neu) { if (!m.has(a.neu.id)) m.set(a.neu.id, { credits: 6100, label: `Spezialfolge ${+a.neu.id.slice(3)}`, ...a.neu }); continue; }
+    if (a.neu) { if (!m.has(a.neu.id)) m.set(a.neu.id, { credits: 10200, label: `Spezialfolge ${+a.neu.id.slice(3)}`, ...a.neu }); continue; }
     const f = m.get(a.id); if (f) for (const k of ['datum', 'uhrzeit', 'vorlauf', 'gestrichen', 'titel', 'stelle', 'botschaft', 'wunsch']) if (k in a) f[k] = a[k];
   }
   return [...m.values()].sort(nachDatum);

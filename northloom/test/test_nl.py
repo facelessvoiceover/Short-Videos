@@ -74,7 +74,7 @@ else:
         self.assertEqual(json.loads(self.nl("heute", NL_JETZT="2026-12-24T10:47"))["folge"], "J1S01")
         self.assertIn("KEINE FOLGE", self.nl("heute", code=3, NL_JETZT="2026-12-25T10:47"))
         c = self.nl("credits", "121237", "35605", "1799910000")
-        self.assertIn("85'632 Credits übrig = 12 Folgen", c); self.assertIn("2 Folgen (11'800 Credits)", c); self.assertIn("73'832", c)
+        self.assertIn("85'632 Credits übrig = 8 Folgen", c); self.assertIn("2 Folgen (11'800 Credits)", c); self.assertIn("73'832", c)
         self.assertIn("Es fehlen 1'800 Credits (≈ 1 Folgen", self.nl("credits", "10000", "0", "1799910000"))
 
     def test_skript_sperrt_fehler(self):
@@ -408,6 +408,40 @@ case "$*" in *merge*) cd {t} && rm -rf w && git clone -q o.git w && cd w && git 
         self.assertEqual((d["nachtraeglich"], sum(x[2] == "offen" for x in d["punkte"])), (True, 8)); self.nl("upload", "J1F05", "--sha", "a" * 40, "--sicht-ok", code=1)
         (o / "youtube.txt").write_text("TITEL:\n" + "x" * 101 + "\n\nBESCHREIBUNG:\n@shop northloom-ch.com"); self.nl("pruefen", "J1F05", "--nachtraeglich", code=1)
         self.assertEqual([x[1] for x in b()["punkte"] if x[2] == "fehler"], ["Titel höchstens 100 Zeichen", "Kein ß, kein @"])
+
+    def test_viele_gemaelde(self):
+        """Ab Folge 10: mehrere bewegte Gemälde pro Szene, harte Schnitte, Untertitel enden am Bildwechsel."""
+        import sys; sys.path[:0] = [str(NL.parent), str(NL.parent / "longform")]; import nl, vers
+        o = self.o; satz = "Wir sehen hier etwas Schönes heute. "; bild = "{ADAM} walks slowly through the green garden"; los = "He walks to the left. Slight camera push-in."
+        for k, s in self.s.items():
+            s["parts"][1]["vo"] = f"[gently, personal] {satz * 4}Dann kommt das zweite Bild dazu. {satz * 2}Und jetzt das dritte Bild hier. {satz * 2}" + ("Gebet. Amen." if k == "08" else "")
+            s.update(img=bild, bilder=[{"ab": "Dann kommt das", "img": bild, "bewegung": los}, {"ab": "Und jetzt das dritte", "img": bild, "bewegung": los}])
+        meta = {"kurztext": "Kurz.", "kapitel": {"01": "Hook", "02": "b", "03": "c"}, "thumb_szene": "03", "figuren": {"ADAM": "a young man in a green robe"}}
+        sk = lambda code=0: (o / "new_scenes.json").write_text(json.dumps(self.s, ensure_ascii=False)) and json.loads(self.nl("skript", "J1F05", "--rest", "85632", code=code))
+        (o / "meta.json").write_text(json.dumps({**meta, "figuren": {}})); self.assertIn("figuren", str(sk(1)["fehler"]))
+        (o / "meta.json").write_text(json.dumps(meta)); self.s["02"]["bilder"][0]["ab"] = "steht nirgends"; self.assertIn("02b", str(sk(1)["fehler"])); self.s["02"]["bilder"][0]["ab"] = "Dann kommt das"
+        r = sk(); self.assertEqual(r["gemaelde"], 24); self.assertTrue(0 < r["openart_geschaetzt"] <= 1350)
+        z = [json.loads(l) for l in self.nl("auftrag", "J1F05", "--flow", "f").splitlines() if l[0] == "{"]; self.assertEqual(len(z), 40)
+        self.assertIn("a young man in a green robe walks", next(x for x in z if x["id"] == "03c_bild")["args"]["prompt"])
+        w = lambda t, ab: [[x, round(ab + i * .4, 2), round(ab + i * .4 + .3, 2)] for i, x in enumerate(t.split())]; jobs = {}
+        for k, s in self.s.items():
+            sh(f"{FF}-f lavfi -i sine=300 -t 52 {o}/a/{k}.mp3"); t = [nl.ohne_tags(p["vo"]) for p in s["parts"]]
+            x = w(t[0], .1); y = w(t[1], x[-1][2] + .35); (o / f"a/{k}.woerter.json").write_text(json.dumps([x, y])); (o / f"a/{k}.subs.json").write_text(json.dumps([[y[0][1], y[-1][2], " ".join(t[1].split())]]))
+            for q in "", "b", "c": sh(f"{FF}-f lavfi -i color=green:s=320x180 -frames:v 1 {o}/i/{k}{q}.png"); jobs[f"{k}{q}_bild"] = {"session": f"s{k}{q}", "da": True}
+        (o / "gen.json").write_text(json.dumps({"flow": "f", "jobs": jobs}))
+        z = [json.loads(x) for x in self.nl("clips", "J1F05", "--rest", "3000").splitlines() if x[0] == "{"]; self.assertEqual([x["id"] for x in z[:3]], ["01b", "01c", "02b"])
+        v = z[0]["video"]; self.assertEqual((z[0]["credits"], v["params"]["resolution"]), (v["params"]["duration"] * 5, "720p")); self.assertIn("Immediate motion", v["params"]["prompt"])
+        self.nl("clips", "J1F05", "--ids", "01b=abcdefgh12"); sh(f"{FF}-f lavfi -i testsrc=s=320x180:r=24 -t 7 {o}/clip/01b.mp4"); self.nl("clips", "J1F05", "--laden", "01b=https://cdn.openart.ai/a/b.mp4")
+        self.assertIn("Animiert: 1 von 16", self.nl("bauen", "J1F05")); e = json.loads((o / "episode.json").read_text()); b = e["scenes"][0]["bilder"]
+        self.assertEqual((e["fps"], [x.get("clip") for x in b], b[0]["gemalt"]), (24, [None, "clip/01b.mp4", None], True)); self.assertTrue((o / "material/01b.jpg").exists() and (o / "kontrollbogen_bilder_1.jpg").exists())
+        cu = e["scenes"][0]["cues"]; self.assertEqual(len(cu), 3); self.assertTrue(cu[1][2].startswith("Dann kommt")); self.assertAlmostEqual(cu[1][0], b[1]["t"] - .6, 1)
+        # Schnittplatz: Ausschnitt mitten im zweiten Bild
+        li = nl.schuesse(o, "01", self.s["01"]); aus = nl.bilder_fuer(o, "01", li, {}, li[1][1] - .7 + 2, 50, 0); self.assertEqual((aus[0]["t"], aus[0]["schon"], len(aus)), (0.0, 2.0, 2)); self.assertAlmostEqual(aus[1]["t"], li[2][1] - li[1][1] - 2, 2)
+        self.s["01"]["bilder"][0]["bewegung"] = "{NIEMAND} stands still, only his robe moves."; (o / "new_scenes.json").write_text(json.dumps(self.s, ensure_ascii=False)); self.assertIn("FIGUR", self.nl("clips", "J1F05", "--neu", "01b", "--rest", "3000", code=1))
+        h = nl.skript_abdruck(o); self.s["01"]["bilder"][0]["bewegung"] = "He stands still, only his robe moves."; (o / "new_scenes.json").write_text(json.dumps(self.s, ensure_ascii=False)); self.assertEqual(nl.skript_abdruck(o), h)
+        self.s["01"]["bilder"][0]["img"] = "Something else entirely here"; (o / "new_scenes.json").write_text(json.dumps(self.s, ensure_ascii=False)); self.assertNotEqual(nl.skript_abdruck(o), h)
+        # ab Folge 10 Pflicht
+        p = json.loads(self.plan.read_text()); p[1][1] = "2027-01-06"; self.plan.write_text(json.dumps(p)); self.skript(); self.assertIn("ab Folge 10", self.nl("skript", "J1F05", "--rest", "85632", code=1))
 
     def test_verse_zum_mitlesen_und_clips(self):
         import sys; sys.path[:0] = [str(NL.parent), str(NL.parent / "longform")]; import nl, vers
