@@ -1,0 +1,150 @@
+{
+ "media": [
+  {
+   "generation_id": "BZK7dNV4T62n4RnST8EZ",
+   "kind": "audio",
+   "url": "https://elevenlabsusercontent.com/database/workspace/9c9df471e4df4331afcc8c49aca90f7a/content_generation/MzuPutKkGzBK40Vj5eNd/BZK7dNV4T62n4RnST8EZ/content.mp3?Expires=1798977600&KeyName=assets-cdn-key-1&Signature=_y3hYEJQOb5jrVvBeBxsuie8rJo=",
+   "product_link": {
+    "product": "text_to_speech",
+    "url": "https://elevenlabs.io/app/speech-synthesis/text-to-speech?historyItemId=M7P9Q40sJ14rdCI1QB8n&mode=switchWorkspace&oobCode=9c9df471e4df4331afcc8c49aca90f7a"
+   },
+   "prompt": "[calm, slow, warm] That isn't rage. God regretted it because human evil broke the heart of the One who made us.",
+   "duration_secs": 6.96,
+   "master_url": "https://elevenlabsusercontent.com/database/workspace/9c9df471e4df4331afcc8c49aca90f7a/content_generation/MzuPutKkGzBK40Vj5eNd/BZK7dNV4T62n4RnST8EZ/content.mp3?response-content-disposition=attachment%3B%20filename%3D%22ElevenLabs_audio_elevenlabs-v4_%5Bcalm%2C%20slow%2C%20wa_2027-01-02T10%3A56%3A02.mp3%22%3B%20filename%2A%3DUTF-8%27%27ElevenLabs_audio_elevenlabs-v4_%255Bcalm%252C%2520slow%252C%2520wa_2027-01-02T10%253A56%253A02.mp3&Expires=1798977600&KeyName=assets-cdn-key-1&Signature=d4MC-15CXEWgHr-aeM0imnyFWW0=",
+   "model_id": "eleven_v4",
+   "voice": {
+    "voice_id": "JBFqnCBsd6RMkjVDRZzb",
+    "name": "George - Warm, Captivating Storyteller",
+    "orb_url": "https://elevenlabsusercontent.com/database/premade_voice/JBFqnCBsd6RMkjVDRZzb/orb/thumbnail_64.webp?Expires=1799492400&KeyName=assets-cdn-key-1&Signature=bT-8FWNiDMJjwrlX4BbNMh04Lww="
+   },
+   "words": [
+    {
+     "text": "[calm,",
+     "type": "word",
+     "start": 0,
+     "end": 0.128
+    },
+    {
+     "text": "slow,",
+     "type": "word",
+     "start": 0.144,
+     "end": 0.176
+    },
+    {
+     "text": "warm]",
+     "type": "word",
+     "start": 0.192,
+     "end": 0.224
+    },
+    {
+     "text": "That",
+     "type": "word",
+     "start": 0.24,
+     "end": 0.4
+    },
+    {
+     "text": "isn't",
+     "type": "word",
+     "start": 0.48,
+     "end": 0.72
+    },
+    {
+     "text": "rage.",
+     "type": "word",
+     "start": 0.88,
+     "end": 1.68
+    },
+    {
+     "text": "God",
+     "type": "word",
+     "start": 2,
+     "end": 2.24
+    },
+    {
+     "text": "regretted",
+     "type": "word",
+     "start": 2.36,
+     "end": 2.8
+    },
+    {
+     "text": "it",
+     "type": "word",
+     "start": 2.88,
+     "end": 3.04
+    },
+    {
+     "text": "because",
+     "type": "word",
+     "start": 3.28,
+     "end": 3.52
+    },
+    {
+     "text": "human",
+     "type": "word",
+     "start": 3.68,
+     "end": 4
+    },
+    {
+     "text": "evil",
+     "type": "word",
+     "start": 4.16,
+     "end": 4.48
+    },
+    {
+     "text": "broke",
+     "type": "word",
+     "start": 4.64,
+     "end": 4.88
+    },
+    {
+     "text": "the",
+     "type": "word",
+     "start": 4.96,
+     "end": 5.12
+    },
+    {
+     "text": "heart",
+     "type": "word",
+     "start": 5.28,
+     "end": 5.44
+    },
+    {
+     "text": "of",
+     "type": "word",
+     "start": 5.52,
+     "end": 5.6
+    },
+    {
+     "text": "the",
+     "type": "word",
+     "start": 5.68,
+     "end": 5.76
+    },
+    {
+     "text": "One",
+     "type": "word",
+     "start": 5.84,
+     "end": 6
+    },
+    {
+     "text": "who",
+     "type": "word",
+     "start": 6.08,
+     "end": 6.24
+    },
+    {
+     "text": "made",
+     "type": "word",
+     "start": 6.36,
+     "end": 6.48
+    },
+    {
+     "text": "us.",
+     "type": "word",
+     "start": 6.56,
+     "end": 7.04
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,66 @@
+{
+ "media": [
+  {
+   "generation_id": "tkHeQ5APzK7T0YfxQZMp",
+   "kind": "audio",
+   "url": "https://elevenlabsusercontent.com/database/workspace/9c9df471e4df4331afcc8c49aca90f7a/content_generation/XWNtZ4u4gDMLezmg48Qm/tkHeQ5APzK7T0YfxQZMp/content.mp3?Expires=1798977600&KeyName=assets-cdn-key-1&Signature=V9HznlQy0wYYr3OL1N7wlpHuFOY=",
+   "product_link": {
+    "product": "text_to_speech",
+    "url": "https://elevenlabs.io/app/speech-synthesis/text-to-speech?historyItemId=DnWSavErm19K5LeNwIsR&mode=switchWorkspace&oobCode=9c9df471e4df4331afcc8c49aca90f7a"
+   },
+   "prompt": "[tense, fast] So is God simply angry?",
+   "duration_secs": 2.08,
+   "master_url": "https://elevenlabsusercontent.com/database/workspace/9c9df471e4df4331afcc8c49aca90f7a/content_generation/XWNtZ4u4gDMLezmg48Qm/tkHeQ5APzK7T0YfxQZMp/content.mp3?response-content-disposition=attachment%3B%20filename%3D%22ElevenLabs_audio_elevenlabs-v4_%5Btense%2C%20fast%5D%20S_2027-01-02T10%3A55%3A58.mp3%22%3B%20filename%2A%3DUTF-8%27%27ElevenLabs_audio_elevenlabs-v4_%255Btense%252C%2520fast%255D%2520S_2027-01-02T10%253A55%253A58.mp3&Expires=1798977600&KeyName=assets-cdn-key-1&Signature=NsXy7V7I5nR-qq1y013AMEk0rPI=",
+   "model_id": "eleven_v4",
+   "voice": {
+    "voice_id": "JBFqnCBsd6RMkjVDRZzb",
+    "name": "George - Warm, Captivating Storyteller",
+    "orb_url": "https://elevenlabsusercontent.com/database/premade_voice/JBFqnCBsd6RMkjVDRZzb/orb/thumbnail_64.webp?Expires=1799492400&KeyName=assets-cdn-key-1&Signature=bT-8FWNiDMJjwrlX4BbNMh04Lww="
+   },
+   "words": [
+    {
+     "text": "[tense,",
+     "type": "word",
+     "start": 0,
+     "end": 0.08
+    },
+    {
+     "text": "fast]",
+     "type": "word",
+     "start": 0.1,
+     "end": 0.14
+    },
+    {
+     "text": "So",
+     "type": "word",
+     "start": 0.16,
+     "end": 0.24
+    },
+    {
+     "text": "is",
+     "type": "word",
+     "start": 0.32,
+     "end": 0.4
+    },
+    {
+     "text": "God",
+     "type": "word",
+     "start": 0.48,
+     "end": 0.72
+    },
+    {
+     "text": "simply",
+     "type": "word",
+     "start": 0.8,
+     "end": 1.2
+    },
+    {
+     "text": "angry?",
+     "type": "word",
+     "start": 1.28,
+     "end": 2.08
+    }
+   ]
+  }
+ ]
+}
