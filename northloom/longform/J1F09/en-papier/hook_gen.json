@@ -2,34 +2,54 @@
  "flow": "YYbpcDbSMlMlZgTcCjYS",
  "jobs": {
   "1": {
-   "session": "Jqf6cGg1vciONv1M1ebX"
+   "session": "Jqf6cGg1vciONv1M1ebX",
+   "da": true,
+   "credits": 130.0
   },
   "2": {
-   "session": "LapOvPYwGn5dQuexZbj3"
+   "session": "LapOvPYwGn5dQuexZbj3",
+   "da": true,
+   "credits": 82.0
   },
   "3": {
-   "session": "XWNtZ4u4gDMLezmg48Qm"
+   "session": "XWNtZ4u4gDMLezmg48Qm",
+   "da": true,
+   "credits": 37.0
   },
   "4": {
-   "session": "uYCbzhKfquwnl1uwtAI3"
+   "session": "uYCbzhKfquwnl1uwtAI3",
+   "da": true,
+   "credits": 43.0
   },
   "5": {
-   "session": "TsialLRcN1iWGgDvD2xm"
+   "session": "TsialLRcN1iWGgDvD2xm",
+   "da": true,
+   "credits": 60.0
   },
   "6": {
-   "session": "ZMy5colXsmN8QaOCwxNL"
+   "session": "ZMy5colXsmN8QaOCwxNL",
+   "da": true,
+   "credits": 33.0
   },
   "7": {
-   "session": "bD4Y9hxg5wkbSQrypLo8"
+   "session": "bD4Y9hxg5wkbSQrypLo8",
+   "da": true,
+   "credits": 53.0
   },
   "8": {
-   "session": "Sx9XW98tazk3El8rdZ6h"
+   "session": "Sx9XW98tazk3El8rdZ6h",
+   "da": true,
+   "credits": 102.0
   },
   "9": {
-   "session": "PhmndCVmim4wCChcDjqF"
+   "session": "PhmndCVmim4wCChcDjqF",
+   "da": true,
+   "credits": 30.0
   },
   "10": {
-   "session": "MzuPutKkGzBK40Vj5eNd"
+   "session": "MzuPutKkGzBK40Vj5eNd",
+   "da": true,
+   "credits": 111.0
   }
  },
  "openart": {},

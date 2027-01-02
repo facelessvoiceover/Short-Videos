@@ -1,0 +1,84 @@
+{
+ "media": [
+  {
+   "generation_id": "lWl2IjfDvw6YjFspG3Vd",
+   "kind": "audio",
+   "url": "https://elevenlabsusercontent.com/database/workspace/9c9df471e4df4331afcc8c49aca90f7a/content_generation/bD4Y9hxg5wkbSQrypLo8/lWl2IjfDvw6YjFspG3Vd/content.mp3?Expires=1798977600&KeyName=assets-cdn-key-1&Signature=QETFtMZHTe9J2A3XT_5JpX2FviA=",
+   "product_link": {
+    "product": "text_to_speech",
+    "url": "https://elevenlabs.io/app/speech-synthesis/text-to-speech?historyItemId=8Cq1srxLGdbHeUy4SXPt&mode=switchWorkspace&oobCode=9c9df471e4df4331afcc8c49aca90f7a"
+   },
+   "prompt": "“Noah, however, found favor in the eyes of the LORD.”",
+   "duration_secs": 3.92,
+   "master_url": "https://elevenlabsusercontent.com/database/workspace/9c9df471e4df4331afcc8c49aca90f7a/content_generation/bD4Y9hxg5wkbSQrypLo8/lWl2IjfDvw6YjFspG3Vd/content.mp3?response-content-disposition=attachment%3B%20filename%3D%22ElevenLabs_audio_elevenlabs-v4_Noah%2C%20however%2C_2027-01-02T10%3A56%3A08.mp3%22%3B%20filename%2A%3DUTF-8%27%27ElevenLabs_audio_elevenlabs-v4_%25E2%2580%259CNoah%252C%2520however%252C_2027-01-02T10%253A56%253A08.mp3&Expires=1798977600&KeyName=assets-cdn-key-1&Signature=HRwdMOiLXWj-d5yqLm3wI4_SRcw=",
+   "model_id": "eleven_v4",
+   "voice": {
+    "voice_id": "tmYF5Z1Yc5mCe9XaxNwf",
+    "name": "Toni V Brant | Warm Velvet Native German",
+    "orb_url": "https://elevenlabsusercontent.com/database/workspace/ff868b2934ee4260b6d74cae4daf9bdb/voice/tmYF5Z1Yc5mCe9XaxNwf/orb/thumbnail_64.webp?Expires=1799492400&KeyName=assets-cdn-key-1&Signature=1C9Y0z8_LBj6AByEXJrNcGltCbs="
+   },
+   "words": [
+    {
+     "text": "“Noah,",
+     "type": "word",
+     "start": 0,
+     "end": 0.56
+    },
+    {
+     "text": "however,",
+     "type": "word",
+     "start": 0.8,
+     "end": 1.28
+    },
+    {
+     "text": "found",
+     "type": "word",
+     "start": 1.36,
+     "end": 1.6
+    },
+    {
+     "text": "favor",
+     "type": "word",
+     "start": 1.76,
+     "end": 2.16
+    },
+    {
+     "text": "in",
+     "type": "word",
+     "start": 2.24,
+     "end": 2.32
+    },
+    {
+     "text": "the",
+     "type": "word",
+     "start": 2.36,
+     "end": 2.4
+    },
+    {
+     "text": "eyes",
+     "type": "word",
+     "start": 2.56,
+     "end": 2.8
+    },
+    {
+     "text": "of",
+     "type": "word",
+     "start": 2.88,
+     "end": 2.96
+    },
+    {
+     "text": "the",
+     "type": "word",
+     "start": 3,
+     "end": 3.04
+    },
+    {
+     "text": "LORD.”",
+     "type": "word",
+     "start": 3.12,
+     "end": 4
+    }
+   ]
+  }
+ ]
+}

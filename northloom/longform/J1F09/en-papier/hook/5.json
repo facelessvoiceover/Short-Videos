@@ -1,0 +1,90 @@
+{
+ "media": [
+  {
+   "generation_id": "K12X9isQkXJ3LYUzSBQN",
+   "kind": "audio",
+   "url": "https://elevenlabsusercontent.com/database/workspace/9c9df471e4df4331afcc8c49aca90f7a/content_generation/TsialLRcN1iWGgDvD2xm/K12X9isQkXJ3LYUzSBQN/content.mp3?Expires=1798977600&KeyName=assets-cdn-key-1&Signature=mXIboiL9ZzW_RuQVvXUUy5aZ9pA=",
+   "product_link": {
+    "product": "text_to_speech",
+    "url": "https://elevenlabs.io/app/speech-synthesis/text-to-speech?historyItemId=OpQqHxpIuGvmy5H5mlHC&mode=switchWorkspace&oobCode=9c9df471e4df4331afcc8c49aca90f7a"
+   },
+   "prompt": "[tense, fast] Man, beast and bird. It sounds like pure rage!",
+   "duration_secs": 4,
+   "master_url": "https://elevenlabsusercontent.com/database/workspace/9c9df471e4df4331afcc8c49aca90f7a/content_generation/TsialLRcN1iWGgDvD2xm/K12X9isQkXJ3LYUzSBQN/content.mp3?response-content-disposition=attachment%3B%20filename%3D%22ElevenLabs_audio_elevenlabs-v4_%5Btense%2C%20fast%5D%20M_2027-01-02T10%3A55%3A59.mp3%22%3B%20filename%2A%3DUTF-8%27%27ElevenLabs_audio_elevenlabs-v4_%255Btense%252C%2520fast%255D%2520M_2027-01-02T10%253A55%253A59.mp3&Expires=1798977600&KeyName=assets-cdn-key-1&Signature=Ww4LhgEYs2XLAUNns7HIaD5BYng=",
+   "model_id": "eleven_v4",
+   "voice": {
+    "voice_id": "JBFqnCBsd6RMkjVDRZzb",
+    "name": "George - Warm, Captivating Storyteller",
+    "orb_url": "https://elevenlabsusercontent.com/database/premade_voice/JBFqnCBsd6RMkjVDRZzb/orb/thumbnail_64.webp?Expires=1799492400&KeyName=assets-cdn-key-1&Signature=bT-8FWNiDMJjwrlX4BbNMh04Lww="
+   },
+   "words": [
+    {
+     "text": "[tense,",
+     "type": "word",
+     "start": 0,
+     "end": 0.107
+    },
+    {
+     "text": "fast]",
+     "type": "word",
+     "start": 0.12,
+     "end": 0.147
+    },
+    {
+     "text": "Man,",
+     "type": "word",
+     "start": 0.16,
+     "end": 0.6
+    },
+    {
+     "text": "beast",
+     "type": "word",
+     "start": 0.72,
+     "end": 1.04
+    },
+    {
+     "text": "and",
+     "type": "word",
+     "start": 1.16,
+     "end": 1.28
+    },
+    {
+     "text": "bird.",
+     "type": "word",
+     "start": 1.36,
+     "end": 2
+    },
+    {
+     "text": "It",
+     "type": "word",
+     "start": 2.08,
+     "end": 2.16
+    },
+    {
+     "text": "sounds",
+     "type": "word",
+     "start": 2.24,
+     "end": 2.48
+    },
+    {
+     "text": "like",
+     "type": "word",
+     "start": 2.6,
+     "end": 2.72
+    },
+    {
+     "text": "pure",
+     "type": "word",
+     "start": 2.88,
+     "end": 3.04
+    },
+    {
+     "text": "rage!",
+     "type": "word",
+     "start": 3.12,
+     "end": 4
+    }
+   ]
+  }
+ ]
+}

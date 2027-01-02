@@ -1,0 +1,78 @@
+{
+ "media": [
+  {
+   "generation_id": "0Z6VLGYNLzjosj0XueF0",
+   "kind": "audio",
+   "url": "https://elevenlabsusercontent.com/database/workspace/9c9df471e4df4331afcc8c49aca90f7a/content_generation/uYCbzhKfquwnl1uwtAI3/0Z6VLGYNLzjosj0XueF0/content.mp3?Expires=1798977600&KeyName=assets-cdn-key-1&Signature=7DZs2E3Q0sbNZUbYdPFBZQd5LXw=",
+   "product_link": {
+    "product": "text_to_speech",
+    "url": "https://elevenlabs.io/app/speech-synthesis/text-to-speech?historyItemId=Jl1OkVR9H2DWom6vjSEo&mode=switchWorkspace&oobCode=9c9df471e4df4331afcc8c49aca90f7a"
+   },
+   "prompt": "“I will blot out man, whom I have created,”",
+   "duration_secs": 3.68,
+   "master_url": "https://elevenlabsusercontent.com/database/workspace/9c9df471e4df4331afcc8c49aca90f7a/content_generation/uYCbzhKfquwnl1uwtAI3/0Z6VLGYNLzjosj0XueF0/content.mp3?response-content-disposition=attachment%3B%20filename%3D%22ElevenLabs_audio_elevenlabs-v4_I%20will%20blot%20ou_2027-01-02T10%3A55%3A59.mp3%22%3B%20filename%2A%3DUTF-8%27%27ElevenLabs_audio_elevenlabs-v4_%25E2%2580%259CI%2520will%2520blot%2520ou_2027-01-02T10%253A55%253A59.mp3&Expires=1798977600&KeyName=assets-cdn-key-1&Signature=h_FlnywrEgkDYXHz1viGpxYGdnA=",
+   "model_id": "eleven_v4",
+   "voice": {
+    "voice_id": "tmYF5Z1Yc5mCe9XaxNwf",
+    "name": "Toni V Brant | Warm Velvet Native German",
+    "orb_url": "https://elevenlabsusercontent.com/database/workspace/ff868b2934ee4260b6d74cae4daf9bdb/voice/tmYF5Z1Yc5mCe9XaxNwf/orb/thumbnail_64.webp?Expires=1799492400&KeyName=assets-cdn-key-1&Signature=1C9Y0z8_LBj6AByEXJrNcGltCbs="
+   },
+   "words": [
+    {
+     "text": "“I",
+     "type": "word",
+     "start": 0,
+     "end": 0.24
+    },
+    {
+     "text": "will",
+     "type": "word",
+     "start": 0.36,
+     "end": 0.48
+    },
+    {
+     "text": "blot",
+     "type": "word",
+     "start": 0.56,
+     "end": 0.8
+    },
+    {
+     "text": "out",
+     "type": "word",
+     "start": 0.88,
+     "end": 1.04
+    },
+    {
+     "text": "man,",
+     "type": "word",
+     "start": 1.2,
+     "end": 1.84
+    },
+    {
+     "text": "whom",
+     "type": "word",
+     "start": 1.88,
+     "end": 2.08
+    },
+    {
+     "text": "I",
+     "type": "word",
+     "start": 2.24,
+     "end": 2.4
+    },
+    {
+     "text": "have",
+     "type": "word",
+     "start": 2.48,
+     "end": 2.64
+    },
+    {
+     "text": "created,”",
+     "type": "word",
+     "start": 2.72,
+     "end": 3.76
+    }
+   ]
+  }
+ ]
+}

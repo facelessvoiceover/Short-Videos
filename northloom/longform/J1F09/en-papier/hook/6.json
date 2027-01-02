@@ -1,0 +1,60 @@
+{
+ "media": [
+  {
+   "generation_id": "kOHyzUGKMyqSr3FAXPxo",
+   "kind": "audio",
+   "url": "https://elevenlabsusercontent.com/database/workspace/9c9df471e4df4331afcc8c49aca90f7a/content_generation/ZMy5colXsmN8QaOCwxNL/kOHyzUGKMyqSr3FAXPxo/content.mp3?Expires=1798977600&KeyName=assets-cdn-key-1&Signature=3FBXhme7vCBihzaG4SltQhfc9tk=",
+   "product_link": {
+    "product": "text_to_speech",
+    "url": "https://elevenlabs.io/app/speech-synthesis/text-to-speech?historyItemId=C0qVqtLhfTC6X7EdP2Wz&mode=switchWorkspace&oobCode=9c9df471e4df4331afcc8c49aca90f7a"
+   },
+   "prompt": "[quiet, slow] But then, one name.",
+   "duration_secs": 2.72,
+   "master_url": "https://elevenlabsusercontent.com/database/workspace/9c9df471e4df4331afcc8c49aca90f7a/content_generation/ZMy5colXsmN8QaOCwxNL/kOHyzUGKMyqSr3FAXPxo/content.mp3?response-content-disposition=attachment%3B%20filename%3D%22ElevenLabs_audio_elevenlabs-v4_%5Bquiet%2C%20slow%5D%20B_2027-01-02T10%3A56%3A00.mp3%22%3B%20filename%2A%3DUTF-8%27%27ElevenLabs_audio_elevenlabs-v4_%255Bquiet%252C%2520slow%255D%2520B_2027-01-02T10%253A56%253A00.mp3&Expires=1798977600&KeyName=assets-cdn-key-1&Signature=sAGI_j0mSM7Ym0MToTNCKpcSHKw=",
+   "model_id": "eleven_v4",
+   "voice": {
+    "voice_id": "JBFqnCBsd6RMkjVDRZzb",
+    "name": "George - Warm, Captivating Storyteller",
+    "orb_url": "https://elevenlabsusercontent.com/database/premade_voice/JBFqnCBsd6RMkjVDRZzb/orb/thumbnail_64.webp?Expires=1799492400&KeyName=assets-cdn-key-1&Signature=bT-8FWNiDMJjwrlX4BbNMh04Lww="
+   },
+   "words": [
+    {
+     "text": "[quiet,",
+     "type": "word",
+     "start": 0,
+     "end": 0.12
+    },
+    {
+     "text": "slow]",
+     "type": "word",
+     "start": 0.15,
+     "end": 0.21
+    },
+    {
+     "text": "But",
+     "type": "word",
+     "start": 0.24,
+     "end": 0.4
+    },
+    {
+     "text": "then,",
+     "type": "word",
+     "start": 0.48,
+     "end": 1.28
+    },
+    {
+     "text": "one",
+     "type": "word",
+     "start": 1.76,
+     "end": 1.92
+    },
+    {
+     "text": "name.",
+     "type": "word",
+     "start": 2,
+     "end": 2.72
+    }
+   ]
+  }
+ ]
+}

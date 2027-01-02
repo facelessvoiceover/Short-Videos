@@ -1,0 +1,108 @@
+{
+ "media": [
+  {
+   "generation_id": "HHWQm8mXpRN6ppV9MYYi",
+   "kind": "audio",
+   "url": "https://elevenlabsusercontent.com/database/workspace/9c9df471e4df4331afcc8c49aca90f7a/content_generation/LapOvPYwGn5dQuexZbj3/HHWQm8mXpRN6ppV9MYYi/content.mp3?Expires=1798977600&KeyName=assets-cdn-key-1&Signature=EK7TanolbFLZYdMKGmP0dmeKWAY=",
+   "product_link": {
+    "product": "text_to_speech",
+    "url": "https://elevenlabs.io/app/speech-synthesis/text-to-speech?historyItemId=MvEB99SFuWUPgE4n4goc&mode=switchWorkspace&oobCode=9c9df471e4df4331afcc8c49aca90f7a"
+   },
+   "prompt": "“every inclination of the thoughts of his heart was altogether evil all the time.”",
+   "duration_secs": 5.84,
+   "master_url": "https://elevenlabsusercontent.com/database/workspace/9c9df471e4df4331afcc8c49aca90f7a/content_generation/LapOvPYwGn5dQuexZbj3/HHWQm8mXpRN6ppV9MYYi/content.mp3?response-content-disposition=attachment%3B%20filename%3D%22ElevenLabs_audio_elevenlabs-v4_every%20inclinat_2027-01-02T10%3A55%3A59.mp3%22%3B%20filename%2A%3DUTF-8%27%27ElevenLabs_audio_elevenlabs-v4_%25E2%2580%259Cevery%2520inclinat_2027-01-02T10%253A55%253A59.mp3&Expires=1798977600&KeyName=assets-cdn-key-1&Signature=V79jlJPVmfIkcI6_MD0nhP1VEhQ=",
+   "model_id": "eleven_v4",
+   "voice": {
+    "voice_id": "tmYF5Z1Yc5mCe9XaxNwf",
+    "name": "Toni V Brant | Warm Velvet Native German",
+    "orb_url": "https://elevenlabsusercontent.com/database/workspace/ff868b2934ee4260b6d74cae4daf9bdb/voice/tmYF5Z1Yc5mCe9XaxNwf/orb/thumbnail_64.webp?Expires=1799492400&KeyName=assets-cdn-key-1&Signature=1C9Y0z8_LBj6AByEXJrNcGltCbs="
+   },
+   "words": [
+    {
+     "text": "“every",
+     "type": "word",
+     "start": 0,
+     "end": 0.4
+    },
+    {
+     "text": "inclination",
+     "type": "word",
+     "start": 0.48,
+     "end": 1.2
+    },
+    {
+     "text": "of",
+     "type": "word",
+     "start": 1.28,
+     "end": 1.36
+    },
+    {
+     "text": "the",
+     "type": "word",
+     "start": 1.4,
+     "end": 1.44
+    },
+    {
+     "text": "thoughts",
+     "type": "word",
+     "start": 1.6,
+     "end": 1.88
+    },
+    {
+     "text": "of",
+     "type": "word",
+     "start": 1.92,
+     "end": 2
+    },
+    {
+     "text": "his",
+     "type": "word",
+     "start": 2.08,
+     "end": 2.16
+    },
+    {
+     "text": "heart",
+     "type": "word",
+     "start": 2.24,
+     "end": 2.64
+    },
+    {
+     "text": "was",
+     "type": "word",
+     "start": 2.8,
+     "end": 3.04
+    },
+    {
+     "text": "altogether",
+     "type": "word",
+     "start": 3.24,
+     "end": 3.68
+    },
+    {
+     "text": "evil",
+     "type": "word",
+     "start": 3.92,
+     "end": 4.32
+    },
+    {
+     "text": "all",
+     "type": "word",
+     "start": 4.56,
+     "end": 4.8
+    },
+    {
+     "text": "the",
+     "type": "word",
+     "start": 4.84,
+     "end": 4.88
+    },
+    {
+     "text": "time.”",
+     "type": "word",
+     "start": 5.04,
+     "end": 5.92
+    }
+   ]
+  }
+ ]
+}

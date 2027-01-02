@@ -1,0 +1,144 @@
+{
+ "media": [
+  {
+   "generation_id": "UAtBlvOR3wcVfap9lLIM",
+   "kind": "audio",
+   "url": "https://elevenlabsusercontent.com/database/workspace/9c9df471e4df4331afcc8c49aca90f7a/content_generation/Sx9XW98tazk3El8rdZ6h/UAtBlvOR3wcVfap9lLIM/content.mp3?Expires=1798977600&KeyName=assets-cdn-key-1&Signature=QXT9s8sITbf83beycFQv7llC8Tk=",
+   "product_link": {
+    "product": "text_to_speech",
+    "url": "https://elevenlabs.io/app/speech-synthesis/text-to-speech?historyItemId=IudbekQSZT2TQgE0VYPc&mode=switchWorkspace&oobCode=9c9df471e4df4331afcc8c49aca90f7a"
+   },
+   "prompt": "[calm, slow, warm] God warns him. An ark will keep him and the animals alive. Would pure rage do that?",
+   "duration_secs": 7.12,
+   "master_url": "https://elevenlabsusercontent.com/database/workspace/9c9df471e4df4331afcc8c49aca90f7a/content_generation/Sx9XW98tazk3El8rdZ6h/UAtBlvOR3wcVfap9lLIM/content.mp3?response-content-disposition=attachment%3B%20filename%3D%22ElevenLabs_audio_elevenlabs-v4_%5Bcalm%2C%20slow%2C%20wa_2027-01-02T10%3A56%3A02.mp3%22%3B%20filename%2A%3DUTF-8%27%27ElevenLabs_audio_elevenlabs-v4_%255Bcalm%252C%2520slow%252C%2520wa_2027-01-02T10%253A56%253A02.mp3&Expires=1798977600&KeyName=assets-cdn-key-1&Signature=TiS-Wl2YmbWNvXTtR9QJDE_vhy0=",
+   "model_id": "eleven_v4",
+   "voice": {
+    "voice_id": "JBFqnCBsd6RMkjVDRZzb",
+    "name": "George - Warm, Captivating Storyteller",
+    "orb_url": "https://elevenlabsusercontent.com/database/premade_voice/JBFqnCBsd6RMkjVDRZzb/orb/thumbnail_64.webp?Expires=1799492400&KeyName=assets-cdn-key-1&Signature=bT-8FWNiDMJjwrlX4BbNMh04Lww="
+   },
+   "words": [
+    {
+     "text": "[calm,",
+     "type": "word",
+     "start": 0,
+     "end": 0.128
+    },
+    {
+     "text": "slow,",
+     "type": "word",
+     "start": 0.144,
+     "end": 0.176
+    },
+    {
+     "text": "warm]",
+     "type": "word",
+     "start": 0.192,
+     "end": 0.224
+    },
+    {
+     "text": "God",
+     "type": "word",
+     "start": 0.24,
+     "end": 0.48
+    },
+    {
+     "text": "warns",
+     "type": "word",
+     "start": 0.64,
+     "end": 0.96
+    },
+    {
+     "text": "him.",
+     "type": "word",
+     "start": 1.04,
+     "end": 1.56
+    },
+    {
+     "text": "An",
+     "type": "word",
+     "start": 1.84,
+     "end": 2
+    },
+    {
+     "text": "ark",
+     "type": "word",
+     "start": 2.16,
+     "end": 2.4
+    },
+    {
+     "text": "will",
+     "type": "word",
+     "start": 2.48,
+     "end": 2.64
+    },
+    {
+     "text": "keep",
+     "type": "word",
+     "start": 2.72,
+     "end": 2.88
+    },
+    {
+     "text": "him",
+     "type": "word",
+     "start": 2.96,
+     "end": 3.28
+    },
+    {
+     "text": "and",
+     "type": "word",
+     "start": 3.36,
+     "end": 3.44
+    },
+    {
+     "text": "the",
+     "type": "word",
+     "start": 3.48,
+     "end": 3.52
+    },
+    {
+     "text": "animals",
+     "type": "word",
+     "start": 3.6,
+     "end": 4
+    },
+    {
+     "text": "alive.",
+     "type": "word",
+     "start": 4.28,
+     "end": 4.84
+    },
+    {
+     "text": "Would",
+     "type": "word",
+     "start": 5.12,
+     "end": 5.36
+    },
+    {
+     "text": "pure",
+     "type": "word",
+     "start": 5.44,
+     "end": 5.76
+    },
+    {
+     "text": "rage",
+     "type": "word",
+     "start": 5.92,
+     "end": 6.32
+    },
+    {
+     "text": "do",
+     "type": "word",
+     "start": 6.4,
+     "end": 6.48
+    },
+    {
+     "text": "that?",
+     "type": "word",
+     "start": 6.56,
+     "end": 7.12
+    }
+   ]
+  }
+ ]
+}
