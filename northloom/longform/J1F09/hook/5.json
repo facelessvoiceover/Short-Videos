@@ -1,0 +1,84 @@
+{
+ "media": [
+  {
+   "generation_id": "hTGzdBRLkQA37kZah4ta",
+   "kind": "audio",
+   "url": "https://elevenlabsusercontent.com/database/workspace/9c9df471e4df4331afcc8c49aca90f7a/content_generation/IDF7rF3DQmLdqQ8xU14S/hTGzdBRLkQA37kZah4ta/content.mp3?Expires=1798966800&KeyName=assets-cdn-key-1&Signature=cg325Nu8S6g1PyzhY0jABwcCEbk=",
+   "product_link": {
+    "product": "text_to_speech",
+    "url": "https://elevenlabs.io/app/speech-synthesis/text-to-speech?historyItemId=SeQb0MhTq2C1CqOxPObH&mode=switchWorkspace&oobCode=9c9df471e4df4331afcc8c49aca90f7a"
+   },
+   "prompt": "[tense, fast] If everything must end, why build a ship?",
+   "duration_secs": 2.72,
+   "master_url": "https://elevenlabsusercontent.com/database/workspace/9c9df471e4df4331afcc8c49aca90f7a/content_generation/IDF7rF3DQmLdqQ8xU14S/hTGzdBRLkQA37kZah4ta/content.mp3?response-content-disposition=attachment%3B%20filename%3D%22ElevenLabs_audio_elevenlabs-v4_%5Btense%2C%20fast%5D%20I_2027-01-02T07%3A51%3A53.mp3%22%3B%20filename%2A%3DUTF-8%27%27ElevenLabs_audio_elevenlabs-v4_%255Btense%252C%2520fast%255D%2520I_2027-01-02T07%253A51%253A53.mp3&Expires=1798966800&KeyName=assets-cdn-key-1&Signature=P-SLOL7ce2xl6x4OxY2UhtZmHcQ=",
+   "model_id": "eleven_v4",
+   "voice": {
+    "voice_id": "JBFqnCBsd6RMkjVDRZzb",
+    "name": "George - Warm, Captivating Storyteller",
+    "orb_url": "https://elevenlabsusercontent.com/database/premade_voice/JBFqnCBsd6RMkjVDRZzb/orb/thumbnail_64.webp?Expires=1799481600&KeyName=assets-cdn-key-1&Signature=o4i66IQAmJ05ySvxJZ-e_CuDAR4="
+   },
+   "words": [
+    {
+     "text": "[tense,",
+     "type": "word",
+     "start": 0,
+     "end": 0.08
+    },
+    {
+     "text": "fast]",
+     "type": "word",
+     "start": 0.1,
+     "end": 0.14
+    },
+    {
+     "text": "If",
+     "type": "word",
+     "start": 0.16,
+     "end": 0.24
+    },
+    {
+     "text": "everything",
+     "type": "word",
+     "start": 0.32,
+     "end": 0.64
+    },
+    {
+     "text": "must",
+     "type": "word",
+     "start": 0.76,
+     "end": 0.88
+    },
+    {
+     "text": "end,",
+     "type": "word",
+     "start": 0.96,
+     "end": 1.36
+    },
+    {
+     "text": "why",
+     "type": "word",
+     "start": 1.52,
+     "end": 1.68
+    },
+    {
+     "text": "build",
+     "type": "word",
+     "start": 1.76,
+     "end": 1.92
+    },
+    {
+     "text": "a",
+     "type": "word",
+     "start": 2,
+     "end": 2.08
+    },
+    {
+     "text": "ship?",
+     "type": "word",
+     "start": 2.24,
+     "end": 2.72
+    }
+   ]
+  }
+ ]
+}

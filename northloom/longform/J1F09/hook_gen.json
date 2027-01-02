@@ -2,31 +2,53 @@
  "flow": "YYbpcDbSMlMlZgTcCjYS",
  "jobs": {
   "1": {
-   "session": "GwqR6axTxSgJOQ5jaWjC"
+   "session": "GwqR6axTxSgJOQ5jaWjC",
+   "da": true,
+   "credits": 138.0
   },
   "2": {
-   "session": "bkGIeWDazs9JxEuNs5Nl"
+   "session": "bkGIeWDazs9JxEuNs5Nl",
+   "da": true,
+   "credits": 43.0
   },
   "3": {
-   "session": "dNQTyUHn15iZxOd967Pv"
+   "session": "dNQTyUHn15iZxOd967Pv",
+   "da": true,
+   "credits": 47.0
   },
   "4": {
-   "session": "zn6oQpt84rFPUTdheroP"
+   "session": "zn6oQpt84rFPUTdheroP",
+   "da": true,
+   "credits": 26.0
   },
   "5": {
-   "session": "IDF7rF3DQmLdqQ8xU14S"
+   "session": "IDF7rF3DQmLdqQ8xU14S",
+   "da": true,
+   "credits": 55.0
   },
   "6": {
-   "session": "1DTLsC3uKO6NvzTkcWbF"
+   "session": "1DTLsC3uKO6NvzTkcWbF",
+   "da": true,
+   "credits": 33.0
   },
   "7": {
-   "session": "adf8tjZqIrUazN5Rfyrg"
+   "session": "adf8tjZqIrUazN5Rfyrg",
+   "da": true,
+   "credits": 44.0
   },
   "8": {
-   "session": "5pb5kFDhxVxeeqDp7mVt"
+   "session": "5pb5kFDhxVxeeqDp7mVt",
+   "da": true,
+   "credits": 126.0
   }
  },
- "openart": {},
+ "openart": {
+  "FIG": {
+   "zeit": "2027-01-02T07:52:13Z",
+   "credits": 10,
+   "prompt": "33d536faae59f3be"
+  }
+ },
  "text": {
   "1": "3142e11feb675d2f",
   "2": "108e41c9e174e112",
@@ -36,5 +58,43 @@
   "6": "10b70bb3e27078ab",
   "7": "ada39ba121e4b24f",
   "8": "48d37d0786f37441"
- }
+ },
+ "szenen": [
+  [
+   "1   Does God give up on us?"
+  ],
+  [
+   "1 God regrets making human beings!"
+  ],
+  [
+   "1 The earth is full of violence!"
+  ],
+  [
+   "1 Every thought is evil, all the time."
+  ],
+  [
+   "2 «I will blot out man, whom I have created,»"
+  ],
+  [
+   "3   But one man gets a strange order:"
+  ],
+  [
+   "4 «Make for yourself an ark»"
+  ],
+  [
+   "5   If everything must end, why build a ship?"
+  ],
+  [
+   "6   Then God says more."
+  ],
+  [
+   "7 «But I will establish My covenant with you,»"
+  ],
+  [
+   "8   A promise, before the first drop falls."
+  ],
+  [
+   "8 That ship will keep life alive, because God does not give up on us."
+  ]
+ ]
 }

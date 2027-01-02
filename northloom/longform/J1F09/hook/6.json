@@ -1,0 +1,60 @@
+{
+ "media": [
+  {
+   "generation_id": "5LPE0oPpiimbW8k2rTui",
+   "kind": "audio",
+   "url": "https://elevenlabsusercontent.com/database/workspace/9c9df471e4df4331afcc8c49aca90f7a/content_generation/1DTLsC3uKO6NvzTkcWbF/5LPE0oPpiimbW8k2rTui/content.mp3?Expires=1798966800&KeyName=assets-cdn-key-1&Signature=xqzPpjbOx99oE1zOpZOl37njocc=",
+   "product_link": {
+    "product": "text_to_speech",
+    "url": "https://elevenlabs.io/app/speech-synthesis/text-to-speech?historyItemId=daESGrSZDYmIRPzcErF7&mode=switchWorkspace&oobCode=9c9df471e4df4331afcc8c49aca90f7a"
+   },
+   "prompt": "[quiet, slow] Then God says more.",
+   "duration_secs": 2.08,
+   "master_url": "https://elevenlabsusercontent.com/database/workspace/9c9df471e4df4331afcc8c49aca90f7a/content_generation/1DTLsC3uKO6NvzTkcWbF/5LPE0oPpiimbW8k2rTui/content.mp3?response-content-disposition=attachment%3B%20filename%3D%22ElevenLabs_audio_elevenlabs-v4_%5Bquiet%2C%20slow%5D%20T_2027-01-02T07%3A51%3A53.mp3%22%3B%20filename%2A%3DUTF-8%27%27ElevenLabs_audio_elevenlabs-v4_%255Bquiet%252C%2520slow%255D%2520T_2027-01-02T07%253A51%253A53.mp3&Expires=1798966800&KeyName=assets-cdn-key-1&Signature=CtbTI1uN4c2rhLIdMnRYAUnrG8k=",
+   "model_id": "eleven_v4",
+   "voice": {
+    "voice_id": "JBFqnCBsd6RMkjVDRZzb",
+    "name": "George - Warm, Captivating Storyteller",
+    "orb_url": "https://elevenlabsusercontent.com/database/premade_voice/JBFqnCBsd6RMkjVDRZzb/orb/thumbnail_64.webp?Expires=1799481600&KeyName=assets-cdn-key-1&Signature=o4i66IQAmJ05ySvxJZ-e_CuDAR4="
+   },
+   "words": [
+    {
+     "text": "[quiet,",
+     "type": "word",
+     "start": 0,
+     "end": 0.064
+    },
+    {
+     "text": "slow]",
+     "type": "word",
+     "start": 0.08,
+     "end": 0.187
+    },
+    {
+     "text": "Then",
+     "type": "word",
+     "start": 0.24,
+     "end": 0.48
+    },
+    {
+     "text": "God",
+     "type": "word",
+     "start": 0.64,
+     "end": 0.88
+    },
+    {
+     "text": "says",
+     "type": "word",
+     "start": 1.04,
+     "end": 1.28
+    },
+    {
+     "text": "more.",
+     "type": "word",
+     "start": 1.36,
+     "end": 2.08
+    }
+   ]
+  }
+ ]
+}
