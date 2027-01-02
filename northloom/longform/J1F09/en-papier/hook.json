@@ -1,0 +1,213 @@
+{
+ "titel": "Why did God regret making humans?",
+ "stil": "papier",
+ "wende": 6,
+ "teile": [
+  {
+   "voice": "narr",
+   "stuecke": [
+    {
+     "text": "[tense, fast] Why did God regret making humans?",
+     "bild": "Noahs erschrockenes Gesicht gross, hinter ihm wird der Himmel finster",
+     "klang": [
+      [
+       "schlag",
+       0.05
+      ],
+      [
+       "donner",
+       0.5,
+       0.6,
+       1.5
+      ]
+     ]
+    },
+    {
+     "text": "He had called everything He made very good!",
+     "bild": "Rückblick: Mann und Frau lachen im hellen Garten, Schaf und Taube daneben",
+     "klang": [
+      [
+       "licht",
+       0.1,
+       0.9
+      ]
+     ]
+    },
+    {
+     "text": "Now violence fills the earth. And man?",
+     "bild": "Zwei wütende Männer gehen vor den Häusern aufeinander los, ein Krug fällt um",
+     "klang": [
+      [
+       "schritte",
+       0,
+       1,
+       0.5
+      ],
+      [
+       "schlag",
+       0.6
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "voice": "vers",
+   "stelle": "1. Mose 6,5",
+   "stuecke": [
+    {
+     "text": "«every inclination of the thoughts of his heart was altogether evil all the time.»",
+     "bild": "Ein Mann brütet nachts am Feuer Böses aus, sein Schatten wächst an der Wand",
+     "klang": [
+      [
+       "feuer",
+       0,
+       0.9,
+       4
+      ],
+      [
+       "wind",
+       0,
+       0.6,
+       3
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "voice": "narr",
+   "stuecke": [
+    {
+     "text": "[tense, fast] So is God simply angry?",
+     "bild": "Mann und Frau mit Kind schauen fragend zum dunklen Himmel hoch",
+     "klang": [
+      [
+       "donner",
+       0.1,
+       0.6,
+       1.5
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "voice": "vers",
+   "stelle": "1. Mose 6,7",
+   "stuecke": [
+    {
+     "text": "«I will blot out man, whom I have created,»",
+     "bild": "Fussspuren im Staub, der Wind löscht eine nach der anderen aus",
+     "klang": [
+      [
+       "wind",
+       0,
+       1.3,
+       3
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "voice": "narr",
+   "stuecke": [
+    {
+     "text": "[tense, fast] Man, beast and bird. It sounds like pure rage!",
+     "bild": "Tiere und Menschen fliehen vor der schwarzen Wolke",
+     "klang": [
+      [
+       "donner",
+       0.1,
+       1,
+       2
+      ],
+      [
+       "schritte",
+       0,
+       1,
+       2
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "voice": "narr",
+   "stuecke": [
+    {
+     "text": "[quiet, slow] But then, one name.",
+     "bild": "Stille: ein einzelnes goldenes Licht bricht durch die Nacht",
+     "klang": [
+      [
+       "licht",
+       0.5,
+       1.3
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "voice": "vers",
+   "stelle": "1. Mose 6,8",
+   "stuecke": [
+    {
+     "text": "«Noah, however, found favor in the eyes of the LORD.»",
+     "bild": "Noah steht allein im warmen Licht und schaut hoch",
+     "klang": [
+      [
+       "licht",
+       0.2
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "voice": "narr",
+   "stuecke": [
+    {
+     "text": "[calm, slow, warm] God warns him. An ark will keep him and the animals alive.",
+     "bild": "Noah mit Hammer vor der Arche, Tiere kommen"
+    },
+    {
+     "text": "Would pure rage do that?",
+     "bild": "Noah und seine Frau, nachdenklich, vor der offenen Arche"
+    }
+   ]
+  },
+  {
+   "voice": "vers",
+   "stelle": "1. Mose 6,6",
+   "stuecke": [
+    {
+     "text": "«He was grieved in His heart.»",
+     "bild": "Leise fällt Regen wie Tränen aus goldenem Licht auf das leere Land, keine Person",
+     "klang": [
+      [
+       "regen",
+       0,
+       0.7,
+       4
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "voice": "narr",
+   "stuecke": [
+    {
+     "text": "[calm, slow, warm] That isn't rage.",
+     "bild": "Die schwarze Wolke reisst auf, warmes Licht fällt auf das stille Land, keine Person"
+    },
+    {
+     "text": "God regretted it because human evil broke the heart of the One who made us.",
+     "bild": "Noahs Familie von hinten vor dem Sonnenaufgang, die Arche im Tal"
+    }
+   ]
+  }
+ ]
+}
