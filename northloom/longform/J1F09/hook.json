@@ -1,0 +1,146 @@
+{
+ "titel": "Does God give up on us?",
+ "figuren": "Two men from the ancient Near East, father and son. LEFT HALF, man one, the father Noah, about sixty: strong broad build, tanned olive-brown weathered face, full thick grey beard of medium length, bushy grey eyebrows, dark brown eyes; wears a dark red headscarf wrapped around his head, an ankle-length coarse chestnut-brown wool robe with a wide dark red cloth belt, simple leather sandals, empty hands. RIGHT HALF, man two, his son, about twenty-five: slim athletic build, olive-brown skin, short black beard, short curly black hair, no headscarf, bright dark eyes; wears a knee-length olive-green wool tunic with a light rope belt, simple leather sandals, empty hands.",
+ "wende": 6,
+ "teile": [
+  {
+   "voice": "narr",
+   "stuecke": [
+    {
+     "text": "[tense, fast] Does God give up on us?",
+     "zeigt": "Noahs Gesicht gross, erschrocken, Sturmhimmel",
+     "bild": "Dramatic close-up of the grey-bearded man in the brown robe and dark red headscarf, head and shoulders filling the middle and lower part of the frame, shocked wide dark eyes looking straight at the viewer, headscarf and beard blowing in the wind. Behind him a stormy deep-violet and orange dusk sky with racing clouds. Leave calm dark sky in the top quarter",
+     "bewegung": "the man breathes fast, his eyes widen and stare at the viewer, his eyebrows rise, headscarf and beard blow strongly in the wind, clouds race across the sky. His mouth stays closed, he does not speak. Fast slight camera push-in on his face.",
+     "y": 1400,
+     "ab": 0
+    },
+    {
+     "text": "God regrets making human beings!",
+     "zeigt": "Goldenes Licht über einer alten Stadt verlischt hinter schwarzen Wolken",
+     "bild": "Wide dramatic view without people: an ancient mud-brick city with flat roofs on a hill, huge in the centre of the frame, above it the last golden light in the sky is swallowed by enormous black and violet storm clouds, deep cold shadow falls over half of the houses. No person, no face, no figure in the sky, only light and clouds",
+     "bewegung": "black storm clouds roll quickly over the sky and swallow the golden light, the cold shadow races across the houses of the city, dust blows over the roofs. The houses stay completely still. No people appear. Fast slight camera push-in.",
+     "y": 1560,
+     "ab": 0.2
+    },
+    {
+     "text": "The earth is full of violence!",
+     "zeigt": "Zwei Schatten ringen an einer Mauer, Rauch über der Gasse",
+     "bild": "A narrow ancient mud-brick alley at red dusk, on the large wall in the centre the two big dark shadows of two robed men pushing each other with raised arms, a broken clay jar lies on the ground in front, thin smoke drifts past, torn cloth hanging from a window. Only shadows are visible, no faces, no blood, no weapons",
+     "bewegung": "the two shadows on the wall push and wrestle hard with each other, smoke drifts quickly through the alley, torch light flickers red, the torn cloth whips in the wind. The wall and the broken jar stay still. Slight camera push-in.",
+     "y": 1560,
+     "ab": 0.2
+    },
+    {
+     "text": "Every thought is evil, all the time.",
+     "zeigt": "Finsterer Mann nachts an der Öllampe, geballte Faust",
+     "bild": "Close-up at night: a stranger, a bald man with a short dark brown beard in a plain dark grey robe, sits at a low wooden table, hate in his narrowed eyes as he stares into the flame of one small clay oil lamp, one clenched fist resting on the table, hard orange light from below on his face, deep blue-black darkness around him. He is alone",
+     "bewegung": "the man's eyes narrow with hate, his jaw tightens, his fist on the table clenches harder, the small flame flickers wildly and dark shadows jump across the wall. His mouth stays closed. Slow tense camera push-in.",
+     "y": 1560,
+     "ab": 0.2
+    }
+   ]
+  },
+  {
+   "voice": "vers",
+   "stelle": "1. Mose 6,7",
+   "stuecke": [
+    {
+     "text": "«I will blot out man, whom I have created,»",
+     "zeigt": "Fussspuren im Staub, der Wind löscht sie aus",
+     "bild": "Low view over a barren dark plain without people: one clear line of bare human footprints in pale dust leads from the large foreground towards the horizon, strong wind blows the dust across them so that the farther ones are already half erased, stormy violet sky with one red strip of light. No people, no writing",
+     "bewegung": "strong wind sweeps streams of pale dust over the footprints and wipes them away one after another until the ground is smooth, dark clouds race overhead. No people appear. Camera glides slowly forward close to the ground.",
+     "y": 560,
+     "ab": 0.2
+    }
+   ]
+  },
+  {
+   "voice": "narr",
+   "stuecke": [
+    {
+     "text": "[tense, fast] But one man gets a strange order:",
+     "zeigt": "Noah kniet nachts vor dem Zelt, Licht von oben trifft ihn",
+     "bild": "Night. The grey-bearded man in the brown robe and dark red headscarf kneels on the ground in front of his dark goat-hair tent, large in frame, seen from the side, looking up startled, one hand raised to shield his eyes, a strong warm beam of golden light from above falls on him, cold blue darkness around. No person or face in the light",
+     "bewegung": "the beam of golden light suddenly grows brighter on him, he lifts his head and raises his hand to shield his eyes, tent cloth and headscarf blow in the wind, dust glitters in the light. He does not speak. Slight camera push-in.",
+     "y": 1560,
+     "ab": 0.2
+    }
+   ]
+  },
+  {
+   "voice": "vers",
+   "stelle": "1. Mose 6,14",
+   "stuecke": [
+    {
+     "text": "«Make for yourself an ark»",
+     "zeigt": "Riesiges Schiffsgerippe aus Holz auf trockenem Land, Noah klein davor",
+     "bild": "Low-angle heroic view: the gigantic curved wooden ribs of a huge unfinished ark tower high into the sky on dry rocky land, in the lower third the grey-bearded man in the brown robe and dark red headscarf stands small to medium size, seen from behind, a wooden mallet in his right hand, looking up at it. Dramatic orange and violet evening sky, no water anywhere",
+     "bewegung": "the man slowly lifts his head up along the giant wooden ribs, robe and headscarf blow in the wind, dust streams over the dry ground, clouds race behind the ark. The ark and the mallet in his hand stay still. Camera tilts slowly upwards.",
+     "y": 420,
+     "ab": 0.2
+    }
+   ]
+  },
+  {
+   "voice": "narr",
+   "stuecke": [
+    {
+     "text": "[tense, fast] If everything must end, why build a ship?",
+     "zeigt": "Der Sohn schaut fragend, die Hand am Balken, hinter ihm das Schiff",
+     "bild": "Medium shot from the waist up: the young man with the short black beard and curly black hair in the olive-green tunic looks at us with a puzzled, worried face, one hand resting on a big rough wooden beam beside him, behind him the huge wooden hull of the ark on dry land under a dark violet storm sky. He is alone",
+     "bewegung": "the young man shakes his head slightly, frowns and looks up at the hull and back to us, his hand stays resting on the beam, hair and tunic blow strongly, dark clouds race. His mouth stays closed. Slight camera push-in.",
+     "y": 1560,
+     "ab": 0.2
+    }
+   ]
+  },
+  {
+   "voice": "narr",
+   "stuecke": [
+    {
+     "text": "[quiet, slow] Then God says more.",
+     "zeigt": "Noahs Gesicht, warmes ruhiges Licht fällt darauf",
+     "bild": "Silent close-up at first dawn: the face of the grey-bearded man in the brown robe and dark red headscarf, slightly raised, looking up in quiet wonder, soft warm golden light falls from above on his forehead and cheeks, dark blue clouds opening behind him. No person or face in the sky, only light",
+     "bewegung": "the warm golden light slowly grows on his face, he breathes calmly, blinks once and his tense face softens. The headscarf moves softly. He does not speak. Camera almost still.",
+     "y": 1500,
+     "ab": 0
+    }
+   ]
+  },
+  {
+   "voice": "vers",
+   "stelle": "1. Mose 6,18",
+   "stuecke": [
+    {
+     "text": "«But I will establish My covenant with you,»",
+     "zeigt": "Noahs offene Hände im goldenen Licht",
+     "bild": "Close view: the two open empty hands of the grey-bearded man in the brown robe and dark red headscarf, palms up side by side in front of his brown robe and dark red belt, soft warm golden light from above rests in them like a gift, fine golden dust in the air, background dark blue dawn. Hands large in the centre, anatomically correct, five fingers each. No face visible",
+     "bewegung": "the golden light in the open hands slowly grows brighter, fine golden dust sinks gently into them, the hands tremble a tiny bit and keep their shape. The robe moves softly. Very slow camera push-in.",
+     "y": 1560,
+     "ab": 0.2
+    }
+   ]
+  },
+  {
+   "voice": "narr",
+   "stuecke": [
+    {
+     "text": "[calm, slow, warm] A promise, before the first drop falls.",
+     "zeigt": "Die fertige Arche auf trockener Wiese, Tür offen, Regenwolken noch weit weg",
+     "bild": "Wide calm view without people: the huge finished wooden ark stands on a dry green meadow with its large side door wide open, warm golden light glows from inside the door, far away on the horizon dark blue rain clouds are only just gathering, the sky above the ark is still clear and golden. The ground is dry, no water, no rain",
+     "bewegung": "the warm light in the open door glows softly and grows, grass and flowers sway gently, the far dark clouds drift slowly closer. The ark stays completely still. No rain, no people. Very slow camera push-in.",
+     "y": 1560,
+     "ab": 0.2
+    },
+    {
+     "text": "That ship will keep life alive, because God does not give up on us.",
+     "zeigt": "Noah und sein Sohn von hinten vor der Arche im Sonnenaufgang",
+     "bild": "Peaceful, hopeful final image. The grey-bearded man in the brown robe and dark red headscarf and the young black-haired man in the olive-green tunic stand side by side on a green hilltop in the lower third, both seen from behind, medium size, the father's arm around his son's shoulders, looking at the huge finished wooden ark in the valley bathed in a warm golden sunrise. Large calm clear sky fills the upper half. No person or figure in the sky",
+     "bewegung": "the sun rises slowly and its golden light spreads over the ark and the hills, the two men stand still seen from behind, the father's arm stays around his son, robe, tunic and grass sway softly. Camera pulls back very slowly.",
+     "y": 540,
+     "ab": 0.3
+    }
+   ]
+  }
+ ]
+}
