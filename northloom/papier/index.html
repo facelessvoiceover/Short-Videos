@@ -1,0 +1,30 @@
+<!doctype html><meta charset=utf8><style>@font-face{font-family:Cap;src:url(/IN800.otf)}body{margin:0}</style>
+<canvas id=c></canvas><script type=importmap>{"imports":{"three":"/three.module.js"}}</script>
+<script type=module>
+// Zeichnet ein Bild des Shorts zur Zeit t: Szene aus szenen.js, darüber Schnittblitz, Untertitel (ein Wort), Bibelstelle und «Abonnieren».
+import * as T from 'three';
+const pl = await (await fetch('/plan.json')).json();
+await document.fonts.load('80px Cap');
+const K = await import('/kit.js'), { szenen } = await import('/szenen.js'), { W, H } = K;
+const fehlt = pl.szenen.filter(s => typeof szenen?.[s.k] != 'function').map(s => s.k);
+if (fehlt.length) throw new Error('szenen.js: es fehlen die Szenen ' + fehlt.join(' '));
+const r3 = new T.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r3.setSize(W, H); r3.shadowMap.enabled = true; r3.shadowMap.type = T.PCFShadowMap;
+const out = document.getElementById('c'); out.width = W; out.height = H; const g = out.getContext('2d'), k = W / 1080;
+const laut = t => pl.env[Math.min(pl.env.length - 1, Math.max(0, Math.round(t * 30)))], auf = t => { const e = laut(t); return e > .16 ? 3 : e > .08 ? 2 : e > .025 ? 1 : 0; };
+const pille = (s, y, f, bg, fg, px) => { g.save(); g.translate(W / 2, y); g.scale(k, k); g.font = f + 'px Cap'; const w = g.measureText(s).width / 2 + px; g.fillStyle = bg; g.beginPath(); g.roundRect(-w, -f * .9, w * 2, f * 1.8, f * .9); g.fill(); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = fg; g.fillText(s, 0, 2); g.restore(); };
+window.draw = t => {
+  const s = pl.szenen.findLast(s => t >= s.t - 1e-6) || pl.szenen[0], u = t - s.t, m = auf(t);
+  K.cam.up.set(0, 1, 0);
+  const sc = szenen[s.k]({ t: u, p: Math.min(1, u / (s.bis - s.t)), dauer: s.bis - s.t, zeit: t, stimme: m, mund: s.figur ? m : 0 });
+  if (!sc?.isScene) throw new Error(`Szene ${s.k} gibt keine Welt zurück (return welt)`);
+  for (const f of sc.immer || []) f(t);
+  r3.render(sc, K.cam); g.drawImage(r3.domElement, 0, 0);
+  const v = g.createRadialGradient(W / 2, H * .48, H * .3, W / 2, H * .5, H * .7); v.addColorStop(0, 'rgba(20,6,40,0)'); v.addColorStop(1, 'rgba(20,6,40,.42)'); g.fillStyle = v; g.fillRect(0, 0, W, H);
+  if (s.t > 0) { const weich = s.t > pl.wende + .01, d = weich ? .3 : .1; if (u < d) { g.fillStyle = `rgba(255,240,210,${(weich ? .5 : .38) * (1 - u / d)})`; g.fillRect(0, 0, W, H); } }
+  const w = pl.worte.find(w => t >= w.a - .03 && t < w.b);
+  if (w) { const p = (.84 + .16 * K.ease((t - w.a + .03) / .1)) * k; g.save(); g.translate(W / 2, s.y * k); g.font = '112px Cap'; const eng = Math.min(1, 960 / g.measureText(w.w).width); g.scale(p * eng, p * eng); g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = 26; g.strokeStyle = '#000'; g.strokeText(w.w, 0, 0); g.fillStyle = w.vers ? '#ffd34d' : '#fff'; g.fillText(w.w, 0, 0); g.restore(); }
+  const st = pl.stellen.find(x => t >= x.a && t < x.b); if (st) pille(st.s, (s.y + 116) * k, 38, 'rgba(20,14,10,.72)', '#ffe2a0', 26);
+  if (t > pl.lang - 2.2) { g.globalAlpha = Math.min(1, (t - pl.lang + 2.2) / .3); pille(pl.abo, H * .16, 50, '#d8352a', '#fff', 44); g.globalAlpha = 1; }
+};
+window.ready = 1;
+</script>

@@ -283,12 +283,17 @@ def uebersetzung(kenn):
 BUCH_EN = {"1. Mose": "Genesis"}                # nur Bücher, die in bible/bsb.json stehen
 
 
-# Zusätzlicher Short aus dem Büro (Besitzer 31.12.2026): «J1F03-en» oder «J1F03-de», Dateien in J1F03/en/ oder J1F03/de/. Der bisherige Short der Folge bleibt unberührt.
+# Zusätzlicher Short aus dem Büro (Besitzer 31.12.2026): «J1F03-en» oder «J1F03-de», Dateien in J1F03/en/ oder J1F03/de/. Im Papier-Stil (papier.py, Besitzer 2.1.2027) «J1F03-en-papier» und «J1F03-de-papier». Der bisherige Short der Folge bleibt unberührt.
 STIMMEN_EN = {"narr": "JBFqnCBsd6RMkjVDRZzb", "vers": "tmYF5Z1Yc5mCe9XaxNwf"}      # George erzählt, Toni liest die Verse
 
 
 def basis(kenn):
-    return re.sub(r"-(en|de)$", "", kenn or "")
+    return re.sub(r"-(en|de)(-papier)?$", "", kenn or "")
+
+
+def papierstil(kenn):
+    """Short aus flachen Figuren statt gemaltem Zeichentrick: 0 OpenArt-Credits."""
+    return (kenn or "").endswith("-papier")
 
 
 def ort(kenn):
@@ -298,7 +303,7 @@ def ort(kenn):
 
 def meta_von(kenn):
     if kenn and basis(kenn) != kenn:
-        return {"sprache": "en", "stimmen": STIMMEN_EN} if kenn.endswith("-en") else {"sprache": "de"}
+        return {"sprache": "en", "stimmen": STIMMEN_EN} if kenn[len(basis(kenn)):].startswith("-en") else {"sprache": "de"}
     p = LONG / (kenn or "-") / "meta.json"
     return lies(p) if p.exists() else {}
 
@@ -1265,6 +1270,11 @@ def hook_lesen(o, kenn):
     import hook as hk
     d = lies(o / "hook.json")
     fehler, warn = hk.pruefe(d)
+    if (d.get("stil") == "papier") != papierstil(kenn):
+        fehler.append('«stil»: «papier» gehört genau zu den Kennungen mit -papier')
+    if papierstil(kenn) and not fehler:
+        import papier
+        fehler += papier.pruefe(d)
     for i, p in enumerate(d.get("teile") or [], 1):
         text = " ".join(ohne_tags(s.get("text") or "") for s in p.get("stuecke") or [])
         zitate = re.findall(r"«([^»]*)»", text)
@@ -1452,7 +1462,12 @@ def hook(a):
     J, o = basis(a.folge), ort(a.folge)
     if not (LONG / J / f"{J}.mp4").exists():
         raise Fehler(f"{J}: fertiges Video fehlt")
-    if J != a.folge and englisch(J) == englisch(a.folge) and ((LONG / J / "hook.json").exists() or not luther(J)):
+    papier = papierstil(a.folge)
+    if papier and (a.openart is not None or a.da or a.geladen or a.fehlt or a.neu and not a.neu.isdigit()):
+        raise Fehler("Papier-Stil: kein OpenArt. Die Szenen stehen in szenen.js (Anleitung northloom/papier/README.md).")
+    if a.probe is not None and not papier:
+        raise Fehler("--probe gibt es nur im Papier-Stil")
+    if J != a.folge and not papier and englisch(J) == englisch(a.folge) and ((LONG / J / "hook.json").exists() or not luther(J)):
         raise Fehler(f"{J} bekommt den Zeichentrick-Short in dieser Sprache von der Serie.")
     d, warn = hook_lesen(o, a.folge)
     g, h = hook_gen(o), o / "hook"
@@ -1530,11 +1545,11 @@ def hook(a):
                 g["jobs"][k].update(da=True, credits=round(preis.get(gid, 0), 1))
         merke()
         fehlt = [k for k in alle if not da(k)]
-        print(kosten() + (f", es fehlen: {' '.join(fehlt)}" if fehlt else f". Länge {hook_plan(d, h)['lang']:.1f} s. Jetzt speichern, dann --openart <Rest>"))
+        print(kosten() + (f", es fehlen: {' '.join(fehlt)}" if fehlt else f". Länge {hook_plan(d, h)['lang']:.1f} s. Jetzt speichern, dann " + ("szenen.js schreiben und --probe" if papier else "--openart <Rest>")))
         return bool(fehlt)
-    if not (a.bauen or a.openart is not None or a.da or a.geladen or a.fehlt or a.neu):
-        print("Szenen: " + "; ".join(f"{k} {s['zeigt']}" for k, s in hk.szenen(d)))
-        zeige(ok=True, warnungen=warn, woerter=sum(len(hk.woerter(s["text"])) for p in d["teile"] for s in p["stuecke"]), elevenlabs_rund=round(sum(map(schaetzung, alle))), openart_rund=SHORT_BLATT + len(hk.szenen(d)) * (SHORT_BILD + SHORT_SEK * 5.5))
+    if not (a.bauen or a.probe is not None or a.openart is not None or a.da or a.geladen or a.fehlt or a.neu):
+        print("Szenen: " + "; ".join(f"{k} {s.get('zeigt') or s['bild']}" for k, s in hk.szenen(d)))
+        zeige(ok=True, warnungen=warn, woerter=sum(len(hk.woerter(s["text"])) for p in d["teile"] for s in p["stuecke"]), elevenlabs_rund=round(sum(map(schaetzung, alle))), openart_rund=0 if papier else SHORT_BLATT + len(hk.szenen(d)) * (SHORT_BILD + SHORT_SEK * 5.5))
         return 0
     if fehlt := [k for k in alle if not da(k)]:
         raise Fehler("Zuerst die Stimmen, es fehlt: " + " ".join(fehlt))
@@ -1543,6 +1558,20 @@ def hook(a):
         pl["abo"] = "Subscribe for more"
         for x in pl["texte"]:
             x["stelle"] = x["stelle"] and stelle_en(x["stelle"])
+    ton = [h / f"{i}.mp3" for i in range(1, len(alle) + 1)]
+    if papier:
+        import papier as pp
+        if not (o / "szenen.js").exists():
+            raise Fehler("szenen.js fehlt: je Szene eine Funktion, Anleitung und Muster in northloom/papier/")
+        try:
+            if a.probe is not None:
+                pp.probe(o, d, pl, ton, o / "hook_bogen.jpg", a.probe)
+                print("Kontrollblatt: hook_bogen.jpg, je Szene ein Bild früh und eines spät" + (" (oder zu den genannten Sekunden)" if a.probe else "") + ". " + "; ".join(f"{s['k']} {s['t']:.1f}–{s['bis']:.1f} s" for s in pl["szenen"]))
+                return 0
+            bogen = pp.rendere(o, d, pl, ton, o / "short.mp4")
+        except ValueError as e:
+            raise Fehler(str(e))
+        return hook_fertig(a, o, d, pl, bogen, kosten())
     if not a.bauen:
         if a.neu and a.openart is None:
             raise Fehler("--openart <OpenArt-Credits laut openart_account_get> angeben")
@@ -1552,15 +1581,22 @@ def hook(a):
     clips = {s["k"]: g["openart"].get(f"V{s['k']}", {}) for s in pl["szenen"]}
     if fehlt := [k for k, v in clips.items() if not v.get("url") or not hook_datei(o, f"V{k}", v)]:
         raise Fehler("Es fehlen Clips: " + " ".join(fehlt))
-    bogen = hk.rendere(pl, {k: o / f"clip/V{k}.mp4" for k in clips}, [h / f"{i}.mp3" for i in range(1, len(alle) + 1)], o / "short.mp4")
+    bogen = hk.rendere(pl, {k: o / f"clip/V{k}.mp4" for k in clips}, ton, o / "short.mp4")
+    return hook_fertig(a, o, d, pl, bogen, kosten())
+
+
+def hook_fertig(a, o, d, pl, bogen, kosten):
+    """Gebauten Short prüfen, Kontrollblatt und Paket fürs Büro schreiben, nächste Schritte zeigen."""
+    import hook as hk
+    J = basis(a.folge)
     hk.kacheln(bogen, o / "hook_bogen.jpg")
-    schreib(o / "short.json", {"folge": a.folge, "art": "hook", "von": 0, "bis": len(pl["saetze"]) - 1, "titel": d["titel"], "sprache": "en" if englisch(a.folge) else "de", "dauer": round(pl["lang"], 2), "genau": True, "saetze": pl["saetze"]})
+    schreib(o / "short.json", {"folge": a.folge, "art": "hook", "von": 0, "bis": len(pl["saetze"]) - 1, "titel": d["titel"], "sprache": "en" if englisch(a.folge) else "de", "dauer": round(pl["lang"], 2), "genau": True, "saetze": pl["saetze"], **({"stil": "papier"} if papierstil(a.folge) else {})})
     fehler = pruefe_mp4(o / "short.mp4", pl["lang"])
     if fehler:
         raise Fehler("Short: " + "; ".join(fehler))
     short_paket(a.folge)
     lange = [f"Szene {s['k']} {s['laenge']:.1f} s" for s in pl["szenen"] if s["laenge"] > (4.5 if s["t"] < pl["wende"] else 7)]
-    print(f"Short: {pl['lang']:.1f} s, {(o / 'short.mp4').stat().st_size / 1e6:.1f} MB. {kosten()}. Ansehen: hook_bogen.jpg" + (f". Lange Einstellungen: {', '.join(lange)}" if lange else ""))
+    print(f"Short: {pl['lang']:.1f} s, {(o / 'short.mp4').stat().st_size / 1e6:.1f} MB. {kosten}. Ansehen: hook_bogen.jpg" + (f". Lange Einstellungen: {', '.join(lange)}" if lange else ""))
     pfade = [f"{o.relative_to(ROOT)}/{x}" for x in ("short.mp4", "short.json")]
     zeige(danach=[f'nl repo "{a.folge}: Short" --folge {a.folge} --teil {" ".join(pfade)}', *SHORT_SCHRITTE(a.folge), *([f'ArtifactData update collection "berichte" doc_id "{J}": ' + json.dumps({"openart": openart_kosten(LONG / J)})] if J != a.folge else [])])
 
@@ -1924,7 +1960,7 @@ def repo(a):
         namen = [f"{a.folge}.mp4", "thumb.jpg", "youtube.txt", "episode.json", "new_scenes.json", "meta.json", "gen.json", "bewegung.json",
                  *(f"{d}/{p.name}" for d in ("szenen", "material", "hook") for p in sorted((wo / d).glob("*.*")))]
         namen = [n for n in namen if n != "bewegung.json" or (wo / n).exists()]
-        namen += [n for n in ("stand.json", "schnitt.json", "pruefung.json", "sicht.json", "upload.json", "clips.json", "clips_stand.json", "hook.json", "hook_gen.json") if (wo / n).exists()]
+        namen += [n for n in ("stand.json", "schnitt.json", "pruefung.json", "sicht.json", "upload.json", "clips.json", "clips_stand.json", "hook.json", "hook_gen.json", "szenen.js") if (wo / n).exists()]
         if a.teil:
             namen = [n for n in namen if (wo / n).exists() and not n.endswith(".mp4")]
         pfade = [f"{wo.relative_to(ROOT)}/{n}" for n in namen]
@@ -2253,10 +2289,10 @@ def speicher(a):
     for J in alt:
         kann += [(d[n][J]["asset"], (n, J, "asset")) for n in ("pakete", "weiter") if d[n].get(J, {}).get("asset")]
         kann += [(d["ablage"][J][f], ("ablage", J, f)) for f in ("film", "clips") if d["ablage"][J].get(f)]
-        kann += [(d["shorts"][s]["asset"], ("shorts", s, "asset")) for s in (J, f"{J}-en", f"{J}-de") if d["shorts"].get(s, {}).get("asset") and d["uploads"].get(f"{s}-short", {}).get("zustand") == "da"]
+        kann += [(d["shorts"][s]["asset"], ("shorts", s, "asset")) for s in (J, *(f"{J}-{x}" for x in ("en", "de", "en-papier", "de-papier"))) if d["shorts"].get(s, {}).get("asset") and d["uploads"].get(f"{s}-short", {}).get("zustand") == "da"]
     kann += [(d["ablage"][J]["stoff"], ("ablage", J, "stoff")) for J in alt if d["ablage"][J].get("stoff") and f'"{J}/' not in json.dumps(d["entwuerfe"])]     # Entwürfe im Cutter brauchen ihr Material
     if nutzung["bytes"] >= G["not"]:      # Der Platz geht vor: short.mp4 bleibt im Repo
-        kann += [(d["shorts"][J]["asset"], ("shorts", J, "asset")) for x in alt for J in (x, f"{x}-en", f"{x}-de") if d["shorts"].get(J, {}).get("asset")]
+        kann += [(d["shorts"][J]["asset"], ("shorts", J, "asset")) for x in alt for J in (x, *(f"{x}-{y}" for y in ("en", "de", "en-papier", "de-papier"))) if d["shorts"].get(J, {}).get("asset")]
     rest, leer, weg = nutzung["bytes"], {}, []
     for k, _ in kann:
         if rest <= G["ziel"]:
@@ -2584,7 +2620,7 @@ def main():
     x.add_argument("--von", type=int)
     x.add_argument("--bis", type=int)
     x.add_argument("--titel")
-    x = b(hook, "Short als Zeichentrick: prüfen, Aufträge (je einmal), laden, bauen. J1F03-en oder J1F03-de = zusätzlicher Short in dieser Sprache", muster=r"J1[FS]\d\d+(-en|-de)?")
+    x = b(hook, "Short als Zeichentrick: prüfen, Aufträge (je einmal), laden, bauen. J1F03-en oder J1F03-de = zusätzlicher Short in dieser Sprache, mit -papier dahinter aus flachen Figuren", muster=r"J1[FS]\d\d+(-(en|de)(-papier)?)?")
     x.add_argument("--kaufen", action="store_true", help="ElevenLabs-Aufträge ausgeben, jeden genau einmal")
     x.add_argument("--rest", type=int, help="ElevenLabs-Credits laut account_get_usage")
     x.add_argument("--flow", help="nur nötig, wenn die Folge keinen Flow hat")
@@ -2596,6 +2632,7 @@ def main():
     x.add_argument("--da", nargs="+", metavar="KENNUNG=resourceId,url")
     x.add_argument("--fehlt", nargs="+", metavar="KENNUNG", help="von OpenArt abgelehnt und nicht belastet")
     x.add_argument("--bauen", action="store_true", help="short.mp4 rendern, 0 Credits")
+    x.add_argument("--probe", nargs="*", type=float, metavar="SEKUNDE", help="nur Papier-Stil: Kontrollblatt aus szenen.js, 0 Credits")
     b(ablage, "Bilder, Clips, Stimmen und kleines Video fürs Studio im Büro, 0 Credits").add_argument("--nur-stoff", action="store_true", help="ohne das Video")
     x = b(film, "im Cutter geändertes Video rendern, 0 Credits")
     x.add_argument("--short", action="store_true")

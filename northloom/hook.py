@@ -2,6 +2,7 @@
 
 Aufbau: Der Short beginnt mit einer Frage, die Antwort kommt erst im letzten Satz. Zuerst gehetzt (schnelle Schnitte, Herzschlag, der schneller wird),
 ab der «wende» Stille, dann langsam und ruhig. Erzähler Toni, Verse liest Hans (Gott bekommt nie eine eigene Stimme), Figuren haben eigene Stimmen.
+Zweiter Stil ohne OpenArt: papier.py (flache Figuren aus Code, Besitzer 2.1.2027), gleiche hook.json mit «stil»: «papier».
 Jede Szene ist ein eigenes Bild, passend zum gesprochenen Satz, mit denselben Figuren (Figurenblatt als Vorlage), danach von Vivix W1 bewegt.
 Schluss: «Abonnieren für mehr» nur im Bild, das letzte Bild geht in das erste über.
 Ablauf und Aufrufe: nl.py hook. Vorlage: longform/J1F07/hook.json. Braucht numpy, pillow und ffmpeg; der Schnitt kostet 0 Credits."""
@@ -94,7 +95,8 @@ def pruefe(d):
     t = d.get("titel")
     if not isinstance(t, str) or not 10 <= len(t) <= 60 or re.search(r"[ß@<>\n«»]", t) or not t.endswith("?"):
         f.append("titel: die Frage am Anfang, 10 bis 60 Zeichen, endet mit «?», ohne ß, @ und « »")
-    if not isinstance(d.get("figuren"), str) or not 60 <= len(d["figuren"]) <= 1500:
+    papier = d.get("stil") == "papier"                  # flache Figuren aus Code (papier.py): kein Figurenblatt, keine Clips
+    if not papier and (not isinstance(d.get("figuren"), str) or not 60 <= len(d["figuren"]) <= 1500):
         f.append("figuren: Aussehen und Kleider der Hauptfiguren, englisch, 60 bis 1500 Zeichen")
     teile = d.get("teile") or []
     if not teile or any(p.get("voice") not in TEMPO or not p.get("stuecke") or any(not isinstance(s.get("text"), str) or not woerter(s["text"]) for s in p["stuecke"]) for p in teile):
@@ -114,10 +116,12 @@ def pruefe(d):
         if any(re.search(r"[ß@]|abonnier", s["text"], re.I) for s in p["stuecke"]):
             f.append(f"Teil {i}: ohne ß, @ und ohne gesprochene Aufforderung zum Abo")
     for k, s in szenen(d):
-        for n in ("bild", "bewegung"):
+        if papier and (not isinstance(s["bild"], str) or len(s["bild"]) < 10):
+            f.append(f"Szene {k}: bild sagt auf Deutsch, was man sieht (ab 10 Zeichen)")
+        for n in () if papier else ("bild", "bewegung"):
             if not isinstance(s.get(n), str) or not 40 <= len(s[n]) <= 1500:
                 f.append(f"Szene {k}: {n} englisch, 40 bis 1500 Zeichen")
-        if not isinstance(s.get("zeigt"), str) or len(s["zeigt"]) < 5:
+        if not papier and (not isinstance(s.get("zeigt"), str) or len(s["zeigt"]) < 5):
             f.append(f"Szene {k}: «zeigt» sagt auf Deutsch, was man erkennen muss")
         for n, w, u, v in (("y", TEXT_Y, 150, 1560), ("ab", 0, 0, 10)):
             w = s.get(n, w)
@@ -198,8 +202,8 @@ def rand(y, r):
     return y
 
 
-def ton(plan, stimmen):
-    """Stimmen, dazu ein Herzschlag, der bis zur Wende schneller wird und dann stoppt; danach ein leiser warmer Klang."""
+def stimmspur(plan, stimmen):
+    """Alle Aufnahmen an ihrer Stelle im Film, geschnitten, im richtigen Tempo und gleich laut (eine Sekunde länger als der Film)."""
     n = int(plan["lang"] * SR)
     spur = np.zeros(n + SR, np.float32)
     for x, p in zip(plan["teile"], stimmen):
@@ -208,6 +212,12 @@ def ton(plan, stimmen):
         y = rand(pcm(["-f", "f32le", "-ar", str(SR), "-ac", "1", "-i", "-", "-af", f"atempo={x['tempo']},loudnorm=I={x['laut']}:TP=-1.5"], y.tobytes()), r)
         y = y[:len(spur) - a]
         spur[a:a + len(y)] += y
+    return spur
+
+
+def ton(plan, stimmen):
+    """Stimmen, dazu ein Herzschlag, der bis zur Wende schneller wird und dann stoppt; danach ein leiser warmer Klang."""
+    n, spur = int(plan["lang"] * SR), stimmspur(plan, stimmen)
     w, k = plan["wende"], 0.0
 
     def schlag(t, g):
