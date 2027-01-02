@@ -1,0 +1,387 @@
+{
+ "b01": [
+  "bild",
+  null,
+  "Szene 1, The day God grieved"
+ ],
+ "s01": [
+  "stimme",
+  18.62,
+  "Szene 1, The day God grieved"
+ ],
+ "b02": [
+  "bild",
+  null,
+  "Szene 2, The sons of God"
+ ],
+ "s02": [
+  "stimme",
+  26.85,
+  "Szene 2, The sons of God"
+ ],
+ "b03": [
+  "bild",
+  null,
+  "Szene 3, Three answers to one riddle"
+ ],
+ "s03": [
+  "stimme",
+  24.79,
+  "Szene 3, Three answers to one riddle"
+ ],
+ "b04": [
+  "bild",
+  null,
+  "Szene 4, One hundred and twenty years"
+ ],
+ "s04": [
+  "stimme",
+  44.76,
+  "Szene 4, One hundred and twenty years"
+ ],
+ "b05": [
+  "bild",
+  null,
+  "Szene 5, Every thought, all the time"
+ ],
+ "b05v": [
+  "bild",
+  null,
+  "Szene 5, Every thought, all the time (Vers)"
+ ],
+ "s05": [
+  "stimme",
+  27.28,
+  "Szene 5, Every thought, all the time"
+ ],
+ "b06": [
+  "bild",
+  null,
+  "Szene 6, Can God regret something?"
+ ],
+ "s06": [
+  "stimme",
+  26.32,
+  "Szene 6, Can God regret something?"
+ ],
+ "b07": [
+  "bild",
+  null,
+  "Szene 7, Noah finds favor"
+ ],
+ "b07v": [
+  "bild",
+  null,
+  "Szene 7, Noah finds favor (Vers)"
+ ],
+ "s07": [
+  "stimme",
+  34.36,
+  "Szene 7, Noah finds favor"
+ ],
+ "b08": [
+  "bild",
+  null,
+  "Szene 8, Why Noah?"
+ ],
+ "s08": [
+  "stimme",
+  35.2,
+  "Szene 8, Why Noah?"
+ ],
+ "b09": [
+  "bild",
+  null,
+  "Szene 9, A world full of violence"
+ ],
+ "b09v": [
+  "bild",
+  null,
+  "Szene 9, A world full of violence (Vers)"
+ ],
+ "s09": [
+  "stimme",
+  44.76,
+  "Szene 9, A world full of violence"
+ ],
+ "b10": [
+  "bild",
+  null,
+  "Szene 10, An ark without a rudder"
+ ],
+ "b10v": [
+  "bild",
+  null,
+  "Szene 10, An ark without a rudder (Vers)"
+ ],
+ "s10": [
+  "stimme",
+  45.57,
+  "Szene 10, An ark without a rudder"
+ ],
+ "b11": [
+  "bild",
+  null,
+  "Szene 11, A promise before the storm"
+ ],
+ "b11v": [
+  "bild",
+  null,
+  "Szene 11, A promise before the storm (Vers)"
+ ],
+ "s11": [
+  "stimme",
+  38.28,
+  "Szene 11, A promise before the storm"
+ ],
+ "b12": [
+  "bild",
+  null,
+  "Szene 12, Two of every kind"
+ ],
+ "s12": [
+  "stimme",
+  41.49,
+  "Szene 12, Two of every kind"
+ ],
+ "b13": [
+  "bild",
+  null,
+  "Szene 13, Noah's answer"
+ ],
+ "s13": [
+  "stimme",
+  21.14,
+  "Szene 13, Noah's answer"
+ ],
+ "b14": [
+  "bild",
+  null,
+  "Szene 14, Three things to take with us"
+ ],
+ "s14": [
+  "stimme",
+  20.61,
+  "Szene 14, Three things to take with us"
+ ],
+ "b15": [
+  "bild",
+  null,
+  "Szene 15, Prayer and blessing"
+ ],
+ "s15": [
+  "stimme",
+  27.14,
+  "Szene 15, Prayer and blessing"
+ ],
+ "v01": [
+  "clip",
+  10.04,
+  "Szene 1, The day God grieved",
+  false,
+  0.0
+ ],
+ "v02": [
+  "clip",
+  10.04,
+  "Szene 2, The sons of God",
+  false,
+  10.042
+ ],
+ "v03": [
+  "clip",
+  10.04,
+  "Szene 3, Three answers to one riddle",
+  false,
+  20.083
+ ],
+ "v04": [
+  "clip",
+  10.04,
+  "Szene 4, One hundred and twenty years",
+  false,
+  30.125
+ ],
+ "v05": [
+  "clip",
+  10.04,
+  "Szene 5, Every thought, all the time",
+  false,
+  40.167
+ ],
+ "v06": [
+  "clip",
+  10.04,
+  "Szene 6, Can God regret something?",
+  false,
+  50.208
+ ],
+ "v07": [
+  "clip",
+  10.04,
+  "Szene 7, Noah finds favor",
+  false,
+  60.25
+ ],
+ "v08": [
+  "clip",
+  10.04,
+  "Szene 8, Why Noah?",
+  false,
+  70.292
+ ],
+ "v09": [
+  "clip",
+  10.04,
+  "Szene 9, A world full of violence",
+  false,
+  80.333
+ ],
+ "v10": [
+  "clip",
+  10.04,
+  "Szene 10, An ark without a rudder",
+  false,
+  90.375
+ ],
+ "v11": [
+  "clip",
+  10.04,
+  "Szene 11, A promise before the storm",
+  false,
+  100.417
+ ],
+ "v12": [
+  "clip",
+  10.04,
+  "Szene 12, Two of every kind",
+  false,
+  110.458
+ ],
+ "v13": [
+  "clip",
+  10.04,
+  "Szene 13, Noah's answer",
+  false,
+  120.5
+ ],
+ "v14": [
+  "clip",
+  10.04,
+  "Szene 14, Three things to take with us",
+  false,
+  130.542
+ ],
+ "v15": [
+  "clip",
+  10.04,
+  "Szene 15, Prayer and blessing",
+  false,
+  140.583
+ ],
+ "hb01": [
+  "bild",
+  null,
+  "Short, Bild 1"
+ ],
+ "hb02": [
+  "bild",
+  null,
+  "Short, Bild 2"
+ ],
+ "hb03": [
+  "bild",
+  null,
+  "Short, Bild 3"
+ ],
+ "hb04": [
+  "bild",
+  null,
+  "Short, Bild 4"
+ ],
+ "hb05": [
+  "bild",
+  null,
+  "Short, Bild 5"
+ ],
+ "hb06": [
+  "bild",
+  null,
+  "Short, Bild 6"
+ ],
+ "hb07": [
+  "bild",
+  null,
+  "Short, Bild 7"
+ ],
+ "hb08": [
+  "bild",
+  null,
+  "Short, Bild 8"
+ ],
+ "hb09": [
+  "bild",
+  null,
+  "Short, Bild 9"
+ ],
+ "hb10": [
+  "bild",
+  null,
+  "Short, Bild 10"
+ ],
+ "hb11": [
+  "bild",
+  null,
+  "Short, Bild 11"
+ ],
+ "hb12": [
+  "bild",
+  null,
+  "Short, Bild 12"
+ ],
+ "hf01": [
+  "bild",
+  null,
+  "Short, Figuren"
+ ],
+ "hs01": [
+  "stimme",
+  8.04,
+  "Short: Does God give up on us? God regrets making human beings! The earth is "
+ ],
+ "hs02": [
+  "stimme",
+  3.7,
+  "Short: «I will blot out man, whom I have created,»"
+ ],
+ "hs03": [
+  "stimme",
+  2.19,
+  "Short: But one man gets a strange order:"
+ ],
+ "hs04": [
+  "stimme",
+  2.35,
+  "Short: «Make for yourself an ark»"
+ ],
+ "hs05": [
+  "stimme",
+  2.76,
+  "Short: If everything must end, why build a ship?"
+ ],
+ "hs06": [
+  "stimme",
+  2.11,
+  "Short: Then God says more."
+ ],
+ "hs07": [
+  "stimme",
+  3.0,
+  "Short: «But I will establish My covenant with you,»"
+ ],
+ "hs08": [
+  "stimme",
+  8.43,
+  "Short: A promise, before the first drop falls. That ship will keep life alive"
+ ]
+}
