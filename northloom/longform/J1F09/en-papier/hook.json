@@ -88,7 +88,8 @@
        0.6,
        1.5
       ]
-     ]
+     ],
+     "y": 1560
     }
    ]
   },
@@ -138,14 +139,15 @@
    "stuecke": [
     {
      "text": "[quiet, slow] But then, one name.",
-     "bild": "Stille: ein einzelnes goldenes Licht bricht durch die Nacht",
+     "bild": "Stille: ein goldenes Licht bricht durch die Nacht und trifft Noah, der allein kniet",
      "klang": [
       [
        "licht",
        0.5,
        1.3
       ]
-     ]
+     ],
+     "y": 1560
     }
    ]
   },
