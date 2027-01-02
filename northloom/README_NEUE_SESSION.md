@@ -120,9 +120,10 @@ Spezialfolgen: Weihnachten 24.12.2026, Karfreitag 26.03., Ostern 28.03., Auffahr
 - Code `northloom/hook.py`, Ablauf `ABLAUF_KURZ.md` «Short». Messen: Anteil der Zuschauer, die nicht wegwischen (Weihnachts-Short alt: 83 von 527 = 16 %).
 - Abgelehnt am selben Tag: «überraschender erster Satz» mit bewegtem Gemälde und Bildern der Folge.
 
-**Knopf «Neuer Zeichentrick-Short»** (Büro, Shorts-Macher; Besitzer 31.12.2026: «einbauen, aber auf englisch», Sprachwahl mit Englisch voreingestellt):
+**Knopf «Neuer Short»** (bis 1.1.2027 «Neuer Zeichentrick-Short»; Büro, Shorts-Macher; Besitzer 31.12.2026: «einbauen, aber auf englisch», Sprachwahl mit Englisch voreingestellt):
 - Folge wählen, Englisch oder Deutsch, Frage schreiben oder von Claude vorschlagen lassen, Kosten bestätigen. Startet die Aufgabe «Northloom Serie» mit «SHORT J1F03-en» (`ABLAUF_KURZ.md` «Bestellter Short»). Rund 700 bis 1'000 ElevenLabs- und 600 OpenArt-Credits, höchstens 1'000 und 800 pro Short, freigegeben nur durch den Klick.
 - Eigene Kennung und eigener Ordner (`J1F03/en/`, `J1F03/de/`), der bisherige Short bleibt. Ein Short pro Folge und Sprache. Englisch nur 1. Mose (BSB). Folge 7 deutsch und alle ab Folge 9 in ihrer Sprache macht die Serie selbst. Englische Shorts bekommen englische YouTube-Texte mit Hinweis, wenn die Folge deutsch ist. Noch nicht: Cutter für diese Shorts.
+- **Zwei Stile zur Wahl** (Besitzer 2.1.2027): «Zeichentrick wie bei Kain» oder «Neu: flache Figuren» (sein Urteil zum Test «Jona»: «erster test ist besser», die Knetfiguren sind abgelehnt). Flache Figuren: alles aus Code, **0 OpenArt**, rund 600 bis 1'000 ElevenLabs für die Stimmen, gleiche Sprecher, Sprache wählbar, geht auch bei Folgen, deren Zeichentrick-Short die Serie macht. Kennung `J1F03-en-papier`. Code `northloom/papier.py`, Anleitung `northloom/papier/README.md`. Vorerst nur auf Klick: der automatische Short nach jeder Folge bleibt Zeichentrick.
 
 **Alte Shorts** (0 Credits, `nl.py short`): Nr. 1 bis 5 liegen fertig im Büro, der Besitzer lädt sie hoch. An Tagen ohne Folge, ab 09:00: Short 1 am 25.12., 2 am 28.12., 3 am 29.12., 4 am 31.12., 5 am 1.1.2027.
 

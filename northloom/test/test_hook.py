@@ -1,5 +1,6 @@
 """Shorts als Zeichentrick offline: python3 northloom/test/test_hook.py  (0 Credits; ohne ElevenLabs und OpenArt)"""
 import argparse, copy, json, os, shutil, subprocess, sys, tempfile, unittest
+import numpy as np
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import hook as hk
@@ -143,8 +144,8 @@ class Ablauf(unittest.TestCase):
         self.assertIn("nach dem Kauf", self.nl(code=1))
 
     def test_grenze_stimmen(self):
-        self.stimmen(credits=63)
-        self.assertIn("Grenze", self.nl("--neu", "1", "--rest", "50000", code=1))        # 693 bezahlt, erlaubt 700
+        self.stimmen(credits=90)
+        self.assertIn("Grenze", self.nl("--neu", "1", "--rest", "50000", code=1))        # 990 bezahlt, erlaubt 1000
 
     def test_openart_nie_doppelt_und_bauen(self):
         self.stimmen()
@@ -262,7 +263,7 @@ class Ablauf(unittest.TestCase):
         alt_r, hk.rendere = hk.rendere, lambda pl, *x: texte.extend(pl["texte"]) or (_ for _ in ()).throw(nl.Fehler("genug"))
         alt_l, nl.LONG = nl.LONG, self.r / "northloom/longform"
         try:
-            nl.hook(argparse.Namespace(folge="J1F07-en", bauen=True, **dict.fromkeys(("kaufen", "neu", "rest", "flow", "session", "laden", "openart", "geladen", "da", "fehlt"))))
+            nl.hook(argparse.Namespace(folge="J1F07-en", bauen=True, **dict.fromkeys(("kaufen", "neu", "rest", "flow", "session", "laden", "openart", "geladen", "da", "fehlt", "probe"))))
         except nl.Fehler as e:
             self.assertEqual(str(e), "genug")
         finally:
@@ -284,6 +285,60 @@ class Ablauf(unittest.TestCase):
         self.assertEqual({"hook.json", "hook_gen.json", "1.mp3"} - {Path(p).name for p in pfade}, set())
         self.assertTrue(all(p.startswith("northloom/longform/J1F07/en/") for p in pfade))
         self.assertTrue(nl.luther("J1F07-de") and not nl.luther("J1F09-de") and nl.ort("J1F09") == nl.LONG / "J1F09")
+
+    def test_papier_stil_ohne_openart(self):
+        folge, self.kenn = self.o, "J1F07-de-papier"            # auch in der Sprache, die die Serie als Zeichentrick macht
+        self.o = folge / "de-papier"
+        self.o.mkdir()
+        self.d = d = copy.deepcopy(D)
+        nl.schreib(self.o / "hook.json", d)
+        self.assertIn("«stil»", self.nl(code=1))
+        d["stil"] = "papier"
+        del d["figuren"]
+        for p in d["teile"]:
+            for s in p["stuecke"]:
+                if "bild" in s:
+                    s["bild"] = s.pop("zeigt")
+                    s.pop("bewegung")
+        d["teile"][0]["stuecke"][0]["klang"] = [["trompete", 0]]
+        nl.schreib(self.o / "hook.json", d)
+        self.assertIn("klang ist", self.nl(code=1))
+        d["teile"][0]["stuecke"][0]["klang"] = [["donner", 0.1, 0.5]]
+        nl.schreib(self.o / "hook.json", d)
+        self.assertEqual(self.auf()["openart_rund"], 0)
+        self.stimmen()
+        self.assertIn("kein OpenArt", self.nl("--openart", "9000", code=1))
+        self.assertIn("szenen.js fehlt", self.nl("--probe", code=1))
+        welt = "import * as K from '/kit.js';const A=K.welt(),m=K.mensch({robe:'#3a6fb0'});A.add(m.G);export const szenen={};for(const k of KENN)szenen[k]=({mund})=>{m.at(0,0,0).face(1,mund);K.nah(m);return A};"
+        (self.o / "szenen.js").write_text(welt.replace("KENN", json.dumps(SZ[:-1])))
+        self.assertIn(f"fehlen die Szenen {SZ[-1]}", self.nl("--probe", code=1))
+        (self.o / "szenen.js").write_text(welt.replace("KENN", json.dumps(SZ)))
+        self.nl("--probe", "1", "20")
+        self.assertGreater((self.o / "hook_bogen.jpg").stat().st_size, 5000)
+        import papier
+        pl = hk.zeitplan(d, gesprochen(d))
+        js = papier.plan_js(pl, d, np.zeros(int((pl["lang"] + 1) * hk.SR), np.float32))
+        self.assertEqual([x["k"] for x in js["szenen"]], SZ)
+        self.assertTrue(all(a["a"] < a["b"] <= b["a"] for a, b in zip(js["worte"], js["worte"][1:])))
+        self.assertEqual({x["figur"] for x in js["szenen"]}, {True, False})
+        alt = papier.node, papier.subprocess.run, nl.LONG, nl.ROOT
+        try:                                                    # Bilder ersetzen, damit der Test kurz bleibt; Ton, Film und Paket sind echt
+            class Fertig:
+                returncode = 0
+                def communicate(self): return "", ""
+            def node(ordner, plan, ziel, breite, was):
+                i, n = map(int, was.split(":")[1:])
+                if i == 0:
+                    subprocess.run(f"ffmpeg -v error -f lavfi -i color=c=blue:s=1080x1920:r=30 -frames:v {round(pl['lang'] * 30) + 2} -start_number 0 {ziel}/%05d.jpg", shell=True, check=True)
+                return Fertig()
+            papier.node, nl.LONG, nl.ROOT = node, self.r / "northloom/longform", self.r
+            nl.hook(argparse.Namespace(folge=self.kenn, bauen=True, **dict.fromkeys(("kaufen", "neu", "rest", "flow", "session", "laden", "openart", "geladen", "da", "fehlt", "probe"))))
+        finally:
+            papier.node, _, nl.LONG, nl.ROOT = alt
+        s = json.loads((self.o / "shortpaket.json").read_text())
+        self.assertEqual((s["folge"], s["stil"], s["sprache"], s["art"]), (self.kenn, "papier", "de", "hook"))
+        self.assertEqual([nl.basis(k) for k in ("J1F03-en-papier", "J1F03-de", "J1F03")], ["J1F03"] * 3)
+        self.assertTrue(nl.englisch("J1F03-en-papier") and not nl.englisch("J1F03-de-papier"))
 
 
 if __name__ == "__main__":

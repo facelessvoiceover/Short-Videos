@@ -44,7 +44,7 @@ def offenes(db, plan, jetzt):
             l.append((f"kauf:{k['id']}", f"{n(k.get('folge', ''))}, Kauf unklar"))
     for u in db["uploads"]:
         if unklar(u):
-            f = re.sub(r"(-en|-de)?(-short)?$", "", u["id"])
+            f = re.sub(r"(-(en|de)(-papier)?)?(-short)?$", "", u["id"])
             l.append((f"upload:{u['id']}", f"{'Short zu ' if f != u['id'] else ''}{n(f)}, Upload unklar"))
     a, erg = max(db["auftraege"], key=lambda a: str(a.get("zeit")), default=None), {d["id"]: d for d in db["ergebnisse"]}
     if a and erg.get(a["id"], {}).get("ok") is False and not alt(a.get("zeit"), jetzt, 48):
