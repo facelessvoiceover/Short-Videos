@@ -10,7 +10,7 @@ from difflib import SequenceMatcher
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path(__file__).resolve().parent / "longform")]
 import abend as ab
 import schnitt as sn
 
@@ -26,9 +26,10 @@ STIL = ("Classical oil painting in the style of a 19th-century Bible illustratio
         "visible canvas texture, warm golden light, deep earthy colours, reverent peaceful mood. People are modestly "
         "dressed in simple long robes, with clearly visible kind faces. No nudity. No text, no letters, no frame, "
         "wide 16:9 landscape composition.")
-CR_SEK, CR_FOLGE = 7.5, 7000      # gemessen 21.12.2026
+CR_SEK = 7.5                                    # Stimmen pro Sekunde, gemessen 21.12.2026 mit Rabatt; nur noch im Short, bis C13 gemessen ist
+CR_ZEICHEN, CR_FOLGE = 1.0, 10200              # Preisabfrage 1.1.2027: Stimmen 1 Credit pro Zeichen (Rabatt weg); Folge mit vielen Gemälden, Besitzer 2.1.2027
 CR_QUAL = {"medium": 63, "high": 190}           # Besitzer 21.12.2026: medium ist Standard, high nur für wichtige, detailreiche Szenen
-BUDGET = {"folge": 9000, "reserve": 10000}        # Besitzer 22.12.2026; 0 = aus. Gleicher Startwert in buero/konto.js
+BUDGET = {"folge": 11000, "reserve": 10000}        # Besitzer 22.12.2026; 0 = aus. Gleicher Startwert in buero/konto.js
 MAX_HIGH = 4                                    # mehr als so viele high-Bilder pro Folge: Warnung
 CR_CLIP = {"720p": 50, "1080p": 100}             # OpenArt Vivix W1, 10 s. Besitzer 29.12.2026: 720p ist Standard, 1080p nur für komplexe Szenen
 CLIP_BUDGET, MAX_1080 = 1350, 3                 # OpenArt-Credits pro Folge samt Wiederholungen (besprochen: 15'600 bis 18'000 für 13 bis 15 Folgen)
@@ -36,6 +37,12 @@ SHORT_BUDGET = 1000                             # ElevenLabs-Credits pro Short s
 CLIP_MIN = 9.0                                  # so viele Sekunden muss das gemalte Bild zu sehen sein, sonst lohnt sich kein Clip
 CLIP_REGELN = ("A classical oil painting comes gently alive, keeping its visible brushstrokes, canvas texture and warm colours the whole time. Static locked camera, no zoom, no cut. "
                "Every person keeps the same size and place and stays fully in frame; faces stay the same, mouths stay closed. Buildings, mountains and rocks stay perfectly still. Nothing new appears, no text. Quiet, reverent mood.")
+# Viele Gemälde pro Szene, bewegt wie im Short, im Ölstil (Besitzer 2.1.2027: «Ja, ab Folge 10»)
+AB_BEWEGT, CR_CLIP_SEK, CLIP_KURZ, CLIP_LANG, MAL_MIN = "2027-01-06", 5, 5, 15, 5.0      # Sendetag Folge 10; Vivix 720p kostet 5 Credits pro Sekunde, 5 bis 15 s; so lange braucht das Malen
+STIL_BEWEGT = ("Classical oil painting in the style of a 19th-century Bible illustration, rich painterly brushwork, visible canvas texture, warm golden light, deep earthy colours. "
+               "People are modestly dressed in simple long robes. No nudity. No text, no letters, no signature, no frame, wide 16:9 landscape composition.")
+BEWEGT = ("A moving classical oil painting, visible brushstrokes, canvas texture and warm colours stay exactly like the start image, never photorealistic, no 3D. Immediate motion from the first frame: {} "
+          "One continuous shot, no cut. Hands keep exactly five fingers each, faces stay the same, whoever is turned away stays turned away. No new people, no figure or face in the sky, no text.")
 WOERTER_SEK = 2.2                               # 130 Wörter = ca. 60 s
 KARTE, SZENE_EXTRA = 9.0, 0.7 + 1.2 + 1.5       # Sekunden, YOUTUBE_AUTOMATION.md Abschnitt 8
 MAX_SEK, MIN_SEK = 720, 480
@@ -380,6 +387,15 @@ def abdruck(p):
     return h.hexdigest()
 
 
+def skript_abdruck(o):
+    """Erkennt Änderungen an bezahlten Teilen. «bewegung» zählt nicht: sie darf nach dem Kauf der Bilder noch ruhiger werden."""
+    sz = lies(o / "new_scenes.json")
+    if not any(ist_bewegt(s) for s in sz.values()):
+        return abdruck(o / "new_scenes.json")
+    ohne = lambda x: {a: b for a, b in x.items() if a not in ("bewegung", "bilder")}
+    return hashlib.sha256(json.dumps({k: [ohne(s), [ohne(x) for x in s.get("bilder", [])]] for k, s in sz.items()}, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
+
+
 def umgebung():
     """Vor dem Geldausgeben prüfen, ob dieser Container überhaupt rendern kann."""
     f = [f"Programm fehlt: {x}" for x in ("ffmpeg", "ffprobe", "git", "gh") if not shutil.which(x)]
@@ -394,6 +410,99 @@ def umgebung():
         if subprocess.run(["curl", "-sI", "-m", "20", "--retry", "2", "-o", "/dev/null", "https://storage.googleapis.com"]).returncode:
             f.append("storage.googleapis.com ist gesperrt: Bilder und Stimmen liessen sich nicht laden. Nichts erzeugen, Besitzer melden.")
     return f
+
+
+def ist_bewegt(s):
+    return "bilder" in s or "bewegung" in s
+
+
+def bildfolge(k, s):
+    """Gemälde einer Szene: [(Kennung, Angaben)]. «03» ist das erste, weitere heissen 03b, 03c … (03v ist das Bild hinter dem Vers)."""
+    return [(k, s), *((k + b, x) for b, x in zip("bcdefghijklmnopqrstuwxyz", s.get("bilder", [])))]
+
+
+def figuren(t, kenn):
+    """{NOAH} -> Beschreibung aus meta.json «figuren»: jedes Bild nennt dieselbe Figur wortgleich, nur so bleibt sie gleich."""
+    f = meta_von(kenn).get("figuren", {})
+    return re.sub(r"\{(\w+)\}", lambda m: f.get(m[1], m[0]), t)
+
+
+def einsaetze(k, s):
+    """[(Kennung, Teil, Wort)]: wo jedes weitere Gemälde beginnt («ab» = wörtlicher Anfang im Text des Erzählers, der Reihe nach)."""
+    teile, aus, wo = [woerter(ohne_tags(p["vo"])) for p in s["parts"]], [], (0, 0)
+    for q, x in bildfolge(k, s)[1:]:
+        ab = woerter(x.get("ab") or "")
+        t = next(((i, j) for i, p in enumerate(s["parts"]) if p["voice"] == "narr" and i >= wo[0]
+                  for j in range(wo[1] if i == wo[0] else 0, len(teile[i]) - len(ab) + 1) if ab and teile[i][j:j + len(ab)] == ab), None)
+        if not t:
+            raise Fehler(f"{q}: «ab» steht nach dem vorigen Bild nicht beim Erzähler: «{x.get('ab')}»")
+        aus.append((q, *t))
+        wo = (t[0], t[1] + 1)
+    return aus
+
+
+def geschaetzte_laengen(k, s):
+    """[(Kennung, Sekunden)], grob aus der Wortzahl; Verse zählen nicht, dort steht das verblasste Bild."""
+    e = [(k, 0, 0), *einsaetze(k, s)]
+    n = [len(woerter(ohne_tags(p["vo"]))) if p["voice"] == "narr" else 0 for p in s["parts"]]
+    vor = [sum(n[:i]) + j for _, i, j in e] + [sum(n)]
+    return [(q, (b - a) / WOERTER_SEK + (1.9 if i == len(e) - 1 else 0)) for i, ((q, *_), a, b) in enumerate(zip(e, vor, vor[1:]))]
+
+
+def clip_sekunden(x):
+    """Bezahlte Länge: ganze Sekunden, 5 bis 15. Bis 0.25 s steht am Ende das letzte Bild, das sieht niemand."""
+    return min(CLIP_LANG, max(CLIP_KURZ, math.ceil(x - 0.25)))
+
+
+def pruefe_bilder(z, sz):
+    """Folgen mit vielen bewegten Gemälden: (Fehler, Warnungen, geschätzte OpenArt-Credits)."""
+    f, w, kenn = [], [], kennung(z)
+    if not any(ist_bewegt(s) for _, s in sz):
+        if z[DATUM] >= AB_BEWEGT and not spezial(z):
+            f.append("ab Folge 10 braucht jede Folge mehrere bewegte Gemälde pro Szene («bilder», ABLAUF_KURZ.md)")
+        return f, w, 0
+    cr, sek, alles = 0, 0.0, 0.0
+    for k, s in sz:
+        if not s.get("img") or not s.get("parts"):
+            continue
+        if len(s.get("bilder", [])) > 9:
+            f.append(f"{k}: höchstens 9 weitere Bilder")
+            continue
+        for q, x in bildfolge(k, s):
+            if not isinstance(x.get("img"), str) or len(x["img"]) < 20:
+                f.append(f"{q}: img fehlt oder ist zu kurz")
+            elif offen := re.findall(r"\{\w*\}", figuren(x["img"] + str(x.get("bewegung", "")), kenn)):
+                f.append(f"{q}: {offen[0]} fehlt in meta.json «figuren»")
+            if "bewegung" in x and (not isinstance(x["bewegung"], str) or not 20 <= len(x["bewegung"]) <= 900):
+                f.append(f"{q}: «bewegung» mit 20 bis 900 Zeichen nötig (englisch)")
+        if offen := re.findall(r"\{\w*\}", figuren(str(s.get("vers_img", "")), kenn)):
+            f.append(f"{k}v: {offen[0]} fehlt in meta.json «figuren»")
+        try:
+            li = geschaetzte_laengen(k, s)
+        except Fehler as e:
+            f.append(str(e))
+            continue
+        d = dict(bildfolge(k, s))
+        if len(li) > 1 and s["parts"][0]["voice"] == "narr" and li[0][1] < 1.5 and einsaetze(k, s)[0][1] == 0:
+            f.append(f"{k}: das erste «ab» steht am Anfang der Szene, das Bild der Szene wäre nicht zu sehen. Diesen Anfang zeigt «img» der Szene, «bilder» beginnen später")
+        for q, n in li:
+            alles += n
+            if "bewegung" in d[q]:
+                if n > CLIP_LANG - 1:
+                    f.append(f"{q}: geschätzt {n:.0f} s, höchstens {CLIP_LANG - 1}: ein weiteres Bild einfügen")
+                elif q != k and n < 2:
+                    w.append(f"{q}: nur {n:.1f} s zu sehen, bezahlt werden mindestens 5")
+                if n > 0:
+                    cr, sek = cr + clip_sekunden(n) * CR_CLIP_SEK, sek + n
+            elif q == k and len(li) > 1 and 0 < n < MAL_MIN:
+                f.append(f"{k}: das erste Bild ist nur {n:.1f} s zu sehen, das reicht nicht zum Malen. Zweites Bild später beginnen oder der Szene eine «bewegung» geben")
+    if cr > CLIP_BUDGET:
+        f.append(f"Animation geschätzt {cr} OpenArt-Credits, erlaubt sind {CLIP_BUDGET} pro Folge: einzelnen Bildern die «bewegung» nehmen")
+    elif cr > CLIP_BUDGET - 75:
+        w.append(f"Animation geschätzt {cr} von {CLIP_BUDGET} OpenArt-Credits: kein Platz für eine Wiederholung")
+    if alles and not 0.55 <= sek / alles:
+        (f if z[DATUM] >= AB_BEWEGT and not spezial(z) else w).append(f"nur {100 * sek / alles:.0f} % der Erklärung bewegt (Ziel rund zwei Drittel)")
+    return f, w, cr
 
 
 def pruefe_skript(z, sz):
@@ -463,20 +572,28 @@ def pruefe_skript(z, sz):
     hoch = sum(qualitaet(s) == "high" for _, s in sz)
     if hoch > MAX_HIGH:
         warn.append(f"{hoch} Bilder in high (üblich höchstens {MAX_HIGH}): nur wo nötig")
+    f, w, _ = pruefe_bilder(z, sz)
+    fehler, warn = fehler + f, warn + w
     sprech = len(alles) / WOERTER_SEK
     dauer = sprech + 2 * KARTE + SZENE_EXTRA * len(sz)
     if dauer > MAX_SEK:
         fehler.append(f"geschätzt {dauer / 60:.1f} Min, erlaubt sind 12: Erklärung kürzen")
     elif dauer < MIN_SEK:
         warn.append(f"geschätzt nur {dauer / 60:.1f} Min (Ziel 8–12)")
-    return fehler, warn, len(alles), dauer, round(sprech * CR_SEK + sum(CR_QUAL.get(qualitaet(s), 190) + CR_QUAL["medium"] * ("vers_img" in s) for _, s in sz))
+    return fehler, warn, len(alles), dauer, round(sum(c for k, s in sz for _, c in preise(k, s)))
+
+
+def preise(k, s):
+    """[(Auftrag, geschätzte ElevenLabs-Credits)] einer Szene."""
+    return [*((f"{k}_{i}", len(p["vo"]) * CR_ZEICHEN) for i, p in enumerate(s.get("parts") or [], 1)),
+            *((f"{q}_bild", CR_QUAL.get(qualitaet(x), 190)) for q, x in bildfolge(k, s)), *([(f"{k}v_bild", CR_QUAL["medium"])] if "vers_img" in s else [])]
 
 
 def schaetzung(sz, g):
     """(ganze Folge, davon noch nicht beauftragt) in Credits: gemessen, wo ElevenLabs den Preis schon gemeldet hat."""
     gesamt = offen = 0
     for k, s in sz:
-        for j, c in [*((f"{k}_{i}", len(woerter(ohne_tags(p["vo"]))) / WOERTER_SEK * CR_SEK) for i, p in enumerate(s["parts"], 1)), (f"{k}_bild", CR_QUAL.get(qualitaet(s), 190)), *([(f"{k}v_bild", CR_QUAL["medium"])] if "vers_img" in s else [])]:
+        for j, c in preise(k, s):
             v = g["jobs"].get(j)
             gesamt += v["credits"] + v.get("vorher", 0) if v and "credits" in v else c
             offen += 0 if v else c
@@ -489,12 +606,14 @@ def skript(a):
     noetig = max(7000, kosten + 500)
     if (o / "meta.json").exists() and len(lies(o / "meta.json").get("kapitel") or {}) < 3:
         fehler.append("meta.json: mindestens 3 Kapitel, sonst zeigt YouTube keine")
+    if kosten > BUDGET["folge"] and any(ist_bewegt(s) for _, s in szenen(o)):
+        fehler.append(f"geschätzt {kosten} ElevenLabs-Credits, freigegeben sind rund {CR_FOLGE}, höchstens {BUDGET['folge']}: Erklärung kürzen (1 Credit pro Zeichen) oder weniger Bilder (je 63)")
     fehler += umgebung()
     if a.rest < noetig:
         fehler.append(f"zu wenig Credits: {a.rest} übrig, {noetig} nötig")
     if not fehler:
         g = lies(o / "gen.json") if (o / "gen.json").exists() else {"jobs": {}}
-        neu = abdruck(o / "new_scenes.json")
+        neu = skript_abdruck(o)
         if g["jobs"] and g.get("skript") != neu:
             raise Fehler("Skript nach dem Start der Generierung geändert. Bezahlte Teile passen evtl. nicht mehr.")
         s, b = stand(a.folge), einstellungen()["budget"]
@@ -506,7 +625,8 @@ def skript(a):
         if "budget" in s:
             schreib(o / "stand.json", {k: v for k, v in s.items() if k != "budget"})
         schreib(o / "gen.json", {**g, "skript": neu, "plan": g.get("plan") or int(z[CREDITS]), "geschaetzt": g.get("geschaetzt") or kosten})
-    zeige(ok=not fehler, fehler=fehler, warnungen=warn, woerter=n, minuten=round(dauer / 60, 1), credits_geschaetzt=kosten)
+    oa = pruefe_bilder(z, szenen(o))[2]
+    zeige(ok=not fehler, fehler=fehler, warnungen=warn, woerter=n, minuten=round(dauer / 60, 1), credits_geschaetzt=kosten, **({"gemaelde": sum(len(bildfolge(*x)) for x in szenen(o)), "openart_geschaetzt": oa} if oa else {}))
     return bool(fehler)
 
 
@@ -520,10 +640,11 @@ def alle_jobs(sz, kenn, ersatz=False):
     for k, s in sz:
         for i, p in enumerate(s["parts"], 1):
             yield f"{k}_{i}", "creative_generate_speech", dict(prompt=sprechtext(kenn, p["vo"]), model_id="eleven_v4", voice_id=stimme(kenn, p["voice"]))
-        yield f"{k}_bild", "creative_generate_image", dict(prompt=f"{s['img'].rstrip('. ')}. {STIL}", model_id="gpt-image-2.5-sunburst", 
-                                                         model_parameters={"quality": "high" if ersatz else qualitaet(s), "aspect_ratio": "16:9", "resolution": "1K"})
+        for q, x in bildfolge(k, s):
+            yield f"{q}_bild", "creative_generate_image", dict(prompt=f"{figuren(x['img'], kenn).rstrip('. ')}. {STIL_BEWEGT if ist_bewegt(s) else STIL}", model_id="gpt-image-2.5-sunburst",
+                                                             model_parameters={"quality": "high" if ersatz else qualitaet(x), "aspect_ratio": "16:9", "resolution": "1K"})
         if "vers_img" in s:                     # eigenes Gemälde hinter dem Vers (Besitzer 29.12.2026: das verblasste Bild muss zum Vers passen)
-            yield f"{k}v_bild", "creative_generate_image", dict(prompt=f"{s['vers_img'].rstrip('. ')}. {STIL}", model_id="gpt-image-2.5-sunburst",
+            yield f"{k}v_bild", "creative_generate_image", dict(prompt=f"{figuren(s['vers_img'], kenn).rstrip('. ')}. {STIL}", model_id="gpt-image-2.5-sunburst",
                                                               model_parameters={"quality": "high" if ersatz else "medium", "aspect_ratio": "16:9", "resolution": "1K"})
 
 
@@ -531,7 +652,7 @@ def auftrag(a):
     """Gibt jeden Generierungsauftrag genau einmal aus."""
     o = LONG / a.folge
     g = lies(o / "gen.json") if (o / "gen.json").exists() else {}
-    if g.get("skript") != abdruck(o / "new_scenes.json"):
+    if g.get("skript") != skript_abdruck(o):
         raise Fehler("Zuerst «nl.py skript» bestehen (Skript ist neu oder geändert).")
     if g.setdefault("flow", a.flow) != a.flow:
         raise Fehler(f"Diese Folge gehört zu Flow {g['flow']}, nicht {a.flow}.")
@@ -673,10 +794,10 @@ def material_speichern(folge):
     o = LONG / folge
     schnitt_anpassen(o)
     (o / "material").mkdir(exist_ok=True)
-    for k, _ in szenen(o):
-        for b in (k, f"{k}v"):
-            if (o / f"i/{b}.png").exists():
-                lauf(["ffmpeg", "-y", "-v", "error", "-i", f"i/{b}.png", "-vf", "scale=1920:1080:flags=lanczos", "-q:v", "3", f"material/{b}.jpg"], cwd=o)
+    for k, s in szenen(o):
+        for b in (*(q for q, _ in bildfolge(k, s)), f"{k}v"):
+            if (o / f"i/{b}.png").exists():         # weitere Gemälde in Originalgrösse, spart Platz im Repo
+                lauf(["ffmpeg", "-y", "-v", "error", "-i", f"i/{b}.png", *(["-vf", "scale=1920:1080:flags=lanczos"] if b[2:] in ("", "v") else []), "-q:v", "3", f"material/{b}.jpg"], cwd=o)
         if (o / f"a/{k}.woerter.json").exists():
             shutil.copy(o / f"a/{k}.woerter.json", o / f"material/{k}.woerter.json")
         if (o / f"a/{k}.mp3").exists():
@@ -755,6 +876,40 @@ def bild_sekunden(o, k, s):
     return dauer(datei(o, "mp3", k)) + 1.9 - v
 
 
+def schuesse(o, k, s, vv=(), hart=False):
+    """Wann welches Gemälde zu sehen ist: [(Kennung, Beginn in Sekunden ab Szenenanfang, sichtbare Sekunden, Angaben)].
+    Nach einem Vers beginnt ein neues Bild schon beim Ausblenden des Verses. «hart»: die nächste Szene beginnt ohne Wischen, das letzte Bild läuft bis zum Schluss."""
+    import vers as vs
+    lead, ton = 0.7, dauer(datei(o, "mp3", k))
+    ende = lead + ton + SZENE_EXTRA - lead
+    w = [[(t, x[1]) for x in teil for t in woerter(x[0])] for teil in (lies(datei(o, "woerter", k)) if datei(o, "woerter", k).exists() else [])]
+    if len(w) != len(s["parts"]):
+        raise Fehler(f"{k}: Wortzeiten fehlen, zuerst «nl laden»")
+    fe, aus = vs.fenster(list(vv), lead, ton, ende), [(k, 0.0)]
+    for q, i, j in einsaetze(k, s):
+        if [t for t, _ in w[i]] != woerter(ohne_tags(s["parts"][i]["vo"])):
+            raise Fehler(f"{q}: Wortzeiten passen nicht zum Text")
+        t = lead + w[i][j][1] - 0.06
+        aus.append((q, max([t, *(e for a, e in fe if a < t < e + 0.5)]) if j else next((e for a, e in fe if a < t and abs(e - t) < 1.2), t)))
+    bis = [t for _, t in aus[1:]] + [ende if hart else ende - 1.5]
+    d = dict(bildfolge(k, s))
+    return [(q, round(t, 3), round(max(0.0, vs.uhr(fe, e) - vs.uhr(fe, t)), 2), d[q]) for (q, t), e in zip(aus, bis)]
+
+
+def harte_wechsel(sz):
+    """Szenen, auf die eine sofort bewegte folgt: dort wird nicht auf Papier gewischt."""
+    return {k for (k, _), (_, n) in zip(sz, sz[1:]) if "bewegung" in n and n["parts"][0]["voice"] == "narr"}
+
+
+def clip_wuensche(o, z, sz):
+    """Folgen mit vielen Gemälden: {Kennung: {bewegung, sek}} aus new_scenes.json und den Wortzeiten."""
+    vv, h = verse(o, z, sz), harte_wechsel(sz)
+    li = [(q, n, x) for k, s in sz for q, _, n, x in schuesse(o, k, s, vv.get(k, ()), k in h) if "bewegung" in x and n > 0.3]
+    if lang := [f"{q} ({n:.0f} s)" for q, n, _ in li if n > CLIP_LANG + 0.5]:
+        print("ACHTUNG, länger als 15 s zu sehen, am Ende steht das Bild: " + " ".join(lang))
+    return {q: {"bewegung": figuren(str(x["bewegung"]), o.name), "sek": clip_sekunden(n)} for q, n, x in li}
+
+
 def clips(a):
     """Animation: Aufträge für OpenArt ausgeben (jeden genau einmal), Ergebnisse laden, Kontrollbild bauen."""
     o = LONG / a.folge
@@ -777,7 +932,7 @@ def clips(a):
             st[k]["url"] = u
         schreib(o / "clips_stand.json", st)
         da = [k for k in (p.partition("=")[0] for p in a.laden) if clip_datei(o, k, st[k])]
-        clip_bogen(o, da)
+        clip_bogen(o, sorted(k for k in st if (o / f"clip/{k}.mp4").exists() and not st[k].get("weg")) if any(ist_bewegt(s) for s in sz.values()) else da)
         print(f"{len(da)}/{len(a.laden)} Clips geladen. Ansehen: " + " ".join(sorted(p.name for p in o.glob("clips_kontrolle_*.jpg"))))
         return len(da) < len(a.laden)
     if a.weg:
@@ -789,9 +944,13 @@ def clips(a):
         return 0
     if a.rest is None:
         raise Fehler("--rest <OpenArt-Credits laut openart_account_get> angeben")
-    wunsch, fehler = lies(o / "clips.json"), []
+    viele = any(ist_bewegt(s) for s in sz.values())
+    wunsch, fehler = clip_wuensche(o, zeile(a.folge), list(sz.items())) if viele else lies(o / "clips.json"), []
     for k, w in wunsch.items():
-        if k not in sz or not any(p["voice"] == "narr" for p in sz[k]["parts"]):
+        if viele:                               # nach dem Bilderkauf darf «bewegung» noch ändern, darum hier nochmals prüfen
+            if not isinstance(w["bewegung"], str) or not 20 <= len(w["bewegung"]) <= 900 or re.search(r"\{\w*\}", w["bewegung"]):
+                fehler.append(f"{k}: «bewegung» mit 20 bis 900 Zeichen nötig (englisch), jede {{FIGUR}} aus meta.json")
+        elif k not in sz or not any(p["voice"] == "narr" for p in sz[k]["parts"]):
             fehler.append(f"{k}: keine Szene mit Erklärung")
         elif not isinstance(w.get("bewegung"), str) or not 20 <= len(w["bewegung"]) <= 900:
             fehler.append(f"{k}: «bewegung» mit 20 bis 900 Zeichen nötig (englisch)")
@@ -814,15 +973,15 @@ def clips(a):
     rest, neue, ohne, vorher = a.rest, [], [], ausgegeben()
     for k in dran:
         aufl = wunsch[k].get("aufloesung", "720p")
-        cr = CR_CLIP[aufl]
-        if bild_sekunden(o, k, sz[k]) < CLIP_MIN:
+        cr = wunsch[k]["sek"] * CR_CLIP_SEK if viele else CR_CLIP[aufl]
+        if not viele and bild_sekunden(o, k, sz[k]) < CLIP_MIN:
             ohne.append(f"{k} (Erklärung zu kurz)")
             continue
         if cr > rest or vorher + cr > CLIP_BUDGET:
             ohne.append(f"{k} ({'OpenArt-Credits reichen nicht' if cr > rest else 'Grenze pro Folge erreicht'})")
             continue
         rest, vorher = rest - cr, vorher + cr
-        st[k] = {"credits": cr, "aufloesung": aufl, "bild": bild_id(o, k), **({"vorher": st[k]["credits"]} if a.neu else {})}
+        st[k] = {"credits": cr, "aufloesung": aufl, "bild": bild_id(o, k), **({"sek": wunsch[k]["sek"]} if viele else {}), **({"vorher": st[k]["credits"]} if a.neu else {})}
         for alt in (o / "clip").glob(f"{k}.*"):
             alt.unlink()
         lauf(["ffmpeg", "-y", "-v", "error", "-i", datei(o, "bild", k), "-vf", "scale=1920:1080:flags=lanczos", "-q:v", "2", o / f"clip/{k}.jpg"])
@@ -831,7 +990,7 @@ def clips(a):
     for k in neue:
         g = (o / f"clip/{k}.jpg").stat().st_size
         zeige(id=k, credits=st[k]["credits"], sign=dict(mediaType="image", contentType="image/jpeg", size=g, filename=f"{k}.jpg", purpose="create-video"), datei=str(o / f"clip/{k}.jpg"),
-              video=dict(model="vivix-w1", mode="image2video", params={"duration": 10, "resolution": st[k]["aufloesung"], "aspectRatio": "16:9", "videoCount": 1, "startFrame": "<visualReference>", "prompt": f"{wunsch[k]['bewegung'].strip()} {CLIP_REGELN}"}))
+              video=dict(model="vivix-w1", mode="image2video", params={"duration": st[k].get("sek", 10), "resolution": st[k]["aufloesung"], "aspectRatio": "16:9", "videoCount": 1, "startFrame": "<visualReference>", "prompt": BEWEGT.format(wunsch[k]["bewegung"].strip()) if viele else f"{wunsch[k]['bewegung'].strip()} {CLIP_REGELN}"}))
     if neue:
         print(f'Vor dem ersten Video-Aufruf merken: nl repo "{a.folge}: Clips" --folge {a.folge} --teil')
     print(f"Clips: {len(neue)} neu, {sum(st[k]['credits'] for k in neue)} OpenArt-Credits, diese Folge bisher {ausgegeben()}" + (f"; ohne Clip: {', '.join(ohne)}" if ohne else ""))
@@ -858,13 +1017,14 @@ def clip_laden(url, p):
 
 
 def clip_bogen(o, ks):
-    """Je Clip eine Zeile mit fünf Standbildern (0, 2.5, 5, 7.5, 9.8 s), sechs Clips pro Blatt."""
+    """Je Clip eine Zeile mit fünf Standbildern von Anfang bis Ende, sechs Clips pro Blatt."""
     for p in o.glob("clips_kontrolle_*.jpg"):
         p.unlink()
     for n in range(0, len(ks), 6):
         bilder = []
         for k in ks[n:n + 6]:
-            for i, t in enumerate((0, 2.5, 5, 7.5, 9.8)):
+            lang = dauer(o / f"clip/{k}.mp4") - 0.2
+            for i, t in enumerate((0, lang / 4, lang / 2, lang * 3 / 4, lang)):
                 p = o / f"clip/still_{k}_{i}.jpg"
                 lauf(["ffmpeg", "-y", "-v", "error", "-ss", t, "-i", o / f"clip/{k}.mp4", "-frames:v", "1", "-vf", "scale=480:270", p])
                 bilder.append(p)
@@ -872,6 +1032,14 @@ def clip_bogen(o, ks):
         print(f"clips_kontrolle_{n // 6 + 1}.jpg, Zeilen von oben: {' '.join(ks[n:n + 6])}")
         for p in bilder:
             p.unlink()
+
+
+def clips_roh(o, sz):
+    """Folgen mit vielen Gemälden: Kennung -> Clip. Die Kamera fährt mit, darum kein Angleichen wie in clips_fertig. Fehlt einer, fährt die Kamera gratis langsam auf das Gemälde zu."""
+    st, alle = clip_stand(o), [q for k, s in sz for q, x in bildfolge(k, s) if "bewegung" in x]
+    aus = {q: f"clip/{q}.mp4" for q in alle if q in st and clip_datei(o, q, st[q])}
+    print(f"Animiert: {len(aus)} von {len(alle)} Gemälden" + (f", ohne Clip: {' '.join(q for q in alle if q not in aus)}" if len(aus) < len(alle) else ""))
+    return aus
 
 
 def clips_fertig(o, sz):
@@ -899,6 +1067,57 @@ def clips_fertig(o, sz):
     if st:
         print(f"Animiert: {' '.join(aus) or 'keine'}")
     return aus
+
+
+def cues_teilen(cues, teile, schnitte):
+    """Untertitel enden mit dem Bild: läuft ein Satz über einen Bildwechsel, steht sein Rest beim neuen Bild."""
+    w, aus = [x for t in teile for x in t], []
+    for a, b, t in cues:
+        stueck = [x for x in w if a - 0.05 <= x[1] < b]
+        ganz = " ".join(x[0] for x in stueck) == t
+        for c in schnitte:
+            if not a + 0.05 < c < b - 0.05:
+                continue
+            vor, nach = [x for x in stueck if x[1] < c - 0.01], [x for x in stueck if x[1] >= c - 0.01]
+            if not nach:
+                b = c
+            elif not vor:
+                a = c
+            elif ganz:
+                aus.append([a, round(c, 2), " ".join(x[0] for x in vor)])
+                a, t, stueck = c, " ".join(x[0] for x in nach), nach
+        aus.append([round(a, 2), round(b, 2), t])
+    for x in aus:                               # die Einblendung beginnt 0.1 s vorher: nie schon im alten Bild, nie noch im neuen
+        for c in schnitte:
+            x[0] = round(c + 0.1, 2) if c - 0.06 < x[0] < c + 0.1 else x[0]
+            x[1] = round(c, 2) if c < x[1] < c + 0.06 else x[1]
+    return aus
+
+
+def bilder_fuer(o, k, li, clip, von=None, bis=None, vor=0.7, vv=()):
+    """Gemälde einer Szene für episode2.py. Mit von/bis nur dieser Ausschnitt (Schnittplatz), dessen Ton bei «vor» beginnt."""
+    e = [{"t": t, "bild": str(datei(o, "bild", q).relative_to(o)), **({"clip": clip[q]} if q in clip else {}), "gemalt": q == k and "bewegung" not in x} for q, t, n, x in li if q == k or n > 0]
+    if von is None:
+        return e
+    import vers as vs
+    ton = dauer(datei(o, "mp3", k))
+    fe, neu = vs.fenster(list(vv), 0.7, ton, ton + SZENE_EXTRA), lambda x: x["t"] - 0.7 - von + vor
+    vorn = [x for x in e if neu(x) <= vor + 0.01][-1:]
+    return [{**x, "t": 0.0, "schon": round(max(0.0, vs.uhr(fe, 0.7 + von) - vs.uhr(fe, x["t"]) - vor), 2)} for x in vorn] + [{**x, "t": round(neu(x), 3)} for x in e if vor + 0.01 < neu(x) < bis - von + vor]
+
+
+def auf_groesse(o, datei_, ziel_mb=MAX_MB - 5):
+    """Zu grosses Video in zwei Durchgängen auf die erlaubte Grösse bringen: bei gleicher Grösse sichtbar besser als ein festes crf."""
+    p = o / datei_
+    if p.stat().st_size <= MAX_MB * 1e6:
+        return
+    kbit = int(ziel_mb * 8000 / dauer(p)) - 135
+    gemeinsam = ["-c:v", "libx264", "-preset", "medium", "-b:v", f"{kbit}k", "-maxrate", f"{kbit * 4}k", "-bufsize", f"{kbit * 8}k", "-pix_fmt", "yuv420p", "-passlogfile", o / "x264"]
+    lauf(["ffmpeg", "-y", "-v", "error", "-i", p, *gemeinsam, "-pass", "1", "-an", "-f", "null", "/dev/null"])
+    lauf(["ffmpeg", "-y", "-v", "error", "-i", p, *gemeinsam, "-pass", "2", "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", o / "klein.mp4"])
+    (o / "klein.mp4").replace(p)
+    for x in o.glob("x264*"):
+        x.unlink()
 
 
 def karten(z):
@@ -931,7 +1150,7 @@ def ersatz(a):
             raise Fehler("Ersatz: Bildbeschreibung ungültig")
         sz[k]["img"] = t
     schreib(o / "new_scenes.json", sz)
-    g["skript"] = abdruck(o / "new_scenes.json")
+    g["skript"] = skript_abdruck(o)
     schreib(o / "gen.json", g)
     ks = sorted(x)
     zeige(tool="creative_get_flow_run_status", args=dict(flow_id=g["flow"], session_ids=[x[k] for k in ks]), hinweis="gratis; nur lesen, bis all_completed; Antwort als status1.json in den Folgenordner")
@@ -1457,7 +1676,7 @@ def yt_text(z, meta, sz, st, kap=None):
 def bauen(a):
     o, z = LONG / a.folge, zeile(a.folge)
     sz, meta = szenen(o), lies(o / "meta.json")
-    fehlt = [str(p) for k, s in sz for p in (datei(o, "mp3", k), datei(o, "subs", k), datei(o, "bild", k), *([datei(o, "bild", f"{k}v")] if "vers_img" in s else [])) if not p.exists()]
+    fehlt = [str(p) for k, s in sz for p in (datei(o, "mp3", k), datei(o, "subs", k), datei(o, "bild", k), *(datei(o, "bild", q) for q, _ in bildfolge(k, s)[1:]), *([datei(o, "bild", f"{k}v")] if "vers_img" in s else [])) if not p.exists()]
     fehlt += [f"meta.json:{k}" for k in ("kurztext", "kapitel", "thumb_szene") if k not in meta]
     if (o / "gen.json").exists():
         fehlt += [f"{k} (beauftragt, zuerst «nl laden»)" for k, v in lies(o / "gen.json")["jobs"].items() if not v.get("da")]
@@ -1466,9 +1685,14 @@ def bauen(a):
     schnitt_anpassen(o)
     mp4, (kt, ke) = f"{a.folge}.mp4", karten(z)
     rel = lambda art, k: str(datei(o, art, k).relative_to(o))
-    vv, cl = verse(o, z, sz), {} if a.nur_vorschau else clips_fertig(o, sz)
-    dazu = lambda k: {**({"verse": vv[k]} if k in vv else {}), **({"clip": cl[k]} if k in cl else {})}
-    ep = {"out": mp4, "style": "oil", "title": {"series": kt["l1"], "episode": kt["l2"], "ref": kt["l3"]}, "end": ke,
+    viele = any(ist_bewegt(s) for _, s in sz)
+    vv, cl = verse(o, z, sz), {} if a.nur_vorschau or viele else clips_fertig(o, sz)
+    roh, hart = clips_roh(o, sz) if viele and not a.nur_vorschau else {}, harte_wechsel(sz) if viele else set()
+    plan_ = {k: schuesse(o, k, s, vv.get(k, ()), k in hart) for k, s in sz if ist_bewegt(s)}
+    wo = lambda k: [t - 0.7 for _, t, *_ in plan_[k][1:]]
+    dazu = lambda k: {**({"verse": vv[k]} if k in vv else {}), **({"clip": cl[k]} if k in cl else {}), **({"hart": True} if k in hart else {}),
+                      **({"bilder": bilder_fuer(o, k, plan_[k], roh), "cues": cues_teilen(lies(datei(o, "subs", k)), lies(datei(o, "woerter", k)), wo(k))} if k in plan_ else {})}
+    ep = {"out": mp4, "style": "oil", **({"fps": 24, "crf": 18} if viele else {}), "title": {"series": kt["l1"], "episode": kt["l2"], "ref": kt["l3"]}, "end": ke,
           "scenes": [{"audio": rel("mp3", k), "image": rel("bild", k), "subs": rel("subs", k), **dazu(k)} for k, _ in sz]}
     st, ende = starts(o, sz)
     kap = None
@@ -1483,10 +1707,11 @@ def bauen(a):
         ep.update(title={"series": t["l1"], "episode": t["l2"], "ref": t["l3"], "dauer": t.get("dauer", KARTE)}, end={"dauer": KARTE, **e},
                   musik=li.get("musik", 1), stimme=li.get("stimme", 1),
                   scenes=[{"audio": rel("mp3", c["szene"]), "image": rel("bild", c.get("bild") or c["szene"]), "von": c["von"], "bis": c["bis"], "uebergang": c["uebergang"],
-                           "cues": sn.cues(c, mat) if li.get("untertitel", True) else [], **({"verse": q} if (q := verse_im(vv.get(c["szene"], []), c["von"], c["bis"])) else {}), **({"clip": cl[b]} if (b := c.get("bild") or c["szene"]) in cl else {}),
+                           "cues": (cues_teilen(sn.cues(c, mat), [[[t, a - c["von"], b - c["von"]] for t, a, b in w] for w in lies(datei(o, "woerter", c["szene"]))], [t - c["von"] for t in wo(c["szene"])]) if c["szene"] in plan_ and not c.get("bild") else sn.cues(c, mat)) if li.get("untertitel", True) else [],
+                           **({"bilder": bilder_fuer(o, c["szene"], plan_[c["szene"]], roh, c["von"], c["bis"], x["vor"], vv.get(c["szene"], ()))} if c["szene"] in plan_ and not c.get("bild") else {}), **({"verse": q} if (q := verse_im(vv.get(c["szene"], []), c["von"], c["bis"])) else {}), **({"clip": cl[b]} if (b := c.get("bild") or c["szene"]) in cl else {}),
                            **{n: x[n] for n in ("vor", "nach", "wisch", "weiter", "z0", "z1")}} for c, x in zip(li["clips"], zt)])
     ep["vers_zeiten"] = [[round(t + s.get("vor", 0.7) + v["a"], 2), round(t + s.get("vor", 0.7) + v["b"], 2)] for t, s in zip(st, ep["scenes"]) for v in s.get("verse", [])]     # im Video; für Shorts und Kontrollbild
-    versz = ep["vers_zeiten"]
+    versz, ep_szenen = ep["vers_zeiten"], ep["scenes"]
     schreib(o / "episode.json", ep)
     (o / "youtube.txt").write_text(yt_text(z, meta, sz, st, kap), encoding="utf-8")
     ep = LONG / "episode2.py"
@@ -1500,14 +1725,26 @@ def bauen(a):
         (o / "szenen").mkdir(exist_ok=True)     # klein, fürs spätere Thumbnail aus dem Büro
         for k, _ in sz:
             lauf(["ffmpeg", "-y", "-v", "error", "-i", datei(o, "bild", k), "-vf", "scale=1280:720", "-q:v", "4", f"szenen/{k}.jpg"], cwd=o)
-        for crf in ("24", "27", "30"):          # animierte Bilder brauchen mehr Platz
-            if (o / ("klein.mp4" if (o / "klein.mp4").exists() else mp4)).stat().st_size <= MAX_MB * 1e6:
-                break
-            lauf(["ffmpeg", "-y", "-v", "error", "-i", mp4, "-preset", "medium", "-crf", crf, "-c:a", "copy", "klein.mp4"], cwd=o)
-        if (o / "klein.mp4").exists():
-            (o / "klein.mp4").replace(o / mp4)
+        auf_groesse(o, mp4)
     lauf([sys.executable, LONG / "make_thumb.py", rel("bild", meta["thumb_szene"]), "thumb.jpg", *thumb_args(z, anzeige(z)[1], meta.get("spiegeln"))], cwd=o)
     bogen(o, mp4, st, ende, a.nur_vorschau)
+    if plan_ and not a.nur_vorschau:            # jedes Gemälde einmal, aus der Mitte seiner Zeit
+        bilder = []
+        for t, s in zip(st, ep_szenen):
+            x = s.get("bilder") or []
+            ende_ = s.get("vor", 0.7) + (s["bis"] - s["von"] if "von" in s else dauer(o / s["audio"]))
+            for i, y in enumerate(x):
+                e = x[i + 1]["t"] if i + 1 < len(x) else ende_
+                frei = [e - 0.3, (y["t"] + e) / 2, y["t"] + 1.0]
+                im = [p for p in frei if not any(v["a"] - 0.5 < p - s.get("vor", 0.7) < v["b"] + 0.9 for v in s.get("verse", []))]
+                if e - y["t"] > 0.3 and im:
+                    bilder.append(o / f"still_b{len(bilder):03d}.jpg")
+                    lauf(["ffmpeg", "-y", "-v", "error", "-ss", f"{t + im[-1 if len(im) < 3 else 1]:.2f}", "-i", o / mp4, "-frames:v", "1", bilder[-1]])
+        for n in range(0, len(bilder), 20):
+            kacheln(bilder[n:n + 20], o / f"kontrollbogen_bilder_{n // 20 + 1}.jpg")
+        for b in bilder:
+            b.unlink()
+        print(f"Alle Gemälde im Video: {o}/kontrollbogen_bilder_*.jpg ansehen")
     if versz and not a.nur_vorschau:
         bilder = []
         for i, (x, y) in enumerate(versz):
@@ -1906,10 +2143,13 @@ def ablage_dateien(folge):
         for q, n, art, zusatz in ((f"b{k}", f"{k}.jpg", "bild", ""), (f"b{k}v", f"{k}v.jpg", "bild", " (Vers)"), (f"s{k}", f"{k}.mp3", "stimme", "")):
             if wo(n):
                 aus[q] = (art, nenne(k) + zusatz, lambda p=wo(n): p)
+        for b in "bcdefghijklmnopqrstuwxyz":    # weitere Gemälde der Szene
+            if wo(f"{k}{b}.jpg"):
+                aus[f"b{k}{b}"] = ("bild", f"{nenne(k)}, Bild {ord(b) - 96}", lambda p=wo(f"{k}{b}.jpg"): p)
     st = clip_stand(o)
     for k in sorted(st):
         if st[k].get("url") and not st[k].get("weg"):
-            aus[f"v{k}"] = ("clip", nenne(k), lambda k=k: clip_laden(st[k]["url"], o / f"clip/{k}.mp4"))
+            aus[f"v{k}"] = ("clip", nenne(k[:2]) + (f", Bild {ord(k[2]) - 96}" if k[2:] else ""), lambda k=k: clip_laden(st[k]["url"], o / f"clip/{k}.mp4"))
     if (o / "hook_gen.json").exists():
         for k, v in sorted(hook_gen(o)["openart"].items()):
             if v.get("url"):
@@ -2178,7 +2418,7 @@ def wende_an(zeilen, e, aenderungen, heute, sofort=False):
             if k in nach or not re.fullmatch(r"J1S\d\d+", k) or not str(neu.get("titel", "")).strip():
                 raise Fehler(f"Neue Spezialfolge {k}: Kennung oder Titel ungültig")
             a = {**neu, "titel": neu["titel"]}
-            nach[k] = [f"Spezial {int(k[3:])}", neu.get("datum"), "", "Spezial", "", "", "", 6100, "geplant"]
+            nach[k] = [f"Spezial {int(k[3:])}", neu.get("datum"), "", "Spezial", "", "", "", CR_FOLGE, "geplant"]
             zeilen.append(nach[k])
             neue.add(k)
         z = nach.get(k)
