@@ -1,0 +1,72 @@
+{
+ "media": [
+  {
+   "generation_id": "4kYfHOQDb61Fmd5DoDxm",
+   "kind": "audio",
+   "url": "https://elevenlabsusercontent.com/database/workspace/9c9df471e4df4331afcc8c49aca90f7a/content_generation/adf8tjZqIrUazN5Rfyrg/4kYfHOQDb61Fmd5DoDxm/content.mp3?Expires=1798966800&KeyName=assets-cdn-key-1&Signature=Hto2rDuKm1bZFA4kF_BTPnDVhf8=",
+   "product_link": {
+    "product": "text_to_speech",
+    "url": "https://elevenlabs.io/app/speech-synthesis/text-to-speech?historyItemId=XwL6QNYHVlX0DvyUXS9A&mode=switchWorkspace&oobCode=9c9df471e4df4331afcc8c49aca90f7a"
+   },
+   "prompt": "“But I will establish My covenant with you,”",
+   "duration_secs": 2.96,
+   "master_url": "https://elevenlabsusercontent.com/database/workspace/9c9df471e4df4331afcc8c49aca90f7a/content_generation/adf8tjZqIrUazN5Rfyrg/4kYfHOQDb61Fmd5DoDxm/content.mp3?response-content-disposition=attachment%3B%20filename%3D%22ElevenLabs_audio_elevenlabs-v4_But%20I%20will%20est_2027-01-02T07%3A51%3A54.mp3%22%3B%20filename%2A%3DUTF-8%27%27ElevenLabs_audio_elevenlabs-v4_%25E2%2580%259CBut%2520I%2520will%2520est_2027-01-02T07%253A51%253A54.mp3&Expires=1798966800&KeyName=assets-cdn-key-1&Signature=b80fItyVBAwAMr83aEvRrTUdDD8=",
+   "model_id": "eleven_v4",
+   "voice": {
+    "voice_id": "tmYF5Z1Yc5mCe9XaxNwf",
+    "name": "Toni V Brant | Warm Velvet Native German",
+    "orb_url": "https://elevenlabsusercontent.com/database/workspace/ff868b2934ee4260b6d74cae4daf9bdb/voice/tmYF5Z1Yc5mCe9XaxNwf/orb/thumbnail_64.webp?Expires=1799481600&KeyName=assets-cdn-key-1&Signature=qL7X2wZddLe3dkJkaAYXE7FfwKk="
+   },
+   "words": [
+    {
+     "text": "“But",
+     "type": "word",
+     "start": 0,
+     "end": 0.16
+    },
+    {
+     "text": "I",
+     "type": "word",
+     "start": 0.24,
+     "end": 0.4
+    },
+    {
+     "text": "will",
+     "type": "word",
+     "start": 0.48,
+     "end": 0.56
+    },
+    {
+     "text": "establish",
+     "type": "word",
+     "start": 0.64,
+     "end": 1.28
+    },
+    {
+     "text": "My",
+     "type": "word",
+     "start": 1.36,
+     "end": 1.52
+    },
+    {
+     "text": "covenant",
+     "type": "word",
+     "start": 1.6,
+     "end": 2.08
+    },
+    {
+     "text": "with",
+     "type": "word",
+     "start": 2.16,
+     "end": 2.32
+    },
+    {
+     "text": "you,”",
+     "type": "word",
+     "start": 2.4,
+     "end": 3.04
+    }
+   ]
+  }
+ ]
+}

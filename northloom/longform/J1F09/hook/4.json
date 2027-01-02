@@ -1,0 +1,54 @@
+{
+ "media": [
+  {
+   "generation_id": "FbpYxHp69n1GtW23lLUz",
+   "kind": "audio",
+   "url": "https://elevenlabsusercontent.com/database/workspace/9c9df471e4df4331afcc8c49aca90f7a/content_generation/zn6oQpt84rFPUTdheroP/FbpYxHp69n1GtW23lLUz/content.mp3?Expires=1798966800&KeyName=assets-cdn-key-1&Signature=fckJdbeNPQjnmauSp3wcVbeS1Gc=",
+   "product_link": {
+    "product": "text_to_speech",
+    "url": "https://elevenlabs.io/app/speech-synthesis/text-to-speech?historyItemId=d4ReFycsW0ufthvSVXjP&mode=switchWorkspace&oobCode=9c9df471e4df4331afcc8c49aca90f7a"
+   },
+   "prompt": "“Make for yourself an ark”",
+   "duration_secs": 2.32,
+   "master_url": "https://elevenlabsusercontent.com/database/workspace/9c9df471e4df4331afcc8c49aca90f7a/content_generation/zn6oQpt84rFPUTdheroP/FbpYxHp69n1GtW23lLUz/content.mp3?response-content-disposition=attachment%3B%20filename%3D%22ElevenLabs_audio_elevenlabs-v4_Make%20for%20yours_2027-01-02T07%3A51%3A52.mp3%22%3B%20filename%2A%3DUTF-8%27%27ElevenLabs_audio_elevenlabs-v4_%25E2%2580%259CMake%2520for%2520yours_2027-01-02T07%253A51%253A52.mp3&Expires=1798966800&KeyName=assets-cdn-key-1&Signature=CxnZbX1p18LGELnc-ArUvExahMA=",
+   "model_id": "eleven_v4",
+   "voice": {
+    "voice_id": "tmYF5Z1Yc5mCe9XaxNwf",
+    "name": "Toni V Brant | Warm Velvet Native German",
+    "orb_url": "https://elevenlabsusercontent.com/database/workspace/ff868b2934ee4260b6d74cae4daf9bdb/voice/tmYF5Z1Yc5mCe9XaxNwf/orb/thumbnail_64.webp?Expires=1799481600&KeyName=assets-cdn-key-1&Signature=qL7X2wZddLe3dkJkaAYXE7FfwKk="
+   },
+   "words": [
+    {
+     "text": "“Make",
+     "type": "word",
+     "start": 0,
+     "end": 0.32
+    },
+    {
+     "text": "for",
+     "type": "word",
+     "start": 0.4,
+     "end": 0.48
+    },
+    {
+     "text": "yourself",
+     "type": "word",
+     "start": 0.56,
+     "end": 1.2
+    },
+    {
+     "text": "an",
+     "type": "word",
+     "start": 1.28,
+     "end": 1.44
+    },
+    {
+     "text": "ark”",
+     "type": "word",
+     "start": 1.52,
+     "end": 2.32
+    }
+   ]
+  }
+ ]
+}

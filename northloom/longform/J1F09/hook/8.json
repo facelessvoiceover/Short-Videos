@@ -1,0 +1,168 @@
+{
+ "media": [
+  {
+   "generation_id": "oxli8CZVJFarDq9dZZAR",
+   "kind": "audio",
+   "url": "https://elevenlabsusercontent.com/database/workspace/9c9df471e4df4331afcc8c49aca90f7a/content_generation/5pb5kFDhxVxeeqDp7mVt/oxli8CZVJFarDq9dZZAR/content.mp3?Expires=1798966800&KeyName=assets-cdn-key-1&Signature=s4cSDprq944eDa1nR2efNux-4wg=",
+   "product_link": {
+    "product": "text_to_speech",
+    "url": "https://elevenlabs.io/app/speech-synthesis/text-to-speech?historyItemId=dLiHxLId4ID1Oo0HSG3P&mode=switchWorkspace&oobCode=9c9df471e4df4331afcc8c49aca90f7a"
+   },
+   "prompt": "[calm, slow, warm] A promise, before the first drop falls. That ship will keep life alive, because God does not give up on us.",
+   "duration_secs": 8.4,
+   "master_url": "https://elevenlabsusercontent.com/database/workspace/9c9df471e4df4331afcc8c49aca90f7a/content_generation/5pb5kFDhxVxeeqDp7mVt/oxli8CZVJFarDq9dZZAR/content.mp3?response-content-disposition=attachment%3B%20filename%3D%22ElevenLabs_audio_elevenlabs-v4_%5Bcalm%2C%20slow%2C%20wa_2027-01-02T07%3A51%3A56.mp3%22%3B%20filename%2A%3DUTF-8%27%27ElevenLabs_audio_elevenlabs-v4_%255Bcalm%252C%2520slow%252C%2520wa_2027-01-02T07%253A51%253A56.mp3&Expires=1798966800&KeyName=assets-cdn-key-1&Signature=KSm5O4JD6WTUfQiiqcHkfM09GOs=",
+   "model_id": "eleven_v4",
+   "voice": {
+    "voice_id": "JBFqnCBsd6RMkjVDRZzb",
+    "name": "George - Warm, Captivating Storyteller",
+    "orb_url": "https://elevenlabsusercontent.com/database/premade_voice/JBFqnCBsd6RMkjVDRZzb/orb/thumbnail_64.webp?Expires=1799481600&KeyName=assets-cdn-key-1&Signature=o4i66IQAmJ05ySvxJZ-e_CuDAR4="
+   },
+   "words": [
+    {
+     "text": "[calm,",
+     "type": "word",
+     "start": 0,
+     "end": 0.033
+    },
+    {
+     "text": "slow,",
+     "type": "word",
+     "start": 0.04,
+     "end": 0.053
+    },
+    {
+     "text": "warm]",
+     "type": "word",
+     "start": 0.06,
+     "end": 0.073
+    },
+    {
+     "text": "A",
+     "type": "word",
+     "start": 0.08,
+     "end": 0.24
+    },
+    {
+     "text": "promise,",
+     "type": "word",
+     "start": 0.52,
+     "end": 1.04
+    },
+    {
+     "text": "before",
+     "type": "word",
+     "start": 1.28,
+     "end": 1.68
+    },
+    {
+     "text": "the",
+     "type": "word",
+     "start": 1.76,
+     "end": 1.92
+    },
+    {
+     "text": "first",
+     "type": "word",
+     "start": 2,
+     "end": 2.32
+    },
+    {
+     "text": "drop",
+     "type": "word",
+     "start": 2.48,
+     "end": 2.64
+    },
+    {
+     "text": "falls.",
+     "type": "word",
+     "start": 2.72,
+     "end": 3.52
+    },
+    {
+     "text": "That",
+     "type": "word",
+     "start": 3.84,
+     "end": 4.08
+    },
+    {
+     "text": "ship",
+     "type": "word",
+     "start": 4.16,
+     "end": 4.48
+    },
+    {
+     "text": "will",
+     "type": "word",
+     "start": 4.56,
+     "end": 4.72
+    },
+    {
+     "text": "keep",
+     "type": "word",
+     "start": 4.8,
+     "end": 4.96
+    },
+    {
+     "text": "life",
+     "type": "word",
+     "start": 5.04,
+     "end": 5.28
+    },
+    {
+     "text": "alive,",
+     "type": "word",
+     "start": 5.36,
+     "end": 6.2
+    },
+    {
+     "text": "because",
+     "type": "word",
+     "start": 6.24,
+     "end": 6.56
+    },
+    {
+     "text": "God",
+     "type": "word",
+     "start": 6.76,
+     "end": 6.96
+    },
+    {
+     "text": "does",
+     "type": "word",
+     "start": 7.08,
+     "end": 7.2
+    },
+    {
+     "text": "not",
+     "type": "word",
+     "start": 7.32,
+     "end": 7.44
+    },
+    {
+     "text": "give",
+     "type": "word",
+     "start": 7.52,
+     "end": 7.6
+    },
+    {
+     "text": "up",
+     "type": "word",
+     "start": 7.68,
+     "end": 7.84
+    },
+    {
+     "text": "on",
+     "type": "word",
+     "start": 7.88,
+     "end": 7.92
+    },
+    {
+     "text": "us.",
+     "type": "word",
+     "start": 8,
+     "end": 8.48
+    }
+   ]
+  }
+ ]
+}
